@@ -525,6 +525,73 @@ def compare_html(s: dict, all_skills: list[dict]) -> str:
             f'<p class="long" style="margin-top:10px">{" ".join(notes)} Alternatives are skills in the same category that share topics with {nm}; figures come from GitHub and our weekly scan.</p>')
 
 
+_ENV_RX = None
+
+
+def before_install_html(s: dict) -> str:
+    """Plain-language 'what this skill does on your machine' list from SKILL.md metadata and the safety scan."""
+    global _ENV_RX
+    import re as _r
+    if _ENV_RX is None:
+        _ENV_RX = _r.compile(r"process\.env\.([A-Z][A-Z0-9_]{2,})|environ(?:\.get)?\(\s*[\"']([A-Z][A-Z0-9_]{2,})|environ\[[\"']([A-Z][A-Z0-9_]{2,})|\$\{?([A-Z][A-Z0-9_]{3,})")
+    m, r = s.get("meta") or {}, s.get("safety") or {}
+    md = m.get("skill_md") or {}
+    nm = esc(s.get("name") or s["slug"])
+    items = []
+    outline = [o.strip() for o in (md.get("outline") or []) if o and o.strip()]
+    if len(outline) >= 3:
+        shown = ", ".join(f"&ldquo;{esc(o[:60])}&rdquo;" for o in outline[1:7])
+        items.append(f"<strong>What is inside:</strong> its SKILL.md has {len(outline)} sections, including {shown}.")
+    v = r.get("verdict")
+    rules = {f.get("rule") for f in (r.get("findings") or [])}
+    if v in ("low", "review", "high"):
+        if not r.get("has_code"):
+            items.append(f"<strong>Code:</strong> instructions only. Nothing in its {int(r.get('files_scanned') or 0)} files runs on your machine by itself.")
+        else:
+            acts = []
+            if "shell-exec" in rules: acts.append("runs shell commands")
+            if "remote-pipe" in rules: acts.append("downloads a remote script and pipes it into a shell (read that script first)")
+            if "hooks" in rules or r.get("hooks"): acts.append("installs hooks that run automatically on Claude Code events")
+            if "mcp" in rules or r.get("mcp"): acts.append("bundles an MCP server, which gives Claude extra tools")
+            if "sudo" in rules: acts.append("uses sudo for some commands")
+            if "ssh-access" in rules: acts.append("touches SSH keys or authorized_keys")
+            if "keychain" in rules: acts.append("reads saved credentials from the macOS Keychain")
+            if "secret-files" in rules: acts.append("reads credential or wallet files")
+            what = (": it " + ", ".join(acts)) if acts else ", but the scan found no shell, network or credential patterns in it"
+            items.append(f"<strong>Code:</strong> ships scripts ({int(r.get('files_scanned') or 0)} files scanned){what}.")
+        hosts = r.get("hosts") or []
+        items.append("<strong>Network:</strong> " + ("talks to " + ", ".join(f"<code>{esc(h)}</code>" for h in hosts[:6]) + "." if hosts
+                                                     else "no external hosts found in its files."))
+        envs = []
+        for f in r.get("findings") or []:
+            if f.get("rule") == "env-read":
+                for g in _ENV_RX.findall(f.get("snippet") or ""):
+                    n = next((x for x in g if x), "")
+                    if n and n not in envs and n not in ("HOME", "PATH", "LANG", "LC_ALL", "USER", "PWD", "SHELL"):
+                        envs.append(n)
+        keys = [e for e in envs if _r.search(r"KEY|TOKEN|SECRET|PASSWORD", e)]
+        if keys:
+            items.append("<strong>Needs credentials:</strong> reads " + ", ".join(f"<code>{esc(k)}</code>" for k in keys[:4])
+                         + " from your environment, so expect to set up an API key.")
+    fm = set(md.get("keys") or [])
+    if "disable-model-invocation" in fm:
+        items.append("<strong>Activation:</strong> Claude will not start it on its own; you call it by name.")
+    if "allowed-tools" in fm:
+        items.append("<strong>Tool limits:</strong> its SKILL.md declares <code>allowed-tools</code>, so it asks for a fixed set of tools.")
+    if "argument-hint" in fm:
+        items.append("<strong>Arguments:</strong> it accepts arguments when you run it as a slash command.")
+    n = int(m.get("skill_count") or 0)
+    if n > 1 or m.get("has_marketplace"):
+        bits = []
+        if n > 1: bits.append(f"the repository holds {n} skills, so install only the ones you need")
+        if m.get("has_marketplace"): bits.append("it can be added as a Claude Code plugin marketplace")
+        items.append("<strong>Packaging:</strong> " + " and ".join(bits) + ".")
+    if len(items) < 2:
+        return ""
+    return (f'<div class="section-h">Before you install {nm}</div><ul class="long" style="margin:0 0 6px 18px">'
+            + "".join(f'<li style="margin:6px 0">{i}</li>' for i in items) + "</ul>")
+
+
 def best_links_html(s: dict, all_skills: list[dict]) -> str:
     """Internal links from a skill page up to the /best/ guides it appears in."""
     topics = best_membership(all_skills).get(s["slug"]) or []
@@ -584,6 +651,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <div class="section-h">Quick facts</div>
 {quick_facts_html(s, all_skills)}
 {compare_html(s, all_skills)}
+{before_install_html(s)}
 
 {long_html(s)}
 
