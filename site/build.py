@@ -2035,6 +2035,54 @@ def render_new(items: list[dict]) -> str:
     return page
 
 
+def rising_skills(skills: list[dict], min_gain: int = 10, limit: int = 40) -> tuple[list[tuple[dict, int, int]], str]:
+    """Skills with the biggest star gain since the snapshot taken 6+ days ago."""
+    path = PROJECT / "data" / "stars-history.json"
+    try:
+        hist = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], ""
+    today = datetime.now().date()
+    older = [d for d in sorted(hist) if (today - datetime.fromisoformat(d).date()).days >= 6]
+    if not older:
+        return [], ""
+    base_day = older[-1]
+    base = hist[base_day]
+    rows = []
+    for s in skills:
+        if s.get("thin") or s["slug"] not in base:
+            continue
+        gain = (s.get("stars") or 0) - (base[s["slug"]] or 0)
+        if gain >= min_gain:
+            rows.append((s, gain, base[s["slug"]] or 0))
+    rows.sort(key=lambda r: -r[1])
+    return rows[:limit], base_day
+
+
+def render_rising(rows: list[tuple[dict, int, int]], base_day: str) -> str:
+    items = []
+    for i, (s, gain, before) in enumerate(rows, 1):
+        pct = f" (+{gain / before * 100:.0f}%)" if before and gain / before >= 0.01 else ""
+        items.append(f'<tr><td>{i}</td><td><a href="/skills/{esc(s["slug"])}/">{esc(s["name"])}</a>'
+                     f'<div style="color:var(--muted);font-size:13px">{esc(s.get("short_description", ""))[:110]}</div></td>'
+                     f'<td style="white-space:nowrap">+{gain:,}{pct}</td><td>{fmt_stars(s.get("stars"))}</td>'
+                     f'<td>{esc({"low": "Low risk", "review": "Review first", "high": "High risk"}.get((s.get("safety") or {}).get("verdict"), "Not scanned"))}</td></tr>')
+    body = f"""<div class="wrap">
+<section class="hero" style="padding:50px 0 24px">
+<h1>Rising Claude Code skills this week</h1>
+<p>The {len(rows)} Claude Code skills that gained the most GitHub stars since {esc(base_day)}, with each skill's safety scan result. Updated every week from a fresh GitHub scan.</p>
+</section>
+<section><div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
+<tr><th>#</th><th style="text-align:left">Skill</th><th>Stars gained</th><th>Total</th><th>Safety scan</th></tr>
+{''.join(items)}</table></div>
+<p style="color:var(--muted);font-size:14px;margin-top:12px">Star counts come from GitHub at each weekly scan. Rising fast is not the same as safe: check the scan result and read a skill's scripts before installing. See also <a href="/new/">new skills</a> and the <a href="/best/">best skills by topic</a>.</p>
+</section>
+</div>"""
+    return layout(title=f"Rising Claude Code Skills This Week — {SITE_NAME}",
+                  description="Claude Code skills gaining the most GitHub stars this week, with stars gained, totals and safety scan results. Updated weekly.",
+                  body=body, canonical="/rising/")
+
+
 TAG_UPPER = {"ai", "ui", "ux", "mcp", "seo", "pdf", "sql", "api", "cli", "llm", "aws", "gcp", "css", "html", "json", "yaml", "rag", "qa", "tdd", "e2e", "n8n"}
 
 
@@ -2363,6 +2411,10 @@ def main() -> int:
     urls.append("/badge/")
     if len(fresh) >= 3:
         urls.append("/new/")
+    _rows, _base = rising_skills(skills)
+    if len(_rows) >= 10:
+        write_file("rising/index.html", render_rising(_rows, _base))
+        urls.append("/rising/")
 
     # Best-of guides
     bests = best_pages(skills)
