@@ -142,6 +142,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-
 .promo.compact .btn{width:100%;text-align:center;margin-top:12px}
 
 
+.cmp th,.cmp td{padding:7px 8px;border-bottom:1px solid #22222d;text-align:center;white-space:nowrap}.cmp td:first-child,.cmp th:first-child{text-align:left;white-space:normal}.cmp th{color:var(--muted);font-weight:600;font-size:12px}
 /* badge-box: per-skill README snippet UI (added for author outreach) */
 .badge-box{background:var(--card);border:1px solid #22222d;border-radius:8px;padding:16px 18px;margin:24px 0 8px}
 .badge-box p{margin:0 0 10px}
@@ -460,6 +461,70 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
     return '<p class="long" style="margin-bottom:8px">' + " ".join(parts) + "</p>"
 
 
+def compare_html(s: dict, all_skills: list[dict]) -> str:
+    """Side-by-side table against the closest alternatives, built from GitHub + safety-scan data."""
+    mine = {t.lower() for t in (s.get("tags") or [])} - GENERIC_TAGS
+    stop = {"skill", "skills", "claude", "code", "agent", "agents", "with", "your", "that", "this", "from", "into",
+            "using", "based", "codex", "cursor", "other", "plugin", "plugins", "tool", "tools", "open", "source",
+            "make", "makes", "help", "helps", "more", "than", "like", "when", "what", "which", "their", "them"}
+    words = lambda x: {w for w in _re.findall(r"[a-z]{4,}", ((x.get("name") or "") + " " + (x.get("short_description") or "")).lower())} - stop
+    mw = words(s)
+    pool = []
+    for x in all_skills:
+        if x["slug"] == s["slug"] or x.get("thin") or x.get("category") != s.get("category"):
+            continue
+        ov = len(mine & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS))
+        score = 2 * ov + len(mw & words(x))
+        if ov and score >= 4:
+            pool.append((score, x.get("stars") or 0, x))
+    pool.sort(key=lambda t: (-t[0], -t[1]))
+    alts = [x for _o, _s, x in pool[:4]]
+    if len(alts) < 2:
+        return ""
+    rows_src = [s] + alts
+    vlabel = {"low": "Low risk", "review": "Review first", "high": "High risk"}
+    def info(x):
+        m, r = x.get("meta") or {}, x.get("safety") or {}
+        code = r.get("has_code") if r.get("verdict") in vlabel else m.get("has_scripts")
+        return {"stars": x.get("stars") or 0, "pushed": str(m.get("pushed_at") or "")[:10],
+                "verdict": r.get("verdict"), "code": bool(code), "lic": m.get("license") or ""}
+    I = {x["slug"]: info(x) for x in rows_src}
+    rows = []
+    for x in rows_src:
+        d = I[x["slug"]]
+        name = esc(x.get("name") or x["slug"])
+        cell = f"<strong>{name}</strong> (this skill)" if x is s else f'<a href="/skills/{esc(x["slug"])}/">{name}</a>'
+        rows.append(f"<tr><td>{cell}</td><td>{fmt_stars(d['stars'])}</td><td>{esc(d['pushed'] or '—')}</td>"
+                    f"<td>{vlabel.get(d['verdict'], 'Not scanned')}</td><td>{'Yes' if d['code'] else 'No'}</td>"
+                    f"<td>{esc(d['lic'] or '—')}</td></tr>")
+    me, nm = I[s["slug"]], esc(s.get("name") or s["slug"])
+    notes = []
+    top = max(rows_src, key=lambda x: I[x["slug"]]["stars"])
+    notes.append(f"{nm} is the most-starred option here." if top is s else
+                 f'<a href="/skills/{esc(top["slug"])}/">{esc(top.get("name") or top["slug"])}</a> has the most GitHub stars of this group.')
+    dated = [x for x in rows_src if I[x["slug"]]["pushed"]]
+    if dated:
+        fresh = max(dated, key=lambda x: I[x["slug"]]["pushed"])
+        if fresh is not top:
+            notes.append(f"{nm} has the most recent commit." if fresh is s else
+                         f'<a href="/skills/{esc(fresh["slug"])}/">{esc(fresh.get("name") or fresh["slug"])}</a> was updated most recently ({I[fresh["slug"]]["pushed"]}).')
+    plain = [x for x in alts if I[x["slug"]]["verdict"] == "low" and not I[x["slug"]]["code"]]
+    if me["code"] and plain:
+        p0 = plain[0]
+        notes.append(f'{nm} runs scripts on your machine; if you would rather not, <a href="/skills/{esc(p0["slug"])}/">{esc(p0.get("name") or p0["slug"])}</a> is instructions only and passed the scan cleanly.')
+    elif not me["code"] and me["verdict"] == "low":
+        notes.append(f"{nm} is instructions only and passed the safety scan cleanly, the lowest-risk kind of skill to try.")
+    if me["verdict"] in ("review", "high"):
+        safer = [x for x in alts if I[x["slug"]]["verdict"] == "low"]
+        if safer:
+            notes.append(f'The scan flagged things to review in {nm}; <a href="/skills/{esc(safer[0]["slug"])}/">{esc(safer[0].get("name") or safer[0]["slug"])}</a> found no risky patterns.')
+    return (f'<div class="section-h">How {nm} compares</div>'
+            '<div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">'
+            '<tr><th style="text-align:left">Skill</th><th>Stars</th><th>Last commit</th><th>Safety scan</th><th>Runs code</th><th>License</th></tr>'
+            + "".join(rows) + "</table></div>"
+            f'<p class="long" style="margin-top:10px">{" ".join(notes)} Alternatives are skills in the same category that share topics with {nm}; figures come from GitHub and our weekly scan.</p>')
+
+
 def best_links_html(s: dict, all_skills: list[dict]) -> str:
     """Internal links from a skill page up to the /best/ guides it appears in."""
     topics = best_membership(all_skills).get(s["slug"]) or []
@@ -518,6 +583,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 <div class="section-h">Quick facts</div>
 {quick_facts_html(s, all_skills)}
+{compare_html(s, all_skills)}
 
 {long_html(s)}
 
