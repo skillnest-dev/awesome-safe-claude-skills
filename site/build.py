@@ -461,8 +461,8 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
     return '<p class="long" style="margin-bottom:8px">' + " ".join(parts) + "</p>"
 
 
-def compare_html(s: dict, all_skills: list[dict]) -> str:
-    """Side-by-side table against the closest alternatives, built from GitHub + safety-scan data."""
+def alternatives(s: dict, all_skills: list[dict]) -> list[dict]:
+    """Up to 4 close alternatives: same category, shared topics and description terms."""
     mine = {t.lower() for t in (s.get("tags") or [])} - GENERIC_TAGS
     stop = {"skill", "skills", "claude", "code", "agent", "agents", "with", "your", "that", "this", "from", "into",
             "using", "based", "codex", "cursor", "other", "plugin", "plugins", "tool", "tools", "open", "source",
@@ -479,6 +479,12 @@ def compare_html(s: dict, all_skills: list[dict]) -> str:
             pool.append((score, x.get("stars") or 0, x))
     pool.sort(key=lambda t: (-t[0], -t[1]))
     alts = [x for _o, _s, x in pool[:4]]
+    return alts
+
+
+def compare_html(s: dict, all_skills: list[dict]) -> str:
+    """Side-by-side table against the closest alternatives, built from GitHub + safety-scan data."""
+    alts = alternatives(s, all_skills)
     if len(alts) < 2:
         return ""
     rows_src = [s] + alts
@@ -628,7 +634,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
         + "<p>Other ways to install: <a href='/blog/how-to-install-claude-skills/'>every install method</a> (GitHub, marketplace, ZIP, CLI). On Windows? Follow the <a href='/blog/install-claude-code-skills-windows/'>Windows install guide</a>. Using several agents? See <a href='/blog/install-agent-skills-cursor-codex-claude-code/'>3 ways to install a skill</a>. New to skills? Read the <a href='/blog/claude-code-skills-beginners-guide/'>beginner's guide</a>.</p>"
         "<p>Skill not loading? Check <a href='/blog/claude-code-skill-not-loading/'>10 common causes</a> or <a href='/tools/skill-md-validator/'>validate your SKILL.md</a>.</p>"
     )
-    faq, faq_jsonld = faq_block(s, cmd)
+    faq, faq_jsonld = faq_block(s, cmd, all_skills)
 
     safety_html = SV.section(s)
     jsonld = jsonld_software_app(s) + faq_jsonld + breadcrumb_jsonld(s)
@@ -1247,7 +1253,7 @@ def install_cmd(s: dict) -> str:
     return f"git clone --depth 1 {repo}.git ~/.claude/skills/{slug}"
 
 
-def faq_block(s: dict, cmd: str) -> tuple[str, str]:
+def faq_block(s: dict, cmd: str, all_skills: list[dict] | None = None) -> tuple[str, str]:
     name, author = s["name"], s.get("author", "its author")
     cat = s.get("category", "other")
     desc = s.get("long_description") or s.get("short_description") or ""
@@ -1260,9 +1266,27 @@ def faq_block(s: dict, cmd: str) -> tuple[str, str]:
          f"Drop the skill folder into ~/.claude/skills/{s['slug']}/ instead of a project-local .claude/skills/. Globally installed skills are available in every Claude Code session, on any project, without needing to copy the skill into each repo. To check it loaded, type / in Claude Code: the skill appears in the slash-command menu under its folder name."),
         (f"Is {name} free?",
          f"{name} is open source on GitHub ({stars:,} stars at last check) and published by {author}."),
-        (f"What are alternatives to {name}?",
-         f"Browse other {cat.replace('-', ' ')} skills in the {cat.replace('-', ' ').title()} category of this directory."),
     ]
+    r = s.get("safety") or {}
+    v = r.get("verdict")
+    if v in ("low", "review", "high"):
+        flags = sorted({f.get("label") for f in (r.get("findings") or []) if f.get("severity") in ("medium", "high") and f.get("label")})
+        base = {"low": f"Our automated scan of {int(r.get('files_scanned') or 0)} files in {name} found no risky patterns",
+                "review": f"Our automated scan of {int(r.get('files_scanned') or 0)} files in {name} found nothing malicious but flagged things worth reviewing",
+                "high": f"Our automated scan of {name} matched high-risk patterns"}[v]
+        detail = (": " + "; ".join(flags[:4]).lower()) if flags else ""
+        code = " It is instructions only, with no scripts." if not r.get("has_code") else " It ships scripts that run on your machine, so read them before installing."
+        qa.append((f"Is {name} safe to install?",
+                   f"{base}{detail}.{code} The scan runs weekly and is a pattern check, not a full audit (last scanned {r.get('scanned_at') or 'recently'})."))
+    alts = alternatives(s, all_skills) if all_skills else []
+    if alts:
+        names = ", ".join(a.get("name") or a["slug"] for a in alts)
+        qa.append((f"What are alternatives to {name}?",
+                   f"Close alternatives in the {cat.replace('-', ' ')} category are {names}."
+                   + (" The comparison table on this page shows their stars, last commit, safety scan result and license side by side." if len(alts) >= 2 else "")))
+    else:
+        qa.append((f"What are alternatives to {name}?",
+                   f"Browse other {cat.replace('-', ' ')} skills in the {cat.replace('-', ' ').title()} category of this directory."))
     items = "".join(f"<h3 style=\"font-size:16px;color:#fff;margin:18px 0 6px\">{esc(q)}</h3><p>{esc(a)}</p>" for q, a in qa)
     html_block = f'<div class="section-h">FAQ</div>\n<div class="faq">{items}</div>'
     data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [

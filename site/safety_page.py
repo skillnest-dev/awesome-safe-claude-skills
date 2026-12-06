@@ -89,7 +89,7 @@ def section(s: dict) -> str:
             scanned += f" at commit <code>{_e(r['commit'][:7])}</code>"
         scanned += f", {int(r.get('files_scanned') or 0)} files. "
     report = f"{ISSUES}?title={quote('Safety scan: ' + s['slug'])}&labels=safety"
-    return f"""<div class="section-h" id="safety">Safety scan</div>
+    return f"""<div class="section-h" id="safety">Is {_e(s.get("name") or s["slug"])} safe? Safety scan</div>
 <div class="safety-box">
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
 {"<ul>" + facts_html + "</ul>" if facts_html else ""}
