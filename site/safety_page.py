@@ -94,7 +94,7 @@ def section(s: dict) -> str:
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
 {"<ul>" + facts_html + "</ul>" if facts_html else ""}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
-<p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
+<p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="/tools/skill-safety-checker/">Check another skill</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
 </div>"""
 
 

@@ -221,6 +221,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/category/development/">Categories</a>
 <a href="/new/">New</a>
 <a href="/best/">Best skills</a>
+<a href="/tools/skill-safety-checker/">Safety checker</a>
 <a href="/tools/skill-md-validator/">Validator</a>
 <a href="/tools/pagesnap/">PageSnap</a>
 <a href="/safety/">Safety</a>
@@ -232,7 +233,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -2386,6 +2387,10 @@ def main() -> int:
     if render_validator:
         write_file("tools/skill-md-validator/index.html", render_validator(layout))
         urls.append("/tools/skill-md-validator/")
+    from checker_page import render_checker
+    _sc = Counter((s.get("safety") or {}).get("verdict") for s in skills)
+    write_file("tools/skill-safety-checker/index.html", render_checker(layout, {"total": sum(_sc[v] for v in ("low", "review", "high")), "review": _sc["review"], "high": _sc["high"]}))
+    urls.append("/tools/skill-safety-checker/")
     if render_pagesnap:
         write_file("tools/pagesnap/index.html", render_pagesnap(layout))
         urls.append("/tools/pagesnap/")
