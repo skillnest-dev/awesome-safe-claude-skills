@@ -183,6 +183,41 @@ BADGE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="142" height="20" r
 """
 
 
+SAFETY_BADGE = {
+    "low": ("low risk", "#2ea043"),
+    "review": ("review first", "#b08800"),
+    "high": ("high risk", "#cf222e"),
+    "unscanned": ("not scanned", "#6e7781"),
+}
+
+
+def _tw(text: str) -> int:
+    """Approximate Verdana 11px text width (same idea as shields.io)."""
+    narrow = set("ijlt.,:;'|!I ")
+    return int(sum(4 if c in narrow else 7 for c in text))
+
+
+def safety_badge_svg(verdict: str) -> str:
+    """Shields-style per-skill badge: 'SkillNest scan | low risk'."""
+    right, color = SAFETY_BADGE.get(verdict or "unscanned", SAFETY_BADGE["unscanned"])
+    left = "SkillNest scan"
+    lw, rw = _tw(left) + 12, _tw(right) + 12
+    w = lw + rw
+    label = f"SkillNest safety scan: {right}"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="{label}">'
+            f'<title>{label}</title>'
+            '<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>'
+            f'<clipPath id="r"><rect width="{w}" height="20" rx="3" fill="#fff"/></clipPath>'
+            f'<g clip-path="url(#r)"><rect width="{lw}" height="20" fill="#1e1e2a"/><rect x="{lw}" width="{rw}" height="20" fill="{color}"/>'
+            f'<rect width="{w}" height="20" fill="url(#s)"/></g>'
+            '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">'
+            f'<text x="{lw / 2}" y="14">{left}</text><text x="{lw + rw / 2}" y="14">{right}</text></g></svg>\n')
+
+
+def safety_badge_md(site_url: str, slug: str) -> str:
+    return f"[![SkillNest safety scan]({site_url}/badge/{slug}.svg)]({site_url}/skills/{slug}/#safety)"
+
+
 def badge_md(site_url: str, slug: str) -> str:
     return f"[![Listed on SkillNest]({site_url}/badge.svg)]({site_url}/skills/{slug}/)"
 
@@ -194,6 +229,8 @@ def badge_box(s: dict, site_url: str) -> str:
     click, instead of hand-editing a placeholder slug on a separate page.
     """
     slug = s["slug"]
+    if (s.get("safety") or {}).get("verdict") == "low":
+        return safety_badge_box(s, site_url)
     skill_url = f"{site_url}/skills/{slug}/"
     badge_src = f"{site_url}/badge.svg"
     md = f"[![Listed on SkillNest]({badge_src})]({skill_url})"
@@ -222,6 +259,33 @@ def badge_box(s: dict, site_url: str) -> str:
         '<script>document.querySelectorAll(".badge-box .copy-btn").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".snippet").querySelector("code");navigator.clipboard.writeText(c.textContent).then(function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o;},1500);});});});</script>'
     )
 
+def safety_badge_box(s: dict, site_url: str) -> str:
+    """For skills whose weekly scan found no risky patterns: offer the live safety badge."""
+    slug = s["slug"]
+    src = f"{site_url}/badge/{slug}.svg"
+    target = f"{site_url}/skills/{slug}/#safety"
+    md = safety_badge_md(site_url, slug)
+    htm = f'<a href="{target}"><img src="{src}" alt="SkillNest safety scan: low risk" height="20"></a>'
+    d = lambda x: x.replace("<", "&lt;").replace(">", "&gt;")
+    return (
+        '<div class="section-h">Maintain this skill?</div>\n'
+        '<div class="badge-box">\n'
+        f'  <p>Our weekly scan found no risky patterns in this skill. Show it in your README: the badge updates itself after every scan and links to <a href="{target}">the full scan result</a>, so users can see exactly what was checked.</p>\n'
+        f'  <p><img src="/badge/{esc(slug)}.svg" alt="SkillNest safety scan: low risk" height="20" style="vertical-align:middle"></p>\n'
+        '  <div class="snippet"><label>Markdown (GitHub README)</label>\n'
+        f'    <pre><code>{d(md)}</code></pre>\n'
+        '    <button type="button" class="copy-btn">Copy</button>\n'
+        '  </div>\n'
+        '  <div class="snippet"><label>HTML</label>\n'
+        f'    <pre><code>{d(htm)}</code></pre>\n'
+        '    <button type="button" class="copy-btn">Copy</button>\n'
+        '  </div>\n'
+        '  <p class="muted">If a future scan flags something, the badge changes too. <a href="/badge/">About the badges →</a></p>\n'
+        '</div>\n'
+        '<script>document.querySelectorAll(".badge-box .copy-btn").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".snippet").querySelector("code");navigator.clipboard.writeText(c.textContent).then(function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o;},1500);});});});</script>'
+    )
+
+
 def render_badge_page(layout, site_url: str, site_name: str) -> str:
     md = badge_md(site_url, "YOUR-SKILL-SLUG")
     htm = f'<a href="{site_url}/skills/YOUR-SKILL-SLUG/"><img src="{site_url}/badge.svg" alt="Listed on SkillNest" width="142" height="20"></a>'
@@ -236,6 +300,11 @@ def render_badge_page(layout, site_url: str, site_name: str) -> str:
 <pre style="white-space:pre-wrap"><code>{esc(md)}</code></pre>{COPY_BTN.format(cmd=esc(md))}
 <h2 style="margin-top:30px">HTML</h2>
 <pre style="white-space:pre-wrap"><code>{esc(htm)}</code></pre>{COPY_BTN.format(cmd=esc(htm))}
+<h2 style="margin-top:30px">Safety scan badge</h2>
+<p>Every listed skill also has a live badge that shows its latest <a href="/safety/">safety scan</a> result. It is rebuilt after each weekly scan, so it always matches the skill page:</p>
+<p><img src="/badge/example-low.svg" alt="low risk" height="20"> <img src="/badge/example-review.svg" alt="review first" height="20"> <img src="/badge/example-high.svg" alt="high risk" height="20"></p>
+<pre style="white-space:pre-wrap"><code>{esc(safety_badge_md(site_url, "YOUR-SKILL-SLUG"))}</code></pre>
+<p>The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit, and nobody can pay to change a result. Think a result is wrong? <a href="https://github.com/skillnest-dev/claude-skills-dir/issues">Open an issue</a>.</p>
 <h2 style="margin-top:30px">Not listed yet?</h2>
 <p>The index rescans GitHub every week. To be picked up, put a <code>SKILL.md</code> in your repo and add the <code>claude-code-skill</code> or <code>agent-skills</code> topic, or <a href="/submit/">submit it</a>. Check your file first with the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p>
 </div>"""

@@ -2197,6 +2197,10 @@ def main() -> int:
     write_file("new/index.html", render_new(fresh))
     write_file("new/feed.xml", X.new_feed(fresh, SITE_URL, SITE_NAME))
     write_file("badge.svg", X.BADGE_SVG)
+    for s in skills:
+        write_file(f"badge/{s['slug']}.svg", X.safety_badge_svg((s.get("safety") or {}).get("verdict") or "unscanned"))
+    for v in ("low", "review", "high"):
+        write_file(f"badge/example-{v}.svg", X.safety_badge_svg(v))
     write_file("badge/index.html", X.render_badge_page(layout, SITE_URL, SITE_NAME))
     urls.append("/badge/")
     if len(fresh) >= 3:
