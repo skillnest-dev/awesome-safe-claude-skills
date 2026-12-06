@@ -2321,6 +2321,8 @@ def main() -> int:
     urls: list[str] = ["/"]
 
     # Home
+    from report_post import build_post as _report
+    BLOG_POSTS.insert(0, _report(PROJECT, skills))
     write_file("index.html", render_home(skills))
 
     # Skill detail

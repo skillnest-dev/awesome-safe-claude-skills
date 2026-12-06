@@ -117,7 +117,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 20px">
 <h1>Are Claude Code skills safe?</h1>
-<p>A skill can run scripts on your machine with your permissions. SkillNest scans every listed skill's files for risky patterns and shows the result on its page, with the exact file and line.</p>
+<p>A skill can run scripts on your machine with your permissions. SkillNest scans every listed skill's files for risky patterns and shows the result on its page, with the exact file and line. Summary of the findings: <a href="/blog/claude-code-skills-security-report/">Claude Code skills security report</a>. Check any skill yourself with the <a href="/tools/skill-safety-checker/">safety checker</a>.</p>
 </section>
 <section style="padding-top:0">
 <div class="sv-stats">
