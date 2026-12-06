@@ -54,9 +54,13 @@ def gumroad_url(placement: str) -> str:
     sep = "&" if "?" in GUMROAD_URL else "?"
     return f"{GUMROAD_URL}{sep}utm_source=skillnest&utm_medium=directory&utm_campaign={placement}"
 SITE_DESC = (
-    "Discover hundreds of open-source skills, plugins, and agents for Claude Code. "
-    "Browse by category — document processing, charts, research, automation, security. "
-    "Install any skill in one command."
+    "Browse 1,000+ open-source Claude Code skills, plugins and agents by category, "
+    "with GitHub stars and a one-line install command for each."
+)
+HOME_INTRO = (
+    "SkillNest indexes open-source Claude Code skills from GitHub every day. Each skill page shows what the skill does, "
+    "what triggers it, how many stars its repository has and the exact command to install it. Repositories that look "
+    "unsafe, such as fake installers or cookie stealers, are filtered out before they are listed."
 )
 
 CSS = """
@@ -194,7 +198,12 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{desc}">
 <meta property="og:image" content="{SITE_URL}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkillNest, a directory of open-source Claude Code skills">
 <meta name="twitter:image" content="{SITE_URL}/og.png">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23a78bfa"/><text x="32" y="44" font-family="sans-serif" font-size="32" font-weight="800" fill="white" text-anchor="middle">C</text></svg>'>
@@ -208,7 +217,6 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <body>
 <nav><div class="wrap">
 <a class="brand" href="/">⬢ {SITE_NAME}</a>
-<a href="/">Browse</a>
 <a href="/category/development/">Categories</a>
 <a href="/new/">New</a>
 <a href="/best/">Best skills</a>
@@ -249,7 +257,7 @@ def skill_card(s: dict) -> str:
     has_scripts = bool((s.get("meta") or {}).get("has_scripts"))
     scripts_chip = '<span class="chip" title="Includes scripts — inspect source before installing">has scripts</span>' if has_scripts else ""
     repo_url = s.get("repo_url") or ""
-    gh_link = f'<a href="{esc(repo_url)}" rel="noopener" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>' if repo_url else ""
+    gh_link = f'<a href="{esc(repo_url)}" rel="noopener" aria-label="{esc(s["name"])} on GitHub" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>' if repo_url else ""
     return f"""<article class="card">
 <h3><a href="/skills/{esc(s['slug'])}/">{esc(s['name'])}</a></h3>
 <p>{esc(s.get('short_description', ''))}</p>
@@ -347,7 +355,7 @@ def render_home(skills: list[dict]) -> str:
 <h1>Every Claude Code skill,<br><span>one search away.</span></h1>
 {SEARCH_HTML}
 <div class="topics" aria-label="Best skills by topic">{"".join(f'<a href="/best/{t}/">{lbl}</a>' for t, lbl in HOME_TOPICS)}<a href="/best/">All topics →</a></div>
-<p>{esc(SITE_DESC)}</p>
+<p>{esc(HOME_INTRO)}</p>
 <div class="stats">
 <div><b>{len(skills)}</b>skills indexed</div>
 <div><b>{len(categories)}</b>categories</div>
@@ -391,7 +399,7 @@ def render_home(skills: list[dict]) -> str:
 </section>
 </div>"""
     return layout(
-        title=_trim_title(f"Claude Code Skills ({len(skills)})", f" | {SITE_NAME}", 65),
+        title=_trim_title(f"Claude Code Skills Directory: {(len(skills) // 100) * 100:,}+ Skills & Plugins", f" | {SITE_NAME}", 65),
         description=SITE_DESC,
         body=body,
         canonical="/",
@@ -614,7 +622,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
             'var feat=s.featured?"<span class="+q+"chip featured"+q+">&#9733; Featured</span>":"";'
             'var scr=s.has_scripts?"<span class="+q+"chip"+q+">has scripts</span>":"";'
             'var d=(curMode==="commit"&&s.commit_date)?"<span>"+e(s.commit_date.slice(0,10))+"</span>":"";'
-            'var gh=s.repo_url?"<a href="+q+e(s.repo_url)+q+" rel="+q+"noopener"+q+" style="+q+"margin-left:8px;font-size:12px;opacity:.85"+q+">GitHub &rarr;</a>":"";'
+            'var gh=s.repo_url?"<a href="+q+e(s.repo_url)+q+" rel="+q+"noopener"+q+" aria-label="+q+e(s.name+" on GitHub")+q+" style="+q+"margin-left:8px;font-size:12px;opacity:.85"+q+">GitHub &rarr;</a>":"";'
             'return "<article class="+q+"card"+q+"><h3><a href="+q+"/skills/"+e(s.slug)+"/"+q+">"+e(s.name)+"</a></h3><p>"+e(s.short_description)+"</p><div class="+q+"meta"+q+"><span class="+q+"chip"+q+">"+e(s.category)+"</span><span>"+f(s.stars)+" &#9733;</span><span>by "+e(s.author)+"</span>"+feat+scr+d+"</div><div style="+q+"margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"+q+"><button type="+q+"button"+q+" data-cmd="+q+e(s.install)+q+" style="+q+btnSt+q+">Copy install command</button>"+gh+"</div></article>";'
             '}).join("");'
             'bar.querySelectorAll("button[data-catsort]").forEach(function(b){b.style.background=b.getAttribute("data-catsort")===curMode?"rgba(167,139,250,.2)":"transparent";});'
@@ -979,6 +987,8 @@ except ImportError:
 FAKE_SEEDS = {"claude-api", "code-review", "dataviz", "deep-research", "docs",
               "google-workspace", "loop", "plugin-authoring", "schedule"}
 LEAKED = {"claude-code", "free-claude-code", "system-prompts-leaks"}
+# Fake "installer"/crack repos that bait searches for popular skills
+SCAM_RX = _re.compile(r"activation key|pre-?activated|\\bcrack(ed)?\\b|keygen|serial key|setup installer|full version", _re.I)
 # Curated lists, tutorials and templates: useful repos, but not installable skills.
 NON_SKILL_RX = _re.compile(
     r"github\.com/[^/]+/awesome[-_]|github\.com/f/prompts\.chat|github\.com/shareAI-lab/learn-claude-code"
@@ -986,7 +996,7 @@ NON_SKILL_RX = _re.compile(
     r"|github\.com/[^/]+/https?-github|github\.com/[^/]+/gh-repo-clone-",  # copies named after another repo URL
     _re.I,
 )
-SEED_URLS = {s: f"https://github.com/skillnest-dev/claude-skills-dir/tree/main/skills/{s}"
+SEED_URLS = {s: f"https://github.com/anthropics/skills/tree/main/skills/{s}"
              for s in ("docx", "pdf", "pptx", "xlsx", "skill-creator")}
 SEED_URLS["security-review"] = "https://github.com/anthropics/claude-code-security-review"
 SKILL_RX = _re.compile(r"claude|skill|\bmcp\b|anthropic|codex|agent", _re.I)
@@ -1012,22 +1022,36 @@ CATEGORY_OVERRIDES = {slug: cat for cat, slugs in {
 CATEGORY_OVERRIDES.update({
     "ecc": "meta", "hermes-agent": "meta", "agency-agents": "meta", "gstack": "meta", "paperclip": "meta",
     "firecrawl": "automation", "scrapling": "automation", "agent-reach": "automation",
-    "graphify": "development", "impeccable": "design", "hyperframes": "content-creation", "ruview": "other",
+    "graphify": "development", "impeccable": "design", "kami": "document-processing", "book-to-skill": "document-processing", "hyperframes": "content-creation", "ruview": "other",
 })
-CATEGORY_RULES = [(c, _re.compile(p)) for c, p in [
-    ("game-dev", r"\bgodot|\bgames?\b(?!-chang)|game.?dev|\bunity\b|\bbevy\b|\bunreal\b"),
-    ("security", r"security|pentest|vulnerab|audit|\bctf\b"),
-    ("design", r"\bui\b|ui-ux|design|figma|tailwind|animation|frontend"),
-    ("content-creation", r"video|image|tts|youtube|tiktok|podcast|writing|content|copywrit|humaniz"),
-    ("business", r"\bseo\b|marketing|sales|business|\bads\b|resume|\bjob|career|product-manager|startup"),
-    ("research", r"research|paper|arxiv|literature|scholar"),
-    ("document-processing", r"\bpdf\b|docx|markdown|document|obsidian|notes|excel|pptx"),
-    ("charts", r"chart|analytics|\bsql\b|visualiz|dashboard|\bdata\b"),
-    ("automation", r"automat|workflow|cron|browser|scrap|crawl"),
-    ("integrations", r"\bmcp\b|integration|slack|notion|api\b|telegram|discord"),
-    ("meta", r"skill-manag|prompt|memory|context|meta-skill|skills? (hub|collection|library)|awesome"),
-    ("development", r"code|coding|dev|refactor|test|git|programming|framework|react|python|rust|typescript"),
+CATEGORY_RULES = [(c, _re.compile(p, _re.I)) for c, p in [
+    ("game-dev", r"\bgodot|\bgames?\b|game.?dev|\bunity\b|\bbevy\b|\bunreal\b|minecraft|redstone"),
+    ("security", r"security|pentest|vulnerab|\bctf\b|exploit|malware|\bcve\b"),
+    ("business", r"\bseo\b|\baso\b|app store optim|marketing|\bsales\b|\bads\b|resume|\bjobs?\b|career|product.?manag|startup|e-?commerce|\becom\b|finance|trading|\bstocks?\b|investor|consult"),
+    ("research", r"research|\bpapers?\b|arxiv|literature|scholar|scientific|science|patent|academic|thesis"),
+    ("automation", r"automat|workflow|\bcron\b|browser|scrap|crawl|n8n|zapier"),
+    ("design", r"\bui\b|ui-ux|\bux\b|design|figma|tailwind|frontend|\bcss\b|\bfonts?\b|branding"),
+    ("document-processing", r"\bpdf\b|docx|\bword\b|pptx|powerpoint|\bppt\b|\bslides?\b|presentation|excel|xlsx|spreadsheet|\bhwp\b|document"),
+    ("content-creation", r"video|\bimages?\b|\btts\b|youtube|tiktok|douyin|kuaishou|podcast|writing|copywrit|humaniz|social media|linkedin|\bfilm\b|broll|talking head|explainer|animation|motion"),
+    ("charts", r"\bcharts?\b|visuali[sz]|dashboard|diagram|mermaid|\bplots?\b|infographic|drawio|\bfigures?\b"),
+    ("integrations", r"\bmcp\b|integration|slack|notion|\bapis?\b|telegram|discord|wordpress|google maps|spotify"),
+    ("meta", r"skill.?(manag|creator|builder|validat|lint|doctor)|prompt|\bmemory\b|context engineer|meta.?skill|skills? (hub|collection|library|pack|marketplace)|awesome|plugins?,? (and )?agents|subagents?|agent (team|framework|toolkit|rules)|second brain|knowledge|\bwiki\b|\bnotes?\b|obsidian"),
+    ("development", r"\bcode\b|coding|\bdevs?\b|developer|refactor|\btests?\b|testing|\bgit\b|github|programming|framework|react|python|\brust\b|typescript|\bsql\b|database|\bios\b|android|swift|backend|devops|deploy|leetcode"),
 ]]
+
+
+def guess_category(s: dict) -> str | None:
+    """Name first, then description, then tags: the first rule that matches the most specific text wins."""
+    texts = [
+        " ".join([s.get("name") or "", (s.get("slug") or "").replace("-", " ")]),
+        s.get("short_description") or "",
+        " ".join(s.get("tags") or []).replace("-", " "),
+    ]
+    for t in texts:
+        for cat, rx in CATEGORY_RULES:
+            if rx.search(t):
+                return cat
+    return None
 
 
 def clean_skills(raw: list[dict]) -> list[dict]:
@@ -1039,6 +1063,8 @@ def clean_skills(raw: list[dict]) -> list[dict]:
             continue
         if NON_SKILL_RX.search(s.get("repo_url") or ""):
             continue  # curated list / tutorial / template, not a skill
+        if SCAM_RX.search(" ".join([s.get("name") or "", s.get("short_description") or "", s.get("long_description") or ""])):
+            continue  # fake installer / cracked-software bait
         text = " ".join([s.get("name") or "", slug, s.get("short_description") or "",
                          " ".join(s.get("tags") or [])]).lower()
         if slug in SEED_URLS:
@@ -1048,11 +1074,8 @@ def clean_skills(raw: list[dict]) -> list[dict]:
         tidy_skill(s)
         if slug in CATEGORY_OVERRIDES:
             s["category"] = CATEGORY_OVERRIDES[slug]
-        elif s.get("category", "other") == "other":
-            for cat, rx in CATEGORY_RULES:
-                if rx.search(text):
-                    s["category"] = cat
-                    break
+        else:
+            s["category"] = guess_category(s) or s.get("category") or "other"
         if not s.get("short_description"):
             s["short_description"] = f"{s.get('name', slug)} — a Claude Code skill by {s.get('author', 'unknown')}."
         if slug in ("skills", "claude-skills"):
@@ -1214,7 +1237,7 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
   var q=document.getElementById('q'),out=document.getElementById('results'),data=null;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtStars(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+'k':String(n);}
-  function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="/skills/'+esc(s.slug)+'/">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
+  function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="/skills/'+esc(s.slug)+'/">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
   var sortMode='stars';
   function commitDate(s){return String(s.pushed_at||s.updated_at||'');}
   function run(){
@@ -1607,7 +1630,7 @@ git clone --depth 1 https://github.com/OWNER/REPO.git "$HOME\\.claude\\skills\\m
 
 <h3>When the skill is inside a bigger repository</h3>
 <p>Many repositories hold several skills in sub-folders. Clone the repository somewhere temporary and copy only the folder you need:</p>
-<pre><code>git clone --depth 1 https://github.com/skillnest-dev/claude-skills-dir.git "$env:TEMP\\anthropic-skills"
+<pre><code>git clone --depth 1 https://github.com/anthropics/skills.git "$env:TEMP\\anthropic-skills"
 Copy-Item -Recurse "$env:TEMP\\anthropic-skills\\skills\\pdf" "$HOME\\.claude\\skills\\pdf"</code></pre>
 
 <h2>Install a skill from a zip file</h2>
