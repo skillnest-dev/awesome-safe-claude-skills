@@ -638,6 +638,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
 <p>{esc(description)}</p>
 {cat_sort_bar}
 </section>
+{list_insights(skills, cur_cat.replace("-", " ").title()) if cur_cat else ""}
 <section>
 <div class="grid">{cards}</div>
 {make_affiliate_box("category") if cur_cat in ("automation", "integrations") else ""}
@@ -1213,6 +1214,55 @@ def category_desc(cat: str, items: list[dict]) -> str:
             f"with one-line install commands. Top picks: {top}.")
 
 
+def list_insights(items: list[dict], label: str) -> str:
+    """Data summary unique to each category/best page: activity, safety scan, what ships."""
+    n = len(items)
+    if n < 3:
+        return ""
+    from datetime import date, timedelta
+    sf = lambda s: s.get("safety") or {}
+    mt = lambda s: s.get("meta") or {}
+    authors = len({s.get("author") for s in items if s.get("author")})
+    stars = sorted((s.get("stars") or 0) for s in items)
+    med = stars[n // 2]
+    ver = [sf(s).get("verdict") for s in items]
+    low, rev, high = ver.count("low"), ver.count("review"), ver.count("high")
+    unscanned = n - low - rev - high
+    code = sum(1 for s in items if sf(s).get("has_code") or mt(s).get("has_scripts"))
+    hooks = sum(1 for s in items if sf(s).get("hooks"))
+    mkt = sum(1 for s in items if mt(s).get("has_marketplace"))
+    cutoff = (date.today() - timedelta(days=90)).isoformat()
+    pushed = lambda s: str(mt(s).get("pushed_at") or s.get("updated_at") or "")[:10]
+    active = sum(1 for s in items if pushed(s) and pushed(s) >= cutoff)
+    ranked = by_stars(items)
+    top = ranked[0]
+    fresh = max(items, key=pushed)
+    plain = [s for s in ranked if sf(s).get("verdict") == "low" and not (sf(s).get("has_code") or mt(s).get("has_scripts"))]
+    link = lambda s: f'<a href="/skills/{esc(s["slug"])}/">{esc(s["name"])}</a>'
+    scan = f"{low} found no risky patterns, {rev} flagged something worth reviewing"
+    scan += f", {high} matched high-risk patterns" if high else ", none matched high-risk patterns"
+    if unscanned:
+        scan += f", {unscanned} not scanned yet"
+    li = [
+        f"<li><strong>{n} skills</strong> from {authors} different authors; the median skill has {fmt_stars(med)} GitHub stars.</li>",
+        f"<li><strong>{active} of {n}</strong> had a commit in the last 90 days.</li>",
+        f'<li>Our <a href="/safety/">safety scan</a>: {scan}.</li>',
+        f"<li>{code} ship scripts or code that can run on your machine{f' ({hooks} with auto-running hooks)' if hooks else ''}; {n - code} are instructions only.</li>",
+    ]
+    if mkt:
+        li.append(f"<li>{mkt} can be added as a Claude Code plugin marketplace.</li>")
+    picks = [f"Most starred: {link(top)} ({fmt_stars(top.get('stars'))} ★) &mdash; {esc((top.get('short_description') or '').rstrip('. ') + '.')}"]
+    if pushed(fresh) and fresh is not top:
+        picks.append(f"Most recently updated: {link(fresh)} (last commit {pushed(fresh)}).")
+    if plain and plain[0] is not top:
+        picks.append(f"Lowest-risk place to start: {link(plain[0])}, which is instructions only and passed the safety scan cleanly.")
+    elif plain:
+        picks.append("It is also instructions only and passed the safety scan cleanly, so it is a low-risk place to start.")
+    return (f'<section class="detail" style="display:block;padding-top:0"><h2>{esc(label)} skills at a glance</h2>'
+            f'<ul>{"".join(li)}</ul><p>{" ".join(picks)}</p>'
+            f'<p style="color:var(--muted);font-size:14px">Figures come from GitHub and our weekly scan of each skill\'s files, updated {date.today().isoformat()}.</p></section>')
+
+
 def breadcrumb_jsonld(s: dict) -> str:
     cat = s.get("category", "other")
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -1361,6 +1411,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
 <p>{esc(desc)} Skills use the open SKILL.md format, so most also work in Codex CLI and other agents that support it.</p>
 </section>
 {best_guide_html(slug, label, items)}
+{list_insights(items, label)}
 {seo_promo_full('best-' + slug) if slug in SEO_PROMO_TOPICS else ''}
 <section class="detail" style="display:block;padding-top:0">
 <ol style="list-style:none;padding:0">{''.join(rows)}</ol>
@@ -1697,6 +1748,8 @@ git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/my-skill<
     },
     {
         "slug": "claude-code-skills-beginners-guide",
+        "seo_title": "Claude Code Skills for Beginners: Install & Write Your Own",
+        "updated": "2026-12-06",
         "title": "Claude Code skills for beginners: what they are, how to install one and how to write your own",
         "description": "A beginner-friendly guide to Claude Code skills: what a SKILL.md is, how Claude decides to use it, how to install a skill and how to write your first one in five minutes.",
         "date": "2026-11-21",
@@ -1871,6 +1924,7 @@ def _trim_title(base: str, suffix: str = "", limit: int = 65) -> str:
         return full
     max_len = max(20, limit - 1)
     cut = plain[:max_len].rsplit(" ", 1)[0].strip() or plain[:max_len].strip()
+    cut = cut.rstrip(" —–-:,|·")
     return f"{cut}…"
 
 

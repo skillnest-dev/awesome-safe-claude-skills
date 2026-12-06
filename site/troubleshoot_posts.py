@@ -92,6 +92,8 @@ description: Write and fix pytest unit tests for Python code. Use when the user
     },
     {
         "slug": "install-agent-skills-cursor-codex-claude-code",
+        "seo_title": "Install One Skill in Claude Code, Codex & Cursor: 3 Ways",
+        "updated": "2026-12-06",
         "title": "Install one skill in Claude Code, Codex and Cursor: 3 ways",
         "description": "Skills follow the open Agent Skills format, so one SKILL.md folder can serve several coding agents. Copy the folder, use the skills CLI, or add a plugin marketplace.",
         "date": "2026-11-24",
@@ -122,10 +124,45 @@ npx skills add OWNER/REPO --skill skill-name # just one</code></pre>
 <li><strong>A bundle you want to keep updated in Claude Code:</strong> the plugin marketplace.</li>
 </ul>
 <p>Whichever you choose, check that it loaded with <code>/skills</code>. If it didn't, see <a href="/blog/claude-code-skill-not-loading/">10 reasons a skill doesn't load</a>.</p>
+
+<h2>Where each agent looks for skills</h2>
+<table>
+<tr><th>Agent</th><th>All projects</th><th>This project only</th></tr>
+<tr><td>Claude Code</td><td><code>~/.claude/skills/</code></td><td><code>.claude/skills/</code></td></tr>
+<tr><td>Codex</td><td><code>~/.agents/skills/</code> (older versions: <code>~/.codex/skills/</code>)</td><td><code>.agents/skills/</code></td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/skills/</code></td><td><code>.cursor/skills/</code> or <code>.agents/skills/</code></td></tr>
+<tr><td>Gemini CLI</td><td><code>~/.gemini/skills/</code></td><td><code>.gemini/skills/</code></td></tr>
+</table>
+<p>More detail for each agent: <a href="/blog/codex-skills-folder/">Codex</a>, <a href="/blog/gemini-cli-skills/">Gemini CLI</a>, <a href="/blog/install-claude-skills-vscode/">VS Code and Copilot</a>.</p>
+
+<h2>The shortcut: Cursor already reads Claude Code's folder</h2>
+<p>You may not need a second copy at all. For compatibility, Cursor also loads skills from the Claude and Codex folders: <code>~/.claude/skills/</code>, <code>~/.codex/skills/</code>, <code>.claude/skills/</code> and <code>.codex/skills/</code>. So a skill you installed for Claude Code usually shows up in Cursor's Agent too. Type <code>/</code> in Cursor's Agent chat to check, or look under Cursor Settings &rsaquo; Rules, Skills, Subagents.</p>
+<p>Codex does not read <code>~/.claude/skills/</code>, so for Claude Code plus Codex you still need a copy, a link or the skills CLI.</p>
+
+<h2>Keep one copy with a symlink</h2>
+<p>If you copied by hand and want edits to reach every agent, replace the extra copies with links to one folder. On macOS or Linux:</p>
+<pre><code>mkdir -p ~/.agents/skills
+ln -s ~/.claude/skills/my-skill ~/.agents/skills/my-skill</code></pre>
+<p>On Windows, use <code>mklink /D</code> in a Command Prompt opened as administrator, or let the skills CLI create the links for you.</p>
+
+<h2>Updating a skill everywhere</h2>
+<ul>
+<li><strong>Copied folder:</strong> run <code>git pull</code> inside the skill folder. Linked copies update with it; plain copies do not.</li>
+<li><strong>skills CLI:</strong> run the same <code>npx skills add</code> command again to fetch the latest version.</li>
+<li><strong>Plugin marketplace:</strong> run <code>/plugin</code> in Claude Code and update the marketplace from there.</li>
+</ul>
+<p>Before you update, skim what changed on GitHub, the same way you would before a first install. The <a href="/safety/">safety scan</a> on each SkillNest skill page is re-run every week.</p>
 """,
+        "faq": [
+            ("Does Cursor support Claude Code skills?", "Yes. Cursor uses the same SKILL.md format and also loads skills from ~/.claude/skills/ and .claude/skills/, so most Claude Code skills work in Cursor without changes."),
+            ("Do I have to install a skill separately for Codex?", "Yes, unless you use the skills CLI or a symlink. Codex reads ~/.agents/skills/ (older versions ~/.codex/skills/), not the Claude Code folder."),
+            ("Is the skills CLI safe to use?", "It is an open-source Node.js tool that copies or links skill folders. The risk is in the skill itself, so read the skill's files or its SkillNest safety result before installing."),
+            ("Why doesn't the skill show up after installing?", "The folder must contain SKILL.md directly, and the name field in its frontmatter should match the folder name. Restart the agent, then see 10 reasons a skill doesn't load."),
+        ],
     },
     {
         "slug": "install-global-skills-t3-code",
+        "seo_title": "Install Global Skills in T3 Code (Claude & Codex)",
         "title": "How to install global skills in T3 Code (Claude and Codex)",
         "description": "T3 Code picks up global skills from ~/.claude/skills and the Codex skills folder. Install a skill once, find it in the $ picker, and work around project skills that do not show up.",
         "date": "2026-11-30",
