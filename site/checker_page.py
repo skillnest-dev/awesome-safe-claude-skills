@@ -103,10 +103,12 @@ function parse(input){
 function status(t){$("sc-out").innerHTML='<p style="opacity:.8">'+esc(t)+'</p>';}
 async function gh(url){var r=await fetch(url,{headers:{"Accept":"application/vnd.github+json"}});if(r.status===403||r.status===429)throw new Error("GitHub's rate limit for anonymous requests was reached (60 per hour). Try again later.");if(r.status===404)throw new Error("Repository not found, or it is private.");if(!r.ok)throw new Error("GitHub returned "+r.status+".");return r.json();}
 var LISTED=null;
-async function listing(owner,repo){
+async function listing(owner,repo,path){
  try{if(!LISTED){var d=await (await fetch("/data/skills.json")).json();LISTED=Array.isArray(d)?d:(d.skills||[]);}}catch(e){return null;}
  var key=("https://github.com/"+owner+"/"+repo).toLowerCase();
- return LISTED.find(function(s){return (s.repo_url||"").toLowerCase().replace(/\.git$/,"").indexOf(key)===0;})||null;
+ var c=LISTED.filter(function(s){var u=(s.repo_url||"").toLowerCase().replace(/\.git$/,"").replace(/\/+$/,"");return u===key||u.indexOf(key+"/")===0;});
+ if(path){var last=path.split("/").pop().toLowerCase();var hit=c.find(function(s){var u=(s.repo_url||"").toLowerCase();return u.indexOf("/"+path.toLowerCase())>=0||s.slug===last;});return hit||null;}
+ return c.length===1?c[0]:null;
 }
 async function run(){
  var p=parse($("sc-url").value);
@@ -123,7 +125,7 @@ async function run(){
   var files={},done=0,i=0;
   async function worker(){while(i<blobs.length){var b=blobs[i++];try{var r=await fetch("https://raw.githubusercontent.com/"+p.owner+"/"+p.repo+"/"+encodeURIComponent(ref)+"/"+b.path.split("/").map(encodeURIComponent).join("/"));if(r.ok)files[b.path]=await r.text();}catch(e){}done++;if(done%10===0)status("Scanning files… "+done+"/"+blobs.length);}}
   await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
-  var res=scan(files),listed=await listing(p.owner,p.repo);
+  var res=scan(files),listed=await listing(p.owner,p.repo,p.path);
   render(res,p,ref,truncated,listed);
  }catch(e){status(e.message||String(e));}
  finally{$("sc-run").disabled=false;}
