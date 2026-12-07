@@ -233,7 +233,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -1038,6 +1038,11 @@ Cache-Control: public, max-age=3600, s-maxage=86400
 CDN-Cache-Control: public, max-age=86400
 
 /data/*
+Cache-Control: public, max-age=3600
+CDN-Cache-Control: public, max-age=3600
+Access-Control-Allow-Origin: *
+
+/api/v1/*
 Cache-Control: public, max-age=3600
 CDN-Cache-Control: public, max-age=3600
 Access-Control-Allow-Origin: *
@@ -2447,7 +2452,17 @@ def main() -> int:
     # Data endpoint
     for s in skills:
         s["install"] = install_cmd(s)
-    write_file("api/v1/skills.json", X.api_json(skills, SITE_URL, install_cmd))
+    _api = X.api_json(skills, SITE_URL, install_cmd)
+    write_file("api/v1/skills.json", _api)
+    _parts = X.api_docs(_api)
+    write_file("api/v1/index.json", _parts["index"])
+    for _slug, _doc in _parts["per_skill"].items():
+        write_file(f"api/v1/skills/{_slug}.json", _doc)
+    for _cat, _doc in _parts["categories"].items():
+        write_file(f"api/v1/categories/{_cat}.json", _doc)
+    from api_page import render_api
+    write_file("api/index.html", render_api(layout, len(skills), list(_parts["categories"])))
+    urls.append("/api/")
     for s in skills:
         s.pop("meta", None)
         s.pop("safety", None)

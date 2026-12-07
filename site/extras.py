@@ -315,6 +315,38 @@ def render_badge_page(layout, site_url: str, site_name: str) -> str:
 
 # ---------- API + feeds ----------
 
+def api_safety(s: dict, site_url: str) -> dict:
+    """Safety scan summary for the API: verdict plus the distinct flags, no file contents."""
+    r = s.get("safety") or {}
+    if r.get("verdict") not in ("low", "review", "high"):
+        return {"verdict": "not_scanned", "page": f"{site_url}/skills/{s['slug']}/#safety"}
+    flags, seen = [], set()
+    for f in r.get("findings") or []:
+        key = (f.get("rule"), f.get("severity"))
+        if key in seen:
+            continue
+        seen.add(key)
+        flags.append({"rule": f.get("rule"), "severity": f.get("severity"), "label": f.get("label")})
+    return {"verdict": r["verdict"], "runs_code": bool(r.get("has_code")), "hooks": bool(r.get("hooks")),
+            "mcp": bool(r.get("mcp")), "hosts": (r.get("hosts") or [])[:20], "flags": flags,
+            "scanned_at": r.get("scanned_at"), "page": f"{site_url}/skills/{s['slug']}/#safety"}
+
+
+def api_docs(skills_doc: str) -> dict:
+    """Split the full API document into a compact search index and one small file per skill."""
+    doc = json.loads(skills_doc)
+    index = [{"slug": x["slug"], "name": x["name"], "category": x["category"], "description": x["description"],
+              "tags": x["tags"], "stars": x["stars"], "verdict": x["safety"]["verdict"]} for x in doc["skills"]]
+    per = {x["slug"]: json.dumps(x, ensure_ascii=False, indent=1) for x in doc["skills"]}
+    cats: dict[str, list] = {}
+    for x in index:
+        cats.setdefault(x["category"] or "other", []).append(x)
+    head = {"generated_at": doc["generated_at"], "license_note": doc["license_note"]}
+    return {"index": json.dumps({**head, "count": len(index), "skills": index}, ensure_ascii=False, separators=(",", ":")),
+            "per_skill": per,
+            "categories": {c: json.dumps({**head, "category": c, "count": len(v), "skills": v}, ensure_ascii=False, indent=1) for c, v in cats.items()}}
+
+
 def api_json(skills: list[dict], site_url: str, install_cmd) -> str:
     out = []
     for s in skills:
@@ -329,6 +361,7 @@ def api_json(skills: list[dict], site_url: str, install_cmd) -> str:
             "includes_scripts": m.get("has_scripts"),
             "install": {"claude_code": install_cmd(s), "skills_cli": skills_cli_cmd(s) or None,
                         "plugin_marketplace": marketplace_cmd(s) or None},
+            "safety": api_safety(s, site_url),
         })
     doc = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "count": len(out), "license_note": "Facts about public GitHub repos; each skill keeps its own license.",
@@ -357,6 +390,9 @@ def new_feed(items: list[dict], site_url: str, site_name: str) -> str:
 def llms_extra(site_url: str) -> list[str]:
     return ["", "## Tools and data",
             f"- [SKILL.md validator]({site_url}/tools/skill-md-validator/): check frontmatter and naming in the browser",
-            f"- [Public API]({site_url}/api/v1/skills.json): every skill with install commands, license, last commit and trigger description",
+            f"- [Public API docs]({site_url}/api/): free JSON API, no key; search index, one file per skill and per category",
+            f"- [Full dataset]({site_url}/api/v1/skills.json): every skill with install commands, license, last commit, trigger description and safety scan result",
+            f"- [Search index]({site_url}/api/v1/index.json): compact list (slug, name, category, description, tags, stars, safety verdict)",
+            f"- Per skill: {site_url}/api/v1/skills/<slug>.json",
             f"- [New skills RSS]({site_url}/new/feed.xml): skills added in the weekly GitHub scan",
             f"- [Author badge]({site_url}/badge/): README badge for listed skills"]
