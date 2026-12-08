@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-ISSUES = "https://github.com/skillnest-dev/claude-skills-dir/issues/new"
+ISSUES = "https://github.com/skillnest-dev/awesome-safe-claude-skills/issues/new"
 
 VERDICTS = {
     "low": ("Low risk", "#16351f", "#86efac", "No risky patterns found in the skill's files."),
@@ -141,7 +141,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 <ul style="margin-left:20px">
 <li>Every week the scanner downloads each skill's repository and reads only the files that belong to the skill: <code>SKILL.md</code>, its scripts, hooks, MCP and plugin config.</li>
 <li>Each file is checked against the rules above. Test files, comments and detection rules (code that looks for these patterns rather than using them) are skipped for high-risk checks. Every finding links to the exact line at the commit that was scanned.</li>
-<li>Skills are rescanned when their repository changes. The scanner is open source: <a href="https://github.com/skillnest-dev/claude-skills-dir/blob/main/scripts/scan_safety.py" rel="noopener">scan_safety.py</a>.</li>
+<li>Skills are rescanned when their repository changes. The scanner is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">scan_safety.py</a>.</li>
 <li>It is a pattern scan, not an audit. It can miss malicious code that is well disguised, and it can flag legitimate code. If a result looks wrong, <a href="{ISSUES}?labels=safety" rel="nofollow noopener">open an issue</a> and it will be reviewed.</li>
 </ul>
 <h2 style="margin-top:36px">Check a skill yourself in 2 minutes</h2>

@@ -9,7 +9,7 @@ import json
 
 from validator_page import VALIDATE_JS
 
-REPO = "skillnest-dev/claude-skills-dir"
+REPO = "skillnest-dev/awesome-safe-claude-skills"
 CATEGORIES = ["development", "design", "content-creation", "research", "document-processing", "automation",
               "integrations", "security", "business", "charts", "game-dev", "lifestyle", "meta", "reference", "other"]
 

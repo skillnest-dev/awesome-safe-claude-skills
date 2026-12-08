@@ -304,7 +304,7 @@ def render_badge_page(layout, site_url: str, site_name: str) -> str:
 <p>Every listed skill also has a live badge that shows its latest <a href="/safety/">safety scan</a> result. It is rebuilt after each weekly scan, so it always matches the skill page:</p>
 <p><img src="/badge/example-low.svg" alt="low risk" height="20"> <img src="/badge/example-review.svg" alt="review first" height="20"> <img src="/badge/example-high.svg" alt="high risk" height="20"></p>
 <pre style="white-space:pre-wrap"><code>{esc(safety_badge_md(site_url, "YOUR-SKILL-SLUG"))}</code></pre>
-<p>The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit, and nobody can pay to change a result. Think a result is wrong? <a href="https://github.com/skillnest-dev/claude-skills-dir/issues">Open an issue</a>.</p>
+<p>The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit, and nobody can pay to change a result. Think a result is wrong? <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues">Open an issue</a>.</p>
 <h2 style="margin-top:30px">Not listed yet?</h2>
 <p>The index rescans GitHub every week. To be picked up, put a <code>SKILL.md</code> in your repo and add the <code>claude-code-skill</code> or <code>agent-skills</code> topic, or <a href="/submit/">submit it</a>. Check your file first with the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p>
 </div>"""

@@ -228,7 +228,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/blog/">Blog</a>
 <a href="/submit/">Submit a skill</a>
 <div class="spacer"></div>
-<a href="https://github.com/skillnest-dev/claude-skills-dir" rel="noopener">GitHub</a>
+<a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">GitHub</a>
 </div></nav>
 {body}
 <footer><div class="wrap">
@@ -1153,7 +1153,7 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <h2>Changes</h2>
 <p>If this policy changes, we'll update this page and the date at the top.</p>
 <h2>Contact</h2>
-<p>Questions about privacy: open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a>.</p>
+<p>Questions about privacy: open an issue on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues" rel="noopener">GitHub</a>.</p>
 </article></div></div>"""
 
 ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
@@ -1175,7 +1175,7 @@ ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-w
 <h2>How the site is funded</h2>
 <p>SkillNest is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
 <h2>Contact</h2>
-<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
+<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
 </article></div></div>"""
 
 CF_REDIRECTS = """# Cloudflare Pages redirects
