@@ -233,7 +233,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -2532,6 +2532,13 @@ def main() -> int:
         write_file(f"api/v1/skills/{_slug}.json", _doc)
     for _cat, _doc in _parts["categories"].items():
         write_file(f"api/v1/categories/{_cat}.json", _doc)
+    from howto_page import GUIDES as _HOWTO, render_guide as _render_guide, render_index as _render_howto_index
+    _by_slug = {x["slug"]: x for x in skills}
+    for _g in _HOWTO:
+        write_file(f"how-to/{_g['slug']}/index.html", _render_guide(_g, _by_slug, layout, install_cmd))
+        urls.append(f"/how-to/{_g['slug']}/")
+    write_file("how-to/index.html", _render_howto_index(layout))
+    urls.append("/how-to/")
     from api_page import render_api
     write_file("api/index.html", render_api(layout, len(skills), list(_parts["categories"])))
     urls.append("/api/")
