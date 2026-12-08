@@ -936,7 +936,73 @@ def render_submit() -> str:
     )
 
 
+
+# --- 2026-12-08 SEO pass (skillnest-seo-upgrade-v3, minus pages already reworked on Dec 6-7) ---
+# Pillar tags stay indexable; every other tag page is noindex,follow and leaves the sitemap.
+PILLAR_TAGS = {"gemini-cli", "multi-agent", "cli-tool", "ai-design", "ai-security", "claude-code", "ai-coding",
+               "cursor-rules", "codex", "web-scraper", "video-generation", "ai-memory", "knowledge-management",
+               "academic-writing", "game-development", "mcp-server", "code-review", "prompt-optimization"}
+PAGE_OVERRIDES = {
+    "blog/claude-code-skill-not-loading/index.html": (
+        "Claude Code Skill Not Loading? Fix Path, YAML & Scope Fast",
+        "Step-by-step fix for Claude Code skills missing from your session: folder nesting, SKILL.md YAML errors, project vs. global scope, and broken symlinks.",
+        "Claude Code skips a skill silently when <code>SKILL.md</code> sits inside an extra nested folder, has invalid YAML frontmatter (tabs, unquoted colons), or lives in a <code>.claude/skills/</code> folder outside the project you started Claude in. Check the flat path, validate the YAML, then start a new session."),
+    "blog/claude-code-skill-not-triggering/index.html": (
+        "Claude Code Skill Not Triggering? Fix Description Match",
+        "Skill loads fine but never runs automatically? Fix vague SKILL.md descriptions, overlapping triggers, and missing file or action keywords.",
+        "When an installed skill never fires on its own, its <code>description</code> is usually too generic, overlaps with another installed skill, or leaves out the file types and verbs people actually type. Rewrite it with concrete trigger conditions (\"Use when…\") and say what it is not for."),
+    "blog/how-to-install-claude-skills/index.html": (
+        "How to Install Claude Code Skills: Global vs. Project Setup",
+        "Install Claude Code skills globally (~/.claude/skills/) or per repository (.claude/skills/) and verify loading before running workflows.",
+        "Put the skill folder (the one containing <code>SKILL.md</code>) in <code>~/.claude/skills/</code> to use it in every project, or in <code>.claude/skills/</code> inside a repository to share it with your team. Read any bundled scripts and check the YAML frontmatter before you start a session."),
+    "blog/install-claude-code-skills-windows/index.html": (
+        "Install Claude Code Skills on Windows (PowerShell & WSL2)",
+        "Set up Claude Code skills on Windows using PowerShell or WSL2 while avoiding nested zip folders, CRLF script issues, and path mistakes.",
+        "On native Windows, global skills go in <code>%USERPROFILE%\\.claude\\skills\\&lt;name&gt;\\SKILL.md</code>; watch for zip files that extract into a doubled folder. On WSL2, keep skills in the Linux <code>~/.claude/skills/</code> rather than under <code>/mnt/c/</code>, and convert bundled shell scripts from CRLF to LF."),
+    "blog/8-seo-bugs-programmatic-seo-site/index.html": (
+        "8 Programmatic SEO Bugs Causing \"Crawled – Not Indexed\"",
+        "Fix thin comparison pages, unpruned tags, feed/form URLs in sitemaps, and boilerplate bloat that keep programmatic directories unindexed.",
+        "Programmatic directories stall in \"Crawled – currently not indexed\" when sitemaps list feeds or form pages, auto-generated tag and comparison pages thin out the site, or every page shares most of its text. Noindex the weak routes, enrich the core pages and resubmit a clean sitemap."),
+    "blog/index.html": (
+        "SkillNest Blog: Claude Code Skills, Fixes & Guides",
+        "Practical guides on installing, debugging, securing and choosing Claude Code and AI agent skills, written from the SkillNest directory data.",
+        None),
+    "tools/skill-md-validator/index.html": (
+        "SKILL.md Validator: Check Frontmatter & Trigger Quality",
+        "Check SKILL.md YAML frontmatter, required fields, description clarity, and script references before publishing or installing third-party skills.",
+        None),
+    "tools/pagesnap/index.html": (
+        "PageSnap: Annotate Full-Page Screenshots for Claude Code",
+        "Capture full-page browser screenshots, mark UI issues directly in Chrome, and hand clear visual feedback to Claude Code.",
+        None),
+}
+
+
+def _apply_overrides(rel: str, content: str) -> str:
+    import re as _re
+    key = rel.lstrip("/")
+    if key.startswith("submit/"):
+        content = content.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+    ov = PAGE_OVERRIDES.get(key)
+    if not ov:
+        return content
+    title, desc, answer = ov
+    t, d = esc(title), esc(desc)
+    content = _re.sub(r"<title>.*?</title>", f"<title>{t}</title>", content, count=1, flags=_re.S)
+    content = _re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), content, count=1)
+    content = _re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + t + m.group(2), content, count=1)
+    content = _re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), content, count=1)
+    content = _re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', lambda m: m.group(1) + t + m.group(2), content, count=1)
+    content = _re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), content, count=1)
+    if answer and "answer-box" not in content:
+        box = ('<p class="answer-box" style="border-left:4px solid var(--accent,#2563eb);background:rgba(37,99,235,.06);'
+               'padding:.8em 1em;border-radius:8px;margin:1em 0">' + f'<strong>Short answer:</strong> {answer}</p>')
+        content = _re.sub(r"(</h1>)", r"\1" + box.replace("\\", "\\\\"), content, count=1)
+    return content
+
 def write_file(rel: str, content: str) -> None:
+    if rel.endswith(".html"):
+        content = _apply_overrides(rel, content)
     p = OUT / rel.lstrip("/")
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
@@ -1041,6 +1107,12 @@ CDN-Cache-Control: public, max-age=86400
 Cache-Control: public, max-age=3600
 CDN-Cache-Control: public, max-age=3600
 Access-Control-Allow-Origin: *
+
+/rss.xml
+X-Robots-Tag: noindex
+
+/new/feed.xml
+X-Robots-Tag: noindex
 
 /api/v1/*
 Cache-Control: public, max-age=3600
@@ -2124,7 +2196,7 @@ def tag_link(tag: str, all_skills: list[dict]) -> str:
     """Link a tag only if its page is indexable; thin tags stay plain text so crawlers skip noindex pages."""
     if not _TAG_COUNTS:
         _TAG_COUNTS.update(x for s in all_skills for x in (s.get("tags") or []))
-    if _TAG_COUNTS[tag] >= MIN_TAG_INDEX:
+    if _TAG_COUNTS[tag] >= MIN_TAG_INDEX and tag in PILLAR_TAGS:
         return f'<a href="/tag/{esc(tag)}/">{esc(tag)}</a>'
     return f'<span style="opacity:.6">{esc(tag)}</span>'
 
@@ -2369,9 +2441,9 @@ def main() -> int:
             skills=items,
             canonical=f"/tag/{tag}/",
         )
-        if len(items) < MIN_TAG_INDEX:
+        if len(items) < MIN_TAG_INDEX or tag not in PILLAR_TAGS:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
-        _is_orphan_tag = tag in _ORPHAN_NOINDEX_TAGS
+        _is_orphan_tag = tag in _ORPHAN_NOINDEX_TAGS or tag not in PILLAR_TAGS
         if _is_orphan_tag:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"')
         write_file(f"tag/{tag}/index.html", page)
