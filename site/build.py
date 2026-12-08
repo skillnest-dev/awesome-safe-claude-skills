@@ -943,6 +943,18 @@ PILLAR_TAGS = {"gemini-cli", "multi-agent", "cli-tool", "ai-design", "ai-securit
                "cursor-rules", "codex", "web-scraper", "video-generation", "ai-memory", "knowledge-management",
                "academic-writing", "game-development", "mcp-server", "code-review", "prompt-optimization"}
 PAGE_OVERRIDES = {
+    "blog/install-global-skills-t3-code/index.html": (
+        "How to Install Skills in T3 Code (Global & Project)",
+        "Install skills in T3 Code for every project: put them in ~/.claude/skills (Claude threads) or ~/.agents/skills (Codex threads), then pick them with $.",
+        "T3 Code has no skill folder of its own: it uses the skills of the agent behind each thread. For global skills, put each skill folder in <code>~/.claude/skills/</code> (Claude Code threads) or <code>~/.agents/skills/</code> (Codex threads), restart T3 Code, and pick the skill with <code>$</code>."),
+    "best/obsidian/index.html": (
+        "Obsidian Second Brain with Claude Code: Best Skills (2026)",
+        "Build an AI second brain in Obsidian with Claude Code: the best open-source Obsidian skills and plugins, compared with safety scan results and install commands.",
+        None),
+    "best/marketing/index.html": (
+        "Best Claude Skills for Marketing (2026): SEO, Ads & Copy",
+        "The best Claude skills for marketing: SEO audits, paid ads, copywriting, CRO and social, ranked by GitHub stars with safety scans and one-line installs.",
+        None),
     "blog/claude-code-skill-not-loading/index.html": (
         "Claude Code Skill Not Loading? Fix Path, YAML & Scope Fast",
         "Step-by-step fix for Claude Code skills missing from your session: folder nesting, SKILL.md YAML errors, project vs. global scope, and broken symlinks.",

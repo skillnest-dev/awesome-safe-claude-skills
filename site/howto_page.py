@@ -331,6 +331,8 @@ def render_guide(g: dict, by_slug: dict, layout, install_cmd) -> str:
             f'<td><span style="color:{color};font-weight:600">{label}</span></td></tr>'
             f'<tr><td colspan="3" style="white-space:normal"><details><summary>Install {_e(s.get("name") or slug)}</summary>'
             f'<pre><code>{_e(cmd)}</code></pre></details></td></tr>')
+    table = ("<h2>Which skill to use</h2><p>Stars, scan results and install commands below come from the SkillNest directory and update every week. <em>Review first</em> means the skill runs commands, adds hooks or talks to remote hosts: read it before installing. <a href=\"/safety/\">How the scan works</a>.</p>"
+             f'<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">Skill</th><th style="text-align:left">Best for</th><th style="text-align:left">Safety scan</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>') if rows else ""
     steps = "".join(f"<li>{st}</li>" for st in g["steps"])
     pitfalls = "".join(f"<li><strong>{_e(a)}.</strong> {b}</li>" for a, b in g["pitfalls"])
     faq = "".join(f"<h3>{_e(q)}</h3><p>{a}</p>" for q, a in g["faq"])
@@ -349,9 +351,8 @@ def render_guide(g: dict, by_slug: dict, layout, install_cmd) -> str:
 <p>{g["intro"]}</p>
 <h2>Step by step</h2>
 <ol>{steps}</ol>
-<h2>Which skill to use</h2>
-<p>Stars, scan results and install commands below come from the SkillNest directory and update every week. <em>Review first</em> means the skill runs commands, adds hooks or talks to remote hosts: read it before installing. <a href="/safety/">How the scan works</a>.</p>
-<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">Skill</th><th style="text-align:left">Best for</th><th style="text-align:left">Safety scan</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
+{g.get("body_extra","")}
+{table}
 <h2>Common problems and fixes</h2>
 <ul>{pitfalls}</ul>
 <h2>FAQ</h2>
@@ -380,3 +381,7 @@ def render_index(layout) -> str:
 def _strip(s: str) -> str:
     import re
     return re.sub(r"<[^>]+>", "", s)
+
+
+from howto_more import MORE as _MORE
+GUIDES.extend(_MORE)
