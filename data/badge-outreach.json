@@ -20,5 +20,11 @@
     "alirezarezvani/claude-code-aso-skill": "#25 2026-12-08",
     "ckelsoe/prompt-architect": "#3 2026-12-08"
   },
-  "proposed": {}
+  "proposed": {
+    "markfulton/ai-employees": "2026-12-08",
+    "AirsupHQ/machine-skill": "2026-12-08",
+    "kklimuk/docx-cli": "2026-12-08",
+    "Aboudjem/humanizer-skill": "2026-12-08",
+    "elithril/blender-kiln": "2026-12-08"
+  }
 }
