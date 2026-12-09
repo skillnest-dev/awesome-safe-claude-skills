@@ -657,6 +657,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 <div class="section-h">Quick facts</div>
 {quick_facts_html(s, all_skills)}
+{_take_html(s, {x["slug"]: x for x in all_skills}, esc)}
 {compare_html(s, all_skills)}
 {before_install_html(s)}
 
@@ -1209,6 +1210,7 @@ NOT_FOUND = """<!doctype html>
 import re as _re
 import extras as X
 import safety_page as SV
+from editorial import take_html as _take_html
 CSS += SV.CSS.replace('<style>', '').replace('</style>', '')
 try:
     from troubleshoot_posts import TROUBLESHOOT_POSTS
@@ -2405,6 +2407,12 @@ def main() -> int:
         )
         if _dead or not _keep:
             s["thin"] = True
+    # Dec 2026 prune: Google indexed only a handful of ~300 skill pages, so only a short allowlist
+    # stays indexable: pages already showing in Search Console plus the top starred /best/ picks.
+    _keep_cfg = json.loads((PROJECT / "data" / "index-keep.json").read_text())
+    _allow = set(_keep_cfg["gsc"]) | set(_keep_cfg["top"]) | set(_keep_cfg["own"])
+    for s in skills:
+        s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
 
     urls: list[str] = ["/"]
@@ -2435,9 +2443,8 @@ def main() -> int:
                 description=category_desc(cat, items),
                 skills=items,
                 canonical=f"/category/{cat}/",
-            ),
+            ).replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"'),
         )
-        urls.append(f"/category/{cat}/")
 
     # Tag pages
     tags: dict[str, list[dict]] = {}
@@ -2459,8 +2466,8 @@ def main() -> int:
         if _is_orphan_tag:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"')
         write_file(f"tag/{tag}/index.html", page)
-        if len(items) >= MIN_TAG_INDEX and not _is_orphan_tag:
-            urls.append(f"/tag/{tag}/")
+        page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')  # Dec 2026: all tag pages noindex
+        write_file(f"tag/{tag}/index.html", page)
 
     # Compare pages — top 12 featured × 12 other = ~50 cross pairs
     top = [s for s in skills if s.get("featured")] + skills
