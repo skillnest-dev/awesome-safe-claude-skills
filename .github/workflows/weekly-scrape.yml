@@ -2,7 +2,7 @@ name: Weekly scrape + rebuild
 
 on:
   schedule:
-    - cron: '0 2 * * 0'   # Sunday 02:00 UTC
+    - cron: '0 2 * * 0,3'   # Sunday and Wednesday 02:00 UTC
   workflow_dispatch:      # manual trigger button in Actions UI
 
 permissions:
@@ -26,6 +26,11 @@ jobs:
           # GITHUB_TOKEN is auto-provided; use it to get 5000 req/hour instead of 60
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scraper/scrape.py
+
+      - name: Install counts + trending skills from skills.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/installs.py || echo "skills.sh sync failed, keeping last data"
 
       - name: Enrich from GitHub (license, SKILL.md, scripts)
         env:
@@ -51,6 +56,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/skills.json README.md data/index-keep.json
+          [ -f data/installs.json ] && git add data/installs.json
           [ -f data/skill_meta.json ] && git add data/skill_meta.json
           [ -f data/stars-history.json ] && git add data/stars-history.json
           if git diff --cached --quiet; then
@@ -59,6 +65,7 @@ jobs:
           fi
           COUNT=$(python -c "import json; print(len(json.load(open('data/skills.json'))))")
           git commit -m "chore: weekly scrape — ${COUNT} skills"
+          git pull --rebase -X theirs origin main || git rebase --abort
           git push
 
       - name: Upload build artifact (for inspection)

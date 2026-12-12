@@ -456,6 +456,11 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
         clauses = [ships] + extra
         joined = clauses[0] if len(clauses) == 1 else ", ".join(clauses[:-1]) + " and " + clauses[-1]
         parts.append(f"It {joined}. Our automated <a href=\"#safety\">safety scan</a> {sv}.")
+    _tot, _wk = total_installs(s), weekly_installs(s)
+    if _tot or _wk:
+        parts.append(f"On skills.sh its skills have {_tot:,} installs in total"
+                     + (f", and {_wk:,} this week, which puts it among this week's <a href=\"/trending/\">trending skills</a>" if _wk else "")
+                     + ".")
     topics = best_membership(all_skills).get(s["slug"]) or []
     if topics:
         parts.append("It ranks among the top picks for " + ", ".join(esc(l) for _t, l in topics[:3]) + ".")
@@ -1020,6 +1025,31 @@ OLD_URL_REDIRECTS = {
     "/skills/everything-claude-code/": "/skills/ecc/",
     "/skills/https-github-com-mukul975-anthropic-cybersecurity-skills/": "/skills/anthropic-cybersecurity-skills/",
 }
+
+def _load_installs() -> dict:
+    p = Path(__file__).resolve().parent.parent / "data" / "installs.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"repos": {}, "trending": []}
+
+
+INSTALLS = _load_installs()
+
+
+def _repo_key(s: dict) -> str:
+    m = _re.search(r"github\.com/([^/#?]+)/([^/#?]+)", s.get("repo_url") or "")
+    return f"{m.group(1)}/{m.group(2)}".lower().removesuffix(".git") if m else ""
+
+
+def weekly_installs(s: dict) -> int:
+    k = _repo_key(s)
+    return sum(t["weekly"] for t in INSTALLS.get("trending") or [] if t["source"] == k)
+
+
+def total_installs(s: dict) -> int:
+    return int(((INSTALLS.get("repos") or {}).get(_repo_key(s)) or {}).get("installs") or 0)
+
 
 import guides as _guides
 _GUIDES = _guides.load()
@@ -2140,6 +2170,31 @@ def render_new(items: list[dict]) -> str:
     return page
 
 
+def render_trending(items: list[dict]) -> str:
+    upd = INSTALLS.get("updated") or ""
+    rows = "\n".join(
+        f'<tr><td>{i}</td><td><a href="/skills/{s["slug"]}/">{esc(s.get("name") or s["slug"])}</a>'
+        f'<div style="color:var(--muted);font-size:13px">{esc((s.get("short_description") or "")[:110])}</div></td>'
+        f'<td style="text-align:right">{weekly_installs(s):,}</td><td style="text-align:right">{total_installs(s):,}</td></tr>'
+        for i, s in enumerate(items, 1))
+    body = f"""<div class="wrap">
+<section class="hero" style="padding:50px 0 24px">
+<h1>Trending Claude Code skills this week</h1>
+<p>The Claude Code skills gaining the most installs this week, from skills.sh install data (updated {esc(upd)}).
+Every skill links to its SkillNest page with the install command and our safety scan result.</p>
+</section>
+<section><table style="width:100%;border-collapse:collapse;font-size:15px">
+<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Skill</th><th style="text-align:right">Installs this week</th><th style="text-align:right">All-time installs</th></tr></thead>
+<tbody>{rows}</tbody></table>
+<p style="color:var(--muted);font-size:13px;margin-top:12px">Install counts come from skills.sh and count installs made with the skills CLI; installs by git clone or plugin marketplaces are not included. New skills that start trending are added to SkillNest every week.</p>
+</section>
+{subscribe_box()}
+</div>"""
+    return layout(title=f"Trending Claude Code Skills This Week | {SITE_NAME}",
+                  description="The Claude Code skills gaining the most installs this week, with install counts, install commands and a safety scan for each.",
+                  body=body, canonical="/trending/")
+
+
 def rising_skills(skills: list[dict], min_gain: int = 10, limit: int = 40) -> tuple[list[tuple[dict, int, int]], str]:
     """Skills with the biggest star gain since the snapshot taken 6+ days ago."""
     path = PROJECT / "data" / "stars-history.json"
@@ -2424,6 +2479,7 @@ def main() -> int:
     # stays indexable: pages already showing in Search Console plus the top starred /best/ picks.
     _keep_cfg = json.loads((PROJECT / "data" / "index-keep.json").read_text())
     _allow = set(_keep_cfg["gsc"]) | set(_keep_cfg["top"]) | set(_keep_cfg["own"])
+    _allow |= {s["slug"] for s in skills if weekly_installs(s) >= 200}  # real demand this week
     for s in skills:
         s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
@@ -2527,6 +2583,10 @@ def main() -> int:
     urls.append("/badge/")
     if len(fresh) >= 3:
         urls.append("/new/")
+    _trend = sorted((s for s in skills if weekly_installs(s) > 0), key=lambda x: -weekly_installs(x))[:60]
+    if len(_trend) >= 5:
+        write_file("trending/index.html", render_trending(_trend))
+        urls.append("/trending/")
     _rows, _base = rising_skills(skills)
     if len(_rows) >= 10:
         write_file("rising/index.html", render_rising(_rows, _base))
