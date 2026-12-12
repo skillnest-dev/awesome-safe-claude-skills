@@ -78,10 +78,46 @@ def apply(rel: str, content: str, guides: dict) -> str:
                          content, count=1, flags=re.S)
     # a page with a full guide is worth indexing
     content = content.replace('content="noindex,follow"', 'content="index,follow,max-image-preview:large"')
-    section = f'{CSS}<section class="wrap guide" id="guide">{g["html"]}</section>\n'
-    if "<footer" in content:
-        content = content.replace("<footer", section + "<footer", 1)
+    section = f'{CSS}<section class="guide" id="guide">{g["html"]}</section>\n'
+    inst = '<div class="section-h">Install</div>'
+    if inst in content:
+        # Skill page: the guide replaces the template's install block and FAQ, so the page
+        # has one set of install commands and one FAQ instead of two that disagree.
+        content = _cut_section(content, "FAQ")
+        content = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>', "", content, count=1, flags=re.S)
+        i = content.index(inst)
+        j = content.find('<div class="section-h">', i + len(inst))
+        content = content[:i] + section + (content[j:] if j > 0 else content[i + len(inst):])
+    elif "<footer" in content:
+        content = content.replace("<footer", section.replace('class="guide"', 'class="wrap guide"') + "<footer", 1)
+    faq = _faq_ld(g["html"])
+    if faq and "</head>" in content:
+        content = content.replace("</head>", faq + "</head>", 1)
     return content
+
+
+def _cut_section(content: str, name: str) -> str:
+    h = f'<div class="section-h">{name}</div>'
+    i = content.find(h)
+    if i < 0:
+        return content
+    j = content.find('<div class="section-h">', i + len(h))
+    return content[:i] + content[j:] if j > 0 else content
+
+
+def _faq_ld(body_html: str) -> str:
+    """FAQPage JSON-LD from a guide's FAQ section (bold question, answer on the next line)."""
+    k = body_html.find(">FAQ<")
+    if k < 0:
+        return ""
+    qa = re.findall(r"<p><strong>([^<]{5,200}\?)</strong>\s*(?:<br\s*/?>)?\s*(.*?)</p>", body_html[k:], flags=re.S)
+    items = [{"@type": "Question", "name": q.strip(),
+              "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a).strip()}} for q, a in qa if a.strip()]
+    if not items:
+        return ""
+    import json as _json
+    return '<script type="application/ld+json">' + _json.dumps(
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}) + "</script>"
 
 
 def unlink_missing(out_dir: Path, guides: dict) -> list[str]:

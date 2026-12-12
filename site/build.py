@@ -698,7 +698,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <div class="row"><span>Difficulty</span><span>{esc(s.get('difficulty', 'beginner'))}</span></div>
 <div class="row"><span>Price</span><span>{esc(s.get('price', 'free'))}</span></div>
 <div class="row"><span>Stars</span><span>{format(s.get('stars') or 0, ',')}</span></div>
-<div class="row"><span>Updated</span><span>{esc(s.get('updated_at', ''))}</span></div>
+<div class="row"><span>Checked by SkillNest</span><span>{esc(s.get('updated_at', ''))}</span></div>
 {X.sidebar_rows(s)}
 <a class="cta" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a>
 <p style="margin-top:8px;font-size:12px;color:var(--muted)"><a href="{esc(s.get('repo_url', '#'))}" rel="noopener">Inspect directory &amp; files</a> before installing.</p>
@@ -2340,7 +2340,10 @@ def clean_readme(t: str) -> str:
     t = _re.sub(r"(?:\s-\s[^.\-]{1,30}){3,}(?:\s-)?", " ", t)
     t = _re.sub(r"(?:\s-\s[A-Z][\w' ]{1,25}){2,}", " ", t)
     t = _re.sub(r"[-=]{3,}", " ", t)
+    t = _re.sub(r"(?i)\b(sponsored|supported|brought to you) by\s+[\w.-]+\s*", " ", t)
     sents = [x for x in _re.split(r"(?<=[.!?。])\s+", t) if not _NAV_SENT_RX.match(x.strip())]
+    if len(sents) > 1 and not _re.search(r"[.!?。…)]$", sents[-1].strip()) and len(sents[-1]) < 80:
+        sents = sents[:-1]  # drop a cut-off fragment at the end
     t = _re.sub(r"\s+", " ", " ".join(sents)).strip()
     t = _re.sub(r"\s+([.,;:!?])", r"\1", t).replace("..", ".")
     if len(t) > 600:
