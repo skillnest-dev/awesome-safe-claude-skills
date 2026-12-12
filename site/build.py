@@ -2595,10 +2595,10 @@ def main() -> int:
     import mcp_pages as _mcp
     _servers = _mcp.load(PROJECT)
     if _servers:
+        _servers = [x for x in _servers if _mcp.indexable(x)]  # only servers people search for; no thin pages
         for _s in _servers:
             write_file(f"mcp/{_s['slug']}/index.html", _mcp.render_server(_s, _servers, layout, esc, SITE_NAME))
-            if _mcp.indexable(_s):
-                urls.append(f"/mcp/{_s['slug']}/")
+            urls.append(f"/mcp/{_s['slug']}/")
         write_file("mcp/index.html", _mcp.render_index(_servers, layout, esc, SITE_NAME))
         urls.append("/mcp/")
         print(f"[gen] mcp pages:      {len(_servers)} ({sum(_mcp.indexable(x) for x in _servers)} indexable)")

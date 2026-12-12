@@ -140,7 +140,7 @@ def render_index(servers: list[dict], layout, esc, site_name: str) -> str:
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 20px">
 <h1>MCP servers for Claude Code</h1>
-<p>{len(servers):,} MCP servers from the official MCP Registry, each with the exact <code>claude mcp add</code> command,
+<p>The {len(servers):,} most-starred MCP servers in the official MCP Registry, each with the exact <code>claude mcp add</code> command,
 the settings it needs and safety notes. Sorted by GitHub stars.</p>
 <input id="mq" type="search" placeholder="Filter servers (e.g. github, postgres, browser)" style="width:100%;max-width:520px;padding:10px 12px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;margin-top:12px">
 </section>
@@ -154,6 +154,6 @@ Add <code>--scope user</code> to use a server in every project, or <code>--scope
 <p>An MCP server gives Claude new tools to reach a system (GitHub, a database, a browser). A <a href="/">skill</a> teaches Claude how to do a job well. Many setups use both.</p></section>
 </div>
 <script>(function(){{var q=document.getElementById('mq');if(!q)return;q.addEventListener('input',function(){{var v=q.value.toLowerCase().trim();document.querySelectorAll('#mt tbody tr').forEach(function(r){{r.style.display=!v||r.getAttribute('data-q').indexOf(v)>-1?'':'none'}})}})}})();</script>"""
-    return layout(title=f"MCP Servers for Claude Code: {len(servers):,} with Install Commands",
+    return layout(title="MCP Servers for Claude Code: Install Commands & Setup",
                   description="Find MCP servers for Claude Code: the exact claude mcp add command, required settings and safety notes for every server in the official MCP Registry.",
                   body=body, canonical="/mcp/")
