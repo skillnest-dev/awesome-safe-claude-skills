@@ -1,0 +1,63 @@
+<h2>The short answer</h2>
+<p>For most people, start with <strong><a href="/skills/marketingskills/">Marketing Skills by Corey Haines</a></strong>: 53 free skills covering SEO, conversion, copy, ads, analytics and launches. Add a specialist skill only for the one job you do most, such as an SEO audit or ad creative.</p>
+<h2>How the main options compare</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Skills inside</th>
+<th style="text-align: left;">Strongest at</th>
+<th style="text-align: left;">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="/skills/marketingskills/">Marketing Skills</a> (<code>coreyhaines31/marketingskills</code>)</td>
+<td style="text-align: left;">53</td>
+<td style="text-align: left;">Breadth: SEO, CRO, copy, ads, pricing, launches</td>
+<td style="text-align: left;"><code>npx skills add coreyhaines31/marketingskills -a claude-code</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/marketing-skill/">Marketing Skill</a> (<code>marcosmodly/marketing-skill</code>)</td>
+<td style="text-align: left;">A smaller composable set</td>
+<td style="text-align: left;">Content pipeline: competitor research, SEO briefs, content calendar, ad copy, short video</td>
+<td style="text-align: left;"><code>claude plugin marketplace add marcosmodly/marketing-skill</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claude-seo/">claude-seo</a></td>
+<td style="text-align: left;">SEO only</td>
+<td style="text-align: left;">Technical SEO and schema audits</td>
+<td style="text-align: left;">See the skill page</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claude-ads/">claude-ads</a></td>
+<td style="text-align: left;">Paid ads</td>
+<td style="text-align: left;">Ad account audits and ad copy</td>
+<td style="text-align: left;">See the skill page</td>
+</tr>
+</tbody>
+</table>
+<h2>Set up product context first</h2>
+<p>Marketing output is only as good as what Claude knows about your product. In Corey Haines' pack, run the <code>product-marketing</code> skill once: it writes <code>.agents/product-marketing.md</code> with your product, audience and positioning, and every other skill reads it first. Without that file, the copy stays generic.</p>
+<h2>Why run marketing in Claude Code instead of a chat window</h2>
+<p>Claude Code works inside your project, so it can read your real landing pages, pricing, docs and sitemap rather than a summary you paste in. It can also write the changes back: new page copy, schema markup, meta descriptions.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Run an SEO audit of this site and list the ten fixes with the biggest impact."</li>
+<li>"Rewrite the pricing page for conversion, keep the plan names and prices."</li>
+<li>"Draft five ad variations for the launch, one per audience in product-marketing.md."</li>
+<li>"Build a competitor comparison page against the two products in our docs."</li>
+</ul>
+<h2>Which to install</h2>
+<ul>
+<li><strong>Solo founder or small team:</strong> Marketing Skills, then the <code>product-marketing</code> setup.</li>
+<li><strong>Content-heavy site:</strong> add Marketing Skill for its research-to-calendar pipeline.</li>
+<li><strong>Agency running audits:</strong> add a dedicated SEO or ads skill.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Are Claude marketing skills free?</strong>
+The skills on this page are open source. You still pay for your Claude plan or API usage.</p>
+<p><strong>Do they work in Claude.ai or only Claude Code?</strong>
+They are built as Agent Skills, so they work in Claude Code and other agents that support SKILL.md, such as Codex and Cursor.</p>
+<p><strong>How many skills should I install?</strong>
+Fewer than you think. Every installed skill adds a trigger Claude has to choose between. Install single skills with <code>--skill</code> when you only need a few.</p>

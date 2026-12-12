@@ -1,0 +1,68 @@
+<h2>Why Claude Code fits Obsidian</h2>
+<p>An Obsidian vault is a folder of Markdown files, and Claude Code works on folders of files. Point Claude Code at your vault and it can read notes, write new ones, add links and tidy folders, with no export or API in between. The skills below teach it Obsidian's own formats and a filing method, so the notes it writes look like yours instead of generic Markdown.</p>
+<h2>The four tools worth knowing</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">What it is</th>
+<th style="text-align: left;">Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="/skills/obsidian-skills/">Obsidian Skills</a> (<code>obsidianmd/obsidian-skills</code>)</td>
+<td style="text-align: left;">Official skills from the Obsidian team</td>
+<td style="text-align: left;">Correct wikilinks, callouts, properties, Bases and Canvas files</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claude-obsidian/">claude-obsidian</a> (<code>AgriciDaniel/claude-obsidian</code>)</td>
+<td style="text-align: left;">A Claude Code plugin that turns sources into a linked, cited wiki</td>
+<td style="text-align: left;">Capturing articles and papers into a knowledge base</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claudian/">Claudian</a> (<code>YishenTu/claudian</code>)</td>
+<td style="text-align: left;">An Obsidian plugin that puts Claude Code in a sidebar inside Obsidian</td>
+<td style="text-align: left;">Working with the agent without leaving Obsidian</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a> (<code>eugeniughelbur/obsidian-second-brain</code>)</td>
+<td style="text-align: left;">Persistent memory for Claude Code and other agents, stored in your vault</td>
+<td style="text-align: left;">Letting the agent remember project context between sessions</td>
+</tr>
+</tbody>
+</table>
+<h2>Step 1: Teach Claude Obsidian's formats</h2>
+<p>The official skills cover Obsidian Flavored Markdown (wikilinks, embeds, callouts, properties), Bases (<code>.base</code>), JSON Canvas (<code>.canvas</code>), the Obsidian CLI, and <code>defuddle</code>, which turns web pages into clean Markdown.</p>
+<pre><code class="language-bash">claude plugin marketplace add obsidianmd/obsidian-skills
+claude plugin install obsidian@obsidian-skills
+</code></pre>
+<h2>Step 2: Pick how notes get in</h2>
+<p><strong>From sources (articles, papers, transcripts):</strong> claude-obsidian keeps originals in <code>inbox/</code>, writes linked pages with citations, answers questions from your notes, and runs a health check for dead links and orphan pages.</p>
+<pre><code class="language-bash">claude plugin marketplace add AgriciDaniel/claude-obsidian
+claude plugin install claude-obsidian@agricidaniel-claude-obsidian
+</code></pre>
+<p>It needs Python 3.11 or newer; on Windows the author recommends WSL for anything that writes to the vault.</p>
+<p><strong>From your coding sessions:</strong> Obsidian Second Brain stores what the agent learns about your projects as plain Markdown in the vault:</p>
+<pre><code class="language-bash">/plugin marketplace add eugeniughelbur/obsidian-second-brain
+/plugin install obsidian-second-brain@obsidian-second-brain
+</code></pre>
+<p>Then set <code>OBSIDIAN_VAULT_PATH</code> in the <code>env</code> section of <code>~/.claude/settings.json</code> and restart Claude Code.</p>
+<h2>Step 3 (optional): Use Claude inside Obsidian</h2>
+<p>Claudian embeds Claude Code (or Codex, OpenCode and others) in an Obsidian sidebar, with inline edits shown as a word-level diff and <code>@</code> mentions for notes. Install it from Obsidian: Settings → Community plugins → Browse → "Claudian". It needs Obsidian 1.13 or later and works on desktop only.</p>
+<h2>A simple daily workflow</h2>
+<ol>
+<li>Save links and PDFs to <code>inbox/</code> during the day.</li>
+<li>In the evening, ask Claude to ingest the inbox into linked notes.</li>
+<li>Ask questions of the vault instead of searching by hand: "what did I save about pricing pages?"</li>
+<li>Once a week, run a health check for broken links and orphan notes.</li>
+</ol>
+<h2>Keep your vault safe</h2>
+<p>These tools write to your vault. Put the vault under Git or keep a backup before the first run, and start with one test folder. Read each skill's safety scan on its SkillNest page before installing.</p>
+<h2>FAQ</h2>
+<p><strong>Do I need Claude Code, or does Claude.ai work?</strong>
+These tools are built for Claude Code (and other coding agents) because they read and write files in the vault. Claudian runs those agents from inside Obsidian.</p>
+<p><strong>Is the Obsidian Skills repo official?</strong>
+Yes, it is published by the Obsidian team under <code>obsidianmd</code>.</p>
+<p><strong>Will Claude rename or delete my notes?</strong>
+Only if you ask. claude-obsidian plans changes and applies them as one transaction, and it keeps source files in <code>inbox/</code> untouched.</p>
