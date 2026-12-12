@@ -92,14 +92,14 @@ def main() -> int:
 
     counts = dict(prev.get("repos") or {})
     ok = 0
-    for i, repo in enumerate(repos):
-        res = search_installs(repo)
-        if res is not None:
-            counts[repo] = {"installs": res[0], "skills": res[1]}
-            ok += 1
-        time.sleep(0.2)
-        if i and i % 200 == 0:
-            print(f"[installs] {i}/{len(repos)}")
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as ex:  # ~8x faster than one request at a time
+        for i, (repo, res) in enumerate(zip(repos, ex.map(search_installs, repos))):
+            if res is not None:
+                counts[repo] = {"installs": res[0], "skills": res[1]}
+                ok += 1
+            if i and i % 500 == 0:
+                print(f"[installs] {i}/{len(repos)}")
     print(f"[installs] {ok}/{len(repos)} repos looked up")
 
     trend = trending()
