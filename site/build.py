@@ -300,6 +300,7 @@ def jsonld_software_app(s: dict) -> str:
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 def promo_block_full() -> str:
+    return ""  # Dec 2026: self-promo boxes removed from every page (quality signal)
     return f"""<a class="promo" href="{esc(gumroad_url('home'))}" target="_blank" rel="noopener sponsored" style="text-decoration:none">
 <div class="body">
 <span class="tag">Sponsored</span>
@@ -311,6 +312,7 @@ def promo_block_full() -> str:
 
 
 def promo_block_compact() -> str:
+    return ""  # Dec 2026: self-promo boxes removed from every page (quality signal)
     return f"""<a class="promo compact" href="{esc(gumroad_url('skill-sidebar'))}" target="_blank" rel="noopener sponsored" style="text-decoration:none">
 <span class="tag">Sponsored</span>
 <h3 style="font-size:16px">Need the full pack?</h3>
@@ -338,7 +340,7 @@ def render_home(skills: list[dict]) -> str:
         f'<a href="/category/{esc(c)}/">{esc(c.replace("-", " ").title())}</a>'
         for c in categories
     )
-    tags_html = " ".join(f'<a href="/tag/{esc(t)}/">{esc(t)}</a>' for t in [t for t, _n in Counter(t for s in skills for t in (s.get("tags") or [])).most_common(40)])
+    tags_html = " ".join(f'<a href="/tag/{esc(t)}/">{esc(t)}</a>' for t in [t for t, _n in Counter(t for s in skills for t in (s.get("tags") or [])).most_common(400) if t in PILLAR_TAGS][:40])
 
     _repo = esc("Listed repositories")
     _cmd_txt = ""
@@ -1791,6 +1793,7 @@ def seo_url(placement: str) -> str:
 
 
 def seo_promo_full(placement: str) -> str:
+    return ""  # Dec 2026: self-promo boxes removed from every page (quality signal)
     return f"""<a class="promo" href="{esc(seo_url(placement))}" target="_blank" rel="noopener sponsored" style="text-decoration:none">
 <div class="body">
 <span class="tag">Sponsored</span>
@@ -1802,6 +1805,7 @@ def seo_promo_full(placement: str) -> str:
 
 
 def seo_promo_compact() -> str:
+    return ""  # Dec 2026: self-promo boxes removed from every page (quality signal)
     return f"""<a class="promo compact" href="{esc(seo_url('skill-sidebar-seo'))}" target="_blank" rel="noopener sponsored" style="text-decoration:none">
 <span class="tag">Sponsored</span>
 <h3 style="font-size:16px">Doing SEO with Claude?</h3>
@@ -1811,6 +1815,7 @@ def seo_promo_compact() -> str:
 
 
 def sidebar_promo(s: dict) -> str:
+    return ""  # Dec 2026: self-promo boxes removed from every page (quality signal)
     if SEO_SKILL_RX.search(skill_text(s)):
         return seo_promo_compact()
     return promo_block_compact()
@@ -1868,6 +1873,7 @@ BLOG_POSTS = [
 
 
 def make_affiliate_box(source: str) -> str:
+    return ""  # Dec 2026: affiliate box removed
     url = f"https://www.make.com/en/register?pc=skillnest&affiliateSource={esc(source)}"
     if source == "blog":
         body_txt = (
@@ -2522,7 +2528,8 @@ def main() -> int:
         for t in (s.get("tags") or []):
             tags.setdefault(t, []).append(s)
     for tag, items in tags.items():
-        if len(items) < 1:
+        # Dec 2026: thousands of thin tag pages made the site look mass-generated; build only pillar tags
+        if tag not in PILLAR_TAGS:
             continue
         page = render_listing(
             title=tag_title(tag, len(items)),
@@ -2543,7 +2550,7 @@ def main() -> int:
     top = [s for s in skills if s.get("featured")] + skills
     seen_pairs = set()
     compare_count = 0
-    for a, b in compare_pairs(skills):
+    for a, b in ([] if True else compare_pairs(skills)):  # Dec 2026: thin compare pages removed
         key = tuple(sorted([a["slug"], b["slug"]]))
         if key in seen_pairs or a["slug"] == b["slug"]:
             continue
