@@ -1,0 +1,65 @@
+<h2>What this collection does</h2>
+<p><code>mattpocock/skills</code> (MIT license) is Matt Pocock's set of engineering and productivity skills for coding agents. The idea running through it is to get decisions out of your head before code is written: the agent interviews you, turns the conversation into a spec, breaks the spec into tickets and then builds with tests and a code review.</p>
+<h2>The best-known skill: grill-me</h2>
+<p><code>grill-me</code> interviews you about a plan or design until every open branch is resolved. The README positions it for non-code planning; <code>grill-with-docs</code> does the same for a codebase and also builds the project's glossary and architecture decision records.</p>
+<h2>Skills you will use most</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>grill-me</code></td>
+<td style="text-align: left;">Interviews you until a plan has no open questions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>to-spec</code></td>
+<td style="text-align: left;">Turns the conversation into a spec in your issue tracker</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>to-tickets</code></td>
+<td style="text-align: left;">Splits a spec into tickets with blocking edges</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>implement</code></td>
+<td style="text-align: left;">Builds from a spec or tickets with TDD and a review</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tdd</code></td>
+<td style="text-align: left;">Red, green, refactor, one vertical slice at a time</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>diagnosing-bugs</code></td>
+<td style="text-align: left;">A phased loop for hard bugs and performance regressions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code-review</code></td>
+<td style="text-align: left;">Checks the diff against your standards and the spec</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>handoff</code></td>
+<td style="text-align: left;">Condenses a session so another agent can continue</td>
+</tr>
+</tbody>
+</table>
+<p>The full list also covers <code>prototype</code>, <code>research</code>, <code>domain-modeling</code>, <code>wayfinder</code>, <code>retro</code>, <code>teach</code> and <code>writing-for-agents</code>.</p>
+<h2>Install command</h2>
+<p>In Claude Code, from the official marketplace (updates itself):</p>
+<pre><code class="language-bash">claude plugin install mattpocock-skills@claude-plugins-official
+</code></pre>
+<p>For Cursor, OpenCode, Windsurf and other agents: <code>npx skills@latest add mattpocock/skills</code>. Install one way per agent, or skills load twice. Then run <code>/setup-matt-pocock-skills</code> once in each repo.</p>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use it</strong> when features go wrong because the requirements were fuzzy, not because the code was hard.</li>
+<li><strong>Skip it</strong> for quick scripts; the interview and spec steps are overhead there.</li>
+</ul>
+<h2>Related skills</h2>
+<p><a href="/skills/superpowers/">Superpowers</a> takes a similar plan-first approach with its own brainstorming and planning skills.</p>
+<h2>FAQ</h2>
+<p><strong>Where is grill-me after installing?</strong>
+Type <code>/grill-me</code> in Claude Code. If it does not appear, check that you ran <code>/setup-matt-pocock-skills</code> in the repo.</p>
+<p><strong>Is it free?</strong>
+Yes, MIT licensed.</p>

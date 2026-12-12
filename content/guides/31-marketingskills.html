@@ -1,0 +1,63 @@
+<h2>What Marketing Skills does</h2>
+<p>Marketing Skills (<code>coreyhaines31/marketingskills</code>, MIT license) is a free collection of 53 markdown skills that give Claude Code, Codex, Cursor and other agents marketing workflows: conversion optimization, copywriting, SEO, analytics and growth.</p>
+<h2>The skills, by area</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Area</th>
+<th style="text-align: left;">Skills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">SEO &amp; content</td>
+<td style="text-align: left;">seo-audit, ai-seo, site-architecture, programmatic-seo, schema, content-strategy, aso, link-building</td>
+</tr>
+<tr>
+<td style="text-align: left;">Conversion</td>
+<td style="text-align: left;">cro, signup, onboarding, popups, paywalls</td>
+</tr>
+<tr>
+<td style="text-align: left;">Copy</td>
+<td style="text-align: left;">copywriting, copy-editing, cold-email, emails, social, video, image, sms</td>
+</tr>
+<tr>
+<td style="text-align: left;">Paid &amp; measurement</td>
+<td style="text-align: left;">ads, ad-creative, ab-testing, analytics, conversion-tracking, attribution</td>
+</tr>
+<tr>
+<td style="text-align: left;">Growth &amp; retention</td>
+<td style="text-align: left;">churn-prevention, referrals, free-tools, lead-magnets, community-marketing, co-marketing, influencer-marketing</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sales &amp; go-to-market</td>
+<td style="text-align: left;">revops, sales-enablement, launch, pricing, competitors, competitor-profiling, directory-submissions, prospecting, events, public-relations, offers</td>
+</tr>
+<tr>
+<td style="text-align: left;">Strategy</td>
+<td style="text-align: left;">marketing-ideas, marketing-psychology, marketing-plan, marketing-loops, marketing-council, customer-research, reverse-engineer-marketing, product-marketing</td>
+</tr>
+</tbody>
+</table>
+<h2>Install command</h2>
+<pre><code class="language-bash">npx skills add coreyhaines31/marketingskills -a claude-code
+</code></pre>
+<p>Or as a plugin inside Claude Code:</p>
+<pre><code class="language-bash">/plugin marketplace add coreyhaines31/marketingskills
+/plugin install marketing-skills
+</code></pre>
+<p>To add only a few skills: <code>npx skills add coreyhaines31/marketingskills --skill cro copywriting</code>.</p>
+<h2>Set up the product context first</h2>
+<p>Run the <code>product-marketing</code> skill once. It writes <code>.agents/product-marketing.md</code> with your product, audience and positioning, and every other skill reads that file before it acts. Without it, the output stays generic.</p>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use it</strong> if you run marketing for your own product from the same repo as the code, so Claude can read your real pages.</li>
+<li><strong>Skip the full set</strong> if you only need one job; install single skills with <code>--skill</code> to keep triggers focused.</li>
+</ul>
+<h2>Related skills and guides</h2>
+<p>For a deeper SEO audit, see <a href="/skills/claude-seo/">claude-seo</a>. Read our <a href="/how-to/claude-code-seo-audit/">Claude Code SEO audit guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Is it free?</strong>
+Yes, MIT licensed.</p>
+<p><strong>Where did product-marketing-context.md go?</strong>
+In version 2.0 it moved to <code>.agents/product-marketing.md</code>. The README says the skills still read the old location, so moving it is optional.</p>

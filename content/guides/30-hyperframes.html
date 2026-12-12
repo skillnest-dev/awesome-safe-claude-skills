@@ -1,0 +1,36 @@
+<h2>What HyperFrames does</h2>
+<p>HyperFrames (<code>heygen-com/hyperframes</code>, Apache-2.0) is HeyGen's open-source video framework. You describe the video, your coding agent writes it as HTML, CSS, JavaScript and seekable animations, and HyperFrames renders it to MP4. It also has a browser and desktop editor, HyperFrames Studio.</p>
+<h2>The agent skills</h2>
+<p>The repo ships 9 skills that teach Claude Code, Codex, Cursor and Gemini CLI the production loop: plan, write HTML, add media, lint, preview, render.
+* <strong>Start here:</strong> <code>/hyperframes</code>
+* <strong>Core:</strong> <code>/hyperframes-cli</code>, <code>/hyperframes-registry</code>, <code>/media-use</code>, <code>/reverse-any-video</code>, <code>/style-sampling</code>
+* <strong>On demand:</strong> <code>/figma</code>, <code>/slideshow</code>, <code>/remotion-to-hyperframes</code></p>
+<h2>Install command</h2>
+<p>As a Claude Code plugin:</p>
+<pre><code class="language-bash">claude plugin marketplace add heygen-com/hyperframes
+claude plugin install hyperframes@hyperframes
+</code></pre>
+<p>Or install the skills directly and pick "Core Skills":</p>
+<pre><code class="language-bash">npx skills add heygen-com/hyperframes
+</code></pre>
+<h2>Requirements</h2>
+<p>Node.js 22.19 or later and FFmpeg. Rendering can also run in the cloud with <code>hyperframes cloud render</code> or on AWS Lambda.</p>
+<h2>Make your first video</h2>
+<pre><code class="language-bash">npx hyperframes init my-video
+cd my-video
+npx hyperframes preview
+npx hyperframes render
+</code></pre>
+<p>Then ask Claude Code to edit the scenes, for example "make a 20-second product teaser with three feature cards and captions."</p>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use HyperFrames</strong> for product teasers, explainers and social clips that you want to edit as code.</li>
+<li><strong>Skip it</strong> for editing filmed footage; a tool like <a href="/skills/ffmpeg-skill/">ffmpeg-skill</a> fits that better.</li>
+</ul>
+<h2>Related skills</h2>
+<p>For faceless animated explainers, see <a href="/skills/stickman-video-director/">Stickman Video Director</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Is HyperFrames free?</strong>
+The framework is open source under Apache-2.0. Cloud rendering options may have their own costs.</p>
+<p><strong>Can I convert a Remotion project?</strong>
+Yes, the <code>/remotion-to-hyperframes</code> skill is built for that.</p>

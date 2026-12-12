@@ -1,0 +1,74 @@
+<h2>What UI UX Pro Max does</h2>
+<p>UI UX Pro Max (<code>nextlevelbuilder/ui-ux-pro-max-skill</code>, MIT license) gives Claude Code a searchable design knowledge base. When you ask for a landing page or an app screen, the skill picks a style, color palette, font pairing and layout pattern that fit the product type, and can generate a full design system before any code is written.</p>
+<h2>What is inside</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">UI styles</td>
+<td style="text-align: left;">80 (51 active)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Color palettes</td>
+<td style="text-align: left;">194</td>
+</tr>
+<tr>
+<td style="text-align: left;">Font pairings</td>
+<td style="text-align: left;">74</td>
+</tr>
+<tr>
+<td style="text-align: left;">Product types and reasoning rules</td>
+<td style="text-align: left;">194 each</td>
+</tr>
+<tr>
+<td style="text-align: left;">Landing page patterns</td>
+<td style="text-align: left;">34</td>
+</tr>
+<tr>
+<td style="text-align: left;">Chart types</td>
+<td style="text-align: left;">25</td>
+</tr>
+<tr>
+<td style="text-align: left;">UX guidelines</td>
+<td style="text-align: left;">141</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tech stacks</td>
+<td style="text-align: left;">22 (HTML + Tailwind by default; React, Next.js, Vue, SwiftUI, Flutter and more)</td>
+</tr>
+</tbody>
+</table>
+<h2>Install command</h2>
+<p>As a Claude Code plugin:</p>
+<pre><code class="language-bash">/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
+/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
+</code></pre>
+<p>Or with the CLI, which copies the skill into your project:</p>
+<pre><code class="language-bash">npx ui-ux-pro-max-cli init --ai claude
+</code></pre>
+<p>The skill's search script needs Python 3. The README says it uses only the standard library and makes no network calls.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Build a landing page for a meditation app, pick the style and palette first."</li>
+<li>"Generate a design system for a B2B analytics dashboard in Next.js."</li>
+<li>"Review this pricing page against the UX guidelines."</li>
+</ul>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use it</strong> when Claude's pages look generic and you have no design system yet.</li>
+<li><strong>Skip it</strong> if your team already has a design system; tell Claude to follow that instead.</li>
+</ul>
+<h2>Related skills and guides</h2>
+<p>Pair it with <a href="/skills/impeccable/">Impeccable</a> for a review pass that catches generic AI design, or read our <a href="/how-to/claude-code-ui-design/">Claude Code UI design guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Is UI UX Pro Max free?</strong>
+Yes, under the MIT license.</p>
+<p><strong>Does it work without Python?</strong>
+The design search script needs Python 3.x. Without it, Claude can still read the skill's instructions but cannot run the search.</p>
+<p><strong>Which frameworks does it support?</strong>
+22 stacks, with HTML + Tailwind as the default. Name your framework in the prompt to switch.</p>

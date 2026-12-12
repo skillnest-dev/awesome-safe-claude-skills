@@ -1,0 +1,75 @@
+<h2>What Superpowers does</h2>
+<p>Superpowers (<code>obra/superpowers</code>, MIT license) is a skills framework and a way of working for coding agents. Its skills trigger on their own when Claude Code sees you start building something. Instead of jumping straight into code, the agent brainstorms a design with you, writes an implementation plan, and then carries the plan out with subagents, using test-driven development and a code review before the branch is finished.</p>
+<h2>The workflow, step by step</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Step</th>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><code>brainstorming</code></td>
+<td style="text-align: left;">Claude asks questions until the design is clear</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><code>using-git-worktrees</code></td>
+<td style="text-align: left;">Work moves to an isolated worktree</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><code>writing-plans</code></td>
+<td style="text-align: left;">The design becomes a step-by-step plan</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><code>subagent-driven-development</code> / <code>executing-plans</code></td>
+<td style="text-align: left;">Subagents carry out the plan</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><code>test-driven-development</code></td>
+<td style="text-align: left;">Red, green, refactor for each step</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><code>requesting-code-review</code></td>
+<td style="text-align: left;">A review pass before merging</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;"><code>finishing-a-development-branch</code></td>
+<td style="text-align: left;">Merge or open a PR, then clean up</td>
+</tr>
+</tbody>
+</table>
+<p>Other skills cover <code>systematic-debugging</code>, <code>verification-before-completion</code>, <code>dispatching-parallel-agents</code>, <code>receiving-code-review</code> and <code>writing-skills</code>.</p>
+<h2>Install command</h2>
+<p>From Anthropic's official plugin marketplace:</p>
+<pre><code class="language-bash">/plugin install superpowers@claude-plugins-official
+</code></pre>
+<p>Or from the project's own marketplace:</p>
+<pre><code class="language-bash">/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace
+</code></pre>
+<p>Install it one way only, or the skills load twice. Superpowers also installs in Codex, Cursor (<code>/add-plugin superpowers</code>), Gemini CLI (<code>gemini extensions install https://github.com/obra/superpowers</code>) and other agents.</p>
+<h2>Watch out for copies</h2>
+<p>Several repositories on skills.sh use the name "superpowers" (for example beltsh, 101-skills, whytryharder and qu-skills). The original is <code>obra/superpowers</code>. Check the owner before you install, because a skill runs with the same permissions as Claude Code.</p>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use Superpowers</strong> for features that take more than one sitting, where a written plan and tests save rework.</li>
+<li><strong>Skip it</strong> for one-line fixes or quick scripts. The brainstorm and plan steps add time that a small task does not need.</li>
+</ul>
+<h2>Related skills and guides</h2>
+<p>Compare it with <a href="/skills/mattpocock-skills/">Matt Pocock's skills</a>, which take a similar spec-first approach, and <a href="/skills/ponytail/">Ponytail</a>, which pushes the agent to write less code.</p>
+<h2>FAQ</h2>
+<p><strong>Is Superpowers free?</strong>
+Yes. It is open source under the MIT license.</p>
+<p><strong>Does Superpowers work outside Claude Code?</strong>
+Yes. The README lists install steps for Codex, Cursor, Gemini CLI, GitHub Copilot CLI, OpenCode and several other agents.</p>
+<p><strong>Why does Claude ask so many questions after I install it?</strong>
+That is the <code>brainstorming</code> skill. It asks until the design is clear, then writes a plan. For a small task, say so and it will move faster.</p>

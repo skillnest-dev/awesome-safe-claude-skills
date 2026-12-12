@@ -1,0 +1,56 @@
+<h2>What Caveman does</h2>
+<p>Caveman (<code>JuliusBrussee/caveman</code>) is a skill plus a local proxy for coding agents. It makes the agent answer in a terse "caveman" style and shrinks large tool output before the model reads it, while keeping the originals recoverable. Code, commands and error messages stay exact, so nothing you copy from a reply is shortened.</p>
+<h2>What the project measured</h2>
+<p>These are the README's own numbers, not SkillNest tests:
+* <strong>33.2% fewer input tokens</strong> per session across six tasks with large tool output (HTML pages saved less, 9.9%).
+* <strong>Shorter answers:</strong> on 10 developer questions, output fell from 6,983 tokens with no instruction to 4,119 with <code>/caveman</code> and 2,693 with <code>/ultracave</code>. A plain "Answer concisely." gave 4,334.
+* <strong>Web pages:</strong> one 200-row table read as 121 tokens instead of 15,704.</p>
+<h2>Modes</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>/caveman</code></td>
+<td style="text-align: left;">Default terse mode</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/ultracave</code></td>
+<td style="text-align: left;">Most compressed</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/megacave</code></td>
+<td style="text-align: left;">Answers in Classical Chinese</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/caveman status</code> / <code>/caveman off</code></td>
+<td style="text-align: left;">Check or turn it off</td>
+</tr>
+</tbody>
+</table>
+<h2>Install command</h2>
+<p>Inside a Claude Code session:</p>
+<pre><code class="language-bash">/plugin marketplace add JuliusBrussee/caveman
+/plugin install caveman@caveman
+</code></pre>
+<p>For every agent on your machine at once: <code>npx @caveman-ai/cli@latest</code>. For the skill alone without the proxy: <code>npx skills add JuliusBrussee/caveman -g</code>.</p>
+<h2>When to use it, and when to skip it</h2>
+<ul>
+<li><strong>Use Caveman</strong> when long sessions hit context limits or your usage bill is driven by tool output (logs, web pages, big files).</li>
+<li><strong>Skip it</strong> when you want detailed explanations, for example while learning a new codebase. Terse answers leave out the reasoning.</li>
+</ul>
+<h2>Safety note</h2>
+<p>The full install runs a local proxy that sits between your agent and the model, and the "Auto" routing part needs a free account. If you only want shorter answers, the skill-only install (<code>npx skills add ... -g</code>) avoids the proxy.</p>
+<h2>Related skills and guides</h2>
+<p>For quieter test and git output, see <a href="/skills/rtk/">RTK</a>. For writing less code rather than fewer words, see <a href="/skills/ponytail/">Ponytail</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does Caveman change my code?</strong>
+No. The README says code, commands and error messages are kept exact. Only prose and tool output are compressed.</p>
+<p><strong>How do I turn Caveman off?</strong>
+Run <code>/caveman off</code>. To remove it completely, run <code>npx -y github:JuliusBrussee/caveman -- --uninstall</code>.</p>
+<p><strong>What license is Caveman under?</strong>
+Apache-2.0, with an MIT license file also included. "Caveman" and its logo are trademarks of Julius Brussee.</p>
