@@ -26,11 +26,11 @@ def get_json(url: str, headers: dict | None = None):
     for i in range(3):
         try:
             req = urllib.request.Request(url, headers={**UA, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=20) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503) and i < 2:
-                time.sleep(int(e.headers.get("Retry-After") or 5))
+                time.sleep(min(int(e.headers.get("Retry-After") or 5), 20))
                 continue
             return None
         except Exception:
@@ -122,11 +122,12 @@ def main() -> int:
             star_cache[s["repo_key"]] = s["stars"]
 
     out, seen_slugs, lookups = [], set(), 0
+    t0 = time.time()
     for name, srv in sorted(latest.items()):
         repo_url = ((srv.get("repository") or {}).get("url") or "").rstrip("/").removesuffix(".git")
         m = re.search(r"github\.com/([^/]+)/([^/#?]+)", repo_url)
         repo_key = f"{m.group(1)}/{m.group(2)}".lower() if m else ""
-        if repo_key and repo_key not in star_cache and lookups < max_stars:
+        if repo_key and repo_key not in star_cache and lookups < max_stars and time.time() - t0 < 15 * 60:
             info = get_json(f"https://api.github.com/repos/{repo_key}", gh_headers)
             lookups += 1
             star_cache[repo_key] = int((info or {}).get("stargazers_count") or 0)

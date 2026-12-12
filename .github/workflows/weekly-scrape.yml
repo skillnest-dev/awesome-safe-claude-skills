@@ -28,11 +28,15 @@ jobs:
         run: python scraper/scrape.py
 
       - name: Install counts + trending skills from skills.sh
+        timeout-minutes: 25
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/installs.py || echo "skills.sh sync failed, keeping last data"
 
       - name: MCP servers from the official MCP Registry
+        timeout-minutes: 25
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/mcp_registry.py || echo "MCP registry sync failed, keeping last data"

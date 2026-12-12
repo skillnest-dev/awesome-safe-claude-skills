@@ -28,17 +28,19 @@ SKILLS = ROOT / "data" / "skills.json"
 OUT = ROOT / "data" / "installs.json"
 UA = {"User-Agent": "skillnest.dev install-count sync (+https://skillnest.dev)"}
 MAX_NEW = 40  # new trending skills added per run
+MAX_LOOKUPS = 600
+TIME_BUDGET = 15 * 60  # seconds for the install-count lookups
 
 
 def get(url: str, headers: dict | None = None, tries: int = 3) -> bytes | None:
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={**UA, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503) and i < tries - 1:
-                time.sleep(int(e.headers.get("Retry-After") or 5))
+                time.sleep(min(int(e.headers.get("Retry-After") or 5), 20))
                 continue
             return None
         except Exception:
@@ -86,20 +88,36 @@ def main() -> int:
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 0
     skills = json.loads(SKILLS.read_text(encoding="utf-8"))
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"repos": {}}
-    repos = sorted({r for r in (repo_of(s.get("repo_url")) for s in skills) if r})
-    if limit:
-        repos = repos[:limit]
+    # Look up the repos that matter first: skills with a page on the site, then repos never looked
+    # up, then the rest by staleness. At most MAX_LOOKUPS per run, inside a time budget.
+    keep_cfg = json.loads((ROOT / "data" / "index-keep.json").read_text(encoding="utf-8"))
+    keep = set(keep_cfg.get("gsc", [])) | set(keep_cfg.get("top", [])) | set(keep_cfg.get("own", []))
+    by_repo = {}
+    for s in skills:
+        r = repo_of(s.get("repo_url"))
+        if r:
+            by_repo[r] = by_repo.get(r, False) or s["slug"] in keep
+    old = prev.get("repos") or {}
+    repos = sorted(by_repo, key=lambda r: (not by_repo[r], r in old, r))
+    repos = repos[: (limit or MAX_LOOKUPS)]
 
     counts = dict(prev.get("repos") or {})
     ok = 0
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=8) as ex:  # ~8x faster than one request at a time
-        for i, (repo, res) in enumerate(zip(repos, ex.map(search_installs, repos))):
+    t0 = time.time()
+
+    def lookup(repo):
+        if time.time() - t0 > TIME_BUDGET:
+            return None
+        return search_installs(repo)
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for i, (repo, res) in enumerate(zip(repos, ex.map(lookup, repos))):
             if res is not None:
                 counts[repo] = {"installs": res[0], "skills": res[1]}
                 ok += 1
-            if i and i % 500 == 0:
-                print(f"[installs] {i}/{len(repos)}")
+            if i and i % 200 == 0:
+                print(f"[installs] {i}/{len(repos)} ({int(time.time() - t0)}s)")
     print(f"[installs] {ok}/{len(repos)} repos looked up")
 
     trend = trending()
