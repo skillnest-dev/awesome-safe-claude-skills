@@ -98,7 +98,9 @@ def main() -> int:
         if r:
             by_repo[r] = by_repo.get(r, False) or s["slug"] in keep
     old = prev.get("repos") or {}
-    repos = sorted(by_repo, key=lambda r: (not by_repo[r], r in old, r))
+    trend = trending()  # fetched first so this week's trending repos are looked up first
+    hot = {t["source"] for t in trend}
+    repos = sorted(by_repo, key=lambda r: (r not in hot, not by_repo[r], r in old, r))
     repos = repos[: (limit or MAX_LOOKUPS)]
 
     counts = dict(prev.get("repos") or {})
@@ -120,7 +122,6 @@ def main() -> int:
                 print(f"[installs] {i}/{len(repos)} ({int(time.time() - t0)}s)")
     print(f"[installs] {ok}/{len(repos)} repos looked up")
 
-    trend = trending()
     print(f"[trending] {len(trend)} skills this week")
 
     # Add trending repos SkillNest does not list yet

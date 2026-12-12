@@ -2182,7 +2182,7 @@ def render_trending(items: list[dict]) -> str:
     rows = "\n".join(
         f'<tr><td>{i}</td><td><a href="/skills/{s["slug"]}/">{esc(s.get("name") or s["slug"])}</a>'
         f'<div style="color:var(--muted);font-size:13px">{esc((s.get("short_description") or "")[:110])}</div></td>'
-        f'<td style="text-align:right">{weekly_installs(s):,}</td><td style="text-align:right">{total_installs(s):,}</td></tr>'
+        f'<td style="text-align:right">{weekly_installs(s):,}</td><td style="text-align:right">{(f"{total_installs(s):,}" if total_installs(s) else "—")}</td></tr>'
         for i, s in enumerate(items, 1))
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 24px">
