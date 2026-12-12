@@ -1583,7 +1583,7 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
   var q=document.getElementById('q'),out=document.getElementById('results'),data=null;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtStars(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+'k':String(n);}
-  function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="/skills/'+esc(s.slug)+'/">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
+  function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
   var sortMode='stars';
   function commitDate(s){return String(s.pushed_at||s.updated_at||'');}
   function run(){
@@ -2487,6 +2487,7 @@ def main() -> int:
     _keep_cfg = json.loads((PROJECT / "data" / "index-keep.json").read_text())
     _allow = set(_keep_cfg["gsc"]) | set(_keep_cfg["top"]) | set(_keep_cfg["own"])
     _allow |= {s["slug"] for s in skills if weekly_installs(s) >= 200}  # real demand this week
+    _allow |= {r.split("/")[1] for r in _GUIDES if r.startswith("skills/")}  # hand-written guide pages
     for s in skills:
         s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
@@ -2499,13 +2500,12 @@ def main() -> int:
     write_file("index.html", render_home(skills))
 
     # Skill detail
+    # Dec 2026: pages Google would not index are not built at all; links to them go to GitHub instead
     for s in skills:
-        page = render_skill(s, skills)
         if s.get("thin"):
-            page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
-        write_file(f"skills/{s['slug']}/index.html", page)
-        if not s.get("thin"):
-            urls.append(f"/skills/{s['slug']}/")
+            continue
+        write_file(f"skills/{s['slug']}/index.html", render_skill(s, skills))
+        urls.append(f"/skills/{s['slug']}/")
 
     # Category pages
     cats: dict[str, list[dict]] = {}
@@ -2654,6 +2654,7 @@ def main() -> int:
     write_file("api/index.html", render_api(layout, len(skills), list(_parts["categories"])))
     urls.append("/api/")
     for s in skills:
+        s["page"] = not s.get("thin")
         s.pop("meta", None)
         s.pop("safety", None)
         s.pop("repo_listings", None)
@@ -2678,6 +2679,19 @@ def main() -> int:
     if (ROOT / "og.png").exists():
         shutil.copy(ROOT / "og.png", OUT / "og.png")
 
+    # Links to skills without a page point to their GitHub repo
+    _ext = {x["slug"]: x.get("repo_url") or "" for x in skills if x.get("thin")}
+    _rx = _re.compile(r'href="/skills/([^"/]+)/"')
+    _fixed = 0
+    for _p in OUT.rglob("*.html"):
+        _t = _p.read_text(encoding="utf-8")
+        if 'href="/skills/' not in _t:
+            continue
+        _n = _rx.sub(lambda m: (f'href="{html.escape(_ext[m.group(1)])}" rel="nofollow noopener"' if _ext.get(m.group(1)) else m.group(0)) if m.group(1) in _ext else m.group(0), _t)
+        if _n != _t:
+            _p.write_text(_n, encoding="utf-8")
+            _fixed += 1
+    print(f"[gen] pages with skill links pointed to GitHub: {_fixed}")
     for _d in _guides.unlink_missing(OUT, _GUIDES):
         print(f"[guides] unlinked missing page: {_d}")
     print(f"[gen] guides applied: {sum((OUT / r).exists() for r in _GUIDES)}/{len(_GUIDES)}")
