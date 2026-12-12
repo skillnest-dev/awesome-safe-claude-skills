@@ -13,7 +13,7 @@ Most skill lists rank by stars. Stars tell you a skill is popular, not that it i
 ## The list
 
 <!-- LIST:START -->
-_141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly scan._
+_141 skills picked from 3,136 indexed. Updated December 12, 2026 by the weekly scan._
 
 🟢 low risk: nothing risky found by the scan · 🟡 review first: runs shell commands, adds hooks or talks to remote hosts, so read it before installing. High-risk and unscanned skills are left out. [How the scan works](https://skillnest.dev/safety/)
 
@@ -51,8 +51,8 @@ _141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly s
 
 ### Writing & Content
 
-- 🟢 **[Archify](https://skillnest.dev/skills/archify/)** (108.6k★) — Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types… · [source](https://github.com/tt-a1i/archify)
-- 🟢 **[Humanizer](https://skillnest.dev/skills/humanizer/)** (79.8k★) — Agent skill that removes signs of AI-generated writing from text · [source](https://github.com/blader/humanizer)
+- 🟢 **[Archify](https://skillnest.dev/skills/archify/)** (108.7k★) — Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types… · [source](https://github.com/tt-a1i/archify)
+- 🟢 **[Humanizer](https://skillnest.dev/skills/humanizer/)** (79.9k★) — Agent skill that removes signs of AI-generated writing from text · [source](https://github.com/blader/humanizer)
 - 🟢 **[Video Shotcraft](https://skillnest.dev/skills/video-shotcraft/)** (26.7k★) — AI video skill for Claude Code & Codex — cinematic, editable product promos with Remotion: 124 shot recipe… · [source](https://github.com/Vincentwei1021/video-shotcraft)
 - 🟢 **[Opencreator](https://skillnest.dev/skills/opencreator/)** (15.1k★) — Formerly KrillinAI, VideoTranslation and Dubbing Tool for 120+ Languages. Open-source AI workspace for… · [source](https://github.com/krillinai/OpenCreator)
 - 🟢 **[Openshorts](https://skillnest.dev/skills/openshorts/)** (10.5k★) — Open source AI clip generator: turns long videos into viral 9:16 shorts with AI moment detection, face… · [source](https://github.com/mutonby/openshorts)
@@ -92,11 +92,11 @@ _141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly s
 - 🟢 **[Speaker](https://skillnest.dev/skills/speaker/)** (484★) — Speaker is a Codex skill project for academic presentations: read real.pptx, combine text extraction, PPTX… · [source](https://github.com/AI272/speaker)
 - 🟢 **[Google Ai Mode Skill](https://skillnest.dev/skills/google-ai-mode-skill/)** (295★) — Claude Code skill for free Google AI Mode search with citations. Zero-config setup, persistent browser… · [source](https://github.com/PleasePrompto/google-ai-mode-skill)
 - 🟢 **[Thesis Defense Pptx Skill](https://skillnest.dev/skills/thesis-defense-pptx-skill/)** (291★) — Create, polish, and quality-check editable undergraduate or graduate thesis defense PowerPoint decks from a… · [source](https://github.com/zouchenzhen/thesis-defense-pptx-skill)
-- 🟢 **[Paper Search Pro](https://skillnest.dev/skills/paper-search-pro/)** (275★) — Academic literature discovery as a Skill — Claude Code · Codex · any agent that loads SKILL.md. Five sources… · [source](https://github.com/O0000-code/paper-search-pro)
+- 🟢 **[Paper Search Pro](https://skillnest.dev/skills/paper-search-pro/)** (280★) — Academic literature discovery as a Skill — Claude Code · Codex · any agent that loads SKILL.md. Five sources… · [source](https://github.com/O0000-code/paper-search-pro)
 
 ### Documents, PDF & Office
 
-- 🟢 **[Book To Skill](https://skillnest.dev/skills/book-to-skill/)** (40.2k★) — Turn books and documents into structured, on-demand Agent Skills — ready to study, reference, and apply… · [source](https://github.com/virgiliojr94/book-to-skill)
+- 🟢 **[Book To Skill](https://skillnest.dev/skills/book-to-skill/)** (40.3k★) — Turn books and documents into structured, on-demand Agent Skills — ready to study, reference, and apply… · [source](https://github.com/virgiliojr94/book-to-skill)
 - 🟢 **[Kami](https://skillnest.dev/skills/kami/)** (12.8k★) — 👩‍🚒 Good content deserves good paper. Layout rules and templates that let AI agents export PDF, PNG and… · [source](https://github.com/tw93/Kami)
 - 🟢 **[Codex Ppt Skill](https://skillnest.dev/skills/codex-ppt-skill/)** (8.5k★) — GPT-Image-2 PPT Generator Skill for Creating Image-Based PowerPoint Presentations in Codex and Other… · [source](https://github.com/ningzimu/codex-ppt-skill)
 - 🟢 **[Onetake](https://skillnest.dev/skills/onetake/)** (5.2k★) — Motion films that never cut to the next slide: every beat grows out of the one before, one continuous camera… · [source](https://github.com/feitangyuan/onetake)
@@ -151,18 +151,18 @@ _141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly s
 - 🟢 **[Offer Toolkit Skill](https://skillnest.dev/skills/offer-toolkit-skill/)** (595★) — Full job-hunt Claude skill bundle — Job Description decoder + Resume builder (11 templates) + Behavioral… · [source](https://github.com/yanliudesign/offer-toolkit-skill)
 - 🟢 **[Court Skill](https://skillnest.dev/skills/court-skill/)** (507★) — Put your idea on trial in front of a jury of 12 Claudes. A free Claude Code skill. · [source](https://github.com/alexyc9381/court-skill)
 - 🟢 **[Hiring Panel Skill](https://skillnest.dev/skills/hiring-panel-skill/)** (413★) — Seven Claudes try to reject your resume, then it rebuilds it with every mistake fixed. Free Claude Code… · [source](https://github.com/alexyc9381/hiring-panel-skill)
-- 🟢 **[Creative Director Skill](https://skillnest.dev/skills/creative-director-skill/)** (347★) — World-class creative director in a skill. Methodology-driven ideation (SIT, TRIZ, Lateral Thinking… · [source](https://github.com/smixs/creative-director-skill)
-- 🟢 **[Hormozi Skills](https://skillnest.dev/skills/hormozi-skills/)** (341★) — Skill library for building Hormozi-inspired offer systems. Build offers people can’t say no to! · [source](https://github.com/alexsmedile/hormozi-skills)
+- 🟢 **[Creative Director Skill](https://skillnest.dev/skills/creative-director-skill/)** (348★) — World-class creative director in a skill. Methodology-driven ideation (SIT, TRIZ, Lateral Thinking… · [source](https://github.com/smixs/creative-director-skill)
+- 🟢 **[Hormozi Skills](https://skillnest.dev/skills/hormozi-skills/)** (342★) — Skill library for building Hormozi-inspired offer systems. Build offers people can’t say no to! · [source](https://github.com/alexsmedile/hormozi-skills)
 
 ### Security
 
-- 🟡 **[rea](https://skillnest.dev/skills/rea/)** (497.2k★) — Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries. · [source](https://github.com/morluto/rea)
+- 🟡 **[rea](https://skillnest.dev/skills/rea/)** (497.3k★) — Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries. · [source](https://github.com/morluto/rea)
 - 🟢 **[Skillspector](https://skillnest.dev/skills/skillspector/)** (29.5k★) — Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, security risks, prompt… · [source](https://github.com/NVIDIA/SkillSpector)
 - 🟢 **[Skillevaluator](https://skillnest.dev/skills/skillevaluator/)** (4.9k★) — Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning… · [source](https://github.com/NVIDIA/SkillEvaluator)
 - 🟢 **[Ctf Skills](https://skillnest.dev/skills/ctf-skills/)** (3.9k★) — Agent skills for solving CTF challenges - web exploitation, binary pwn, crypto, reverse engineering… · [source](https://github.com/ljagiello/ctf-skills)
 - 🟢 **[Skill Scanner](https://skillnest.dev/skills/skill-scanner/)** (2.8k★) — Security Scanner for Agent Skills · [source](https://github.com/cisco-ai-defense/skill-scanner)
 - 🟡 **[reins](https://skillnest.dev/skills/reins/)** (392★) — Stop AI agents from doing things you didn't ask for. · [source](https://github.com/pegasi-ai/reins)
-- 🟡 **[vbsec](https://skillnest.dev/skills/vbsec/)** (374★) — Security scanning skill for Claude Code, Codex and Antigravity. Finds the 21 most common vulnerabilities in… · [source](https://github.com/tanviet12/vbsec)
+- 🟡 **[vbsec](https://skillnest.dev/skills/vbsec/)** (375★) — Security scanning skill for Claude Code, Codex and Antigravity. Finds the 21 most common vulnerabilities in… · [source](https://github.com/tanviet12/vbsec)
 - 🟡 **[pya](https://skillnest.dev/skills/pya/)** (325★) — PYA (Protect Your Ass): security audit plugin for Claude Code. 9 specialist agents, a dated threat feed… · [source](https://github.com/AgriciDaniel/pya)
 - 🟡 **[Cyber Neo](https://skillnest.dev/skills/cyber-neo/)** (304★) — Open-source cybersecurity analysis agent for Claude Code. Scans projects for vulnerabilities across all OWASP… · [source](https://github.com/soyenriquerocha/cyber-neo)
 - 🟢 **[Kali Pentest](https://skillnest.dev/skills/kali-pentest/)** (211★) — Kali Linux penetration testing skill for AI agents (Claude Code, OpenClaw, Hermes Agent). 200+ CLI tools, 15… · [source](https://github.com/x-glacier/kali-pentest)
@@ -176,7 +176,7 @@ _141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly s
 - 🟢 **[Oh My Mermaid](https://skillnest.dev/skills/oh-my-mermaid/)** (3.5k★) — Turn complex codebases into clear, navigable architecture diagrams with Claude Code. · [source](https://github.com/oh-my-mermaid/oh-my-mermaid)
 - 🟢 **[Stack Diagram](https://skillnest.dev/skills/stack-diagram/)** (3.2k★) — Agent skill: describe your stack in a sentence, get an architecture diagram with official logos · [source](https://github.com/caru-ini/stack-diagram)
 - 🟢 **[Svg Diagram](https://skillnest.dev/skills/svg-diagram/)** (700★) — Agent skill that draws architecture, flowchart, sequence, data-flow and lifecycle diagrams as hand-placed… · [source](https://github.com/bybit-exchange/svg-diagram)
-- 🟢 **[anima](https://skillnest.dev/skills/anima/)** (441★) — Anima: a Claude Code skill that turns a biology idea into an interactive, sourced, isometric figure. Dopamine… · [source](https://github.com/Garinmckayl/anima)
+- 🟢 **[anima](https://skillnest.dev/skills/anima/)** (442★) — Anima: a Claude Code skill that turns a biology idea into an interactive, sourced, isometric figure. Dopamine… · [source](https://github.com/Garinmckayl/anima)
 - 🟢 **[vibex](https://skillnest.dev/skills/vibex/)** (363★) — Architecture diagrams and checkable docs from your codebase — ERD, C4, API and lifecycle — generated from… · [source](https://github.com/Raja0sama/vibex)
 - 🟢 **[Mckinsey Style Visualization Skill](https://skillnest.dev/skills/mckinsey-style-visualization-skill/)** (201★) — Agent Skill that turns messy notes into rendered strategy-consulting visuals, with SVG examples and… · [source](https://github.com/kgraph57/mckinsey-style-visualization-skill)
 - 🟢 **[Arch Diagram Skill](https://skillnest.dev/skills/arch-diagram-skill/)** (159★) — RokoAI arch-diagram: a Claude Code & Codex skill that turns any repo or article into an animated architecture… · [source](https://github.com/bassnova42/arch-diagram-skill)
@@ -190,9 +190,9 @@ _141 skills picked from 2,571 indexed. Updated December 12, 2026 by the weekly s
 - 🟡 **[Opengame](https://skillnest.dev/skills/opengame/)** (6.8k★) — The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code… · [source](https://github.com/nexu-io/opengame)
 - 🟢 **[Melonjs](https://skillnest.dev/skills/melonjs/)** (6.6k★) — A modern & fully featured HTML5 game engine (2D & 3D) for JavaScript/TypeScript, with WebGL/WebGPU rendering… · [source](https://github.com/melonjs/melonJS)
 - 🟡 **[raea](https://skillnest.dev/skills/raea/)** (6.3k★) — Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games as React and… · [source](https://github.com/shinyobjectz/raea)
-- 🟢 **[Rea Games](https://skillnest.dev/skills/rea-games/)** (811★) — Reverse-engineer any game, rebuild it in any engine (web, Rust, Godot) and prove the rebuild plays the same… · [source](https://github.com/erkamyaman/rea-games)
+- 🟢 **[Rea Games](https://skillnest.dev/skills/rea-games/)** (814★) — Reverse-engineer any game, rebuild it in any engine (web, Rust, Godot) and prove the rebuild plays the same… · [source](https://github.com/erkamyaman/rea-games)
 - 🟢 **[Godotmaker](https://skillnest.dev/skills/godotmaker/)** (568★) — Autonomous text-to-game pipeline for Godot, powered by Claude Code,Codex,Opencode · [source](https://github.com/RandallLiuXin/GodotMaker)
-- 🟢 **[Codixel](https://skillnest.dev/skills/codixel/)** (454★) — Pixel art skill for Claude Code: how to make good pixel, animated game sprite out, effects etc. · [source](https://github.com/mankidev/codixel)
+- 🟢 **[Codixel](https://skillnest.dev/skills/codixel/)** (455★) — Pixel art skill for Claude Code: how to make good pixel, animated game sprite out, effects etc. · [source](https://github.com/mankidev/codixel)
 - 🟢 **[Blender Kiln](https://skillnest.dev/skills/blender-kiln/)** (270★) — Claude Code plugin: describe an object or show a photo, and Claude builds a clean 3D model in Blender, for… · [source](https://github.com/elithril/blender-kiln)
 - 🟢 **[Create Retro Game Kr Patch](https://skillnest.dev/skills/create-retro-game-kr-patch/)** (104★) — Use for Korean (Hangul) fan translations of retro console or PC games, including ROM or disc analysis… · [source](https://github.com/mcpads/create-retro-game-kr-patch)
 <!-- LIST:END -->
