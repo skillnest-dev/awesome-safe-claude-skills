@@ -371,6 +371,17 @@ def main() -> int:
     for s in all_skills:
         s["added_at"] = prev_added.get(s["slug"]) or (today if prev_added else ADDED_BASELINE)
 
+    # Never drop a skill a previous run found: its page may already be in Google, and a
+    # skill missing from one search run would otherwise turn that page into a 404.
+    if OUT.exists():
+        try:
+            have = {s["slug"] for s in all_skills}
+            kept = [p for p in json.loads(OUT.read_text(encoding="utf-8")) if p.get("slug") and p["slug"] not in have]
+            all_skills.extend(kept)
+            print(f"[keep] {len(kept)} skills from earlier runs not found this time")
+        except (ValueError, KeyError, TypeError):
+            pass
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(all_skills, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[done] {len(all_skills)} skills → {OUT}")

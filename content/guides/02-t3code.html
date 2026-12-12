@@ -1,0 +1,62 @@
+<h2>What T3 Code Does</h2>
+<p>T3 Code (<code>pingdotgg/t3code</code>) is an open-source desktop, web, and mobile frontend built for developers who run Claude Code, Codex, or other local coding agents and want a structured visual workspace instead of juggling raw terminal panes. Rather than replacing your underlying CLI agent, T3 Code wraps local sessions in a dedicated interface where you can inspect file diffs, switch between active repository threads, monitor long test runs, and approve tool calls from your laptop, browser, or phone.</p>
+<p>In default desktop mode, T3 Code binds strictly to <code>127.0.0.1</code> (localhost), keeping your workspace unreachable from outside devices. When you step away from your desk during a long refactor or build, you can explicitly opt in to LAN access via one-time pairing links or enable T3 Connect for remote relay access.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>Multi-agent session management:</strong> Run and switch between Claude Code and Codex sessions across multiple repositories without losing terminal scrollback or confusing which branch a pane is editing.</li>
+<li><strong>Cross-device monitoring:</strong> Review proposed code edits, read build logs, and approve or reject shell commands from desktop, local web browser, or mobile.</li>
+<li><strong>Local-first networking:</strong> Traffic stays on <code>127.0.0.1</code> by default until you manually enable LAN pairing or remote relay.</li>
+<li><strong>Cleaner diff and log auditing:</strong> Separates file patches, command stdout, and conversation turns so large multi-file refactors are easier to verify before committing.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">brew install --cask t3-code
+</code></pre>
+<p><em>Alternative (quick trial without Homebrew):</em> <code>npx t3@latest</code>. Installing via Homebrew is strongly recommended so desktop versions remain pinned and easier to audit between releases.</p>
+<h2>Raw Terminal vs. T3 Code</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;">Raw Terminal (<code>claude</code> CLI)</th>
+<th style="text-align: left;">T3 Code (<code>pingdotgg/t3code</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Memory overhead</strong></td>
+<td style="text-align: left;">Minimal (ideal for 8GB RAM laptops)</td>
+<td style="text-align: left;">Moderate desktop/web UI overhead</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Multi-repo visibility</strong></td>
+<td style="text-align: left;">Requires <code>tmux</code> or multiple terminal tabs</td>
+<td style="text-align: left;">Unified sidebar across repos &amp; threads</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Diff inspection</strong></td>
+<td style="text-align: left;">Inline ANSI text in scrollback</td>
+<td style="text-align: left;">Structured side-by-side / collapsible diffs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mobile approval</strong></td>
+<td style="text-align: left;">Requires SSH client + <code>tmux</code> attach</td>
+<td style="text-align: left;">Opt-in LAN pairing or remote relay</td>
+</tr>
+</tbody>
+</table>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use T3 Code</strong> if you orchestrate parallel coding sessions across several repositories, pair agents with Git worktrees, or want mobile visibility into long builds.</li>
+<li><strong>Skip T3 Code</strong> if you develop strictly over locked-down SSH servers, rely on custom terminal-only <code>tmux</code> workflows, or want zero extra background RAM usage on a constrained machine.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Because T3 Code acts as a control plane for local coding agents, any session you approve can execute arbitrary shell commands, modify repository files, and read local environment variables. Keep localhost binding (<code>127.0.0.1</code>) enabled on public or café Wi-Fi, never share one-time LAN pairing links in group chats, and disable remote relay when you are not actively using it.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Pair T3 Code with <a href="/best/git/">Best Claude Code Skills for Git &amp; GitHub</a> for safer branch isolation, <a href="/skills/rtk/">RTK (Rust Token Killer)</a> to compress noisy CLI logs, and our <a href="/how-to/claude-code-code-review/">Claude Code code review guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does T3 Code replace Claude Code or require a separate API key?</strong>
+No. T3 Code is a visual frontend that connects to your existing local Claude Code or Codex installation, reusing the authentication and local environment you already configured.</p>
+<p><strong>Is T3 Code safe to use on public Wi-Fi?</strong>
+In default desktop mode, T3 Code binds exclusively to <code>127.0.0.1</code> (localhost), so other machines on the same Wi-Fi network cannot connect to it. Avoid enabling LAN access or sharing pairing links on untrusted networks.</p>
+<p><strong>Why install T3 Code with Homebrew instead of <code>npx t3@latest</code>?</strong>
+Running <code>brew install --cask t3-code</code> pins the installed desktop binary to a known release instead of fetching unreviewed code from npm on every launch.</p>

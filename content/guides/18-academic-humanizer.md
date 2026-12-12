@@ -37,7 +37,7 @@ git clone https://github.com/AIScientists-Dev/academic-humanizer.git ~/.claude/s
 Because this skill edits manuscripts directly, run it on a Git-tracked branch and review every diff line by line to confirm no equations, `\cite{}` keys, or statistical claims were altered. Always follow your target journal or conference's AI-disclosure guidelines.
 
 ## Related Skills & Guides
-Compare with [Humanizer](/skills/humanizer/) for general English, [ASD-STE100 Skill](/skills/simplified-technical-english/) for technical SOPs, and our [Humanize AI Text in Claude Code guide](/how-to/humanize-ai-text-claude/).
+Compare with [Humanizer](/skills/humanizer/) for general English, [ASD-STE100 Skill](/skills/asd-ste100-skill/) for technical SOPs, and our [Humanize AI Text in Claude Code guide](/how-to/humanize-ai-text-claude/).
 
 ## FAQ
 **Does Academic Humanizer alter my numbers, tables, or LaTeX citations?**

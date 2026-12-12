@@ -1,0 +1,36 @@
+<h2>What RTK Does</h2>
+<p>RTK (<code>rtk-ai/rtk</code>), short for Rust Token Killer, is a fast, lightweight Rust CLI wrapper and Claude Code workflow tool built to stop noisy terminal output from flooding your context window. Every time Claude Code executes <code>git log</code>, <code>git diff</code>, <code>pytest</code>, <code>cargo test</code>, or <code>pnpm test</code>, hundreds of lines of passing-test chatter, ANSI escape codes, and duplicated stack traces get billed as input tokens and push earlier architectural instructions out of context.</p>
+<p>RTK sits transparently in front of those high-verbosity commands. It strips redundant boilerplate, collapses repeated warnings, groups failing assertions, and returns a compact summary that preserves the exact file paths, line numbers, and error messages Claude Code needs to diagnose and patch the bug.</p>
+<h2>Measured Token Savings &amp; Key Features</h2>
+<ul>
+<li><strong>70–90% output compression:</strong> Typical reductions reach roughly 90% on verbose <code>git log</code>, <code>pytest</code>, and <code>cargo test</code> runs, and around 75% on <code>git status</code> and <code>find</code> outputs.</li>
+<li><strong>Built-in savings telemetry (<code>rtk gain</code>):</strong> Run <code>rtk gain</code> at any point to inspect raw vs. compressed character counts and cumulative tokens saved across your project.</li>
+<li><strong>Native Rust binary speed:</strong> Starts in milliseconds with negligible CPU or memory overhead, so wrapping frequent edit-test loops never slows you down.</li>
+<li><strong>Simple <code>CLAUDE.md</code> integration:</strong> Add a two-line rule telling Claude Code to prefix supported inspection and test commands with <code>rtk</code>.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">brew install rtk
+rtk init -g
+</code></pre>
+<p><code>rtk init -g</code> adds a Claude Code hook that rewrites shell commands through RTK; restart Claude Code afterwards. <em>Alternative installer:</em> <code>curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh</code>. Another, unrelated crate named <code>rtk</code> exists on crates.io, so avoid <code>cargo install rtk</code>.</p>
+<h2>Example <code>CLAUDE.md</code> Setup</h2>
+<p>Add this snippet to your project's <code>CLAUDE.md</code> so Claude Code automatically uses RTK on verbose commands:</p>
+<blockquote>
+<p>"Prefix <code>git status</code>, <code>git log</code>, <code>git diff</code>, <code>pytest</code>, <code>cargo test</code>, and <code>pnpm test</code> with <code>rtk</code> to minimize context usage. If a test failure needs full raw output, rerun that single test without <code>rtk</code>."</p>
+</blockquote>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use RTK</strong> in monorepos, test-heavy Python/Rust/Node codebases, or extended debugging sessions where hitting the context window forces frequent <code>/compact</code> resets.</li>
+<li><strong>Skip RTK</strong> for tiny outputs (under 100 characters), interactive terminal prompts (<code>git add -p</code>, interactive rebases), or file lookups already handled better by Claude Code's native Read and Grep tools.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>RTK executes locally as a compiled Rust binary with no cloud relay, telemetry server, or external API key requirement. Even so, keep your <code>CLAUDE.md</code> or hook rules scoped strictly to read-only inspection and test runners rather than wrapping destructive deployment or database migration scripts.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Combine RTK with <a href="/best/git/">Best Claude Code Skills for Git &amp; GitHub</a>, <a href="/skills/t3code/">T3 Code (t3code)</a> for cleaner session management, and our <a href="/how-to/claude-code-write-tests/">Claude Code write tests guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does RTK strip out important error details Claude Code needs to fix a bug?</strong>
+No. RTK is tuned to remove passing-test noise and repeated boilerplate while retaining failing assertions, file paths, and root stack frames. If you ever need the untouched stdout, rerun the specific command without the <code>rtk</code> prefix.</p>
+<p><strong>How do I verify how many tokens RTK actually saved?</strong>
+Run <code>rtk gain</code> in your terminal to view a summary of raw output versus compressed output and estimated token savings across recent commands.</p>
+<p><strong>Does RTK work with coding agents other than Claude Code?</strong>
+Yes. Because RTK is a standalone CLI wrapper, it works identically with Codex, Aider, Cursor terminal sessions, or any agent that reads standard output.</p>

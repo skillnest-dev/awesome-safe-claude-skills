@@ -1,5 +1,5 @@
 <h2>What ASD-STE100 Skill Does</h2>
-<p><code>0xpili/simplified-technical-english</code> adapts the aerospace and engineering <strong>ASD-STE100 Simplified Technical English</strong> specification into a reusable Claude Code skill (<code>SKILL.md</code> bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in <code>CLAUDE.md</code> project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.</p>
+<p><code>danyuchn/asd-ste100-skill</code> adapts the aerospace and engineering <strong>ASD-STE100 Simplified Technical English</strong> specification into a reusable Claude Code skill (<code>SKILL.md</code> bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in <code>CLAUDE.md</code> project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.</p>
 <p>Everyday English is packed with words that carry multiple meanings, passive voice, and stacked clauses. Human readers usually infer the intended meaning from context, but LLM agents frequently misread fuzzy verbs—skipping steps, calling the wrong tool, or misinterpreting conditional rules. Applying ASD-STE100 rules rewrites every instruction into short, direct, single-meaning sentences that both humans and AI agents parse reliably.</p>
 <h2>Core Rules Enforced</h2>
 <ul>
@@ -9,9 +9,9 @@
 <li><strong>No dropped articles or clipped shorthand:</strong> Eliminates telegraphic notes that cause subtle parsing errors in automated workflows.</li>
 </ul>
 <h2>Install Command</h2>
-<pre><code class="language-bash">git clone https://github.com/0xpili/simplified-technical-english.git ~/.claude/skills/simplified-technical-english
+<pre><code class="language-bash">npx skills add danyuchn/asd-ste100-skill
 </code></pre>
-<p>For repository-scoped documentation linting, place it inside <code>.claude/skills/simplified-technical-english/</code> instead.</p>
+<p>Manual option: <code>git clone https://github.com/danyuchn/asd-ste100-skill ~/.claude/skills/asd-ste100</code>. The repo also ships <code>scripts/ste-lint.py</code>, which flags semicolons, passive voice and long sentences.</p>
 <h2>Before &amp; After Example</h2>
 <ul>
 <li><strong>Ambiguous original:</strong> <em>"Before deploying, the build output should be checked and any broken links or schema issues handled properly."</em></li>

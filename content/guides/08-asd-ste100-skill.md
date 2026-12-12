@@ -1,15 +1,15 @@
 ---
-url: https://skillnest.dev/skills/simplified-technical-english/
+url: https://skillnest.dev/skills/asd-ste100-skill/
 title: "ASD-STE100 Skill: Clear Technical English for Claude Code"
-description: "Rewrite ambiguous prompts, CLAUDE.md rules, and technical docs using ASD-STE100 Simplified Technical English in Claude Code (0xpili/simplified-technical-english)."
+description: "Rewrite ambiguous prompts, CLAUDE.md rules, and technical docs using ASD-STE100 Simplified Technical English in Claude Code (danyuchn/asd-ste100-skill)."
 h1: "ASD-STE100 Skill — Simplified Technical English for Claude Code"
-repo: "0xpili/simplified-technical-english"
+repo: "danyuchn/asd-ste100-skill"
 ---
 
 # ASD-STE100 Skill — Simplified Technical English for Claude Code
 
 ## What ASD-STE100 Skill Does
-`0xpili/simplified-technical-english` adapts the aerospace and engineering **ASD-STE100 Simplified Technical English** specification into a reusable Claude Code skill (`SKILL.md` bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in `CLAUDE.md` project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.
+`danyuchn/asd-ste100-skill` adapts the aerospace and engineering **ASD-STE100 Simplified Technical English** specification into a reusable Claude Code skill (`SKILL.md` bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in `CLAUDE.md` project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.
 
 Everyday English is packed with words that carry multiple meanings, passive voice, and stacked clauses. Human readers usually infer the intended meaning from context, but LLM agents frequently misread fuzzy verbs—skipping steps, calling the wrong tool, or misinterpreting conditional rules. Applying ASD-STE100 rules rewrites every instruction into short, direct, single-meaning sentences that both humans and AI agents parse reliably.
 
@@ -21,9 +21,9 @@ Everyday English is packed with words that carry multiple meanings, passive voic
 
 ## Install Command
 ```bash
-git clone https://github.com/0xpili/simplified-technical-english.git ~/.claude/skills/simplified-technical-english
+npx skills add danyuchn/asd-ste100-skill
 ```
-For repository-scoped documentation linting, place it inside `.claude/skills/simplified-technical-english/` instead.
+Manual option: `git clone https://github.com/danyuchn/asd-ste100-skill ~/.claude/skills/asd-ste100`. The repo also ships `scripts/ste-lint.py`, which flags semicolons, passive voice and long sentences.
 
 ## Before & After Example
 * **Ambiguous original:** *"Before deploying, the build output should be checked and any broken links or schema issues handled properly."*

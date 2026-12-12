@@ -1013,6 +1013,14 @@ def _apply_overrides(rel: str, content: str) -> str:
         content = _re.sub(r"(</h1>)", r"\1" + box.replace("\\", "\\\\"), content, count=1)
     return content
 
+OLD_URL_REDIRECTS = {
+    "/skills/https-github-com-anthropics-skills/": "/skills/anthropics-skills/",
+    "/skills/https-github-com-anthropics-skills-tree-main-skills-frontend-design/": "/skills/anthropics-skills/",
+    "/skills/antigravity-for-claude-code/": "/skills/antigravity/",
+    "/skills/everything-claude-code/": "/skills/ecc/",
+    "/skills/https-github-com-mukul975-anthropic-cybersecurity-skills/": "/skills/anthropic-cybersecurity-skills/",
+}
+
 import guides as _guides
 _GUIDES = _guides.load()
 
@@ -2585,6 +2593,8 @@ def main() -> int:
 
     # Cloudflare Pages config + 404
     write_file("_headers", CF_HEADERS)
+    # 301s for skill URLs Google already knows that now live under another slug
+    write_file("_redirects", "\n".join(f"{a} {b} 301" for a, b in OLD_URL_REDIRECTS.items()) + "\n")
     write_file("404.html", NOT_FOUND)
     if (ROOT / "og.png").exists():
         shutil.copy(ROOT / "og.png", OUT / "og.png")

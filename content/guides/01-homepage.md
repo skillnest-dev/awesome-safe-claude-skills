@@ -26,7 +26,7 @@ You can also paste any public GitHub URL into the browser-based Skill Safety Che
 * **Git & GitHub Automation:** Compare commit generators, PR reviewers, and worktree helpers in [Best Claude Code Skills for Git & GitHub](/best/git/), or inspect visual multi-agent session control with [T3 Code (t3code)](/skills/t3code/).
 * **Token & Context Optimization:** Stop verbose test logs from eating your context window using [RTK (Rust Token Killer)](/skills/rtk/).
 * **Codebase Understanding & Memory:** Actively re-derive AI-written architecture with [Rederive](/skills/rederive/) or persist cross-agent notes inside Obsidian with [Obsidian Second Brain](/skills/obsidian-second-brain/).
-* **Docs & Official Packs:** Start with [Anthropic Official Skills](/skills/anthropics-skills/), enforce clear rules via [ASD-STE100 Skill](/skills/simplified-technical-english/), or read [Claude Code PDF workflows](/how-to/claude-code-pdf/).
+* **Docs & Official Packs:** Start with [Anthropic Official Skills](/skills/anthropics-skills/), enforce clear rules via [ASD-STE100 Skill](/skills/asd-ste100-skill/), or read [Claude Code PDF workflows](/how-to/claude-code-pdf/).
 * **Business, Payments & Video:** Run campaigns with [Marketing Skill](/skills/marketing-skill/), check resumes with [Hiring Panel Skill](/skills/hiring-panel-skill/), add payments via [Xiaodou Open Platform](/skills/xiaodou-open-platform/), or automate Shorts with [Stickman Video Director](/skills/stickman-video-director/).
 
 ## How to Pick a Reliable Skill in 30 Seconds

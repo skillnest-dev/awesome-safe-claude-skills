@@ -47,7 +47,7 @@ npx skills add blader/humanizer --global --agent claude-code
 Humanizer is a text-editing skill (`SKILL.md`) that modifies local Markdown or text files you point it at. Always run it on a Git-tracked working tree so you can `git diff` every rewrite and confirm no numbers, URLs, or legal disclaimers were unintentionally softened.
 
 ## Related Skills & Guides
-Read our full comparison in [Humanize AI Text in Claude Code](/how-to/humanize-ai-text-claude/), or contrast conversational prose with strict precision in [ASD-STE100 Skill](/skills/simplified-technical-english/).
+Read our full comparison in [Humanize AI Text in Claude Code](/how-to/humanize-ai-text-claude/), or contrast conversational prose with strict precision in [ASD-STE100 Skill](/skills/asd-ste100-skill/).
 
 ## FAQ
 **Does Humanizer change code blocks or technical terms in my Markdown files?**
