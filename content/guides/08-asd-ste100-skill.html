@@ -1,0 +1,35 @@
+<h2>What ASD-STE100 Skill Does</h2>
+<p><code>0xpili/simplified-technical-english</code> adapts the aerospace and engineering <strong>ASD-STE100 Simplified Technical English</strong> specification into a reusable Claude Code skill (<code>SKILL.md</code> bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in <code>CLAUDE.md</code> project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.</p>
+<p>Everyday English is packed with words that carry multiple meanings, passive voice, and stacked clauses. Human readers usually infer the intended meaning from context, but LLM agents frequently misread fuzzy verbs—skipping steps, calling the wrong tool, or misinterpreting conditional rules. Applying ASD-STE100 rules rewrites every instruction into short, direct, single-meaning sentences that both humans and AI agents parse reliably.</p>
+<h2>Core Rules Enforced</h2>
+<ul>
+<li><strong>One meaning per word:</strong> Replaces overloaded verbs (<em>check</em>, <em>handle</em>, <em>process</em>, <em>manage</em>) with exact verbs tied to one unambiguous action (<em>verify</em>, <em>parse</em>, <em>delete</em>, <em>run</em>).</li>
+<li><strong>Active voice and simple tenses:</strong> States clearly who performs each action so agents do not confuse preconditions with required commands.</li>
+<li><strong>One instruction per sentence:</strong> Breaks dense compound instructions into sequential, atomic steps.</li>
+<li><strong>No dropped articles or clipped shorthand:</strong> Eliminates telegraphic notes that cause subtle parsing errors in automated workflows.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">git clone https://github.com/0xpili/simplified-technical-english.git ~/.claude/skills/simplified-technical-english
+</code></pre>
+<p>For repository-scoped documentation linting, place it inside <code>.claude/skills/simplified-technical-english/</code> instead.</p>
+<h2>Before &amp; After Example</h2>
+<ul>
+<li><strong>Ambiguous original:</strong> <em>"Before deploying, the build output should be checked and any broken links or schema issues handled properly."</em></li>
+<li><strong>ASD-STE100 rewrite:</strong> <em>"Run <code>npm run build</code>. Run <code>python3 scripts/qa_gate.py</code>. Fix every broken link and invalid schema before you run <code>wrangler deploy</code>."</em></li>
+</ul>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use ASD-STE100 Skill</strong> for <code>CLAUDE.md</code> files, MCP tool schemas, CLI documentation, incident runbooks, and engineering SOPs.</li>
+<li><strong>Skip ASD-STE100 Skill</strong> for marketing copy, blog essays, or conversational UX writing where brand personality and stylistic variety matter more than strict control.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>This skill operates primarily as a text-rewriting rule set (<code>SKILL.md</code> plus reference files). Before enabling any bundled helper scripts inside a repository, inspect the <code>scripts/</code> folder to confirm they only perform local Markdown or text linting and make no external network calls.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Compare technical precision against conversational editing in <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code</a>, or explore document workflows in <a href="/how-to/claude-code-word-docx/">Claude Code Word DOCX</a> and the full <a href="/">SkillNest directory</a>.</p>
+<h2>FAQ</h2>
+<p><strong>What is ASD-STE100 and why use it with Claude Code?</strong>
+ASD-STE100 (Simplified Technical English) is an international controlled-language standard originally created for aerospace maintenance manuals. Applying it to <code>CLAUDE.md</code> and tool prompts reduces ambiguity so coding agents follow multi-step workflows consistently.</p>
+<p><strong>Will ASD-STE100 Skill make my documentation sound robotic?</strong>
+It intentionally removes filler adjectives and stylistic flourishes in favor of exact clarity. That makes it ideal for runbooks, API references, and agent instructions, though you should not apply it to brand marketing pages.</p>
+<p><strong>Can I run ASD-STE100 Skill only on specific documentation folders?</strong>
+Yes. Invoke it explicitly on <code>docs/</code>, <code>README.md</code>, or <code>CLAUDE.md</code> so your application source code stays untouched.</p>

@@ -1,0 +1,38 @@
+<h2>What Line-Art Animation Does</h2>
+<p>Line-Art Animation (<code>JDhruv14/line-art-animation</code>) is a Claude Code plugin, local stdio MCP server, and dependency-free TypeScript library for creating live animated ink-on-paper SVG scenes—characters that walk, ride, and react to pointer movement inside environments with smooth day-to-night cycles. Because everything renders live as vector SVG, animations stay razor-sharp at any screen size, respond interactively to clicks and hover wind effects, and can also be captured frame-by-frame into crisp 1080p MP4 videos.</p>
+<p>Inside the repository you get four zero-dependency TypeScript modules (<code>lib/</code>, including drawing primitives in <code>ink.ts</code> and a procedural walk/run gait solver), reference guides for style and motion, clip-matching analysis scripts, and interactive examples.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>Procedural ink figures &amp; gait solver:</strong> Generates natural walking and running line-art characters without hand-drawing hundreds of raster frames.</li>
+<li><strong>Interactive SVG scenes:</strong> Supports pointer-driven wind, clickable elements (windows, lanterns, birds, water), and continuous day/night lighting controlled via URL parameters (<code>?start=0.9</code>, <code>?tau=0.5</code>).</li>
+<li><strong>Local zero-credential MCP server:</strong> Exposes <code>list_kit_files</code> and <code>read_kit_file</code> over stdio with no network calls or API keys required.</li>
+<li><strong>Reference-clip matching &amp; 1080p export:</strong> Includes scripts (<code>scripts/clip.ts</code>, <code>scripts/capture.ts</code>) to measure motion loops from reference videos and render 30fps MP4s via Chromium and FFmpeg.</li>
+</ul>
+<h2>Install Command</h2>
+<p>Clone the repo (requires Node 22.18+ on <code>PATH</code>), then run from the repository root inside Claude Code:</p>
+<pre><code class="language-bash">claude plugin marketplace add &quot;$PWD&quot;
+claude plugin install line-art-animation@line-art-animation-kit
+</code></pre>
+<p><em>One-session preview without permanent install:</em> <code>claude --plugin-dir "$PWD"</code> (or copy the checkout to <code>~/.claude/skills/line-art-animation</code>).</p>
+<h2>Example Prompts</h2>
+<ul>
+<li><em>"Make a line-art animation of a bakery at dawn with a baker carrying trays."</em></li>
+<li><em>"Turn this reference clip into a looping line-art SVG component that matches its walk."</em></li>
+<li><em>"Add a day-night cycle and render a 30-second 1080p MP4 video."</em></li>
+</ul>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Line-Art Animation</strong> for editorial hero illustrations, interactive portfolio headers, lightweight 2D web games, or stylized explainer videos.</li>
+<li><strong>Skip</strong> if you need 3D WebGL shaders, photorealistic video, or fast template-based Shorts (consider <a href="/skills/stickman-video-director/">Stickman Video Director</a> for rapid faceless Shorts).</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>The bundled MCP server (<code>mcp/server.mjs</code>) runs strictly over local stdio without external network access or credentials. Video capture (<code>scripts/capture.ts</code>) launches local Chromium and FFmpeg processes—run capture jobs in a dedicated writable folder and clean up temporary PNG frames after encoding.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Pair with <a href="/skills/scroll-craft/">Scroll Craft</a> for editorial landing pages, <a href="/best/game-dev/">Best Game Dev Skills</a>, and <a href="/how-to/claude-code-video/">Claude Code video editing guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>What local tools do I need to render MP4 videos with Line-Art Animation?</strong>
+The skill and MCP server run with Node 22.18+ alone. Running the interactive preview requires <code>npm install</code>, frame capture requires Chrome/Chromium, and video encoding requires FFmpeg.</p>
+<p><strong>Does Line-Art Animation work in Cursor or GitHub Copilot CLI?</strong>
+Yes. The repository includes native setup paths for Claude Code, Cursor, GitHub Copilot CLI, VS Code, and ChatGPT desktop plugins.</p>
+<p><strong>Why use live SVG instead of GIF or WebM for website hero animations?</strong>
+Live SVG stays crisp on retina displays at tiny file sizes and lets visitors interact directly with the scene using their cursor.</p>

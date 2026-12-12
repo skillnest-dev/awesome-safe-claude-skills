@@ -1,0 +1,57 @@
+<h2>What Obsidian Second Brain Does</h2>
+<p>Obsidian Second Brain (<code>eugeniughelbur</code>) gives Claude Code, Codex, Cursor, and six other AI coding agents persistent, human-readable memory stored as plain Markdown files inside your local Obsidian vault. Normally, every time you clear a chat or switch tools, hard-won context—debugging root causes, deployment quirks, SEO audit decisions, and architectural trade-offs—evaporates. This skill turns your Obsidian vault into an editable, versionable memory layer that agents read before starting work and update when a session wraps up.</p>
+<p>With its <strong>Crew</strong> shared logbook feature, multiple AI agents working across the same machine (for instance, Claude Code for backend refactors and Cursor for UI tweaks) can read each other's session entries so they stop duplicating work or undoing earlier fixes.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>Plain-Markdown persistence:</strong> Zero proprietary vector database or cloud lock-in—every stored memory is a normal <code>.md</code> file you can search, tag, link, and edit in Obsidian.</li>
+<li><strong>Cross-agent Crew logbook:</strong> Synchronizes session handoffs and change logs across Claude Code, Codex, Cursor, and other supported agents.</li>
+<li><strong>Selective context recall:</strong> Pulls only topic-relevant notes into a new session instead of dumping massive transcripts that waste input tokens.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">/plugin marketplace add eugeniughelbur/obsidian-second-brain
+/plugin install obsidian-second-brain@obsidian-second-brain
+</code></pre>
+<h2><code>CLAUDE.md</code> vs. Obsidian Second Brain</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;"><code>CLAUDE.md</code></th>
+<th style="text-align: left;">Obsidian Second Brain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Scope</strong></td>
+<td style="text-align: left;">Single repository</td>
+<td style="text-align: left;">Cross-project across your entire machine</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Best content</strong></td>
+<td style="text-align: left;">Static coding rules, build &amp; test commands</td>
+<td style="text-align: left;">Evolving lessons, architecture logs, daily handoffs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Multi-agent sharing</strong></td>
+<td style="text-align: left;">Primarily read by Claude Code</td>
+<td style="text-align: left;">Shared Crew logbook across Claude Code, Codex &amp; Cursor</td>
+</tr>
+</tbody>
+</table>
+<h2>Example Workflow</h2>
+<ol>
+<li>Create a dedicated subfolder inside your vault (e.g., <code>ObsidianVault/AgentMemory/</code>).</li>
+<li>Configure the skill to read and write exclusively inside that folder.</li>
+<li>At the end of a debugging or deployment session, prompt: <em>"Log today's Cloudflare deployment fix and canonical-tag findings to Obsidian Second Brain under <code>projects/site-ops</code>."</em></li>
+</ol>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Point Obsidian Second Brain strictly to a dedicated project or agent subfolder inside your vault rather than granting unrestricted read/write access to personal journals, passwords, tax records, or client NDAs. Keep your vault backed up with Git or local snapshots so accidental edits are trivial to revert.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Combine Obsidian Second Brain with <a href="/skills/rederive/">Rederive</a> to record codebase insights, <a href="/skills/t3code/">T3 Code (t3code)</a> for multi-agent session control, and <a href="/skills/rtk/">RTK (Rust Token Killer)</a> to keep session context lean.</p>
+<h2>FAQ</h2>
+<p><strong>Does Obsidian Second Brain require Obsidian Sync or a paid plugin?</strong>
+No. It operates directly on standard local <code>.md</code> files inside your vault directory—no paid Obsidian add-ons or cloud accounts are required.</p>
+<p><strong>Can Claude Code and Cursor share the same memory vault?</strong>
+Yes. The shared Crew logbook allows Claude Code, Codex, Cursor, and other supported agents to read and append updates in the same Markdown workspace.</p>
+<p><strong>Will storing hundreds of notes slow down Claude Code or waste tokens?</strong>
+No. Notes are organized by topic and metadata for selective retrieval, so only relevant entries are loaded into your active session context.</p>

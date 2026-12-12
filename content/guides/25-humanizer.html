@@ -1,0 +1,63 @@
+<h2>What Humanizer Does</h2>
+<p>Humanizer (<code>blader/humanizer</code>) is an open-source agent skill for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and Windsurf that strips recognizable AI writing tells out of drafts so your prose reads like a sharp human wrote it. Whether you are editing a launch announcement, technical blog post, README, or client email, Humanizer reads the full file before editing, removes formulaic AI clichés, tightens bloated transitions, and reports exactly how many sections it reviewed.</p>
+<p>Unlike web-based "paraphraser" tools that mangled meaning with clunky synonyms, Humanizer runs directly inside your local repo—preserving technical accuracy, Markdown links, code blocks, and your own voice sample.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>Full-file context reading:</strong> Reads the entire target file before rewriting (including files drafted earlier in the same session) so edits stay coherent from headline to closing paragraph.</li>
+<li><strong>Voice-sample matching:</strong> Paste a short paragraph of your own writing alongside the prompt so Humanizer mirrors your natural sentence length, rhythm, and tone.</li>
+<li><strong>Section-level audit summary:</strong> States explicitly how many sections were reviewed and flags any section it could not safely rewrite.</li>
+<li><strong>Universal agent support:</strong> Installs natively as a Claude Code plugin or globally across Codex, Cursor, Gemini CLI, GitHub Copilot, and Windsurf via <code>npx skills</code>.</li>
+</ul>
+<h2>Install Command</h2>
+<p>Inside Claude Code (v2.1.142+):</p>
+<pre><code class="language-bash">/plugin marketplace add blader/humanizer
+/plugin install humanizer@humanizer
+</code></pre>
+<p><em>For older Claude Code versions, Codex, or multi-agent installs:</em></p>
+<pre><code class="language-bash">npx skills add blader/humanizer --global --agent claude-code
+</code></pre>
+<p><em>(Replace <code>claude-code</code> with <code>codex</code> or <code>'*'</code> to install across all supported agents; omit <code>--global</code> for project-only installation.)</em></p>
+<h2>Example Prompts</h2>
+<ul>
+<li><code>/humanizer [paste your draft here]</code></li>
+<li><em>"Humanize the prose in <code>docs/launch-post.md</code> without changing any CLI commands, numbers, or Markdown links."</em></li>
+<li><em>"Rewrite <code>about.md</code> using Humanizer to match the voice of <code>samples/founder-note.md</code>."</em></li>
+</ul>
+<h2>Choosing the Right Humanizer Skill</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Best Language &amp; Domain</th>
+<th style="text-align: left;">Core Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Humanizer</strong> <em>(this skill)</em></td>
+<td style="text-align: left;">General English docs, blogs, emails</td>
+<td style="text-align: left;">Fast AI-slop removal + custom voice matching</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/academic-humanizer/">Academic Humanizer</a></td>
+<td style="text-align: left;">English research papers &amp; LaTeX</td>
+<td style="text-align: left;">Evidence-bound verbs, strict citation safety</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/humanizer-indonesia/">Humanizer Indonesia</a></td>
+<td style="text-align: left;">Bahasa Indonesia papers &amp; reports</td>
+<td style="text-align: left;">Indonesian register calibration + local metrics</td>
+</tr>
+</tbody>
+</table>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Humanizer is a text-editing skill (<code>SKILL.md</code>) that modifies local Markdown or text files you point it at. Always run it on a Git-tracked working tree so you can <code>git diff</code> every rewrite and confirm no numbers, URLs, or legal disclaimers were unintentionally softened.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Read our full comparison in <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code</a>, or contrast conversational prose with strict precision in <a href="/skills/simplified-technical-english/">ASD-STE100 Skill</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does Humanizer change code blocks or technical terms in my Markdown files?</strong>
+No—when editing local documentation, it focuses on prose while leaving code blocks, commands, and URLs intact. Reviewing <code>git diff</code> afterward is still good practice.</p>
+<p><strong>How do I make Humanizer sound like my own writing instead of generic casual prose?</strong>
+Include a 150–300 word sample of something you wrote yourself and ask Humanizer to match that cadence and vocabulary.</p>
+<p><strong>Can I use Humanizer in Claude Desktop or Claude.ai without the CLI?</strong>
+Yes. Download the <code>blader/humanizer</code> repository as a ZIP from GitHub and upload it directly in Claude Settings under Skills.</p>

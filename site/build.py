@@ -1013,9 +1013,14 @@ def _apply_overrides(rel: str, content: str) -> str:
         content = _re.sub(r"(</h1>)", r"\1" + box.replace("\\", "\\\\"), content, count=1)
     return content
 
+import guides as _guides
+_GUIDES = _guides.load()
+
+
 def write_file(rel: str, content: str) -> None:
     if rel.endswith(".html"):
         content = _apply_overrides(rel, content)
+        content = _guides.apply(rel, content, _GUIDES)
     p = OUT / rel.lstrip("/")
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
@@ -2568,6 +2573,10 @@ def main() -> int:
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
 
     # Sitemap, robots, RSS
+    for _rel in _GUIDES:
+        _u = "/" + _rel[: -len("index.html")]
+        if (OUT / _rel).exists() and _u not in urls:
+            urls.append(_u)
     write_sitemap(urls, {f"/skills/{s['slug']}/": (s.get("updated_at") or "")[:10] for s in skills})
     write_robots()
     write_rss(skills)
@@ -2580,6 +2589,9 @@ def main() -> int:
     if (ROOT / "og.png").exists():
         shutil.copy(ROOT / "og.png", OUT / "og.png")
 
+    for _d in _guides.unlink_missing(OUT, _GUIDES):
+        print(f"[guides] unlinked missing page: {_d}")
+    print(f"[gen] guides applied: {sum((OUT / r).exists() for r in _GUIDES)}/{len(_GUIDES)}")
     print(f"[gen] skill pages:    {len(skills)}")
     print(f"[gen] category pages: {len(cats)}")
     print(f"[gen] tag pages:      {len(tags)}")

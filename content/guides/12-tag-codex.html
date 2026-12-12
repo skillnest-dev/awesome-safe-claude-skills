@@ -1,0 +1,68 @@
+<h2>Why <code>SKILL.md</code> Skills Work Across Codex and Claude Code</h2>
+<p>OpenAI Codex CLI and Claude Code both read the open <code>SKILL.md</code> convention—a plain Markdown file with YAML frontmatter describing when an agent should trigger a workflow, what rules to follow, and which local scripts or references to load. That shared standard means developers no longer have to maintain separate prompt libraries for each CLI agent. A single curated skill installed in your project or home directory can drive consistent UI design, prose editing, Git automation, and persistent memory across both tools.</p>
+<p>This tag collects the highest-utility cross-agent skills indexed on SkillNest, verified for open licensing, active maintenance, and transparent local safety surfaces.</p>
+<h2>Top Cross-Agent Skills Supporting Codex</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Primary Use Case</th>
+<th style="text-align: left;">Cross-Agent Highlights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="/skills/impeccable/">Impeccable</a></td>
+<td style="text-align: left;">UI design &amp; 62-rule slop audit</td>
+<td style="text-align: left;">Supports <code>$impeccable init</code> on Codex and <code>/impeccable</code> on Claude Code</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/scroll-craft/">Scroll Craft</a></td>
+<td style="text-align: left;">Scroll-driven landing pages</td>
+<td style="text-align: left;">Full design workflow, typography scale, and browser verification</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/humanizer/">Humanizer</a></td>
+<td style="text-align: left;">Remove AI writing patterns</td>
+<td style="text-align: left;">One-command install via <code>npx skills add blader/humanizer --agent codex</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a></td>
+<td style="text-align: left;">Persistent Markdown memory</td>
+<td style="text-align: left;">Shared Crew logbook lets Codex and Claude Code read each other's logs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/agency-agents/">Agency Agents</a></td>
+<td style="text-align: left;">282 specialist agent personas</td>
+<td style="text-align: left;">Selective team installer for Codex, Claude Code, Cursor, and Gemini CLI</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/ecc/">ECC (Everything Claude Code)</a></td>
+<td style="text-align: left;">Cross-harness agent OS</td>
+<td style="text-align: left;">Unified skills, memory, and security checks across Codex &amp; Claude Code</td>
+</tr>
+</tbody>
+</table>
+<h2>How to Install a Skill for Codex CLI</h2>
+<p>Most cross-agent repositories support either the universal Skills CLI or direct folder cloning:</p>
+<pre><code class="language-bash">npx skills add &lt;owner&gt;/&lt;repo&gt; --global --agent codex
+</code></pre>
+<p>To scope a skill to a single repository instead of your entire machine, omit <code>--global</code> so the <code>SKILL.md</code> stays versioned with that codebase.</p>
+<h2>Sharing Context Between Codex and Claude Code</h2>
+<p>If you alternate between Codex and Claude Code on the same project, avoid duplicating long instructions across separate config files:</p>
+<ol>
+<li>Keep shared domain rules inside project-scoped <code>SKILL.md</code> folders rather than global user prompts.</li>
+<li>Use <a href="/skills/rtk/">RTK (Rust Token Killer)</a> to compress noisy <code>git</code>, <code>pytest</code>, and <code>cargo</code> output regardless of which CLI agent runs the command.</li>
+<li>Use <a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a> or <a href="/skills/t3code/">T3 Code (t3code)</a> to keep session handoffs visible when switching agents mid-feature.</li>
+</ol>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Before installing any cross-agent skill into Codex or Claude Code, review its SkillNest Safety Scan flags. Pay special attention to lifecycle hooks (such as Codex <code>/hooks</code> definitions), bundled shell scripts, and MCP server entries so background automation only runs with your explicit approval.</p>
+<h2>Related Categories &amp; Guides</h2>
+<p>Explore <a href="/best/git/">Best Claude Code Skills for Git &amp; GitHub</a>, <a href="/skills/antigravity/">Antigravity for Claude Code</a>, <a href="/best/game-dev/">Best Game Dev Skills</a>, and the full <a href="/">SkillNest Directory</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Do all Claude Code skills automatically work in Codex CLI?</strong>
+Plain <code>SKILL.md</code> instruction skills usually work in both tools out of the box. Skills that rely on Claude-specific slash-command plugins or custom hooks may require a Codex-compatible install command or minor trigger tweaks.</p>
+<p><strong>How do I prevent too many installed skills from bloating Codex context?</strong>
+Install only the specific skills or teams you use this week, and keep project-specific skills inside the repository rather than installing dozens globally.</p>
+<p><strong>Can Codex and Claude Code share the same project memory?</strong>
+Yes. Tools like <a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a> store session logs as plain Markdown files that both Codex and Claude Code can read and update.</p>

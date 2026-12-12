@@ -1,0 +1,36 @@
+<h2>What Humanizer Indonesia Does</h2>
+<p>Humanizer Indonesia (<code>adhiprib/humanizer-indonesia</code>) is an open-source <code>SKILL.md</code> editing workflow built specifically to make AI-assisted Bahasa Indonesia prose read naturally, clearly, and idiomatically—without claiming to cheat AI detectors. Generic English humanizers fail badly on Indonesian text because they miss local register shifts, stiff translated connectors, repetitive passive phrasing, and awkward formality mismatches between academic papers, business emails, and teaching modules.</p>
+<p>This skill edits Indonesian drafts directly inside Claude Code, Google Antigravity, Codex, or ChatGPT/Gemini while also letting you audit files previously edited by another LLM. It includes a local Python measurement script (<code>scripts/metrik.py</code>) and custom voice presets so the final prose matches your real writing habits rather than a generic template.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>Bahasa Indonesia register calibration:</strong> Tailored for academic papers, abstracts, proceedings, grant proposals, textbooks, teaching modules, institutional reports, and professional emails.</li>
+<li><strong>Custom personal voice presets:</strong> Attach one or two of your own pre-2023 Indonesian writing samples—or build a reusable <code>voice-template-id.md</code> preset—so edits preserve your vocabulary and sentence cadence.</li>
+<li><strong>Transparent local metrics (<code>scripts/metrik.py</code>):</strong> Measures readability and stylistic markers locally with Python 3 and reports metrics strictly when executed (never fabricated).</li>
+<li><strong>Cross-agent portability:</strong> Works natively in Claude Code (<code>~/.claude/skills/</code>), Google Antigravity (<code>~/.gemini/config/skills/</code>), and portable plugin packages.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">git clone https://github.com/adhiprib/humanizer-indonesia.git ~/.claude/skills/humanizer-indonesia
+</code></pre>
+<p><em>For Google Antigravity (macOS/Linux):</em> <code>git clone https://github.com/adhiprib/humanizer-indonesia.git ~/.gemini/config/skills/humanizer-indonesia</code></p>
+<h2>Example Workflow</h2>
+<ol>
+<li>Place your draft (<code>laporan.md</code> or <code>abstrak.md</code>) and one sample of your own prior writing in your project folder.</li>
+<li>Prompt Claude Code: <em>"Sunting <code>abstrak.md</code> dengan Humanizer Indonesia, register akademik, sesuaikan dengan gaya tulisan saya di <code>contoh-tulisan.md</code>, dan jalankan <code>scripts/metrik.py</code>."</em></li>
+<li>Review the diff and verify every number, citation, and technical term remains untouched.</li>
+</ol>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Humanizer Indonesia</strong> for Indonesian academic papers, abstracts, proposals, modules, reports, and workplace emails.</li>
+<li><strong>Skip</strong> for English manuscripts (use <a href="/skills/humanizer/">Humanizer</a> or <a href="/skills/academic-humanizer/">Academic Humanizer</a> instead), legal contracts, patents, statutory regulations, direct quotes, or validated survey instruments.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>The skill runs <code>scripts/metrik.py</code> locally via Python 3 to compute text metrics. Inspect <code>scripts/metrik.py</code> before running in restricted environments to confirm it only analyzes local text files and performs zero outbound network requests.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Compare with <a href="/skills/academic-humanizer/">Academic Humanizer</a> for English scholarly papers, <a href="/skills/humanizer/">Humanizer</a> for general English prose, and our <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does Humanizer Indonesia bypass AI detectors?</strong>
+No—the author explicitly frames it as a readability and style-refinement tool to make Indonesian prose clear and natural, not an evasion tool for hiding AI disclosure.</p>
+<p><strong>Do I need Python 3 to use Humanizer Indonesia?</strong>
+Python 3 is only required if you want the agent to run <code>scripts/metrik.py</code> for quantitative metrics; the core <code>SKILL.md</code> editing rules work even without executing scripts.</p>
+<p><strong>Can I calibrate the skill to match my own Indonesian writing style?</strong>
+Yes. You can attach 1–2 personal writing samples per conversation or generate a reusable voice preset file so your cadence stays consistent across projects.</p>

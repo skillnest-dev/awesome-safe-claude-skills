@@ -1,0 +1,55 @@
+<h2>What Antigravity for Claude Code Does</h2>
+<p>Antigravity for Claude Code (<code>yuting0624/antigravity-for-claude-code</code>) is a community Claude Code plugin that lets you run the Antigravity CLI (<code>agy</code>, powered by Gemini models by default) as a collaborating executor sub-agent right inside Claude Code. Its core architecture splits judgment from bulk execution: <strong>Claude Code conducts architecture, verification, and final review</strong>, while <strong>Gemini handles repetitive multi-file implementation, test runs, and grounded web research</strong> at lower token cost.</p>
+<p>In benchmarked multi-agent builds and replayed real-world pull requests, delegating large tasks in full handoff mode with test-gated verification cut overall cost substantially on big changes while giving you an independent second model family to review diffs.</p>
+<h2>Core Commands &amp; Workflows</h2>
+<ul>
+<li><code>/antigravity:delegate [--tier flash|pro]</code>: Hands a well-scoped bulk or repetitive subtask to <code>agy</code> under digest-only output rules, then lets Claude verify the diff.</li>
+<li><code>/antigravity:review [--adversarial]</code>: Runs an independent cross-model code review of your current Git diff so Gemini catches blind spots Claude missed, and Claude reconciles findings.</li>
+<li><code>/antigravity:research [--tier flash|pro]</code>: Orchestrates grounded web research where <code>agy</code> gathers sources and Claude verifies citations across at least two references.</li>
+<li><code>/antigravity:status</code> / <code>:result</code> / <code>:cancel</code>: Manages asynchronous background delegation jobs during interactive sessions.</li>
+</ul>
+<h2>Prerequisites &amp; Setup</h2>
+<p>You need both <strong>Claude Code</strong> and an authenticated <strong>Antigravity CLI (<code>agy</code>)</strong> (via Google OAuth, Vertex AI ADC, Gemini API key, or Enterprise LLM Gateway) on macOS, Linux, or WSL:</p>
+<pre><code class="language-bash">/plugin marketplace add yuting0624/antigravity-for-claude-code
+/plugin install antigravity@antigravity-for-claude-code
+/antigravity:setup
+</code></pre>
+<p>Run the plugin's <code>doctor</code> check to verify <code>agy models</code> and authentication before delegating your first task.</p>
+<h2>When Delegation Actually Saves Money</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Task Profile</th>
+<th style="text-align: left;">Recommended Mode</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Tiny one-off edits (&lt; 50 lines)</strong></td>
+<td style="text-align: left;">Run solo in Claude Code</td>
+<td style="text-align: left;">Delegation overhead exceeds savings</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Large multi-file features / refactors</strong></td>
+<td style="text-align: left;">Batch handoff + <code>--digest</code></td>
+<td style="text-align: left;">Collapses Claude <code>cache_read</code> and cuts cost</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Pre-merge security &amp; logic audit</strong></td>
+<td style="text-align: left;"><code>/antigravity:review --adversarial</code></td>
+<td style="text-align: left;">Independent second-model perspective</td>
+</tr>
+</tbody>
+</table>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Always verify <code>agy</code> output by re-running test gates yourself in a clean state—never trust a sub-agent's self-reported pass status blindly. Use <code>agy-trace --audit --last</code> to inspect non-zero command exits in the JSONL transcript, and never pass <code>--yolo</code> outside an isolated sandbox or throwaway directory. Native Windows Git Bash is not recommended for headless delegation; use macOS, Linux, or WSL.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Pair with <a href="/skills/rtk/">RTK (Rust Token Killer)</a> to keep test logs lean, <a href="/skills/ecc/">ECC (Everything Claude Code)</a>, and our <a href="/how-to/claude-code-code-review/">Claude Code code review guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Is Antigravity for Claude Code an official Google or Anthropic plugin?</strong>
+No. It is an independent open-source community project not affiliated with Google or Anthropic.</p>
+<p><strong>Why does the plugin enforce <code>--digest</code> summaries from Gemini?</strong>
+Returning compact digests instead of raw multi-thousand-line logs prevents Claude's prompt cache and context window from ballooning, which is the biggest lever for cost savings.</p>
+<p><strong>Can I run headless delegation on Windows?</strong>
+Native Windows Git Bash/MSYS can hang without a real ConPTY console; run from WSL, macOS, or Linux for reliable headless execution.</p>

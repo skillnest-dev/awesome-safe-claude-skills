@@ -1,0 +1,58 @@
+<h2>What Anthropic's Official Skills Repository Provides</h2>
+<p><code>anthropics/skills</code> is Anthropic's official public repository of Agent Skills for Claude Code, Claude.ai, and the Claude API. It serves two essential roles for developers: first, it packages production-grade <strong>document skills</strong> (<code>docx</code>, <code>pdf</code>, <code>pptx</code>, <code>xlsx</code>) that mirror the real document-creation workflows inside Claude products; second, it provides canonical <strong>example skills</strong> covering creative design, enterprise workflows, MCP server scaffolding, and automated web-app testing.</p>
+<p>Every skill inside the repository is structured as a self-contained folder with a <code>SKILL.md</code> file (YAML frontmatter + step-by-step instructions) plus supporting scripts or templates that Claude loads dynamically only when a task matches.</p>
+<h2>Key Skill Packs Included</h2>
+<ul>
+<li><strong>Document skills (<code>document-skills</code>):</strong> Structured workflows for creating, editing, and inspecting Word (<code>.docx</code>), PDF (<code>.pdf</code>), PowerPoint (<code>.pptx</code>), and Excel (<code>.xlsx</code>) files with formatting discipline.</li>
+<li><strong>Technical &amp; engineering examples (<code>example-skills</code>):</strong> Reference skills for building Model Context Protocol (MCP) servers, running browser-based web testing, and automating developer workflows.</li>
+<li><strong>Creative &amp; brand templates:</strong> Reusable patterns showing how to encode company brand guidelines, visual constraints, and structured outputs into portable <code>SKILL.md</code> folders.</li>
+<li><strong>Canonical authoring blueprint:</strong> The safest reference for learning how to write, structure, and package your own custom Claude Code skills.</li>
+</ul>
+<h2>Install Command</h2>
+<p>Register the official repository directly inside Claude Code as a plugin marketplace:</p>
+<pre><code class="language-bash">/plugin marketplace add anthropics/skills
+</code></pre>
+<p>Then open <strong>Browse and install plugins</strong> → select <strong><code>anthropic-agent-skills</code></strong> → choose <strong><code>document-skills</code></strong> or <strong><code>example-skills</code></strong> → click <strong>Install now</strong>.</p>
+<h2>Official Anthropic Skills vs. Community Skills</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;"><code>anthropics/skills</code> (Official)</th>
+<th style="text-align: left;">Community Skill Repositories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Maintenance &amp; trust</strong></td>
+<td style="text-align: left;">Maintained directly by Anthropic</td>
+<td style="text-align: left;">Varies by author (check Safety Scan)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Scope</strong></td>
+<td style="text-align: left;">Foundational docs (DOCX/PDF/PPTX/XLSX) &amp; blueprints</td>
+<td style="text-align: left;">Deep niche workflows (VFX, SEO, Obsidian, Git)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Best role in your stack</strong></td>
+<td style="text-align: left;">Baseline foundation installed first</td>
+<td style="text-align: left;">Selective add-ons for specific projects</td>
+</tr>
+</tbody>
+</table>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use <code>anthropics/skills</code></strong> as your baseline install for reliable Office/PDF document generation and as the gold-standard reference when authoring custom team skills.</li>
+<li><strong>Pair with community skills</strong> when you need specialized vertical workflows like <a href="/skills/impeccable/">Impeccable</a> for UI auditing or <a href="/skills/rtk/">RTK</a> for CLI token compression.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Although <code>anthropics/skills</code> is maintained by Anthropic, document and testing skills execute local scripts (Python/Node) to build or inspect files. Always review which dependencies are installed in your environment and run untrusted third-party documents through read-only inspection before batch processing.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Explore our hands-on tutorials built around these workflows: <a href="/how-to/claude-code-pdf/">Claude Code PDF guide</a>, <a href="/how-to/claude-code-excel/">Claude Code Excel guide</a>, <a href="/how-to/claude-code-word-docx/">Claude Code Word DOCX guide</a>, and <a href="/how-to/claude-code-powerpoint/">Claude Code PowerPoint guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Should I install both <code>document-skills</code> and <code>example-skills</code>?</strong>
+Install <code>document-skills</code> immediately if you generate reports, spreadsheets, or slide decks in Claude Code. Add <code>example-skills</code> when you want reference patterns for MCP servers, web testing, or authoring your own <code>SKILL.md</code>.</p>
+<p><strong>Are <code>anthropics/skills</code> free to use?</strong>
+Yes. The repository is publicly available on GitHub and free to install in Claude Code; check individual subfolder license files before redistributing modified templates commercially.</p>
+<p><strong>Can I copy a folder from <code>anthropics/skills</code> as a template for my company's internal skill?</strong>
+Yes. That is one of the repository's primary purposes—clone a matching example folder, update the YAML frontmatter and instructions, and place it in your project's <code>.claude/skills/</code> directory.</p>

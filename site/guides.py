@@ -1,0 +1,110 @@
+"""Hand-written SEO guides (content/guides/*.md) merged into existing pages at build time.
+
+Each file has front matter with `url`, `title`, `description` and `h1`. The guide replaces the
+page's <title>, meta description and H1, and its body is added above the footer. Internal links
+to pages the site does not build are turned into plain text at the end of the build.
+"""
+import html
+import re
+from pathlib import Path
+
+try:
+    import markdown  # optional: Cloudflare's build image may not have it
+except ImportError:
+    markdown = None
+
+ROOT = Path(__file__).resolve().parent.parent
+GUIDE_DIR = ROOT / "content" / "guides"
+
+CSS = ("<style>.guide{max-width:860px;margin:40px auto 24px;line-height:1.65}"
+       ".guide h2{margin-top:1.6em}.guide table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px}"
+       ".guide th,.guide td{border:1px solid rgba(127,127,127,.3);padding:6px 10px;text-align:left;vertical-align:top}"
+       ".guide pre{overflow-x:auto;padding:12px;border-radius:8px;background:rgba(127,127,127,.12)}"
+       ".guide code{font-size:.92em}</style>")
+
+
+def _parse(text: str) -> tuple[dict, str]:
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        k, _, v = line.partition(":")
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] == '"':
+            v = v[1:-1]
+        meta[k.strip()] = v
+    return meta, m.group(2)
+
+
+def load() -> dict:
+    """Map output path (e.g. 'skills/impeccable/index.html') to guide data."""
+    out = {}
+    if not GUIDE_DIR.exists():
+        return out
+    for f in sorted(GUIDE_DIR.glob("*.md")):
+        meta, body = _parse(f.read_text(encoding="utf-8"))
+        url = meta.get("url", "")
+        path = re.sub(r"^https?://[^/]+", "", url).strip("/")
+        rel = (path + "/index.html") if path else "index.html"
+        body = re.sub(r"^\s*# .*\n", "", body, count=1)  # page keeps one H1
+        cache = f.with_suffix(".html")
+        if markdown is not None:
+            body_html = markdown.markdown(body, extensions=["tables", "fenced_code"])
+            cache.write_text(body_html, encoding="utf-8")  # commit this so builds without markdown work
+        elif cache.exists():
+            body_html = cache.read_text(encoding="utf-8")
+        else:
+            continue
+        out[rel] = {"title": meta.get("title", ""), "description": meta.get("description", ""),
+                    "h1": meta.get("h1", ""), "html": body_html, "src": f.name}
+    return out
+
+
+def apply(rel: str, content: str, guides: dict) -> str:
+    g = guides.get(rel.lstrip("/"))
+    if not g:
+        return content
+    t, d = html.escape(g["title"]), html.escape(g["description"])
+    if t:
+        content = re.sub(r"<title>.*?</title>", f"<title>{t}</title>", content, count=1, flags=re.S)
+        for attr in ('property="og:title"', 'name="twitter:title"'):
+            content = re.sub(rf'(<meta {attr} content=")[^"]*(")', lambda m: m.group(1) + t + m.group(2), content, count=1)
+    if d:
+        for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
+            content = re.sub(rf'(<meta {attr} content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), content, count=1)
+    if g["h1"]:
+        content = re.sub(r"(<h1[^>]*>).*?(</h1>)", lambda m: m.group(1) + html.escape(g["h1"]) + m.group(2),
+                         content, count=1, flags=re.S)
+    # a page with a full guide is worth indexing
+    content = content.replace('content="noindex,follow"', 'content="index,follow,max-image-preview:large"')
+    section = f'{CSS}<section class="wrap guide" id="guide">{g["html"]}</section>\n'
+    if "<footer" in content:
+        content = content.replace("<footer", section + "<footer", 1)
+    return content
+
+
+def unlink_missing(out_dir: Path, guides: dict) -> list[str]:
+    """Turn guide links to pages that were not built into plain text. Returns the dropped links."""
+    dropped = []
+    for rel in guides:
+        p = out_dir / rel
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        head, sep, rest = text.partition('<section class="wrap guide" id="guide">')
+        if not sep:
+            continue
+        body, sep2, tail = rest.partition("</section>")
+
+        def fix(m):
+            href = m.group(1).split("#")[0]
+            target = out_dir / href.lstrip("/") / "index.html" if href.endswith("/") else out_dir / href.lstrip("/")
+            if href == "/" or target.exists():
+                return m.group(0)
+            dropped.append(f"{rel}: {href}")
+            return m.group(2)
+
+        body = re.sub(r'<a href="(/[^"]*)">(.*?)</a>', fix, body, flags=re.S)
+        p.write_text(head + sep + body + sep2 + tail, encoding="utf-8")
+    return dropped

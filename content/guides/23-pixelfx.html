@@ -1,0 +1,38 @@
+<h2>What PixelFX Does</h2>
+<p>PixelFX (<code>patch-gg/pixelfx</code>, MIT license) combines a library of <strong>244 code-driven pixel art visual effects</strong> with a dedicated Claude Code skill that teaches your agent how to search, tweak, invent, and export game VFX without touching a manual pixel editor. Every effect—from fireballs and chain lightning to coin sparkles, hit flashes, and CRT screen wipes—is a compact piece of code rather than a locked raster sprite, so Claude Code can adjust frame timing, wind-up anticipation, color palettes, and knockback feel in seconds.</p>
+<p>Because effects are procedural, indie developers can iterate on combat feel (<em>"make this hit effect punchier"</em>) and batch-export entire categories directly as sprite sheets for Godot, Unity, or HTML5 Canvas games.</p>
+<h2>20 Effect Categories Included (244+ Effects)</h2>
+<ul>
+<li><strong>Combat &amp; Elements:</strong> Moves (fireball throw, dash strike), Fire, Explosions, Water, Ice (frost nova, blizzard vortex), Lightning (chain lightning, plasma ball), Melee slashes, Impacts, and Projectiles.</li>
+<li><strong>RPG &amp; Fantasy:</strong> Arcane beams, Holy shields and heals, Shadow eclipses, Status indicators (burning, poisoned, frozen), and Nature spells.</li>
+<li><strong>Polish &amp; Game Juice:</strong> Weather (aurora, cherry blossoms, fireflies), Pickups (chest open, coin spin), Spawn/Death dissolves, UI popups (combo counters, crit numbers), Sci-Fi glitches, and Screen Transitions (iris, CRT off, diamond wipe).</li>
+</ul>
+<h2>Install Command</h2>
+<p>Install directly as a Claude Code plugin:</p>
+<pre><code class="language-bash">/plugin marketplace add patch-gg/pixelfx
+/plugin install pixelfx@pixelfx
+</code></pre>
+<p><em>Alternative (portable <code>SKILL.md</code> install):</em> Copy <code>skills/pixelfx</code> into <code>~/.claude/skills/</code> for Claude Code, Cursor, Codex, or Windsurf.</p>
+<h2>Example Prompts</h2>
+<ul>
+<li><em>"Add a frost nova effect to my mage's ultimate with a 4-frame wind-up."</em></li>
+<li><em>"Make five variations of a coin pickup sparkle and show me the best two."</em></li>
+<li><em>"Export the fire and explosions categories as sprite sheets formatted for Godot."</em></li>
+<li><em>"This hit flash feels floaty—tighten the timing and add stronger impact frames."</em></li>
+</ul>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use PixelFX</strong> for 2D pixel-art RPGs, roguelikes, platformers, arcade shooters, and game-jam prototypes where crisp, readable combat feedback matters.</li>
+<li><strong>Skip</strong> for high-resolution painterly art or 3D particle systems (Unity VFX Graph / Unreal Niagara).</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>PixelFX executes local Node/JavaScript build and export tools to preview effects and render sprite sheets. Inspect <code>package.json</code> and <code>tools/</code> before running inside a shared repository, and check <code>NOTICE.md</code> alongside the MIT license when bundling assets into commercial game builds.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Explore <a href="/best/game-dev/">Best Game Dev Skills</a>, <a href="/skills/line-art-animation/">Line-Art Animation</a> for vector SVG motion, and <a href="/tag/codex/">Open-Source Skills for Codex &amp; Claude Code</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Can I use PixelFX effects in commercial indie games?</strong>
+Yes. PixelFX is open-source under the MIT license (review <code>NOTICE.md</code> in the repository for attribution details).</p>
+<p><strong>Does PixelFX export sprite sheets for Godot and other engines?</strong>
+Yes. The bundled skill explicitly teaches Claude Code how to customize effects and batch-export categories into engine-ready sprite sheets.</p>
+<p><strong>Do I need Aseprite or Photoshop to customize PixelFX animations?</strong>
+No. Because every effect is authored in code, you can modify colors, frame counts, physics, and hit-stop timing purely through Claude Code prompts.</p>

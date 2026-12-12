@@ -1,0 +1,37 @@
+<h2>What Impeccable Does</h2>
+<p>Impeccable (<code>pbakaus/impeccable</code>, Apache-2.0 license) gives Claude Code and 15+ other coding agents a precise design vocabulary so you stop writing vague prompts like <em>"make it pop"</em> and stop shipping recognizable AI-slop interfaces (cards nested inside cards, gray text on colored panels, rounded-square icon tiles above every heading). It combines <strong>24 targeted design commands</strong> (<code>shape</code>, <code>critique</code>, <code>audit</code>, <code>polish</code>, <code>bolder</code>, <code>harden</code>, <code>adapt</code>, <code>live</code>) with a <strong>local 62-rule deterministic slop detector</strong> that runs with zero LLM calls and zero API keys.</p>
+<p>Impeccable works across Claude Code, Codex CLI, Cursor, GitHub Copilot, Gemini CLI, and Google Antigravity, making it ideal for teams that build web interfaces across multiple frameworks (Astro, Next.js, Vite, SvelteKit, Nuxt, and plain HTML).</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>24 structured <code>/impeccable</code> commands:</strong> Steer specific moves—<code>critique</code> scores usability heuristics, <code>audit</code> ranks accessibility and responsive issues from <code>P0</code> (blocking) to <code>P3</code> (polish), and <code>polish</code> or <code>bolder</code> refines a named component.</li>
+<li><strong>62-rule zero-LLM detector:</strong> Scans source code and rendered pages locally for cramped padding, skipped headings, contrast failures, and AI UI clichés, returning exit code <code>2</code> so it plugs straight into CI or pull requests.</li>
+<li><strong>Two-file project memory (<code>PRODUCT.md</code> &amp; <code>DESIGN.md</code>):</strong> Run <code>/impeccable init</code> and <code>/impeccable document</code> once so every future edit stays faithful to your existing colors, typography, and user constraints.</li>
+<li><strong>Automatic design hook &amp; Live Mode:</strong> Optional agent hook checks every UI file edit before completion, while <code>/impeccable live</code> overlays your local dev server so you can click elements and hot-swap variants directly into source.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">npx impeccable install
+</code></pre>
+<p>Reload Claude Code, then run <code>/impeccable init</code> in your project root (or <code>$impeccable init</code> in Codex CLI).</p>
+<h2>Example Commands</h2>
+<ul>
+<li><code>/impeccable critique the pricing cards</code></li>
+<li><code>/impeccable audit the home page</code></li>
+<li><code>/impeccable bolder the hero section</code></li>
+<li><code>/impeccable live</code></li>
+</ul>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Impeccable</strong> when iterating on existing web UI, enforcing a real design system across multiple developers, or adding automated UI quality gates to CI.</li>
+<li><strong>Skip</strong> for pure backend APIs, CLI-only tools, or data pipelines—the author explicitly scopes Impeccable to frontend interfaces.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Accept the optional design hook only after reviewing what the installer writes to your local config. Keep <code>/impeccable live</code> strictly on your local development server—never inject live-mode overlays into production deployments or weaken a production Content Security Policy (CSP).</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Compare with <a href="/skills/scroll-craft/">Scroll Craft</a> for scroll-driven launch pages, <a href="/skills/ryugi/">Ryugi</a> for visual artboard collaboration, and our <a href="/how-to/claude-code-ui-design/">Claude Code UI design guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does Impeccable send my code or designs to an external server?</strong>
+No. The 62-rule detector runs 100% locally without an LLM or external API key; normal design commands execute through whichever coding agent you already run.</p>
+<p><strong>How is Impeccable different from Anthropic's <code>frontend-design</code> skill?</strong>
+<code>frontend-design</code> is a lightweight prompt baseline, whereas Impeccable is a full 24-command design system with <code>PRODUCT.md</code>/<code>DESIGN.md</code> persistence, browser Live Mode, and a deterministic 62-rule linter.</p>
+<p><strong>Is Impeccable free for commercial projects?</strong>
+Yes. The skill, CLI, and 62-rule detector are open-source under the Apache-2.0 license.</p>

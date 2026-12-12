@@ -1,0 +1,62 @@
+<h2>How We Ranked These Git &amp; GitHub Skills</h2>
+<p>This curated directory compares the top 20 open-source Claude Code skills for Git and GitHub workflows, ranked by practical developer relevance first and GitHub stars second. Every listed skill follows the open <code>SKILL.md</code> format—meaning most work seamlessly in Claude Code, Codex, and Cursor—and includes a one-line install command alongside automated SkillNest Safety Scan flags.</p>
+<p>Git is the highest-leverage place to add Claude Code skills because small daily friction (writing clean commit messages, catching regressions in diffs, managing parallel branches, and triaging GitHub PR comments) compounds across every project you touch.</p>
+<h2>Quick Comparison by Workflow Need</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Workflow Category</th>
+<th style="text-align: left;">What the Best Skills Automate</th>
+<th style="text-align: left;">Recommended Companion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Conventional Commits</strong></td>
+<td style="text-align: left;">Splits staged diffs into atomic, semantic commits</td>
+<td style="text-align: left;">Any solo or team repo</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>PR Review &amp; Diff Audit</strong></td>
+<td style="text-align: left;">Flags logic bugs, security leaks, and missing tests</td>
+<td style="text-align: left;">Pair with <a href="/skills/rederive/">Rederive</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Token-Light Git Logs</strong></td>
+<td style="text-align: left;">Compresses verbose <code>git log</code> and <code>git diff</code> output</td>
+<td style="text-align: left;">Pair with <a href="/skills/rtk/">RTK (Rust Token Killer)</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Worktrees &amp; Parallel Agents</strong></td>
+<td style="text-align: left;">Isolates concurrent agent branches without clashes</td>
+<td style="text-align: left;">Pair with <a href="/skills/t3code/">T3 Code (t3code)</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Release &amp; Changelog Prep</strong></td>
+<td style="text-align: left;">Summarizes merged PRs into structured release notes</td>
+<td style="text-align: left;">Pair with <a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a></td>
+</tr>
+</tbody>
+</table>
+<h2>How to Build a Safe 3-Skill Git Stack</h2>
+<p>Rather than installing ten overlapping Git plugins that fight over prompts, most developers get the cleanest results from three non-overlapping tools:</p>
+<ol>
+<li><strong>One commit &amp; PR review skill:</strong> Enforces read-only diff inspection first and drafts Conventional Commit messages or line-level PR feedback.</li>
+<li><strong>One token-compression wrapper:</strong> Use <a href="/skills/rtk/">RTK</a> so large <code>git diff</code> and <code>git log</code> runs do not burn through your context window on monorepos.</li>
+<li><strong>One multi-branch manager:</strong> Use Git worktrees (optionally paired with <a href="/skills/t3code/">T3 Code</a>) when running two Claude Code tasks side by side.</li>
+</ol>
+<h2>Safety Checklist Before Installing Any Git Skill</h2>
+<ul>
+<li><strong>Destructive-command guards:</strong> Verify the skill explicitly forbids <code>git push --force</code>, <code>git reset --hard</code>, and <code>git clean -fd</code> unless you confirm manually.</li>
+<li><strong>Git hook inspection:</strong> Check whether installation adds <code>.git/hooks/pre-commit</code> or <code>Claude</code> lifecycle hooks that execute shell commands automatically.</li>
+<li><strong>GitHub CLI (<code>gh</code>) scopes:</strong> When a skill automates PR comments or issue creation via <code>gh</code>, confirm your token uses the minimum required repository permissions.</li>
+</ul>
+<h2>Related Skills &amp; Guides</h2>
+<p>Explore the full <a href="/">SkillNest directory</a>, read our <a href="/how-to/claude-code-code-review/">Claude Code code review guide</a>, and pair PR checks with <a href="/how-to/claude-code-write-tests/">Claude Code write tests</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Which Git skill should I install first for Claude Code?</strong>
+Start with a read-only PR review and commit-message skill so Claude improves code quality without touching remote branches. Add worktree automation once you run parallel agent tasks regularly.</p>
+<p><strong>Do these Git skills require GitHub CLI (<code>gh</code>)?</strong>
+Pure Git skills (commits, diffs, rebases, worktrees) only need local <code>git</code>. Skills that read PR comments, open pull requests, or triage issues typically call <code>gh</code>, so run <code>gh auth status</code> first.</p>
+<p><strong>Will these skills also work in Cursor or Codex?</strong>
+Yes. Because they are built on the open <code>SKILL.md</code> standard, the instruction sets port cleanly across Claude Code, Codex, and Cursor with minimal adjustment.</p>

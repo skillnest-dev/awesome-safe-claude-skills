@@ -1,0 +1,61 @@
+<h2>What Marketing Skill Does</h2>
+<p>Marketing Skill (<code>marcosmodly</code>) packages 14 composable Claude Code skills into a single open-source plugin built for indie founders, solo developers, and lean growth teams. Instead of stuffing every marketing task into one bloated generic prompt, it separates the funnel into dedicated, reusable sub-skills—covering competitor positioning, SEO content briefs, editorial calendars, ad copy variations, cold outreach, short-form video scripts, and community-rules-aware posting.</p>
+<p>Running these workflows inside Claude Code gives them a major advantage over web chat: Claude can read your actual landing pages, pricing tables, Astro or Next.js routes, and <code>sitemap.xml</code> directly from your local repository so every brief and ad angle stays grounded in real product features.</p>
+<h2>Core Workflows Across the 14 Sub-Skills</h2>
+<ul>
+<li><strong>Research &amp; Positioning:</strong> Competitor teardown matrices, ICP pain-point mapping, and differentiation angles anchored to your real product specs.</li>
+<li><strong>Organic Search &amp; SEO:</strong> Search-intent content briefs, title/meta rewrites, internal link plans, and quarterly content calendars.</li>
+<li><strong>Paid &amp; Outbound Conversion:</strong> Multi-angle ad copy sets, cold email sequences, and landing-page objection handlers.</li>
+<li><strong>Community &amp; Short-Form Video:</strong> Rules-aware launch drafts for Reddit and Hacker News, plus short-form video packages for YouTube Shorts and TikTok.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">claude plugin marketplace add marcosmodly/marketing-skill
+claude plugin install marketing-skill@marketing-skill
+</code></pre>
+<h2>Example Prompt Inside Your Website Repo</h2>
+<blockquote>
+<p>"Use the SEO brief sub-skill from <code>marketing-skill</code> to audit <code>src/pages/index.astro</code> and our top 5 product pages. Flag missing search intent, propose titles under 60 characters, and output a Markdown brief."</p>
+</blockquote>
+<h2>Single Chat Prompt vs. Composable Marketing Skill</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">One-Off ChatGPT/Claude Prompt</th>
+<th style="text-align: left;">Marketing Skill (14 Sub-Skills)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Product context</strong></td>
+<td style="text-align: left;">Requires manually pasting copy each time</td>
+<td style="text-align: left;">Reads live repo pages, docs, and routes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Consistency</strong></td>
+<td style="text-align: left;">Tone and structure drift every session</td>
+<td style="text-align: left;">Repeatable templates per channel &amp; stage</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modularity</strong></td>
+<td style="text-align: left;">All-or-nothing output</td>
+<td style="text-align: left;">Invoke only the exact sub-skill you need</td>
+</tr>
+</tbody>
+</table>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Marketing Skill</strong> when you want structured SEO briefs, landing-page audits, and campaign drafts versioned right beside your codebase.</li>
+<li><strong>Skip</strong> automated social publishing pipelines until you manually edit for authentic voice and verify platform rules—especially on Reddit and Hacker News, where promotional templates get flagged quickly.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Because this plugin supports optional publishing pipelines, audit any bundled scripts, webhook endpoints, or environment variables before supplying API tokens or granting write access to live CMS or social accounts.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Pair Marketing Skill with <a href="/how-to/claude-code-seo-audit/">Claude Code SEO audit</a>, <a href="/skills/stickman-video-director/">Stickman Video Director</a> for Shorts, and <a href="/skills/xiaodou-open-platform/">Xiaodou Open Platform</a> when adding China checkout flows.</p>
+<h2>FAQ</h2>
+<p><strong>Do I need to run all 14 skills together?</strong>
+No. Each sub-skill is composable, so you can invoke just the SEO brief generator or competitor teardown on demand without triggering the rest of the pipeline.</p>
+<p><strong>Can Marketing Skill read my local Astro or Next.js pages directly?</strong>
+Yes. Because it runs inside Claude Code, it can inspect your local templates, metadata, and Markdown collections without manual copy-pasting.</p>
+<p><strong>Does it work with other <code>SKILL.md</code>-compatible agents?</strong>
+The Markdown-based prompt skills work across most <code>SKILL.md</code> agents, while any optional publishing scripts depend on your local CLI and API credentials.</p>

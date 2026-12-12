@@ -1,0 +1,33 @@
+<h2>What SkillNest Indexes</h2>
+<p>SkillNest is a weekly-updated directory of 1,000+ open-source Claude Code skills, plugins, and <code>SKILL.md</code> workflows indexed directly from public GitHub repositories. Instead of digging through scattered Reddit threads, outdated Awesome lists, or unmaintained gists, you can search and filter verified entries in seconds. Each listing surfaces what the skill does, what prompts or hooks trigger it, repository star count, software license, last commit date, and a clean one-line install command.</p>
+<p>Most modern skills follow the open <code>SKILL.md</code> convention, which means a large share of the directory also works across Codex, Cursor, and other Markdown-driven coding agents with minimal or zero edits.</p>
+<h2>Built-In Safety Scanning Before You Install</h2>
+<p>Installing community agent skills carries real local risk because skills can bundle shell scripts, MCP server declarations, or lifecycle hooks that execute automatically. Every entry on SkillNest passes through an automated static safety scan that flags four high-risk surfaces before you run anything:</p>
+<ul>
+<li><strong>Bundled install scripts:</strong> Alerts you when a repository includes <code>.sh</code>, <code>.py</code>, or <code>.js</code> scripts outside plain Markdown instructions.</li>
+<li><strong>Remote shell pipes:</strong> Flags patterns such as <code>curl | bash</code> or unpinned package downloads so you can inspect source code first.</li>
+<li><strong>MCP server declarations:</strong> Highlights external Model Context Protocol servers that request network, file, or API credentials.</li>
+<li><strong>Auto-running hooks:</strong> Identifies <code>PreToolUse</code>, <code>PostToolUse</code>, or Git hooks that trigger without explicit manual confirmation.</li>
+</ul>
+<p>You can also paste any public GitHub URL into the browser-based Skill Safety Checker to audit a custom skill before cloning it into <code>~/.claude/skills/</code>.</p>
+<h2>Browse by Top Categories &amp; Popular Workflows</h2>
+<ul>
+<li><strong>Git &amp; GitHub Automation:</strong> Compare commit generators, PR reviewers, and worktree helpers in <a href="/best/git/">Best Claude Code Skills for Git &amp; GitHub</a>, or inspect visual multi-agent session control with <a href="/skills/t3code/">T3 Code (t3code)</a>.</li>
+<li><strong>Token &amp; Context Optimization:</strong> Stop verbose test logs from eating your context window using <a href="/skills/rtk/">RTK (Rust Token Killer)</a>.</li>
+<li><strong>Codebase Understanding &amp; Memory:</strong> Actively re-derive AI-written architecture with <a href="/skills/rederive/">Rederive</a> or persist cross-agent notes inside Obsidian with <a href="/skills/obsidian-second-brain/">Obsidian Second Brain</a>.</li>
+<li><strong>Docs &amp; Official Packs:</strong> Start with <a href="/skills/anthropics-skills/">Anthropic Official Skills</a>, enforce clear rules via <a href="/skills/simplified-technical-english/">ASD-STE100 Skill</a>, or read <a href="/how-to/claude-code-pdf/">Claude Code PDF workflows</a>.</li>
+<li><strong>Business, Payments &amp; Video:</strong> Run campaigns with <a href="/skills/marketing-skill/">Marketing Skill</a>, check resumes with <a href="/skills/hiring-panel-skill/">Hiring Panel Skill</a>, add payments via <a href="/skills/xiaodou-open-platform/">Xiaodou Open Platform</a>, or automate Shorts with <a href="/skills/stickman-video-director/">Stickman Video Director</a>.</li>
+</ul>
+<h2>How to Pick a Reliable Skill in 30 Seconds</h2>
+<ol>
+<li><strong>Check the last commit date and license:</strong> Favor MIT or Apache-2.0 repositories updated within the past few months.</li>
+<li><strong>Review Safety Scan flags:</strong> Prefer plain <code>SKILL.md</code> instructions for simple tasks; audit <code>scripts/</code> whenever code execution is included.</li>
+<li><strong>Scope installation to one repo first:</strong> Test new skills inside <code>.claude/skills/</code> of a single project before adding them globally to <code>~/.claude/skills/</code>.</li>
+</ol>
+<h2>FAQ</h2>
+<p><strong>What is a Claude Code skill?</strong>
+A Claude Code skill is a structured <code>SKILL.md</code> file—optionally paired with reference docs or helper scripts—that teaches Claude Code a repeatable workflow, coding standard, or CLI tool integration without retyping long prompts every session.</p>
+<p><strong>Are skills listed on SkillNest free to use?</strong>
+SkillNest indexes public open-source repositories, primarily under MIT and Apache-2.0 licenses. Always check the license badge on each skill page before deploying a skill inside commercial client work.</p>
+<p><strong>How do I check if a Claude Code skill is safe to install?</strong>
+Read the Safety Scan summary on the skill page, verify whether scripts or hooks are bundled, and inspect the exact repository files on GitHub before cloning into your local skills directory.</p>

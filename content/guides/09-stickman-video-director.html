@@ -1,0 +1,36 @@
+<h2>What Stickman Video Director Does</h2>
+<p>Stickman Video Director (<code>kaomei</code>, MIT license) is an open-source AI agent skill built for Claude Code, Codex, and compatible agents that transforms a plain text script into a finished animated stickman video ready for faceless YouTube channels, YouTube Shorts, and TikTok. Instead of manually drawing keyframes, timing subtitles, and hunting for transition sounds in a timeline editor, you feed in a script and let the skill coordinate scene breakdowns, character poses, voiceover pacing, burned-in captions, and SFX cues.</p>
+<h2>Key Capabilities</h2>
+<ul>
+<li><strong>End-to-end script-to-video pipeline:</strong> Splits a narrative script into timed visual beats, scene transitions, and expressive stickman poses automatically.</li>
+<li><strong>20+ visual styles:</strong> Covers classic whiteboard explainers, dark chalkboard aesthetics, minimal line-art, and high-contrast vertical layouts tailored for mobile feeds.</li>
+<li><strong>Synchronized captions &amp; SFX:</strong> Generates timed subtitles and sound-effect cues so short-form clips hold viewer retention even when watched on mute.</li>
+<li><strong>Multi-aspect export:</strong> Supports 9:16 vertical exports for YouTube Shorts and TikTok alongside standard 16:9 widescreen for long-form explainers.</li>
+</ul>
+<h2>Install Command</h2>
+<p>The README installs it by asking your agent directly. Paste this into Claude Code:</p>
+<pre><code class="language-text">Help me install this skill: https://github.com/kaomei/stickman-video-director
+</code></pre>
+<p>Then ask Claude to read the skill's <code>SKILL.md</code> and confirm it is ready.</p>
+<h2>Example Prompt &amp; Workflow</h2>
+<blockquote>
+<p>"Use <code>stickman-video-director</code> to turn <code>script.txt</code> into a 45-second 9:16 vertical Short in minimal whiteboard style. Add punchy 3-word captions, subtle pop SFX on scene changes, and export the final MP4 to <code>out/short-01.mp4</code>."</p>
+</blockquote>
+<h2>Local Hardware &amp; Dependency Notes</h2>
+<p>Automated video pipelines typically rely on local <code>ffmpeg</code> plus a Python or Node runtime to composite frames and mix audio. On 8GB RAM laptops (such as an M-series MacBook Air), render 30–60 second clips in individual segments rather than queuing 10-minute timelines in one pass, and keep intermediate PNG frames cleaned up after export so disk space does not fill up.</p>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Stickman Video Director</strong> for rapid faceless explainers, comedic skits, science/tech shorts, or product-story prototypes where speed and clear storytelling beat 3D realism.</li>
+<li><strong>Skip</strong> if your channel requires photorealistic live-action footage or complex custom brand animation rigs.</li>
+</ul>
+<h2>Safety &amp; Permissions Note</h2>
+<p>Before running rendering pipelines, inspect the bundled Python/Node scripts and dependency manifests so you know which local binaries (<code>ffmpeg</code>, ImageMagick) or external TTS/audio APIs are invoked—and verify no API keys are hardcoded in output directories.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Pair Stickman Video Director with our <a href="/how-to/claude-code-video/">Claude Code video editing guide</a>, <a href="/skills/marketing-skill/">Marketing Skill</a> for hook and script generation, and <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code</a> to make voiceover scripts sound natural.</p>
+<h2>FAQ</h2>
+<p><strong>Can Stickman Video Director export 9:16 vertical videos for YouTube Shorts and TikTok?</strong>
+Yes. You can specify vertical 9:16 dimensions for Shorts and TikTok or standard 16:9 widescreen for traditional YouTube videos.</p>
+<p><strong>Does it work with both Claude Code and Codex?</strong>
+Yes. It is packaged as an open agent skill compatible with Claude Code, Codex, and other <code>SKILL.md</code>-based coding agents.</p>
+<p><strong>Is Stickman Video Director free for monetized YouTube channels?</strong>
+The skill code is open-source under the MIT license. Make sure any third-party TTS voices, music tracks, or sound-effect packs you combine with it also permit commercial use.</p>

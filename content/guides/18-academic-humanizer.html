@@ -1,0 +1,35 @@
+<h2>What Academic Humanizer Does</h2>
+<p>Academic Humanizer (<code>AIScientists-Dev/academic-humanizer</code>) is a specialized Claude Code skill built to clean up AI-assisted research papers, grant proposals, and technical manuscripts while keeping the rigorous, evidence-bound tone scholarship demands. General humanizer prompts often ruin academic papers by making prose chatty, dropping statistical caveats, or accidentally altering citations. Academic Humanizer takes the opposite approach: it strips academic AI tells without casualizing your voice and enforces one strict rule—every claim must earn its number, table, or citation, and no verb may be stronger than its evidence.</p>
+<p>Every number, p-value, experimental result, and bibliography key is preserved intact, and the skill is explicitly designed for clarity and scholarly discipline rather than evading AI-use disclosure policies.</p>
+<h2>Nine Academic AI Tells It Removes</h2>
+<ul>
+<li><strong>Over-claiming verbs:</strong> Replaces <em>"proves"</em> or <em>"significantly outperforms"</em> (without a test) with exact measured gains, confidence intervals, or p-values.</li>
+<li><strong>Significance hype:</strong> Cuts phrases like <em>"paves the way for"</em>, <em>"of paramount importance"</em>, and <em>"bridges the gap"</em> in favor of concrete failure modes or mechanisms.</li>
+<li><strong>Empty intensifiers &amp; novelty padding:</strong> Replaces <em>"extensive experiments on a wide range of datasets"</em> and repeated <em>"novel"</em> claims with exact dataset names and clear deltas over prior work.</li>
+<li><strong>Formulaic openers &amp; connective stacking:</strong> Eliminates <em>"In recent years, X has attracted increasing attention"</em> and consecutive <em>"Moreover / Furthermore / Additionally"</em> chains.</li>
+<li><strong>Citation dumping &amp; vague hedging:</strong> Turns lazy bracket lists (<code>[3, 7, 9, 12]</code>) into focused comparisons and replaces <em>"somewhat / relatively / quite"</em> with real numbers.</li>
+</ul>
+<h2>Install Command</h2>
+<pre><code class="language-bash">git clone https://github.com/AIScientists-Dev/academic-humanizer.git ~/.claude/skills/academic-humanizer
+</code></pre>
+<h2>Before &amp; After Example</h2>
+<ul>
+<li><strong>Before:</strong> <em>"We conduct extensive experiments on a wide range of datasets and prove that our novel method significantly outperforms all prior approaches."</em></li>
+<li><strong>After:</strong> <em>"We evaluate on ImageNet, CIFAR-100, and iNaturalist. Our method improves held-out accuracy by 4–7 points over the strongest baseline (Table 3; p &lt; 0.01, paired test)."</em></li>
+</ul>
+<h2>When to Use vs. When to Skip</h2>
+<ul>
+<li><strong>Use Academic Humanizer</strong> on LaTeX (<code>.tex</code>) or Markdown research manuscripts, conference rebuttals, abstracts, and thesis chapters.</li>
+<li><strong>Skip</strong> for blog posts or marketing landing pages (use <a href="/skills/humanizer/">Humanizer</a> instead) or Indonesian-language papers (use <a href="/skills/humanizer-indonesia/">Humanizer Indonesia</a>).</li>
+</ul>
+<h2>Safety &amp; Integrity Note</h2>
+<p>Because this skill edits manuscripts directly, run it on a Git-tracked branch and review every diff line by line to confirm no equations, <code>\cite{}</code> keys, or statistical claims were altered. Always follow your target journal or conference's AI-disclosure guidelines.</p>
+<h2>Related Skills &amp; Guides</h2>
+<p>Compare with <a href="/skills/humanizer/">Humanizer</a> for general English, <a href="/skills/simplified-technical-english/">ASD-STE100 Skill</a> for technical SOPs, and our <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code guide</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Does Academic Humanizer alter my numbers, tables, or LaTeX citations?</strong>
+No. Its core constraint is preserving every numerical result, figure reference, and citation key while tightening prose around them.</p>
+<p><strong>Is Academic Humanizer meant to bypass AI detectors or journal disclosure rules?</strong>
+No. It is an academic editing and precision tool—authors remain responsible for truthful methodology and journal AI-use disclosures.</p>
+<p><strong>Can I run it on a single section like the Introduction or Related Work?</strong>
+Yes. Editing one <code>.tex</code> or <code>.md</code> section at a time produces the cleanest diffs and makes claim-by-claim verification much faster.</p>
