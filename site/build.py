@@ -1081,6 +1081,7 @@ def write_sitemap(urls: list[str], lastmods: dict | None = None) -> None:
         "best":       [u for u in urls if u.startswith("/best/")],
         "blog":       [u for u in urls if u.startswith("/blog/")],
         "tools":      [u for u in urls if u.startswith("/tools/")],
+        "mcp":        [u for u in urls if u.startswith("/mcp/")],
     }
     taken = {u for group in buckets.values() for u in group}
     buckets["pages"] = [u for u in urls if u not in taken]
@@ -2583,6 +2584,17 @@ def main() -> int:
     urls.append("/badge/")
     if len(fresh) >= 3:
         urls.append("/new/")
+    # MCP servers from the official registry
+    import mcp_pages as _mcp
+    _servers = _mcp.load(PROJECT)
+    if _servers:
+        for _s in _servers:
+            write_file(f"mcp/{_s['slug']}/index.html", _mcp.render_server(_s, _servers, layout, esc, SITE_NAME))
+            if _mcp.indexable(_s):
+                urls.append(f"/mcp/{_s['slug']}/")
+        write_file("mcp/index.html", _mcp.render_index(_servers, layout, esc, SITE_NAME))
+        urls.append("/mcp/")
+        print(f"[gen] mcp pages:      {len(_servers)} ({sum(_mcp.indexable(x) for x in _servers)} indexable)")
     _trend = sorted((s for s in skills if weekly_installs(s) > 0), key=lambda x: -weekly_installs(x))[:60]
     if len(_trend) >= 5:
         write_file("trending/index.html", render_trending(_trend))
