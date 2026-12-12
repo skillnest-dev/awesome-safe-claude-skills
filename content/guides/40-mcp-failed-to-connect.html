@@ -1,0 +1,77 @@
+<h2>Start here: read the actual error</h2>
+<p>Run this in your terminal:</p>
+<pre><code class="language-bash">claude mcp list
+</code></pre>
+<p>Each server shows a status. For <code>✘ Failed to connect</code>, Claude Code appends the reason to the line. For one server in detail:</p>
+<pre><code class="language-bash">claude mcp get &lt;name&gt;
+</code></pre>
+<p>The reason appears on the <code>Issue:</code> line (credential-like text is redacted). Match it to a fix below.</p>
+<h2>What each status means</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Status</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>✔ Connected</code></td>
+<td style="text-align: left;">Working</td>
+<td style="text-align: left;">Nothing to do</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>! Needs authentication</code></td>
+<td style="text-align: left;">The server answered 401 or 403</td>
+<td style="text-align: left;">Sign in (see below)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>✘ Failed to connect</code></td>
+<td style="text-align: left;">Startup or request failed; detail shown</td>
+<td style="text-align: left;">Read the <code>Issue:</code> line</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>✘ Connection error</code></td>
+<td style="text-align: left;">Failed with no detail</td>
+<td style="text-align: left;">Check the command or URL by hand</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>⏸ Pending approval</code></td>
+<td style="text-align: left;">A project server in <code>.mcp.json</code> you have not approved</td>
+<td style="text-align: left;">Start <code>claude</code> and approve it</td>
+</tr>
+</tbody>
+</table>
+<h2>Fix 1: sign in to remote servers</h2>
+<p>Remote servers that use OAuth show <code>! Needs authentication</code>. Inside Claude Code run <code>/mcp</code>, pick the server and sign in, or from the shell:</p>
+<pre><code class="language-bash">claude mcp login &lt;name&gt;
+</code></pre>
+<p>On a machine without a browser, add <code>--no-browser</code> to get a URL you can open elsewhere. If you set an <code>Authorization</code> header yourself and the server rejects it, Claude Code reports a failed connection instead of falling back to OAuth: fix the token or remove the header.</p>
+<h2>Fix 2: retry after a transient error</h2>
+<p>Remote (HTTP and SSE) servers already retry their first connection up to three times on 5xx errors, refused connections and timeouts. Local (stdio) servers are not retried. Inside a session, open <code>/mcp</code>, pick the server and choose <strong>Reconnect</strong>, or retry everything that failed with:</p>
+<pre><code class="language-text">/mcp reconnect all
+</code></pre>
+<p>(<code>/mcp reconnect all</code> needs Claude Code v2.1.284 or later.)</p>
+<h2>Fix 3: give slow servers more time</h2>
+<p>Servers that download a package on first start (<code>npx</code>, <code>uvx</code>, <code>docker</code>) can time out. Raise the startup timeout, in milliseconds:</p>
+<pre><code class="language-bash">MCP_TIMEOUT=30000 claude
+</code></pre>
+<p>For HTTP and SSE servers this also sets how long Claude Code waits for each response (60,000 ms by default). If tool calls take long, set a per-server <code>timeout</code> (at least 1000 ms) in the server's <code>.mcp.json</code> entry.</p>
+<h2>Fix 4: config mistakes Claude Code reports</h2>
+<ul>
+<li><strong>"has a "url" but no "type""</strong>: a remote entry in <code>.mcp.json</code> needs <code>"type": "http"</code> (or <code>"sse"</code> / <code>"ws"</code>). Claude Code skips the server until you add it.</li>
+<li><strong>Missing environment variable</strong>: a <code>${VAR}</code> without a <code>:-default</code> produces a warning in <code>claude mcp list</code>, and the server starts with the text <code>${VAR}</code> unexpanded. Export the variable or add a default like <code>${API_KEY:-}</code>.</li>
+<li><strong>Local server never starts</strong>: run its command yourself (for example <code>npx -y &lt;package&gt;</code>). If it fails in your terminal, it fails in Claude Code too: install Node.js or Python, or fix the package name.</li>
+</ul>
+<h2>Fix 5: you approved the wrong thing in a project</h2>
+<p>If you declined a project server from <code>.mcp.json</code> and want to be asked again:</p>
+<pre><code class="language-bash">claude mcp reset-project-choices
+</code></pre>
+<h2>Still failing? Remove and add it again</h2>
+<pre><code class="language-bash">claude mcp remove &lt;name&gt;
+claude mcp add --transport http &lt;name&gt; &lt;url&gt;
+</code></pre>
+<p><code>claude mcp remove</code> deletes stored OAuth tokens on your machine but does not revoke them; run <code>claude mcp logout &lt;name&gt;</code> first if you want them revoked.</p>
+<h2>Related</h2>
+<p>Where these settings are stored: <a href="/how-to/claude-code-mcp-config-location/">Claude Code MCP config file locations</a>. Browse <a href="/mcp/">MCP servers for Claude Code</a> with ready-to-paste install commands.</p>

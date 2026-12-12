@@ -2660,6 +2660,15 @@ def main() -> int:
         s.pop("repo_listings", None)
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
 
+    # Standalone how-to guides written as markdown
+    _made = _guides.create_missing(OUT, _GUIDES, layout, esc)
+    urls.extend(_made)
+    _hi = OUT / "how-to" / "index.html"
+    if _made and _hi.exists():
+        _items = "".join(f'<li><a href="{u}">{esc(_GUIDES[u.lstrip("/") + "index.html"]["h1"] or _GUIDES[u.lstrip("/") + "index.html"]["title"])}</a></li>' for u in _made)
+        _t = _hi.read_text(encoding="utf-8")
+        _t = _t.replace("<footer", f'<section class="wrap"><h2>Fix common problems</h2><ul>{_items}</ul></section>\n<footer', 1)
+        _hi.write_text(_t, encoding="utf-8")
     # Sitemap, robots, RSS
     for _rel in _GUIDES:
         _u = "/" + _rel[: -len("index.html")]

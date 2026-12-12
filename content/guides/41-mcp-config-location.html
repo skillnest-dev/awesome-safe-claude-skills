@@ -1,0 +1,60 @@
+<h2>The short answer</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Scope</th>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Who gets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>local</strong> (default)</td>
+<td style="text-align: left;"><code>~/.claude.json</code>, under the current project's path</td>
+<td style="text-align: left;">You, in this project only</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>project</strong></td>
+<td style="text-align: left;"><code>.mcp.json</code> in the project root</td>
+<td style="text-align: left;">Everyone who clones the repo (after they approve it)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>user</strong></td>
+<td style="text-align: left;"><code>~/.claude.json</code></td>
+<td style="text-align: left;">You, in every project</td>
+</tr>
+</tbody>
+</table>
+<h2>Choose the scope when you add a server</h2>
+<pre><code class="language-bash">claude mcp add --scope local   &lt;name&gt; -- npx -y &lt;package&gt;
+claude mcp add --scope project &lt;name&gt; -- npx -y &lt;package&gt;
+claude mcp add --scope user    --transport http &lt;name&gt; &lt;url&gt;
+</code></pre>
+<p>Without <code>--scope</code>, the server is added at <strong>local</strong> scope.</p>
+<h2>Which one wins when names clash</h2>
+<p>Claude Code matches servers by name and uses this order: local, then project, then user, then servers from plugins, then claude.ai connectors. A local entry named <code>github</code> hides a project entry with the same name.</p>
+<h2>Sharing servers with a team</h2>
+<p>Commit <code>.mcp.json</code>. When a teammate opens the project, Claude Code asks them to approve each project server before it connects; until then it shows as <code>⏸ Pending approval</code>. To be asked again after declining, run <code>claude mcp reset-project-choices</code>.</p>
+<p>Keep secrets out of <code>.mcp.json</code>. Reference environment variables instead, for example <code>"Authorization": "Bearer ${API_TOKEN}"</code>, and give a default with <code>${API_TOKEN:-}</code> if it may be unset.</p>
+<h2>Example .mcp.json</h2>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;playwright&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@playwright/mcp@latest&quot;]
+    },
+    &quot;docs&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://code.claude.com/docs/mcp&quot;
+    }
+  }
+}
+</code></pre>
+<p>A remote entry needs <code>"type"</code>; without it Claude Code skips the server.</p>
+<h2>See what is configured</h2>
+<pre><code class="language-bash">claude mcp list
+claude mcp get &lt;name&gt;
+</code></pre>
+<p>Inside a session, <code>/mcp</code> shows every server, its status, and lets you disable, reconnect or sign in.</p>
+<h2>Related</h2>
+<p>If a server shows <code>✘ Failed to connect</code>, see <a href="/how-to/claude-code-mcp-failed-to-connect/">MCP server failed to connect</a>. Find servers to add on <a href="/mcp/">MCP servers for Claude Code</a>.</p>

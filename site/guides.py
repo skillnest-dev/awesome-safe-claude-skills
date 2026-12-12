@@ -108,3 +108,22 @@ def unlink_missing(out_dir: Path, guides: dict) -> list[str]:
         body = re.sub(r'<a href="(/[^"]*)">(.*?)</a>', fix, body, flags=re.S)
         p.write_text(head + sep + body + sep2 + tail, encoding="utf-8")
     return dropped
+
+
+def create_missing(out_dir: Path, guides: dict, layout, esc) -> list[str]:
+    """Build standalone pages for /how-to/ guides whose target page does not exist. Returns their URLs."""
+    made = []
+    for rel, g in guides.items():
+        if not rel.startswith("how-to/") or (out_dir / rel).exists():
+            continue
+        url = "/" + rel[: -len("index.html")]
+        body = (f'<div class="wrap" style="max-width:860px">'
+                f'<div class="breadcrumb" style="margin:24px 0 8px"><a href="/">Home</a> › <a href="/how-to/">How-to guides</a></div>'
+                f'<h1>{esc(g["h1"] or g["title"])}</h1></div>\n<footer-anchor></footer-anchor>')
+        page = layout(title=g["title"], description=g["description"], body=body, canonical=url)
+        page = page.replace("<footer-anchor></footer-anchor>", "")
+        p = out_dir / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(apply(rel, page, guides), encoding="utf-8")
+        made.append(url)
+    return made

@@ -1,0 +1,31 @@
+<h2>First, find where the skill lives</h2>
+<p>Run <code>/skills</code> in Claude Code to see what is loaded. Skills come from four places:
+| Kind | Location | Shows as |
+| :--- | :--- | :--- |
+| Personal | <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code> | <code>/skill-name</code> in every project |
+| Project | <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code> | <code>/skill-name</code> in that repo |
+| Nested | <code>&lt;subdir&gt;/.claude/skills/&lt;skill-name&gt;/SKILL.md</code> | Only when working in that folder |
+| Plugin | inside an installed plugin | <code>/plugin-name:skill-name</code> |</p>
+<h2>Remove a personal or project skill</h2>
+<p>Delete its folder:</p>
+<pre><code class="language-bash">rm -rf ~/.claude/skills/&lt;skill-name&gt;      # personal
+rm -rf .claude/skills/&lt;skill-name&gt;        # project
+</code></pre>
+<p>Claude Code watches these folders and drops the skill from <code>/skills</code> in the current session.</p>
+<h2>Remove a plugin skill</h2>
+<p>Skills that came with a plugin are removed with the plugin. Open <code>/plugin</code>, find the plugin, and disable or uninstall it.</p>
+<h2>Keep it, but stop Claude using it on its own</h2>
+<p>Add this to the skill's frontmatter:</p>
+<pre><code class="language-yaml">---
+name: my-skill
+description: What this skill does
+disable-model-invocation: true
+---
+</code></pre>
+<p>Claude will no longer pick the skill by itself, and its description no longer takes up context. You can still run it with <code>/my-skill</code>. The opposite setting, <code>user-invocable: false</code>, hides a skill from the <code>/</code> menu so only Claude can call it.</p>
+<h2>Too many skills? Turn them down instead of deleting</h2>
+<p>Every listed skill adds its description to context on every turn. The <code>skillOverrides</code> setting lets you set each skill to <code>"on"</code>, <code>"name-only"</code>, <code>"user-invocable-only"</code> or <code>"off"</code>, so you can keep rarely used skills installed without paying for them in every message.</p>
+<h2>A skill you deleted still appears</h2>
+<p>Run <code>/reload-skills</code>. If it is still listed, it is probably installed in a second place (for example both personal and through a plugin); check <code>/skills</code> for the source.</p>
+<h2>Related</h2>
+<p><a href="/blog/claude-code-skill-not-loading/">Claude Code skill not loading</a> · <a href="/blog/claude-code-skill-not-triggering/">Skill not triggering</a> · <a href="/blog/how-to-install-claude-skills/">How to install Claude skills</a></p>
