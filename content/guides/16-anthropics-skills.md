@@ -16,7 +16,7 @@ Every skill inside the repository is structured as a self-contained folder with 
 ## Key Skill Packs Included
 * **Document skills (`document-skills`):** Structured workflows for creating, editing, and inspecting Word (`.docx`), PDF (`.pdf`), PowerPoint (`.pptx`), and Excel (`.xlsx`) files with formatting discipline.
 * **Technical & engineering examples (`example-skills`):** Reference skills for building Model Context Protocol (MCP) servers, running browser-based web testing, and automating developer workflows.
-* **Creative & brand templates:** Reusable patterns showing how to encode company brand guidelines, visual constraints, and structured outputs into portable `SKILL.md` folders.
+* **Creative and enterprise examples:** skills for creative work and for workflows like communications and branding, showing how to package your own guidelines as `SKILL.md` folders.
 * **Canonical authoring blueprint:** The safest reference for learning how to write, structure, and package your own custom Claude Code skills.
 
 ## Install Command
@@ -49,7 +49,7 @@ Explore our hands-on tutorials built around these workflows: [Claude Code PDF gu
 Install `document-skills` immediately if you generate reports, spreadsheets, or slide decks in Claude Code. Add `example-skills` when you want reference patterns for MCP servers, web testing, or authoring your own `SKILL.md`.
 
 **Are `anthropics/skills` free to use?**
-Yes. The repository is publicly available on GitHub and free to install in Claude Code; check individual subfolder license files before redistributing modified templates commercially.
+Yes. Many skills in the repo, including the document skills (docx, pdf, pptx, xlsx), are open source under Apache 2.0. Anthropic notes the skills are provided for demonstration and educational purposes, so check each folder's license before reusing one commercially.
 
 **Can I copy a folder from `anthropics/skills` as a template for my company's internal skill?**
 Yes. That is one of the repository's primary purposes—clone a matching example folder, update the YAML frontmatter and instructions, and place it in your project's `.claude/skills/` directory.

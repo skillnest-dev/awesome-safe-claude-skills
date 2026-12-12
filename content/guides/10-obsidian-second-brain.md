@@ -1,7 +1,7 @@
 ---
 url: https://skillnest.dev/skills/obsidian-second-brain/
 title: "Obsidian Second Brain: Memory Skill for Claude Code"
-description: "Give Claude Code, Codex, and Cursor persistent markdown memory inside your Obsidian vault. Open-source skill with shared Crew logbook and 1-line install."
+description: "Give Claude Code, Codex and other agents persistent markdown memory inside your Obsidian vault. Open-source skill with shared Crew logbook and 1-line install."
 h1: "Obsidian Second Brain — Persistent Markdown Memory for Claude Code"
 repo: "eugeniughelbur/obsidian-second-brain"
 ---
@@ -9,13 +9,13 @@ repo: "eugeniughelbur/obsidian-second-brain"
 # Obsidian Second Brain — Persistent Markdown Memory for Claude Code
 
 ## What Obsidian Second Brain Does
-Obsidian Second Brain (`eugeniughelbur`) gives Claude Code, Codex, Cursor, and six other AI coding agents persistent, human-readable memory stored as plain Markdown files inside your local Obsidian vault. Normally, every time you clear a chat or switch tools, hard-won context—debugging root causes, deployment quirks, SEO audit decisions, and architectural trade-offs—evaporates. This skill turns your Obsidian vault into an editable, versionable memory layer that agents read before starting work and update when a session wraps up.
+Obsidian Second Brain (`eugeniughelbur`) gives Claude Code, Codex and six other AI agents persistent, human-readable memory stored as plain Markdown files inside your local Obsidian vault. Normally, every time you clear a chat or switch tools, hard-won context—debugging root causes, deployment quirks, SEO audit decisions, and architectural trade-offs—evaporates. This skill turns your Obsidian vault into an editable, versionable memory layer that agents read before starting work and update when a session wraps up.
 
 With its **Crew** shared logbook feature, multiple AI agents working across the same machine (for instance, Claude Code for backend refactors and Cursor for UI tweaks) can read each other's session entries so they stop duplicating work or undoing earlier fixes.
 
 ## Key Capabilities
-* **Plain-Markdown persistence:** Zero proprietary vector database or cloud lock-in—every stored memory is a normal `.md` file you can search, tag, link, and edit in Obsidian.
-* **Cross-agent Crew logbook:** Synchronizes session handoffs and change logs across Claude Code, Codex, Cursor, and other supported agents.
+* **Plain-Markdown persistence:** every stored memory is a normal `.md` file you can search, link and edit in Obsidian. An optional semantic index (with optional local Ollama search) sits on top; some research commands call outside services such as Perplexity or Gemini.
+* **Crew:** a shared job log where each agent sees what the others finished and can leave a lesson for you to review before it is kept. It also works in a plain folder without Obsidian.
 * **Selective context recall:** Pulls only topic-relevant notes into a new session instead of dumping massive transcripts that waste input tokens.
 
 ## Install Command

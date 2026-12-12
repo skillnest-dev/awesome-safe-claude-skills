@@ -13,11 +13,12 @@ Ryugi (`Innei/ryugi`) changes how you collaborate with coding agents before a si
 
 Your clicks, pixel comments, and selections stream straight back to the running agent session, and a final **Verify** screen puts the built page next to the design you approved so you can pass or reject it visually.
 
-## Five Visual Surfaces Included
+## Six artifact types
 * **Artboard:** The agent renders multiple layout options side by side and marks its recommendation; pick one, comment on any pixel, and hit Submit.
 * **Document:** Architecture and tradeoff specs where your inline edits and the agent's questions merge live.
 * **Whiteboard:** Shared diagram canvas where you and the agent sketch boxes, arrows, and data flows together.
 * **HTML Bench:** One-page interactive tuner whose sliders keep their values even when the agent rewrites the underlying markup.
+* **Slides:** a deck the agent builds that you can comment on.
 * **Verify & Local Library (`npx ryugi-artifacts`):** Compares the built UI against the approved mockup and archives every artifact on one local server (`⌘K` search, no subscription).
 
 ## Install Command
@@ -32,7 +33,7 @@ Then disable Claude's hosted Artifacts in `~/.claude/settings.json` so Ryugi's l
 
 ## When to Use vs. When to Skip
 * **Use Ryugi** whenever a UI feature has multiple valid layouts, complex UX states, or architecture tradeoffs that are tedious to debate in plain terminal text.
-* **Skip** for one-line bug fixes, backend cron scripts, or headless `claude -p` CI jobs (live plugin monitors require interactive sessions).
+* **Skip** for one-line bug fixes, backend cron scripts, or headless `claude -p` CI jobs.
 
 ## Safety & Permissions Note
 Ryugi's launcher downloads the local `ryugi-artifacts` CLI and Rust `ryugi-daemon` into `~/.cache/ryugi/` and `~/.ryugi/bin/` to serve artifacts locally. Keep projects local by default—avoid running `publish` to Ryugi Cloud or auto-approve (`--yolo`) sessions on proprietary designs without container isolation.
@@ -45,7 +46,10 @@ Pair Ryugi with [Impeccable](/skills/impeccable/) for 62-rule UI auditing, [T3 C
 No. The local artifact hub (`npx ryugi-artifacts`) runs locally with no subscription; optional cloud publishing is only used if you explicitly share a public link.
 
 **How do I test whether Ryugi installed correctly?**
-Open a clean Claude Code session and type *"Let's make a react todo list."* A working bootstrap automatically opens visual brainstorming before writing code.
+Run `ryugi doctor`. Then ask your agent "Show me three directions for a settings page": an artboard should open. Ryugi needs Node.js 20.12 or newer, and the README suggests adding `"disableArtifact": true` to `~/.claude/settings.json` so Claude Code uses Ryugi's pages instead of its hosted Artifacts.
 
 **Does Ryugi work with Codex, Cursor, or Gemini CLI?**
-Yes. The repository includes dedicated install instructions for Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Devin CLI, and OpenCode.
+Yes. The README has install steps for Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Devin CLI, OpenCode, Factory Droid, Kimi Code and others.
+
+**Is Ryugi open source?**
+It is source-available under the Ryugi License 1.0, which allows use, modification and redistribution with some restrictions; older parts remain MIT. Read the license before building on it commercially.

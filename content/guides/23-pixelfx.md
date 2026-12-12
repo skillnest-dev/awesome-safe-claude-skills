@@ -13,10 +13,8 @@ PixelFX (`patch-gg/pixelfx`, MIT license) combines a library of **244 code-drive
 
 Because effects are procedural, indie developers can iterate on combat feel (*"make this hit effect punchier"*) and batch-export entire categories directly as sprite sheets for Godot, Unity, or HTML5 Canvas games.
 
-## 20 Effect Categories Included (244+ Effects)
-* **Combat & Elements:** Moves (fireball throw, dash strike), Fire, Explosions, Water, Ice (frost nova, blizzard vortex), Lightning (chain lightning, plasma ball), Melee slashes, Impacts, and Projectiles.
-* **RPG & Fantasy:** Arcane beams, Holy shields and heals, Shadow eclipses, Status indicators (burning, poisoned, frozen), and Nature spells.
-* **Polish & Game Juice:** Weather (aurora, cherry blossoms, fireflies), Pickups (chest open, coin spin), Spawn/Death dissolves, UI popups (combo counters, crit numbers), Sci-Fi glitches, and Screen Transitions (iris, CRT off, diamond wipe).
+## 21 effect categories (244 effects)
+Moves, fire, explosions, water, ice, lightning, sci-fi, melee, impacts, projectiles, spawn and death, arcane, holy, shadow, status, nature, weather, UI, pickups, transitions and critters. Export them as sprite sheets for Godot or Unity (`node tools/sheets.mjs`), or use them directly in a browser game with canvas, Phaser, PixiJS, Kaplay or three.js.
 
 ## Install Command
 Install directly as a Claude Code plugin:

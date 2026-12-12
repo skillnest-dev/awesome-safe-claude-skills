@@ -1,7 +1,7 @@
 ---
 url: https://skillnest.dev/skills/humanizer/
 title: "Humanizer Skill: Remove AI Writing Patterns in Claude"
-description: "Strip AI slop and robotic phrasing from docs, posts, and emails in Claude Code, Codex, and Cursor with Humanizer (blader/humanizer). 1-line install & FAQ."
+description: "Strip AI slop and robotic phrasing from docs, posts, and emails in Claude Code, Codex and other agents with Humanizer (blader/humanizer). 1-line install & FAQ."
 h1: "Humanizer — AI-Slop Removal & Natural Writing Skill for Claude Code"
 repo: "blader/humanizer"
 ---
@@ -9,7 +9,7 @@ repo: "blader/humanizer"
 # Humanizer — AI-Slop Removal & Natural Writing Skill for Claude Code
 
 ## What Humanizer Does
-Humanizer (`blader/humanizer`) is an open-source agent skill for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and Windsurf that strips recognizable AI writing tells out of drafts so your prose reads like a sharp human wrote it. Whether you are editing a launch announcement, technical blog post, README, or client email, Humanizer reads the full file before editing, removes formulaic AI clichés, tightens bloated transitions, and reports exactly how many sections it reviewed.
+Humanizer (`blader/humanizer`) is an open-source agent skill for Claude Code, Codex, Gemini CLI, GitHub Copilot, Windsurf and other agents that support skills that strips recognizable AI writing tells out of drafts so your prose reads like a sharp human wrote it. Whether you are editing a launch announcement, technical blog post, README, or client email, Humanizer reads the full file before editing, removes formulaic AI clichés, tightens bloated transitions, and reports exactly how many sections it reviewed.
 
 Unlike web-based "paraphraser" tools that mangled meaning with clunky synonyms, Humanizer runs directly inside your local repo—preserving technical accuracy, Markdown links, code blocks, and your own voice sample.
 
@@ -17,7 +17,7 @@ Unlike web-based "paraphraser" tools that mangled meaning with clunky synonyms, 
 * **Full-file context reading:** Reads the entire target file before rewriting (including files drafted earlier in the same session) so edits stay coherent from headline to closing paragraph.
 * **Voice-sample matching:** Paste a short paragraph of your own writing alongside the prompt so Humanizer mirrors your natural sentence length, rhythm, and tone.
 * **Section-level audit summary:** States explicitly how many sections were reviewed and flags any section it could not safely rewrite.
-* **Universal agent support:** Installs natively as a Claude Code plugin or globally across Codex, Cursor, Gemini CLI, GitHub Copilot, and Windsurf via `npx skills`.
+* **Universal agent support:** Installs natively as a Claude Code plugin or across Codex, Gemini CLI, GitHub Copilot, Windsurf and other agents via `npx skills`.
 
 ## Install Command
 Inside Claude Code (v2.1.142+):

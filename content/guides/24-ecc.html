@@ -1,12 +1,10 @@
 <h2>What ECC (Everything Claude Code) Does</h2>
-<p>ECC (<code>affaan-m/everything-claude-code</code>, also referenced as <code>affaan-m/ECC</code>) is a comprehensive agent-harness optimization layer built to standardize skills, persistent memory, instincts, security scanning, and research-first development across <strong>Claude Code, Codex, OpenCode, Cursor</strong>, and similar AI coding tools. Rather than stitching together twenty incompatible dotfiles and ad-hoc prompts every time you switch editors, ECC provides a cohesive workflow toolkit—available as modular skills, npm packages (<code>ecc-universal</code>, <code>ecc-agentshield</code>), a GitHub App, and native plugins.</p>
-<p>Its workflows emphasize engineering discipline before coding: generating token-lean architecture codemaps (<code>codemap</code> skills), consulting structured decision councils, auditing security surfaces, and enforcing verification gates before code ships.</p>
+<p>ECC (<code>affaan-m/ECC</code>, formerly everything-claude-code) is a comprehensive agent-harness optimization layer built to standardize skills, persistent memory, instincts, security scanning, and research-first development for Claude Code, with capability-limited adapters for Cursor, OpenCode, Gemini, Zed and GitHub Copilot. Rather than stitching together twenty incompatible dotfiles and ad-hoc prompts every time you switch editors, ECC provides a cohesive workflow toolkit—available as modular skills, npm packages (<code>ecc-universal</code>, <code>ecc-agentshield</code>), a GitHub App, and native plugins.</p>
+<p>Its workflows emphasize engineering discipline before coding: research first, an architect agent for system design decisions, security checks on agent configuration, and verification before code ships.</p>
 <h2>Key Capabilities</h2>
 <ul>
-<li><strong>Cross-harness portability (<code>ecc-universal</code>):</strong> Keeps your skills, coding standards, and memory structures consistent whether you run Claude Code in the terminal, Codex CLI, or Cursor.</li>
-<li><strong>Security hardening (<code>ecc-agentshield</code>):</strong> Scans agent configurations, hooks, and repository boundaries for risky permissions or prompt-injection vectors before execution.</li>
-<li><strong>Token-lean codemaps:</strong> Automates scanning imports, exports, and dependencies into compact <code>codemaps/</code> architecture files (backend, frontend, data models) with freshness timestamps and diff thresholds so agents orient fast without burning tokens.</li>
-<li><strong>Research-first &amp; multi-perspective workflows:</strong> Includes structured skills such as <code>council</code> for evaluating architectural tradeoffs before refactoring.</li>
+<li><strong>Works beyond Claude Code (<code>ecc-universal</code>):</strong> the README says ECC works best with Claude Code today and provides capability-limited adapters for Cursor, OpenCode, Gemini, Zed and GitHub Copilot.</li>
+<li><strong>Security scanning (<code>ecc-agentshield</code>):</strong> scans prompts, hooks, MCP config, permissions, secrets and agent files.</li>
 </ul>
 <h2>Install Command</h2>
 <pre><code class="language-bash">/plugin marketplace add https://github.com/affaan-m/ECC
@@ -31,28 +29,26 @@
 <tr>
 <td style="text-align: left;"><strong>Multi-tool sync</strong></td>
 <td style="text-align: left;">Manual copy-paste between tools</td>
-<td style="text-align: left;">Built for Claude Code, Codex, Cursor &amp; OpenCode</td>
+<td style="text-align: left;">Full support for Claude Code, limited adapters for Cursor, OpenCode and others</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Security &amp; codemaps</strong></td>
+<td style="text-align: left;"><strong>Security checks</strong></td>
 <td style="text-align: left;">Rarely included</td>
-<td style="text-align: left;">Dedicated <code>ecc-agentshield</code> + codemap generators</td>
+<td style="text-align: left;">Dedicated <code>ecc-agentshield</code> scanner</td>
 </tr>
 </tbody>
 </table>
 <h2>When to Use vs. When to Skip</h2>
 <ul>
-<li><strong>Use ECC</strong> if you work across multiple AI coding harnesses (for example, Claude Code + Codex + Cursor) and want shared codemaps, security checks, and research-first guardrails.</li>
-<li><strong>Skip installing everything at once</strong> on tiny single-file scripts—enable only the exact sub-skills (like codemaps or security audits) that match your active project.</li>
+<li><strong>Use ECC</strong> if Claude Code is your main harness and you want shared skills, memory and security checks in one toolkit.</li>
+<li><strong>Skip installing everything at once</strong> on small projects: the README warns that stacking install methods can duplicate skills and hooks, so pick one install route and enable only what you need.</li>
 </ul>
 <h2>Safety &amp; Permissions Note</h2>
-<p>Because ECC is a broad multi-tool framework that includes CLI packages, scripts, and optional hooks, adopt it incrementally. Audit any scripts or <code>agentshield</code> configurations before enabling repository-wide automation, and verify diff approval thresholds (such as requesting confirmation when codemap changes exceed 30%).</p>
+<p>Because ECC is a broad multi-tool framework that includes CLI packages, scripts, and optional hooks, adopt it incrementally. Audit any scripts or <code>agentshield</code> configurations before enabling repository-wide automation.</p>
 <h2>Related Skills &amp; Guides</h2>
 <p>Compare with <a href="/skills/agency-agents/">Agency Agents</a> for role-based subagents, <a href="/skills/antigravity/">Antigravity for Claude Code</a> for Gemini delegation, <a href="/skills/anthropics-skills/">Anthropic Official Skills</a>, and <a href="/best/git/">Best Claude Code Skills for Git &amp; GitHub</a>.</p>
 <h2>FAQ</h2>
 <p><strong>Should I activate every skill inside ECC on day one?</strong>
-No. Treat ECC as a modular toolbox—start with architecture codemaps and security scanning, then add specialized workflows only when you hit a real bottleneck.</p>
+No. Treat ECC as a modular toolbox: start with security scanning and the skills you need, then add more only when you hit a real bottleneck.</p>
 <p><strong>Does ECC lock me into Claude Code?</strong>
-No. ECC is explicitly designed to run across Claude Code, Codex, OpenCode, Cursor, and other <code>SKILL.md</code>-compatible harnesses.</p>
-<p><strong>How do ECC codemaps help save tokens?</strong>
-Instead of forcing an agent to grep dozens of directories on every task, compact <code>codemaps/</code> files summarize imports, routes, and schemas up front—pair with <a href="/skills/rtk/">RTK</a> for even leaner sessions.</p>
+Not entirely. ECC works best with Claude Code; Cursor, OpenCode, Gemini, Zed and GitHub Copilot get capability-limited adapters.</p>

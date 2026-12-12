@@ -1,22 +1,22 @@
 ---
 url: https://skillnest.dev/skills/marketing-skill/
-title: "Marketing Skill for Claude Code: 14 SEO & Ad Copy Skills"
-description: "Install 14 composable Claude Code marketing skills for competitor research, SEO briefs, content calendars, ad copy, and cold outreach. Free MIT plugin."
-h1: "Marketing Skill — 14 Composable Marketing & SEO Skills for Claude Code"
+title: "Marketing Skill for Claude Code: SEO, Content & Ad Copy Skills"
+description: "Install a set of composable Claude Code marketing skills for competitor research, SEO briefs, content calendars, ad copy, and cold outreach. Free MIT plugin."
+h1: "Marketing Skill — Composable Marketing & SEO Skills for Claude Code"
 repo: "marcosmodly/marketing-skill"
 ---
 
-# Marketing Skill — 14 Composable Marketing & SEO Skills for Claude Code
+# Marketing Skill — Composable Marketing & SEO Skills for Claude Code
 
 ## What Marketing Skill Does
-Marketing Skill (`marcosmodly`) packages 14 composable Claude Code skills into a single open-source plugin built for indie founders, solo developers, and lean growth teams. Instead of stuffing every marketing task into one bloated generic prompt, it separates the funnel into dedicated, reusable sub-skills—covering competitor positioning, SEO content briefs, editorial calendars, ad copy variations, cold outreach, short-form video scripts, and community-rules-aware posting.
+Marketing Skill (`marcosmodly`) packages a dozen-plus composable Claude Code skills (competitor-research, seo-brief, content-calendar, ad-copy-generator, email-sequence, email-outreach, short-form-video, community-post-generator and more) into a single open-source plugin built for indie founders, solo developers, and lean growth teams. Instead of stuffing every marketing task into one bloated generic prompt, it separates the funnel into dedicated, reusable sub-skills—covering competitor positioning, SEO content briefs, editorial calendars, ad copy variations, cold outreach, short-form video scripts, and community-rules-aware posting.
 
 Running these workflows inside Claude Code gives them a major advantage over web chat: Claude can read your actual landing pages, pricing tables, Astro or Next.js routes, and `sitemap.xml` directly from your local repository so every brief and ad angle stays grounded in real product features.
 
-## Core Workflows Across the 14 Sub-Skills
-* **Research & Positioning:** Competitor teardown matrices, ICP pain-point mapping, and differentiation angles anchored to your real product specs.
-* **Organic Search & SEO:** Search-intent content briefs, title/meta rewrites, internal link plans, and quarterly content calendars.
-* **Paid & Outbound Conversion:** Multi-angle ad copy sets, cold email sequences, and landing-page objection handlers.
+## What the skills cover
+* **Research:** competitor research with an overview, recent moves, messaging analysis, SWOT and recommendations.
+* **SEO & content:** SEO content briefs (including meta title and description), a content calendar and a content repurposer.
+* **Ads & email:** ad copy variations, email sequences (drip, nurture, welcome) and personalized one-to-one outreach emails.
 * **Community & Short-Form Video:** Rules-aware launch drafts for Reddit and Hacker News, plus short-form video packages for YouTube Shorts and TikTok.
 
 ## Install Command
@@ -29,7 +29,7 @@ claude plugin install marketing-skill@marketing-skill
 > "Use the SEO brief sub-skill from `marketing-skill` to audit `src/pages/index.astro` and our top 5 product pages. Flag missing search intent, propose titles under 60 characters, and output a Markdown brief."
 
 ## Single Chat Prompt vs. Composable Marketing Skill
-| Factor | One-Off ChatGPT/Claude Prompt | Marketing Skill (14 Sub-Skills) |
+| Factor | One-Off ChatGPT/Claude Prompt | Marketing Skill |
 | :--- | :--- | :--- |
 | **Product context** | Requires manually pasting copy each time | Reads live repo pages, docs, and routes |
 | **Consistency** | Tone and structure drift every session | Repeatable templates per channel & stage |
@@ -46,7 +46,7 @@ Because this plugin supports optional publishing pipelines, audit any bundled sc
 Pair Marketing Skill with [Claude Code SEO audit](/how-to/claude-code-seo-audit/), [Stickman Video Director](/skills/stickman-video-director/) for Shorts, and [Xiaodou Open Platform](/skills/xiaodou-open-platform/) when adding China checkout flows.
 
 ## FAQ
-**Do I need to run all 14 skills together?**
+**Do I need to run all the skills together?**
 No. Each sub-skill is composable, so you can invoke just the SEO brief generator or competitor teardown on demand without triggering the rest of the pipeline.
 
 **Can Marketing Skill read my local Astro or Next.js pages directly?**

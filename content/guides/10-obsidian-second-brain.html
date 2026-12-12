@@ -1,10 +1,10 @@
 <h2>What Obsidian Second Brain Does</h2>
-<p>Obsidian Second Brain (<code>eugeniughelbur</code>) gives Claude Code, Codex, Cursor, and six other AI coding agents persistent, human-readable memory stored as plain Markdown files inside your local Obsidian vault. Normally, every time you clear a chat or switch tools, hard-won context—debugging root causes, deployment quirks, SEO audit decisions, and architectural trade-offs—evaporates. This skill turns your Obsidian vault into an editable, versionable memory layer that agents read before starting work and update when a session wraps up.</p>
+<p>Obsidian Second Brain (<code>eugeniughelbur</code>) gives Claude Code, Codex and six other AI agents persistent, human-readable memory stored as plain Markdown files inside your local Obsidian vault. Normally, every time you clear a chat or switch tools, hard-won context—debugging root causes, deployment quirks, SEO audit decisions, and architectural trade-offs—evaporates. This skill turns your Obsidian vault into an editable, versionable memory layer that agents read before starting work and update when a session wraps up.</p>
 <p>With its <strong>Crew</strong> shared logbook feature, multiple AI agents working across the same machine (for instance, Claude Code for backend refactors and Cursor for UI tweaks) can read each other's session entries so they stop duplicating work or undoing earlier fixes.</p>
 <h2>Key Capabilities</h2>
 <ul>
-<li><strong>Plain-Markdown persistence:</strong> Zero proprietary vector database or cloud lock-in—every stored memory is a normal <code>.md</code> file you can search, tag, link, and edit in Obsidian.</li>
-<li><strong>Cross-agent Crew logbook:</strong> Synchronizes session handoffs and change logs across Claude Code, Codex, Cursor, and other supported agents.</li>
+<li><strong>Plain-Markdown persistence:</strong> every stored memory is a normal <code>.md</code> file you can search, link and edit in Obsidian. An optional semantic index (with optional local Ollama search) sits on top; some research commands call outside services such as Perplexity or Gemini.</li>
+<li><strong>Crew:</strong> a shared job log where each agent sees what the others finished and can leave a lesson for you to review before it is kept. It also works in a plain folder without Obsidian.</li>
 <li><strong>Selective context recall:</strong> Pulls only topic-relevant notes into a new session instead of dumping massive transcripts that waste input tokens.</li>
 </ul>
 <h2>Install Command</h2>

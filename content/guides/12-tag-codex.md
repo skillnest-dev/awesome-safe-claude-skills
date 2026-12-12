@@ -19,7 +19,7 @@ This tag collects the highest-utility cross-agent skills indexed on SkillNest, v
 | [Scroll Craft](/skills/scroll-craft/) | Scroll-driven landing pages | Full design workflow, typography scale, and browser verification |
 | [Humanizer](/skills/humanizer/) | Remove AI writing patterns | One-command install via `npx skills add blader/humanizer --agent codex` |
 | [Obsidian Second Brain](/skills/obsidian-second-brain/) | Persistent Markdown memory | Shared Crew logbook lets Codex and Claude Code read each other's logs |
-| [Agency Agents](/skills/agency-agents/) | 282 specialist agent personas | Selective team installer for Codex, Claude Code, Cursor, and Gemini CLI |
+| [Agency Agents](/skills/agency-agents/) | 230+ specialist agents | Selective team installer for Codex, Claude Code, Cursor, and Gemini CLI |
 | [ECC (Everything Claude Code)](/skills/ecc/) | Cross-harness agent OS | Unified skills, memory, and security checks across Codex & Claude Code |
 
 ## How to Install a Skill for Codex CLI

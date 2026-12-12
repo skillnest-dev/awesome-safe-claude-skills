@@ -1,12 +1,13 @@
 <h2>What Ryugi Does</h2>
 <p>Ryugi (<code>Innei/ryugi</code>) changes how you collaborate with coding agents before a single line of production code is written. Normally, asking Claude Code for a new feature dumps a wall of terminal text—forcing you to approve an abstract plan and only discover layout or UX flaws after files are edited. With Ryugi installed, your agent draws its design options side by side on a local visual <strong>Artboard</strong>, asks structural questions inside an editable <strong>Document</strong>, sketches flows with you on a <strong>Whiteboard</strong>, and lets you tune components on an <strong>HTML bench</strong> with live sliders before building.</p>
 <p>Your clicks, pixel comments, and selections stream straight back to the running agent session, and a final <strong>Verify</strong> screen puts the built page next to the design you approved so you can pass or reject it visually.</p>
-<h2>Five Visual Surfaces Included</h2>
+<h2>Six artifact types</h2>
 <ul>
 <li><strong>Artboard:</strong> The agent renders multiple layout options side by side and marks its recommendation; pick one, comment on any pixel, and hit Submit.</li>
 <li><strong>Document:</strong> Architecture and tradeoff specs where your inline edits and the agent's questions merge live.</li>
 <li><strong>Whiteboard:</strong> Shared diagram canvas where you and the agent sketch boxes, arrows, and data flows together.</li>
 <li><strong>HTML Bench:</strong> One-page interactive tuner whose sliders keep their values even when the agent rewrites the underlying markup.</li>
+<li><strong>Slides:</strong> a deck the agent builds that you can comment on.</li>
 <li><strong>Verify &amp; Local Library (<code>npx ryugi-artifacts</code>):</strong> Compares the built UI against the approved mockup and archives every artifact on one local server (<code>⌘K</code> search, no subscription).</li>
 </ul>
 <h2>Install Command</h2>
@@ -19,7 +20,7 @@
 <h2>When to Use vs. When to Skip</h2>
 <ul>
 <li><strong>Use Ryugi</strong> whenever a UI feature has multiple valid layouts, complex UX states, or architecture tradeoffs that are tedious to debate in plain terminal text.</li>
-<li><strong>Skip</strong> for one-line bug fixes, backend cron scripts, or headless <code>claude -p</code> CI jobs (live plugin monitors require interactive sessions).</li>
+<li><strong>Skip</strong> for one-line bug fixes, backend cron scripts, or headless <code>claude -p</code> CI jobs.</li>
 </ul>
 <h2>Safety &amp; Permissions Note</h2>
 <p>Ryugi's launcher downloads the local <code>ryugi-artifacts</code> CLI and Rust <code>ryugi-daemon</code> into <code>~/.cache/ryugi/</code> and <code>~/.ryugi/bin/</code> to serve artifacts locally. Keep projects local by default—avoid running <code>publish</code> to Ryugi Cloud or auto-approve (<code>--yolo</code>) sessions on proprietary designs without container isolation.</p>
@@ -29,6 +30,8 @@
 <p><strong>Does Ryugi require a paid subscription or cloud account?</strong>
 No. The local artifact hub (<code>npx ryugi-artifacts</code>) runs locally with no subscription; optional cloud publishing is only used if you explicitly share a public link.</p>
 <p><strong>How do I test whether Ryugi installed correctly?</strong>
-Open a clean Claude Code session and type <em>"Let's make a react todo list."</em> A working bootstrap automatically opens visual brainstorming before writing code.</p>
+Run <code>ryugi doctor</code>. Then ask your agent "Show me three directions for a settings page": an artboard should open. Ryugi needs Node.js 20.12 or newer, and the README suggests adding <code>"disableArtifact": true</code> to <code>~/.claude/settings.json</code> so Claude Code uses Ryugi's pages instead of its hosted Artifacts.</p>
 <p><strong>Does Ryugi work with Codex, Cursor, or Gemini CLI?</strong>
-Yes. The repository includes dedicated install instructions for Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Devin CLI, and OpenCode.</p>
+Yes. The README has install steps for Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Devin CLI, OpenCode, Factory Droid, Kimi Code and others.</p>
+<p><strong>Is Ryugi open source?</strong>
+It is source-available under the Ryugi License 1.0, which allows use, modification and redistribution with some restrictions; older parts remain MIT. Read the license before building on it commercially.</p>

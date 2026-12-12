@@ -1,10 +1,11 @@
 <h2>What Rederive Does</h2>
-<p>Rederive (<code>EricJujianZou</code>, MIT license, 1,889 GitHub stars) tackles the biggest hidden failure mode of AI-assisted engineering: shipping a codebase you cannot explain, review, or debug when production breaks at 2 AM. Asking an AI to <em>"summarize this repo"</em> produces passive prose that feels clear while you skim it but vanishes five minutes later. Rederive reverses the dynamic by walking through each module and asking how <em>you</em> would architect or implement it—helping you actively re-derive the real design decisions yourself.</p>
-<h2>Key Capabilities</h2>
+<p>Rederive (<code>EricJujianZou</code>, MIT license, 1,889 GitHub stars) tackles the biggest hidden failure mode of AI-assisted engineering: shipping a codebase you cannot explain, review, or debug when production breaks at 2 AM. Asking an AI to <em>"summarize this repo"</em> produces passive prose that feels clear while you skim it but vanishes five minutes later. Rederive reverses the dynamic: it asks how <em>you</em> would build each part of the project, so you re-derive the real design decisions yourself instead of reading a summary.</p>
+<h2>How it works</h2>
 <ul>
-<li><strong>Socratic architecture walkthrough:</strong> Breaks an unfamiliar repository or AI-generated feature branch into logical units and quizzes you on data flow, state ownership, and edge-case handling.</li>
-<li><strong>Pinpoints mental-model gaps:</strong> Compares your proposed approach against the actual implementation and highlights hidden invariants, race conditions, or subtle trade-offs you missed.</li>
-<li><strong>Built for PR prep &amp; onboarding:</strong> Ideal for solo builders auditing AI-written features, engineers onboarding onto legacy services, or developers preparing to defend a pull request in review.</li>
+<li><strong>Starts from why the project exists,</strong> then turns the codebase into a set of 5 to 10 design problems, each with its constraints and the real design.</li>
+<li><strong>Maps the code in the background</strong> with an agent that reads the code and its git history while you answer, so you do not wait. Repos built with AI in a few big commits work too.</li>
+<li><strong>Narrows the problem when you are stuck</strong> to a few approaches to choose from, instead of giving the answer away.</li>
+<li><strong>Keeps a log of where you struggled,</strong> and everything stays on your machine.</li>
 </ul>
 <h2>Install Command</h2>
 <pre><code class="language-bash">/plugin marketplace add EricJujianZou/rederive

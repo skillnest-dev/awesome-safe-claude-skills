@@ -9,13 +9,13 @@ repo: "kaomei/stickman-video-director"
 # Stickman Video Director — Automated Stickman Video Skill for Claude Code
 
 ## What Stickman Video Director Does
-Stickman Video Director (`kaomei`, MIT license) is an open-source AI agent skill built for Claude Code, Codex, and compatible agents that transforms a plain text script into a finished animated stickman video ready for faceless YouTube channels, YouTube Shorts, and TikTok. Instead of manually drawing keyframes, timing subtitles, and hunting for transition sounds in a timeline editor, you feed in a script and let the skill coordinate scene breakdowns, character poses, voiceover pacing, burned-in captions, and SFX cues.
+Stickman Video Director (`kaomei`, MIT license) is an open-source AI agent skill built for Claude Code, Codex, and compatible agents that transforms a plain text script into a finished animated stickman video ready for faceless YouTube channels, YouTube Shorts, and TikTok. Instead of manually drawing keyframes, timing subtitles, and hunting for transition sounds in a timeline editor, you feed in a script and let the skill handle the storyboard, voiceover, captions, music and sound effects.
 
 ## Key Capabilities
-* **End-to-end script-to-video pipeline:** Splits a narrative script into timed visual beats, scene transitions, and expressive stickman poses automatically.
-* **20+ visual styles:** Covers classic whiteboard explainers, dark chalkboard aesthetics, minimal line-art, and high-contrast vertical layouts tailored for mobile feeds.
-* **Synchronized captions & SFX:** Generates timed subtitles and sound-effect cues so short-form clips hold viewer retention even when watched on mute.
-* **Multi-aspect export:** Supports 9:16 vertical exports for YouTube Shorts and TikTok alongside standard 16:9 widescreen for long-form explainers.
+* **Script to finished video:** turns your script into a storyboard and shots, then produces the animated video.
+* **20 styles:** the README lists 20 tested styles, including a whiteboard animation style.
+* **Voiceover, captions and sound:** configurable voiceover, captions that follow the voice, background music and story-synced sound effects.
+* **16:9 or 9:16:** choose landscape or portrait for the platform you publish on. Some optional generation services in the README are paid.
 
 ## Install Command
 The README installs it by asking your agent directly. Paste this into Claude Code:

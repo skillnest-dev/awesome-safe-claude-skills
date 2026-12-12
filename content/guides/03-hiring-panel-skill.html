@@ -1,11 +1,11 @@
 <h2>What Hiring Panel Skill Does</h2>
-<p>Hiring Panel Skill (<code>alexyc9381</code>, MIT license, 387 GitHub stars) turns Claude Code into an adversarial seven-person hiring committee that tries to reject your resume before rebuilding it from the ground up. Standard AI resume prompts tend to be overly polite—polishing surface phrasing while leaving fatal gaps untouched. This skill flips the workflow: seven specialized reviewer personas hunt for every reason to pass on your application, log each flaw explicitly, and then rewrite the document so every weakness is resolved.</p>
-<p>Because the entire workflow runs inside Claude Code against local Markdown or text files, you can version-control tailored resumes per job application, inspect exact line diffs, and keep your career history private on your own machine.</p>
-<h2>How the 7-Reviewer Workflow Works</h2>
+<p>Hiring Panel Skill (<code>alexyc9381</code>, MIT license, 387 GitHub stars) turns Claude Code into an adversarial seven-person hiring committee that tries to reject your resume before rebuilding it from the ground up. Standard AI resume prompts tend to be overly polite—polishing surface phrasing while leaving fatal gaps untouched. This skill flips the workflow: seven reviewers try to reject your resume, their findings are merged into one list of mistakes (worst first), and then the resume is rebuilt with every mistake fixed, using the same facts and inventing nothing.</p>
+<p>It runs inside Claude Code on a resume file on your machine (the README's example is a PDF in <code>~/Documents</code>) and writes its output to a <code>.hiring-panel/</code> folder, so your career history stays local.</p>
+<h2>How the 7-reviewer workflow works</h2>
 <ul>
-<li><strong>Adversarial critique pass:</strong> Evaluates your resume across distinct lenses—recruiter 10-second scan, hiring manager scope check, ATS keyword coverage, technical credibility, impact quantification, career progression, and formatting clarity.</li>
-<li><strong>Explicit rejection log:</strong> Produces a concrete list of deal-breakers (such as unquantified claims, buzzword stuffing, missing domain keywords, or buried flagship projects) before making a single edit.</li>
-<li><strong>Targeted rebuild pass:</strong> Rewrites weak responsibility bullets into measurable, outcome-first statements aligned directly with your target job description.</li>
+<li><strong>Seven readers, each with one job:</strong> an automated screen that checks which of the job's key terms are missing, a recruiter who reads only the top third in about 30 seconds, a hiring manager, and readers playing a CEO, another applicant and a future teammate.</li>
+<li><strong>One list of mistakes:</strong> the panel merges everything it found into a single list, worst first.</li>
+<li><strong>A rebuilt resume:</strong> it then rewrites the resume with every mistake fixed. Facts stay the same and nothing is invented. Paste the job posting for the sharpest read.</li>
 </ul>
 <h2>Install Command</h2>
 <pre><code class="language-bash">/plugin marketplace add alexyc9381/hiring-panel-skill
@@ -41,18 +41,18 @@
 <tr>
 <td style="text-align: left;"><strong>Output structure</strong></td>
 <td style="text-align: left;">Unstructured prose suggestions</td>
-<td style="text-align: left;">Structured rejection log + full diffable rewrite</td>
+<td style="text-align: left;">One merged list of mistakes, worst first, plus a rebuilt resume</td>
 </tr>
 </tbody>
 </table>
 <h2>Safety &amp; Privacy Note</h2>
 <p>Resumes contain personally identifiable information (email, phone number, address, and employment history). Keep your files local inside a private directory, avoid committing personal folders to public GitHub repos, and verify that no external upload scripts are active before running.</p>
 <h2>Related Skills &amp; Guides</h2>
-<p>After rewriting your Markdown resume, export a clean printable version using <a href="/skills/anthropics-skills/">Anthropic Official Skills</a>, our <a href="/how-to/claude-code-word-docx/">Claude Code Word DOCX guide</a>, or <a href="/how-to/claude-code-pdf/">Claude Code PDF guide</a>, and check <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code</a>.</p>
+<p>After the rebuild, export a clean printable version using <a href="/skills/anthropics-skills/">Anthropic Official Skills</a>, our <a href="/how-to/claude-code-word-docx/">Claude Code Word DOCX guide</a>, or <a href="/how-to/claude-code-pdf/">Claude Code PDF guide</a>, and check <a href="/how-to/humanize-ai-text-claude/">Humanize AI Text in Claude Code</a>.</p>
 <h2>FAQ</h2>
 <p><strong>Does Hiring Panel Skill fabricate experience or fake metrics on my resume?</strong>
-No. The skill is designed to expose weak phrasing and missing evidence. Pair it with an explicit instruction to flag missing numbers so you supply real figures from your own work.</p>
-<p><strong>Which resume file formats work best with this skill?</strong>
-Plain Markdown (<code>.md</code>) or plain text files produce the cleanest diffs and preserve section hierarchy without layout corruption. Convert to PDF or DOCX only after finalizing the text.</p>
+No. The README says the rebuilt resume keeps the same facts and invents nothing. If a bullet needs a number you do not have, add the real figure yourself.</p>
+<p><strong>Which resume file can I give it?</strong>
+The README's example points it at a PDF (<code>~/Documents/resume.pdf</code>). Output is written to a <code>.hiring-panel/</code> folder in your project.</p>
 <p><strong>Is Hiring Panel Skill free to use?</strong>
 Yes. It is open-source under the MIT license and requires no paid subscription beyond your existing Claude Code setup.</p>

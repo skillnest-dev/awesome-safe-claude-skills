@@ -11,14 +11,13 @@ repo: "AIScientists-Dev/academic-humanizer"
 ## What Academic Humanizer Does
 Academic Humanizer (`AIScientists-Dev/academic-humanizer`) is a specialized Claude Code skill built to clean up AI-assisted research papers, grant proposals, and technical manuscripts while keeping the rigorous, evidence-bound tone scholarship demands. General humanizer prompts often ruin academic papers by making prose chatty, dropping statistical caveats, or accidentally altering citations. Academic Humanizer takes the opposite approach: it strips academic AI tells without casualizing your voice and enforces one strict rule—every claim must earn its number, table, or citation, and no verb may be stronger than its evidence.
 
-Every number, p-value, experimental result, and bibliography key is preserved intact, and the skill is explicitly designed for clarity and scholarly discipline rather than evading AI-use disclosure policies.
+The README says it does not change a number or a reference, and the skill is explicitly designed for clarity and scholarly discipline rather than evading AI-use disclosure policies.
 
-## Nine Academic AI Tells It Removes
-* **Over-claiming verbs:** Replaces *"proves"* or *"significantly outperforms"* (without a test) with exact measured gains, confidence intervals, or p-values.
-* **Significance hype:** Cuts phrases like *"paves the way for"*, *"of paramount importance"*, and *"bridges the gap"* in favor of concrete failure modes or mechanisms.
-* **Empty intensifiers & novelty padding:** Replaces *"extensive experiments on a wide range of datasets"* and repeated *"novel"* claims with exact dataset names and clear deltas over prior work.
-* **Formulaic openers & connective stacking:** Eliminates *"In recent years, X has attracted increasing attention"* and consecutive *"Moreover / Furthermore / Additionally"* chains.
-* **Citation dumping & vague hedging:** Turns lazy bracket lists (`[3, 7, 9, 12]`) into focused comparisons and replaces *"somewhat / relatively / quite"* with real numbers.
+## What it cleans up
+* **Claims stronger than the data:** no verb stronger than the evidence, for example "prove" becomes "show empirically".
+* **Generic AI phrasing:** trims phrases such as "paves the way", "extensive experiments", "to the best of our knowledge" and openers like "In recent years...".
+* **AI word habits:** words like delve, underscore and tapestry, rule-of-three lists, very long sentences and em-dashes.
+* **Vague magnitudes:** turns them into attributed ranges, while keeping hedges that the evidence actually calls for.
 
 ## Install Command
 ```bash

@@ -1,13 +1,12 @@
 <h2>What Academic Humanizer Does</h2>
 <p>Academic Humanizer (<code>AIScientists-Dev/academic-humanizer</code>) is a specialized Claude Code skill built to clean up AI-assisted research papers, grant proposals, and technical manuscripts while keeping the rigorous, evidence-bound tone scholarship demands. General humanizer prompts often ruin academic papers by making prose chatty, dropping statistical caveats, or accidentally altering citations. Academic Humanizer takes the opposite approach: it strips academic AI tells without casualizing your voice and enforces one strict rule—every claim must earn its number, table, or citation, and no verb may be stronger than its evidence.</p>
-<p>Every number, p-value, experimental result, and bibliography key is preserved intact, and the skill is explicitly designed for clarity and scholarly discipline rather than evading AI-use disclosure policies.</p>
-<h2>Nine Academic AI Tells It Removes</h2>
+<p>The README says it does not change a number or a reference, and the skill is explicitly designed for clarity and scholarly discipline rather than evading AI-use disclosure policies.</p>
+<h2>What it cleans up</h2>
 <ul>
-<li><strong>Over-claiming verbs:</strong> Replaces <em>"proves"</em> or <em>"significantly outperforms"</em> (without a test) with exact measured gains, confidence intervals, or p-values.</li>
-<li><strong>Significance hype:</strong> Cuts phrases like <em>"paves the way for"</em>, <em>"of paramount importance"</em>, and <em>"bridges the gap"</em> in favor of concrete failure modes or mechanisms.</li>
-<li><strong>Empty intensifiers &amp; novelty padding:</strong> Replaces <em>"extensive experiments on a wide range of datasets"</em> and repeated <em>"novel"</em> claims with exact dataset names and clear deltas over prior work.</li>
-<li><strong>Formulaic openers &amp; connective stacking:</strong> Eliminates <em>"In recent years, X has attracted increasing attention"</em> and consecutive <em>"Moreover / Furthermore / Additionally"</em> chains.</li>
-<li><strong>Citation dumping &amp; vague hedging:</strong> Turns lazy bracket lists (<code>[3, 7, 9, 12]</code>) into focused comparisons and replaces <em>"somewhat / relatively / quite"</em> with real numbers.</li>
+<li><strong>Claims stronger than the data:</strong> no verb stronger than the evidence, for example "prove" becomes "show empirically".</li>
+<li><strong>Generic AI phrasing:</strong> trims phrases such as "paves the way", "extensive experiments", "to the best of our knowledge" and openers like "In recent years...".</li>
+<li><strong>AI word habits:</strong> words like delve, underscore and tapestry, rule-of-three lists, very long sentences and em-dashes.</li>
+<li><strong>Vague magnitudes:</strong> turns them into attributed ranges, while keeping hedges that the evidence actually calls for.</li>
 </ul>
 <h2>Install Command</h2>
 <pre><code class="language-bash">git clone https://github.com/AIScientists-Dev/academic-humanizer.git ~/.claude/skills/academic-humanizer

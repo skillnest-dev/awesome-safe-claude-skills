@@ -19,12 +19,12 @@ This curated guide highlights the strongest open-source game-dev skills indexed 
 | [Line-Art Animation](/skills/line-art-animation/) | Live interactive SVG ink figures | Cozy 2D web games, animated scenes, day/night cycles |
 | [Agency Agents](/skills/agency-agents/) | 21 dedicated Game Development agents | Game design docs, economy balance, level & QA review |
 | [Impeccable](/skills/impeccable/) | UI polish & 62-rule visual audit | Game menus, HUDs, inventory modals, Steam web pages |
-| [RTK (Rust Token Killer)](/skills/rtk/) | CLI test & build log compression | Cutting noisy Rust/C#/Node build output by 70–90% |
+| [RTK (Rust Token Killer)](/skills/rtk/) | CLI test & build log compression | Cutting noisy Rust/C#/Node build output by 60–90% |
 
 ## Recommended Indie Game Dev Stack
 1. **Visual effects & assets:** Install [PixelFX](/skills/pixelfx/) to generate punchy, code-driven hit sparks, fire, lightning, and weather effects—then export directly to sprite sheets for Godot or Canvas games.
 2. **Interactive 2D scenes:** Use [Line-Art Animation](/skills/line-art-animation/) when building lightweight vector games or animated splash screens that must stay razor-sharp at any resolution.
-3. **Architecture & design review:** Pull selectively from the 21 game-development personas inside [Agency Agents](/skills/agency-agents/) rather than installing all 282 roles at once.
+3. **Architecture & design review:** Pull selectively from the 21 game-development personas inside [Agency Agents](/skills/agency-agents/) rather than installing every role at once.
 4. **Clean Git & build hygiene:** Pair your repo with [Best Claude Code Skills for Git & GitHub](/best/git/) and [RTK](/skills/rtk/) so large asset commits and test logs never bloat your context window.
 
 ## Safety & Performance Checks for Game Skills

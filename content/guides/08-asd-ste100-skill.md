@@ -9,7 +9,7 @@ repo: "danyuchn/asd-ste100-skill"
 # ASD-STE100 Skill — Simplified Technical English for Claude Code
 
 ## What ASD-STE100 Skill Does
-`danyuchn/asd-ste100-skill` adapts the aerospace and engineering **ASD-STE100 Simplified Technical English** specification into a reusable Claude Code skill (`SKILL.md` bundled with reference rules and linting helpers). Its goal is to eliminate vague, ambiguous phrasing in `CLAUDE.md` project instructions, MCP server tool descriptions, API documentation, runbooks, and multi-agent handoff prompts.
+`danyuchn/asd-ste100-skill` adapts the aerospace and engineering **ASD-STE100 Simplified Technical English** specification into a reusable Claude Code skill (`SKILL.md` bundled with reference rules and linting helpers). The README says it is built for agent-to-agent messages, tool and function descriptions, error messages, system prompts and inter-agent instructions. It applies the standard's principles rather than reproducing ASD's official ~900-word approved dictionary, and ships `scripts/ste-lint.py` to flag structural problems.
 
 Everyday English is packed with words that carry multiple meanings, passive voice, and stacked clauses. Human readers usually infer the intended meaning from context, but LLM agents frequently misread fuzzy verbs—skipping steps, calling the wrong tool, or misinterpreting conditional rules. Applying ASD-STE100 rules rewrites every instruction into short, direct, single-meaning sentences that both humans and AI agents parse reliably.
 
@@ -17,7 +17,7 @@ Everyday English is packed with words that carry multiple meanings, passive voic
 * **One meaning per word:** Replaces overloaded verbs (*check*, *handle*, *process*, *manage*) with exact verbs tied to one unambiguous action (*verify*, *parse*, *delete*, *run*).
 * **Active voice and simple tenses:** States clearly who performs each action so agents do not confuse preconditions with required commands.
 * **One instruction per sentence:** Breaks dense compound instructions into sequential, atomic steps.
-* **No dropped articles or clipped shorthand:** Eliminates telegraphic notes that cause subtle parsing errors in automated workflows.
+* **No dropped words:** flags telegraphic shorthand that agents can misread.
 
 ## Install Command
 ```bash

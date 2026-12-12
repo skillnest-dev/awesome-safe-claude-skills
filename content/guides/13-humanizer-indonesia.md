@@ -15,7 +15,7 @@ This skill edits Indonesian drafts directly inside Claude Code, Google Antigravi
 
 ## Key Capabilities
 * **Bahasa Indonesia register calibration:** Tailored for academic papers, abstracts, proceedings, grant proposals, textbooks, teaching modules, institutional reports, and professional emails.
-* **Custom personal voice presets:** Attach one or two of your own pre-2023 Indonesian writing samples—or build a reusable `voice-template-id.md` preset—so edits preserve your vocabulary and sentence cadence.
+* **Custom personal voice presets:** Gather samples of your own Indonesian writing, ideally written without AI help, into a voice file such as `references/voice-yourname-id.md` so edits preserve your vocabulary and sentence cadence.
 * **Transparent local metrics (`scripts/metrik.py`):** Measures readability and stylistic markers locally with Python 3 and reports metrics strictly when executed (never fabricated).
 * **Cross-agent portability:** Works natively in Claude Code (`~/.claude/skills/`), Google Antigravity (`~/.gemini/config/skills/`), and portable plugin packages.
 

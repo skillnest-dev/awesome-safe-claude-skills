@@ -9,12 +9,13 @@ repo: "EricJujianZou/rederive"
 # Rederive — Interactive Codebase Understanding Skill for Claude Code
 
 ## What Rederive Does
-Rederive (`EricJujianZou`, MIT license, 1,889 GitHub stars) tackles the biggest hidden failure mode of AI-assisted engineering: shipping a codebase you cannot explain, review, or debug when production breaks at 2 AM. Asking an AI to *"summarize this repo"* produces passive prose that feels clear while you skim it but vanishes five minutes later. Rederive reverses the dynamic by walking through each module and asking how *you* would architect or implement it—helping you actively re-derive the real design decisions yourself.
+Rederive (`EricJujianZou`, MIT license, 1,889 GitHub stars) tackles the biggest hidden failure mode of AI-assisted engineering: shipping a codebase you cannot explain, review, or debug when production breaks at 2 AM. Asking an AI to *"summarize this repo"* produces passive prose that feels clear while you skim it but vanishes five minutes later. Rederive reverses the dynamic: it asks how *you* would build each part of the project, so you re-derive the real design decisions yourself instead of reading a summary.
 
-## Key Capabilities
-* **Socratic architecture walkthrough:** Breaks an unfamiliar repository or AI-generated feature branch into logical units and quizzes you on data flow, state ownership, and edge-case handling.
-* **Pinpoints mental-model gaps:** Compares your proposed approach against the actual implementation and highlights hidden invariants, race conditions, or subtle trade-offs you missed.
-* **Built for PR prep & onboarding:** Ideal for solo builders auditing AI-written features, engineers onboarding onto legacy services, or developers preparing to defend a pull request in review.
+## How it works
+* **Starts from why the project exists,** then turns the codebase into a set of 5 to 10 design problems, each with its constraints and the real design.
+* **Maps the code in the background** with an agent that reads the code and its git history while you answer, so you do not wait. Repos built with AI in a few big commits work too.
+* **Narrows the problem when you are stuck** to a few approaches to choose from, instead of giving the answer away.
+* **Keeps a log of where you struggled,** and everything stays on your machine.
 
 ## Install Command
 ```bash
