@@ -2504,11 +2504,27 @@ def main() -> int:
 
     # Skill detail
     # Dec 2026: pages Google would not index are not built at all; links to them go to GitHub instead
+    # Exception: skills whose authors were invited to add the safety badge (data/badge-outreach.json)
+    # always get a page, because the invitation links to /skills/SLUG/#safety. They stay noindex,
+    # out of the sitemap, and other pages still link to GitHub for them.
+    _outreach = json.loads((PROJECT / "data" / "badge-outreach.json").read_text())
+    _outreach_repos = {r.lower() for sec in ("contacted", "proposed") for r in _outreach.get(sec, {})}
+    def _repo_key(x: dict) -> str:
+        _m = _re.match(r"https://github\.com/([^/]+/[^/#?]+)", x.get("repo_url") or "")
+        return _m.group(1).removesuffix(".git").lower() if _m else ""
+    _outreach_pages = 0
     for s in skills:
         if s.get("thin"):
+            if _repo_key(s) in _outreach_repos:
+                write_file(
+                    f"skills/{s['slug']}/index.html",
+                    render_skill(s, skills).replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"'),
+                )
+                _outreach_pages += 1
             continue
         write_file(f"skills/{s['slug']}/index.html", render_skill(s, skills))
         urls.append(f"/skills/{s['slug']}/")
+    print(f"[gen] noindex pages kept for badge outreach: {_outreach_pages}")
 
     # Category pages
     cats: dict[str, list[dict]] = {}
