@@ -24,8 +24,13 @@ def display(s: dict) -> str:
     t = s.get("title") or ""
     if t and len(t) <= 60:
         return re.sub(r"\s*(mcp server|mcp)\s*$", "", t, flags=re.I).strip() or t
-    last = s["name"].split("/")[-1]
-    return re.sub(r"[-_]+", " ", re.sub(r"(?i)(^mcp[-_]|[-_]mcp$|[-_]?mcp[-_]server$|^mcp[-_]server[-_])", "", last)).strip().title() or last
+    ns, _, last = s["name"].rpartition("/")
+    out = re.sub(r"[-_]+", " ", re.sub(r"(?i)(^mcp[-_]|[-_]mcp$|[-_]?mcp[-_]server$|^mcp[-_]server[-_])", "", last)).strip().title() or last
+    if out.lower() in ("mcp", "server", "mcp server", ""):
+        # e.g. com.cloudflare.mcp/mcp -> Cloudflare: use the publisher part of the registry name
+        parts = [p for p in re.split(r"[.\-_]", ns) if p.lower() not in ("com", "io", "ai", "dev", "app", "net", "org", "mcp", "smithery")]
+        out = parts[0].title() if parts else out
+    return out
 
 
 def indexable(s: dict) -> bool:
@@ -62,15 +67,13 @@ def render_server(s: dict, all_servers: list[dict], layout, esc, site_name: str)
 
     short = ins["command"].split(" -- ")[0].split()[-1] if not remote else ins["command"].split()[-2]
     cfg = json.dumps({"mcpServers": {short: ins["config"]}}, indent=2)
-    scope = (f"<p>That adds it for you in the current project. Add <code>--scope user</code> to use it in every project, "
-             f"or <code>--scope project</code> to write it to <code>.mcp.json</code> so your team gets it too. "
-             f"Then start Claude Code and run <code>/mcp</code> to check that <strong>{esc(short)}</strong> shows as connected"
-             + (" and to sign in if the server asks you to." if remote else ".") + "</p>")
+    scope = (f"<p>Add <code>--scope user</code> for every project. Check it with <code>/mcp</code>: "
+             f"<strong>{esc(short)}</strong> should show as connected" + (" (sign in there if asked)." if remote else ".") + "</p>")
     extra = "<p>The server also accepts command-line arguments; check its README for options.</p>" if ins.get("has_args") else ""
 
-    safety = ["Only connect servers you trust: Claude Code can call every tool the server exposes, and anything the tools return enters the conversation."]
+    safety = []
     if remote:
-        safety.append("A remote server receives the data Claude sends to its tools. Check the provider's privacy terms before sending private code or data.")
+        safety.append(f"{esc(d)} is hosted: it receives whatever Claude sends to its tools, so check its privacy terms before sharing private code.")
     else:
         safety.append(f"<code>{esc(ins['command'].split(' -- ')[1].split()[0])}</code> downloads the package when it starts. "
                       + (f"To pin this version, use <code>{esc(ins['package'])}@{esc(s['version'])}</code>." if ins["kind"] == "npm" and s.get("version") else "Pin a version if you need repeatable setups."))
@@ -82,7 +85,7 @@ def render_server(s: dict, all_servers: list[dict], layout, esc, site_name: str)
                   and len(words & set(re.findall(r"[a-z]{4,}", (x.get("description") or "").lower()))) >= 2),
                  key=lambda x: -(x.get("stars") or 0))[:6]
     rel_html = ("<h2>Similar MCP servers</h2><ul>" + "".join(
-        f'<li><a href="/mcp/{x["slug"]}/">{esc(display(x))}</a>: {esc((x.get("description") or "")[:110])}</li>' for x in rel)
+        f'<li><a href="/mcp/{x["slug"]}/">{esc(display(x))}</a></li>' for x in rel)
         + "</ul>") if rel else ""
 
     links = []
@@ -105,19 +108,17 @@ def render_server(s: dict, all_servers: list[dict], layout, esc, site_name: str)
 <p class="long">{esc(s.get('description') or '')}</p>
 <p class="long">{' '.join(facts)}</p>
 <h2>Install in Claude Code</h2>
-<p>Run this in your terminal (not inside a Claude Code session):</p>
+<p>In your terminal:</p>
 {_code(esc, ins['command'])}
 {scope}{extra}
 {env_html}
 <h2>Use it in Claude Desktop, Cursor or .mcp.json</h2>
-<p>Clients that read a JSON config take the same server like this:</p>
 {_code(esc, cfg)}
-<h2>Before you install</h2>
-<ul>{''.join(f'<li>{x}</li>' for x in safety)}</ul>
+{('<h2>Before you install</h2><ul>' + ''.join(f'<li>{x}</li>' for x in safety) + '</ul>') if safety else ''}
 <p>{' · '.join(links)}</p>
 {rel_html}
 {faq_html}
-<p style="color:var(--muted);font-size:13px">Data from the official MCP Registry (registry.modelcontextprotocol.io) and GitHub. SkillNest is not affiliated with this server's authors.</p>
+<p style="color:var(--muted);font-size:13px">Source: official MCP Registry and GitHub.</p>
 </div>"""
     title = f"{d} MCP Server for Claude Code: Install & Setup"
     if len(title) > 62:

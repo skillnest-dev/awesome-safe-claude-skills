@@ -75,20 +75,15 @@ def _inst(title: str, cmd: str, note: str = "") -> str:
 
 def install_html(s: dict, git_cmd: str) -> str:
     out = [_inst("Claude Code — copy the folder", git_cmd,
-                 "<p>Claude Code picks up new skills automatically (run <code>/reload-skills</code> if your "
-                 "skills folder is brand new). Codex: copy the same folder to "
-                 f"<code>~/.agents/skills/{esc(s['slug'])}</code> (<a href='/blog/codex-skills-folder/'>Codex skills folder</a>). "
-                 "<a href='/blog/how-to-install-claude-skills/'>All install methods</a>.</p>")]
+                 f"<p>Codex reads the same folder from <code>~/.agents/skills/{esc(s['slug'])}</code>.</p>")]
     cli = skills_cli_cmd(s)
     if cli:
         out.append(_inst("Any agent — skills CLI", cli,
-                         "<p>The open-source <code>skills</code> CLI asks which agents to install for "
-                         "(Claude Code, Cursor, Codex, Gemini CLI and others) and links the skill into each one.</p>"))
+                         "<p>Asks which agents to install for, then links the skill into each.</p>"))
     mk = marketplace_cmd(s)
     if mk:
         out.append(_inst("Claude Code plugin marketplace", mk,
-                         "<p>This repo ships a <code>.claude-plugin/</code> marketplace. After adding it, run "
-                         "<code>/plugin</code> in Claude Code to pick what to install.</p>"))
+                         "<p>Then run <code>/plugin</code> to pick what to install.</p>"))
     return "\n".join(out)
 
 
@@ -244,17 +239,12 @@ def badge_box(s: dict, site_url: str) -> str:
     return (
         '<div class="section-h">Maintain this skill?</div>\n'
         '<div class="badge-box">\n'
-        f'  <p>Add this badge to your README — it links back to <a href="{skill_url}">your SkillNest page</a>, so visitors of your repo can grab the install command and see related skills.</p>\n'
-        f'  <p><img src="{badge_src}" alt="Listed on SkillNest" width="142" height="20" style="vertical-align:middle"></p>\n'
-        '  <div class="snippet"><label>Markdown (GitHub README)</label>\n'
+        f'  <p>README badge for {esc(s["name"])}:</p>\n'
+        '  <div class="snippet"><label>Markdown</label>\n'
         f'    <pre><code>{md_disp}</code></pre>\n'
         '    <button type="button" class="copy-btn">Copy</button>\n'
         '  </div>\n'
-        '  <div class="snippet"><label>HTML</label>\n'
-        f'    <pre><code>{html_disp}</code></pre>\n'
-        '    <button type="button" class="copy-btn">Copy</button>\n'
-        '  </div>\n'
-        '  <p class="muted"><a href="/badge/">More badge options →</a></p>\n'
+        '  <p class="muted"><a href="/badge/">HTML version and other badges</a></p>\n'
         '</div>\n'
         '<script>document.querySelectorAll(".badge-box .copy-btn").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".snippet").querySelector("code");navigator.clipboard.writeText(c.textContent).then(function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o;},1500);});});});</script>'
     )
@@ -270,17 +260,13 @@ def safety_badge_box(s: dict, site_url: str) -> str:
     return (
         '<div class="section-h">Maintain this skill?</div>\n'
         '<div class="badge-box">\n'
-        f'  <p>Our weekly scan found no risky patterns in this skill. Show it in your README: the badge updates itself after every scan and links to <a href="{target}">the full scan result</a>, so users can see exactly what was checked.</p>\n'
+        f'  <p>{esc(s["name"])} passed the weekly scan with a low-risk result. This README badge updates after every scan and links to <a href="{target}">the scan</a>:</p>\n'
         f'  <p><img src="/badge/{esc(slug)}.svg" alt="SkillNest safety scan: low risk" height="20" style="vertical-align:middle"></p>\n'
-        '  <div class="snippet"><label>Markdown (GitHub README)</label>\n'
+        '  <div class="snippet"><label>Markdown</label>\n'
         f'    <pre><code>{d(md)}</code></pre>\n'
         '    <button type="button" class="copy-btn">Copy</button>\n'
         '  </div>\n'
-        '  <div class="snippet"><label>HTML</label>\n'
-        f'    <pre><code>{d(htm)}</code></pre>\n'
-        '    <button type="button" class="copy-btn">Copy</button>\n'
-        '  </div>\n'
-        '  <p class="muted">If a future scan flags something, the badge changes too. <a href="/badge/">About the badges →</a></p>\n'
+        '  <p class="muted"><a href="/badge/">HTML version and other badges</a></p>\n'
         '</div>\n'
         '<script>document.querySelectorAll(".badge-box .copy-btn").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".snippet").querySelector("code");navigator.clipboard.writeText(c.textContent).then(function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o;},1500);});});});</script>'
     )

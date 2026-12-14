@@ -125,6 +125,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .sidebar .cta{display:block;background:#fff;color:#000;padding:12px 16px;border-radius:8px;font-weight:600;margin-top:16px;text-align:center;font-size:14px}
 .sidebar .cta:hover{background:#eee;text-decoration:none}
 .related{margin-top:48px}
+.rel-list{columns:2;padding-left:18px;line-height:1.9}
 .qa{margin:14px 0 6px;padding:14px 16px;border-left:4px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:8px}
 .qa h2{font-size:18px;margin:0 0 8px}.qa p{margin:6px 0}.qa pre{overflow-x:auto;padding:10px;border-radius:6px;background:rgba(127,127,127,.15);margin:8px 0}
 .qa .qa-src{font-size:13px;color:var(--muted);margin-top:8px}
@@ -441,8 +442,9 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
     if m.get("pushed_at"):
         try:
             days = (datetime.now().date() - datetime.fromisoformat(str(m["pushed_at"])[:10]).date()).days
-            parts.append("It is actively maintained, with a commit in the last month." if days <= 31
-                         else f"The last commit was {days // 30} month{'s' if days >= 60 else ''} ago." if days < 365
+            # Recent activity is already in the chips at the top; only call out stale repos here.
+            if days > 31:
+                parts.append(f"The last commit was {days // 30} month{'s' if days >= 60 else ''} ago." if days < 365
                          else "It has not been updated for over a year, so check that it still works with current Claude Code.")
         except ValueError:
             pass
@@ -460,7 +462,8 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
               "high": "matched high-risk patterns, so read the flagged lines first"}[v]
         clauses = [ships] + extra
         joined = clauses[0] if len(clauses) == 1 else ", ".join(clauses[:-1]) + " and " + clauses[-1]
-        parts.append(f"It {joined}. Our automated <a href=\"#safety\">safety scan</a> {sv}.")
+        if extra or v != "low":  # the plain low-risk, no-scripts case is already in the chips and safety section
+            parts.append(f"It {joined}. Our automated <a href=\"#safety\">safety scan</a> {sv}.")
     _tot, _wk = total_installs(s), weekly_installs(s)
     if _tot or _wk:
         parts.append(f"On skills.sh its skills have {_tot:,} installs in total"
@@ -665,7 +668,9 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     _pool = [x for x in all_skills if x["slug"] != s["slug"] and not x.get("thin") and _shares(x)]
     _pool.sort(key=lambda x: (x.get("category") != s.get("category"),) + _rel_key(x))
     related = _pool[:6]
-    related_html = "\n".join(skill_card(r) for r in related)
+    related_html = "".join(
+        f'<li><a href="/skills/{esc(r["slug"])}/">{esc(r.get("name") or r["slug"])}</a> <span class="muted">· {fmt_stars(r.get("stars"))} ★</span></li>'
+        for r in related)
 
     triggers = s.get("triggers") or []
     triggers_html = (
@@ -676,8 +681,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     cmd = install_cmd(s)
     install_block = (
         X.install_html(s, cmd)
-        + "<p>Other ways to install: <a href='/blog/how-to-install-claude-skills/'>every install method</a> (GitHub, marketplace, ZIP, CLI). On Windows? Follow the <a href='/blog/install-claude-code-skills-windows/'>Windows install guide</a>. Using several agents? See <a href='/blog/install-agent-skills-cursor-codex-claude-code/'>3 ways to install a skill</a>. New to skills? Read the <a href='/blog/claude-code-skills-beginners-guide/'>beginner's guide</a>.</p>"
-        "<p>Skill not loading? Check <a href='/blog/claude-code-skill-not-loading/'>10 common causes</a> or <a href='/tools/skill-md-validator/'>validate your SKILL.md</a>.</p>"
+        + "<p class='muted'><a href='/blog/how-to-install-claude-skills/'>All install methods</a> · <a href='/blog/install-claude-code-skills-windows/'>Windows</a> · <a href='/blog/claude-code-skill-not-loading/'>Skill not loading?</a></p>"
     )
     if (QUICK_ANSWERS.get(s["slug"]) or {}).get("no_generic_cmd"):
         install_block = ("<p>This project does not install by copying one folder. Use the author's steps in the "
@@ -730,7 +734,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 {X.badge_box(s, SITE_URL)}
 
-{f'<div class="related"><h2>Related skills</h2><div class="grid">{related_html}</div></div>' if related_html else ''}
+{f'<div class="related"><h2>Related skills</h2><ul class="rel-list">{related_html}</ul></div>' if related_html else ''}
 </main>
 
 <aside class="sidebar">
@@ -992,9 +996,13 @@ PILLAR_TAGS = {"gemini-cli", "multi-agent", "cli-tool", "ai-design", "ai-securit
                "cursor-rules", "codex", "web-scraper", "video-generation", "ai-memory", "knowledge-management",
                "academic-writing", "game-development", "mcp-server", "code-review", "prompt-optimization"}
 PAGE_OVERRIDES = {
+    "blog/claude-code-skills-vs-mcp-servers/index.html": (
+        "Claude Code Skills vs MCP Servers: Differences & When to Use",
+        "Skills teach Claude Code how to do a task; MCP servers give it access to outside tools and data. A plain-English comparison and when to use both.",
+        None),
     "skills/open-design/index.html": (
         "What Is OpenDesign? Open-Source AI Design Agent Workspace",
-        "OpenDesign (nexu-io/open-design) is an Apache-2.0 AI design workspace: your coding agent turns a brief into a prototype that follows your design system. What it is and how to install it.",
+        "OpenDesign (nexu-io/open-design) is an open-source AI design workspace: your coding agent turns a brief into a prototype that follows your design system.",
         None),
     "blog/install-global-skills-t3-code/index.html": (
         "How to Install Skills in T3 Code (Global & Project)",
@@ -1444,10 +1452,6 @@ def faq_block(s: dict, cmd: str, all_skills: list[dict] | None = None) -> tuple[
         (f"What is {name}?", desc or f"{name} is a Claude Code skill by {author}."),
         (f"How do I install {name} in Claude Code?",
          f"Clone it into your personal skills folder: {cmd.replace(chr(10), ' && ')} — Claude Code picks it up automatically."),
-        (f"How do I install {name} globally in Claude Code?",
-         f"Drop the skill folder into ~/.claude/skills/{s['slug']}/ instead of a project-local .claude/skills/. Globally installed skills are available in every Claude Code session, on any project, without needing to copy the skill into each repo. To check it loaded, type / in Claude Code: the skill appears in the slash-command menu under its folder name."),
-        (f"Is {name} free?",
-         f"{name} is open source on GitHub ({stars:,} stars at last check) and published by {author}."),
     ]
     r = s.get("safety") or {}
     v = r.get("verdict")
@@ -1457,15 +1461,13 @@ def faq_block(s: dict, cmd: str, all_skills: list[dict] | None = None) -> tuple[
                 "review": f"Our automated scan of {int(r.get('files_scanned') or 0)} files in {name} found nothing malicious but flagged things worth reviewing",
                 "high": f"Our automated scan of {name} matched high-risk patterns"}[v]
         detail = (": " + "; ".join(flags[:4]).lower()) if flags else ""
-        code = " It is instructions only, with no scripts." if not r.get("has_code") else " It ships scripts that run on your machine, so read them before installing."
+        code = "" if not r.get("has_code") else " It ships scripts, so read them before installing."
         qa.append((f"Is {name} safe to install?",
-                   f"{base}{detail}.{code} The scan runs weekly and is a pattern check, not a full audit (last scanned {r.get('scanned_at') or 'recently'})."))
+                   f"{base}{detail} (scan of {r.get('scanned_at') or 'this week'}).{code}"))
     alts = alternatives(s, all_skills) if all_skills else []
     if alts:
         names = ", ".join(a.get("name") or a["slug"] for a in alts)
-        qa.append((f"What are alternatives to {name}?",
-                   f"Close alternatives in the {cat.replace('-', ' ')} category are {names}."
-                   + (" The comparison table on this page shows their stars, last commit, safety scan result and license side by side." if len(alts) >= 2 else "")))
+        qa.append((f"What are alternatives to {name}?", f"Closest alternatives: {names}."))
     else:
         qa.append((f"What are alternatives to {name}?",
                    f"Browse other {cat.replace('-', ' ')} skills in the {cat.replace('-', ' ').title()} category of this directory."))
@@ -1734,6 +1736,10 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
 def render_best(slug: str, label: str, items: list[dict]) -> str:
     year = datetime.now().year
     title = f"Best Claude Code Skills for {label} ({year})"
+    if len(html.unescape(title)) > 65:
+        title = f"Best Claude Skills for {label} ({year})"
+    if len(html.unescape(title)) > 65:
+        title = f"Best Claude Code Skills: {label}"
     desc = (f"The top {len(items)} open-source Claude Code skills for {label}, ranked by relevance, then GitHub stars, "
             f"with what each one does and a one-line install command.")
     rows = []
@@ -1764,7 +1770,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "itemListElement": [
         {"@type": "ListItem", "position": i, "url": f"{SITE_URL}/skills/{s['slug']}/", "name": s["name"]}
         for i, s in enumerate(items, 1)]}
-    return layout(title=f"{title} — {SITE_NAME}", description=desc, body=body, canonical=f"/best/{slug}/",
+    return layout(title=_trim_title(title, f" — {SITE_NAME}", 65), description=desc, body=body, canonical=f"/best/{slug}/",
                   extra_head=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 
@@ -2341,6 +2347,8 @@ def _trim_title(base: str, suffix: str = "", limit: int = 65) -> str:
     plain = html.unescape(full)
     if len(plain) <= limit:
         return full
+    if suffix and len(html.unescape(base)) <= limit:
+        return base  # drop the brand suffix before cutting words off the title
     max_len = max(20, limit - 1)
     cut = plain[:max_len].rsplit(" ", 1)[0].strip() or plain[:max_len].strip()
     cut = cut.rstrip(" —–-:,|·")
@@ -2661,9 +2669,36 @@ def main() -> int:
     _servers = _mcp.load(PROJECT)
     if _servers:
         _servers = [x for x in _servers if _mcp.indexable(x)]  # only servers people search for; no thin pages
+        # One page per GitHub repo and per display name. Several registry entries share a repo (and its
+        # stars) or a name, which produced near-identical pages; entries pointing at the registry's own
+        # repo borrow its stars, so they are dropped. Old URLs 301 to the page that stays.
+        _servers.sort(key=lambda x: (str(x.get("updated") or ""), x.get("stars") or 0), reverse=True)
+        _keep, _seen_repo, _seen_name = [], {}, {}
+        for _x in _servers:
+            _r = (_x.get("repo_url") or "").lower().rstrip("/")
+            _nm = _mcp.display(_x).lower()
+            if _r.endswith("github.com/modelcontextprotocol/registry"):
+                OLD_URL_REDIRECTS[f"/mcp/{_x['slug']}/"] = "/mcp/"
+                continue
+            _prim = _seen_repo.get(_r) if _r else None
+            if _prim:
+                OLD_URL_REDIRECTS[f"/mcp/{_x['slug']}/"] = f"/mcp/{_prim}/"
+                continue
+            if _r:
+                _seen_repo[_r] = _x["slug"]
+            _seen_name[_nm] = _x["slug"]
+            _keep.append(_x)
+        _servers = sorted(_keep, key=lambda x: -(x.get("stars") or 0))
         for _s in _servers:
-            write_file(f"mcp/{_s['slug']}/index.html", _mcp.render_server(_s, _servers, layout, esc, SITE_NAME))
-            urls.append(f"/mcp/{_s['slug']}/")
+            _pg = _mcp.render_server(_s, _servers, layout, esc, SITE_NAME)
+            # Dec 14 2026: one-server pages are ~250 words built from one registry line plus a template,
+            # and none had a Search Console impression in 90 days. Kept for visitors and internal links,
+            # but noindex and out of the sitemap until a page gets a hand-written guide.
+            if f"mcp/{_s['slug']}/index.html" not in _GUIDES:
+                _pg = _pg.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+            else:
+                urls.append(f"/mcp/{_s['slug']}/")
+            write_file(f"mcp/{_s['slug']}/index.html", _pg)
         write_file("mcp/index.html", _mcp.render_index(_servers, layout, esc, SITE_NAME))
         urls.append("/mcp/")
         print(f"[gen] mcp pages:      {len(_servers)} ({sum(_mcp.indexable(x) for x in _servers)} indexable)")

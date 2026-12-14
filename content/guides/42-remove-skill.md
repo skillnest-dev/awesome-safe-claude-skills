@@ -1,7 +1,7 @@
 ---
 url: https://skillnest.dev/how-to/remove-claude-code-skill/
 title: "How to Remove, Disable or Hide a Claude Code Skill"
-description: "Delete a personal or project skill, uninstall a plugin skill, or keep a skill but stop Claude using it automatically with disable-model-invocation or skillOverrides."
+description: "Delete a personal or project skill, uninstall a plugin skill, or stop Claude using one automatically with disable-model-invocation."
 h1: "How to remove, disable or hide a Claude Code skill"
 ---
 
