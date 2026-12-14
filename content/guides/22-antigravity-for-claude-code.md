@@ -1,6 +1,6 @@
 ---
-url: https://skillnest.dev/skills/antigravity/
-title: "Antigravity for Claude Code: Gemini Sub-Agent Routing"
+url: https://skillnest.dev/skills/antigravity-for-claude-code/
+title: "Antigravity for Claude Code (yuting0624): Install & Setup"
 description: "Run Gemini via Antigravity CLI as a collaborating sub-agent inside Claude Code (yuting0624/antigravity-for-claude-code). Cross-model review & cost savings."
 h1: "Antigravity for Claude Code — Gemini Sub-Agent & Cross-Model Routing Plugin"
 repo: "yuting0624/antigravity-for-claude-code"

@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/agency-agents/
-title: "Agency Agents: 230+ Open-Source Claude Code Subagents"
+title: "Agency Agents (GitHub): Claude Code Subagents & Install"
 description: "Install 230+ specialist AI agents by division (Engineering, Marketing, Sales, Game Dev) for Claude Code, Cursor & Codex (msitarzewski/agency-agents)."
 h1: "Agency Agents — 230+ Open-Source Specialist Subagents for Claude Code"
 repo: "msitarzewski/agency-agents"

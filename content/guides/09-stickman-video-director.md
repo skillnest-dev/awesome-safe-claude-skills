@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/stickman-video-director/
-title: "Stickman Video Director: Claude Code YouTube Video Skill"
+title: "Stickman Video Director Skill: Install & GitHub Guide"
 description: "Turn any script into animated stickman videos with voiceover, captions, and SFX. Open-source MIT skill for Claude Code & Codex with 1-line install."
 h1: "Stickman Video Director — Automated Stickman Video Skill for Claude Code"
 repo: "kaomei/stickman-video-director"
@@ -21,7 +21,7 @@ Stickman Video Director (`kaomei`, MIT license) is an open-source AI agent skill
 The README installs it by asking your agent directly. Paste this into Claude Code:
 
 ```text
-Help me install this skill: https://github.com/kaomei/stickman-video-director
+Help me install this skill: https://github.com/doorlessai/stickman-video-director
 ```
 
 Then ask Claude to read the skill's `SKILL.md` and confirm it is ready.

@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/academic-humanizer/
-title: "Academic Humanizer: Scholarly Writing Skill for Claude"
+title: "Academic Humanizer Skill: Install with git clone & Use"
 description: "Strip AI tells from research papers without losing rigor. Academic Humanizer (AIScientists-Dev) enforces evidence-bound verbs and preserves all citations."
 h1: "Academic Humanizer — Evidence-Bound Scholarly Editing Skill for Claude Code"
 repo: "AIScientists-Dev/academic-humanizer"

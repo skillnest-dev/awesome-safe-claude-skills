@@ -125,6 +125,9 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .sidebar .cta{display:block;background:#fff;color:#000;padding:12px 16px;border-radius:8px;font-weight:600;margin-top:16px;text-align:center;font-size:14px}
 .sidebar .cta:hover{background:#eee;text-decoration:none}
 .related{margin-top:48px}
+.qa{margin:14px 0 6px;padding:14px 16px;border-left:4px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:8px}
+.qa h2{font-size:18px;margin:0 0 8px}.qa p{margin:6px 0}.qa pre{overflow-x:auto;padding:10px;border-radius:6px;background:rgba(127,127,127,.15);margin:8px 0}
+.qa .qa-src{font-size:13px;color:var(--muted);margin-top:8px}
 footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px;margin-top:60px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
 .tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
@@ -616,6 +619,34 @@ def best_links_html(s: dict, all_skills: list[dict]) -> str:
     )
     return f'<p class="featured">Featured in: {links}</p>'
 
+_QA_PATH = Path(__file__).resolve().parent.parent / "content" / "quick-answers.json"
+try:
+    QUICK_ANSWERS = {k: v for k, v in json.loads(_QA_PATH.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+except (OSError, ValueError):
+    QUICK_ANSWERS = {}
+
+
+def answer_box_html(s: dict) -> str:
+    """Answer-first block under the H1: the question people search for this page (hand-written,
+    from Search Console queries) plus where the code lives. Searchers mostly want 'what is it,
+    how do I install it, where is the repo', so that goes above the fold instead of at the end."""
+    m = s.get("meta") or {}
+    repo = (s.get("repo_url") or "").rstrip("/")
+    mm = _re.search(r"github\.com/([^/]+/[^/#?]+)", repo)
+    bits = [f'GitHub: <a href="{esc(repo)}" rel="noopener">{esc(mm.group(1) if mm else repo)}</a>']
+    if s.get("stars"):
+        bits.append(f"{format(s['stars'], ',')} ★")
+    if m.get("license") and m["license"] != "Other":
+        bits.append(f"{esc(m['license'])} license")
+    if m.get("pushed_at"):
+        bits.append(f"last commit {esc(str(m['pushed_at'])[:10])}")
+    src = '<p class="qa-src">' + " · ".join(bits) + ' · <a href="#install">install</a> · <a href="#safety">safety scan</a></p>'
+    qa = QUICK_ANSWERS.get(s["slug"])
+    if not qa:
+        return f'<div class="qa">{src}</div>'
+    return f'<section class="qa" id="answer"><h2>{esc(qa["q"])}</h2>{qa["a"]}{src}</section>'
+
+
 def render_skill(s: dict, all_skills: list[dict]) -> str:
     # Related: indexable skills in the same category, closest by shared tags. A stable
     # per-page tie-break spreads links across many pages instead of always the top 3 by stars.
@@ -624,11 +655,17 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
         overlap = len(_mytags & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS))
         spread = int(hashlib.md5((s["slug"] + "|" + x["slug"]).encode()).hexdigest()[:6], 16)
         return (-overlap, spread)
-    _pool = [x for x in all_skills if x["slug"] != s["slug"] and x.get("category") == s.get("category")]
-    related = sorted([x for x in _pool if not x.get("thin")], key=_rel_key)[:6]
-    if len(related) < 3:
-        related += sorted([x for x in _pool if x.get("thin")], key=lambda y: -(y.get("stars") or 0))[: 3 - len(related)]
-    related_html = "\n".join(skill_card(r) for r in related) or "<p>No related skills.</p>"
+    # Only link skills that share a specific tag or a /best/ topic with this one. Same-category
+    # filler (a T3 Code page pointing at fortune-telling skills) reads as low quality to Google.
+    _topics = {t for t, _ in (best_membership(all_skills).get(s["slug"]) or [])}
+    def _shares(x: dict) -> bool:
+        if _mytags & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS):
+            return True
+        return bool(_topics & {t for t, _ in (best_membership(all_skills).get(x["slug"]) or [])})
+    _pool = [x for x in all_skills if x["slug"] != s["slug"] and not x.get("thin") and _shares(x)]
+    _pool.sort(key=lambda x: (x.get("category") != s.get("category"),) + _rel_key(x))
+    related = _pool[:6]
+    related_html = "\n".join(skill_card(r) for r in related)
 
     triggers = s.get("triggers") or []
     triggers_html = (
@@ -642,6 +679,12 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
         + "<p>Other ways to install: <a href='/blog/how-to-install-claude-skills/'>every install method</a> (GitHub, marketplace, ZIP, CLI). On Windows? Follow the <a href='/blog/install-claude-code-skills-windows/'>Windows install guide</a>. Using several agents? See <a href='/blog/install-agent-skills-cursor-codex-claude-code/'>3 ways to install a skill</a>. New to skills? Read the <a href='/blog/claude-code-skills-beginners-guide/'>beginner's guide</a>.</p>"
         "<p>Skill not loading? Check <a href='/blog/claude-code-skill-not-loading/'>10 common causes</a> or <a href='/tools/skill-md-validator/'>validate your SKILL.md</a>.</p>"
     )
+    if (QUICK_ANSWERS.get(s["slug"]) or {}).get("no_generic_cmd"):
+        install_block = ("<p>This project does not install by copying one folder. Use the author's steps in the "
+                         "<a href='#answer'>answer at the top of this page</a>, taken from its README, or follow the README on "
+                         f"<a href='{esc(s.get('repo_url') or '#')}' rel='noopener'>GitHub</a>.</p>"
+                         "<p>General help: <a href='/blog/how-to-install-claude-skills/'>every install method</a> · "
+                         "<a href='/blog/claude-code-skill-not-loading/'>skill not loading?</a></p>")
     faq, faq_jsonld = faq_block(s, cmd, all_skills)
 
     safety_html = SV.section(s)
@@ -654,6 +697,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 </div>
 <h1>{esc(s['name'])} <span style="font-weight:400;opacity:.6">· Claude Code skill</span></h1>
 <p class="short">{esc(s.get('short_description', ''))}</p>
+{answer_box_html(s)}
 {best_links_html(s, all_skills)}
 {X.glance_html(s)}
 <div class="m-only" style="gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0"><a style="background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a><span style="color:var(--muted);font-size:14px">{format(s.get('stars') or 0, ',')} ★ · by {esc(s['author'])}</span>{SV.chip(s)}</div>
@@ -670,7 +714,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 {long_html(s)}
 
-<div class="section-h">Install</div>
+<div class="section-h" id="install">Install</div>
 {install_block}
 
 {X.skillmd_html(s)}
@@ -686,10 +730,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 {X.badge_box(s, SITE_URL)}
 
-<div class="related">
-<h2>Related skills</h2>
-<div class="grid">{related_html}</div>
-</div>
+{f'<div class="related"><h2>Related skills</h2><div class="grid">{related_html}</div></div>' if related_html else ''}
 </main>
 
 <aside class="sidebar">
@@ -951,6 +992,10 @@ PILLAR_TAGS = {"gemini-cli", "multi-agent", "cli-tool", "ai-design", "ai-securit
                "cursor-rules", "codex", "web-scraper", "video-generation", "ai-memory", "knowledge-management",
                "academic-writing", "game-development", "mcp-server", "code-review", "prompt-optimization"}
 PAGE_OVERRIDES = {
+    "skills/open-design/index.html": (
+        "What Is OpenDesign? Open-Source AI Design Agent Workspace",
+        "OpenDesign (nexu-io/open-design) is an Apache-2.0 AI design workspace: your coding agent turns a brief into a prototype that follows your design system. What it is and how to install it.",
+        None),
     "blog/install-global-skills-t3-code/index.html": (
         "How to Install Skills in T3 Code (Global & Project)",
         "Install skills in T3 Code for every project: put them in ~/.claude/skills (Claude threads) or ~/.agents/skills (Codex threads), then pick them with $.",
@@ -1023,7 +1068,6 @@ def _apply_overrides(rel: str, content: str) -> str:
 OLD_URL_REDIRECTS = {
     "/skills/https-github-com-anthropics-skills/": "/skills/anthropics-skills/",
     "/skills/https-github-com-anthropics-skills-tree-main-skills-frontend-design/": "/skills/anthropics-skills/",
-    "/skills/antigravity-for-claude-code/": "/skills/antigravity/",
     "/skills/everything-claude-code/": "/skills/ecc/",
     "/skills/https-github-com-mukul975-anthropic-cybersecurity-skills/": "/skills/anthropic-cybersecurity-skills/",
 }
@@ -1438,6 +1482,8 @@ GENERIC_TAGS = {
     "mcp", "claude-ai", "ai-tools", "automation", "productivity", "developer-tools", "agentic-ai",
     "openai", "claude-code-skills", "claude-code-skill", "gemini", "copilot", "opencode", "windsurf",
     "vibe-coding", "ai-agent", "agent", "prompt-engineering",
+    "chatgpt", "gpt", "deepseek", "vibecoding", "claude-code-plugin", "claude-plugin", "ai-skill", "code",
+    "artificial-intelligence", "generative-ai", "cli", "devtools", "plugin", "agentic", "coding-agent",
 }
 
 
@@ -2708,14 +2754,18 @@ def main() -> int:
         shutil.copy(ROOT / "og.png", OUT / "og.png")
 
     # Links to skills without a page point to their GitHub repo
-    _ext = {x["slug"]: x.get("repo_url") or "" for x in skills if x.get("thin")}
+    # Any skill whose page was not built (thin, or no search demand) links to GitHub instead of a 404.
+    _ext = {x["slug"]: x.get("repo_url") or "" for x in skills if not (OUT / "skills" / x["slug"] / "index.html").exists()}
     _rx = _re.compile(r'href="/skills/([^"/]+)/"')
     _fixed = 0
     for _p in OUT.rglob("*.html"):
         _t = _p.read_text(encoding="utf-8")
-        if 'href="/skills/' not in _t:
+        if '/skills/' not in _t:
             continue
         _n = _rx.sub(lambda m: (f'href="{html.escape(_ext[m.group(1)])}" rel="nofollow noopener"' if _ext.get(m.group(1)) else m.group(0)) if m.group(1) in _ext else m.group(0), _t)
+        # JSON-LD ItemList entries too: Google follows those URLs as well.
+        _n = _re.sub(r'"url": "https://skillnest\.dev/skills/([^"/]+)/"',
+                     lambda m: f'"url": "{_ext[m.group(1)]}"' if _ext.get(m.group(1)) else m.group(0), _n)
         if _n != _t:
             _p.write_text(_n, encoding="utf-8")
             _fixed += 1

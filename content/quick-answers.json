@@ -1,0 +1,108 @@
+{
+  "_about": "Answer-first boxes shown under the H1 of skill pages. One entry per slug: q = the question people search (from Search Console), a = HTML answer. Every command is copied from the repo's own README; re-check it when the README changes. no_generic_cmd hides the generic git clone line when the project installs another way.",
+  "t3code": {
+    "q": "How do I install skills in T3 Code for all projects (global skills)?",
+    "a": "<p>T3 Code has no skill folder of its own: it uses the skills of the agent behind each thread. For Claude threads it loads skills from <code>~/.claude/skills/</code> (or <code>&lt;CLAUDE_CONFIG_DIR&gt;/skills</code> if you set one), from the project's <code>.claude/skills/</code>, and from enabled Claude plugins. Put a skill folder in <code>~/.claude/skills/</code> to use it in every project, then call it with <code>$</code> in a thread.</p><p>To hide a skill, list its name under <code>\"disabledSkills\"</code> in <code>~/.t3/userdata/settings.json</code>. Install T3 Code itself on macOS with <code>brew install --cask t3-code</code>, or try it once with <code>npx t3@latest</code>. Step by step: <a href=\"/blog/install-global-skills-t3-code/\">install global skills in T3 Code</a>.</p>",
+    "no_generic_cmd": true
+  },
+  "academic-humanizer": {
+    "q": "How do I install Academic Humanizer in Claude Code?",
+    "a": "<p>Clone it into your personal skills folder, exactly as the README gives it:</p><pre><code>git clone https://github.com/AIScientists-Dev/academic-humanizer ~/.claude/skills/academic-humanizer</code></pre><p>It is a plain <code>SKILL.md</code> plus examples, so it works in every Claude Code project after that. It rewrites papers and grant proposals (NSF/NIH) to remove AI-writing tells while keeping a scholarly voice.</p>",
+    "no_generic_cmd": true
+  },
+  "open-design": {
+    "q": "What is OpenDesign?",
+    "a": "<p>OpenDesign (<code>nexu-io/open-design</code>) is an open-source, Apache-2.0 AI design workspace. You start from a brief, then your coding agent (or OpenDesign Cloud) builds a prototype that follows your design system, and your team can comment on it while the agent refines it in the same project. It ships skills, design templates, design systems and plugins you can inspect and adapt.</p><p>The README's one-line installer takes your agent's name: <code>curl -fsSL https://open-design.ai/install.sh | sh -s &lt;agent&gt;</code>.</p>",
+    "no_generic_cmd": true
+  },
+  "ryugi": {
+    "q": "What are Ryugi artifacts? (Ryugi is now Artideck)",
+    "a": "<p>Ryugi was renamed <strong>Artideck</strong>. Its artifacts are pages your coding agent draws on instead of writing Markdown: artboards with every option side by side, design docs you comment on, whiteboards, HTML benches with live sliders, slides, data reports and video storyboards. You pick or comment, and the answer goes back to the agent.</p><pre><code>npx artideck install</code></pre><p>The installer asks which agents to set up (Claude Code, Codex, Cursor and others) and whether you want artifacts only or the full workflow. Open the artifact library any time with <code>npx artideck</code>. It needs Node.js 20.12 or newer.</p>",
+    "no_generic_cmd": true
+  },
+  "ecc": {
+    "q": "What are ECC skills and how do I install them?",
+    "a": "<p>ECC (<code>affaan-m/ECC</code>, formerly Everything Claude Code) is an agent harness: a bundle of skills, hooks, memory and security rules for Claude Code, Codex and other agents. In Claude Code it installs as one plugin, <code>ecc@ecc</code>.</p><pre><code>npx ecc-universal@2.2.3 setup</code></pre><p>Needs Node.js 18+, Git and Claude Code 2.1+. Choose <em>Global user</em> for all projects, then start a new session and run <code>/plugin list</code> to check <code>ecc@ecc</code> is enabled. The README's alternative is the native route, <code>/plugin marketplace add https://github.com/affaan-m/ECC</code> then <code>/plugin install ecc@ecc</code>; use one route, not both. The README also warns to install only from the official GitHub repo and npm packages.</p>",
+    "no_generic_cmd": true
+  },
+  "antigravity-for-claude-code": {
+    "q": "How do I install Antigravity for Claude Code (yuting0624)?",
+    "a": "<p>It is a Claude Code plugin that hands work to the Antigravity CLI (<code>agy</code>, Gemini) as a sub-agent. In Claude Code run:</p><pre><code>/plugin marketplace add yuting0624/antigravity-for-claude-code\n/plugin install antigravity@antigravity-for-claude-code\n/antigravity:setup</code></pre><p>You need <code>agy</code> installed and signed in first; <code>/antigravity:setup</code> checks it. Community project, not affiliated with Google.</p>",
+    "no_generic_cmd": true
+  },
+  "hiring-panel-skill": {
+    "q": "How do I install Hiring Panel Skill (alexyc9381) in Claude Code?",
+    "a": "<p>Add the author's plugin marketplace, then install it:</p><pre><code>/plugin marketplace add alexyc9381/hiring-panel-skill\n/plugin install hiring-panel-skill@hiring-panel-skill</code></pre><p>Seven reviewer personas try to reject your resume, then the skill rewrites it with each mistake fixed. Free and MIT-licensed.</p>",
+    "no_generic_cmd": true
+  },
+  "rederive": {
+    "q": "How do I install the Rederive skill?",
+    "a": "<p>Any of the README's three ways works:</p><pre><code>npx skills add EricJujianZou/rederive</code></pre><p>or, inside Claude Code, <code>/plugin marketplace add EricJujianZou/rederive</code> then <code>/plugin install rederive@rederive</code>. Rederive quizzes you on how you would build each part of a repo, so you can explain AI-written code in an interview or a review.</p>",
+    "no_generic_cmd": true
+  },
+  "asd-ste100-skill": {
+    "q": "How do I install the ASD-STE100 skill for Claude Code?",
+    "a": "<p>Use the skills CLI or clone it, as the README shows:</p><pre><code>npx skills add danyuchn/asd-ste100-skill\n# or\ngit clone https://github.com/danyuchn/asd-ste100-skill ~/.claude/skills/asd-ste100</code></pre><p>It applies ASD-STE100 Simplified Technical English rules to rewrite ambiguous instructions and docs that other agents will read.</p>",
+    "no_generic_cmd": true
+  },
+  "humanizer-indonesia": {
+    "q": "How do I install Humanizer Indonesia (adhiprib)?",
+    "a": "<p>Clone it into your Claude Code skills folder:</p><pre><code>git clone https://github.com/adhiprib/humanizer-indonesia.git ~/.claude/skills/humanizer-indonesia</code></pre><p>It makes AI-written Indonesian read more naturally. The author states it is not meant to get around AI detectors. The README also has paths for Gemini.</p>",
+    "no_generic_cmd": true
+  },
+  "scroll-craft": {
+    "q": "How do I install Scroll Craft in Claude Code?",
+    "a": "<p>In Claude Code, add the marketplace and install the plugin it lists:</p><pre><code>/plugin marketplace add nateherkai/scroll-craft\n/plugin install nateherk-design</code></pre><p>Scroll Craft (written ScrollCraft in some places) builds scroll-driven, animated websites and also works in Codex and other coding agents.</p>",
+    "no_generic_cmd": true
+  },
+  "pixelfx": {
+    "q": "How do I install the PixelFX Claude skill?",
+    "a": "<p>Inside Claude Code:</p><pre><code>/plugin marketplace add patch-gg/pixelfx\n/plugin install pixelfx@pixelfx</code></pre><p>PixelFX is a library of 244 pixel-art effects, each a small piece of code, plus a skill that writes new ones.</p>",
+    "no_generic_cmd": true
+  },
+  "agency-agents": {
+    "q": "How do I use Agency Agents with Claude Code?",
+    "a": "<p>Agency Agents (<code>msitarzewski/agency-agents</code>) is a set of specialist subagent prompts (frontend, marketing, community and more). From a clone of the repo, install them all for Claude Code:</p><pre><code>./scripts/install.sh --tool claude-code</code></pre><p>or copy one division, for example <code>cp engineering/*.md ~/.claude/agents/</code>. On a Mac there is also a desktop app: <code>brew install --cask msitarzewski/agency-agents/agency-agents</code>.</p>",
+    "no_generic_cmd": true
+  },
+  "line-art-animation": {
+    "q": "How do I install Line Art Animation in Claude Code?",
+    "a": "<p>It installs as a plugin from a local clone. From the repository root run:</p><pre><code>claude plugin marketplace add \"$PWD\"\nclaude plugin install line-art-animation@line-art-animation-kit</code></pre><p>Node 22.18+ must be on your PATH. It builds animated line-art SVG components: ink figures that walk and react, and scenes with a day/night cycle.</p>",
+    "no_generic_cmd": true
+  },
+  "llm-council-skill": {
+    "q": "What does the LLM Council skill do?",
+    "a": "<p>Before Claude presents an implementation plan, LLM Council asks ChatGPT and Gemini for their take and folds their feedback in. To set it up, upload the <code>llm-council.skill</code> file to Claude, then copy <code>.env.template</code> to <code>.env</code> and add your OpenAI and Gemini API keys.</p>",
+    "no_generic_cmd": true
+  },
+  "impeccable": {
+    "q": "How do I install Impeccable in Claude Code?",
+    "a": "<pre><code>npx impeccable install</code></pre><p>The installer finds your coding tools, asks whether to install for this project or globally, and offers a design hook; accept it and reload Claude Code. <code>npx impeccable update</code> refreshes an install, and <code>npx impeccable detect src/</code> scans code for AI-slop UI patterns.</p>",
+    "no_generic_cmd": true
+  },
+  "rtk": {
+    "q": "What is RTK and how do I use it with Claude Code?",
+    "a": "<p>RTK (<code>rtk-ai/rtk</code>) is a single Rust binary that sits between your agent and the shell and trims command output, cutting token use on common dev commands by 60–90% by the project's own figures. Install it, then register the Claude Code hook:</p><pre><code>brew install rtk\nrtk init -g</code></pre><p>The README also gives a <code>curl … install.sh | sh</code> installer. <code>rtk gain</code> shows how many tokens it saved.</p>",
+    "no_generic_cmd": true
+  },
+  "brag": {
+    "q": "How do I install and use brag?",
+    "a": "<p>brag (<code>latent-spaces/brag</code>) turns the project you just built into a short launch video with one command. Install with the skills CLI:</p><pre><code>npx skills add https://github.com/latent-spaces/brag --skill brag</code></pre><p>or in Claude Code: <code>/plugin marketplace add latent-spaces/brag</code> then <code>/plugin install brag@brag</code>. A lighter variant is available as <code>--skill brag-slim</code>.</p>",
+    "no_generic_cmd": true
+  },
+  "humanizer": {
+    "q": "How do I install the Humanizer skill (blader/humanizer)?",
+    "a": "<pre><code>npx skills add blader/humanizer</code></pre><p>or in Claude Code: <code>/plugin marketplace add blader/humanizer</code> then <code>/plugin install humanizer@humanizer</code>. It removes common signs of AI-generated writing from text you give it.</p>",
+    "no_generic_cmd": true
+  },
+  "herdr": {
+    "q": "What is herdr?",
+    "a": "<p>herdr (<code>herdrdev/herdr</code>) is a terminal runtime for coding agents: it runs the agents you already use (Claude Code, Codex, Cursor, OpenCode and others) in terminals it manages, without wrapping or replacing them. Install it with the script from the README:</p><pre><code>curl -fsSL https://herdr.dev/install.sh | sh</code></pre>",
+    "no_generic_cmd": true
+  },
+  "stickman-video-director": {
+    "q": "How do I install Stickman Video Director?",
+    "a": "<p>The README installs it through your agent: send this to Claude Code (or Codex):</p><pre><code>Help me install this skill:\nhttps://github.com/doorlessai/stickman-video-director\n\nAfter installation, read SKILL.md and tell me you're ready.</code></pre><p>The agent checks what is missing and sets it up. The skill turns a script into an animated stickman video with voiceover and captions for YouTube, Shorts and TikTok. The repo now lives under <code>doorlessai</code>; the old <code>kaomei</code> address redirects there.</p>",
+    "no_generic_cmd": true
+  }
+}

@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/ecc/
-title: "ECC (Everything Claude Code): Cross-Agent Harness OS"
+title: "ECC Skills (Everything Claude Code): What They Are & Install"
 description: "ECC (affaan-m/ECC) for Claude Code: modular skills, memory and AgentShield security scanning, with limited adapters for Cursor, OpenCode and more."
 h1: "ECC (Everything Claude Code) — Agent Harness Optimization & Security Layer"
 repo: "affaan-m/ECC"
