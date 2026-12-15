@@ -30,11 +30,6 @@
     "caru-ini/stack-diagram": "#15 2026-12-13"
   },
   "proposed": {
-    "Storybloq/storybloq": "2026-12-09",
-    "coldteadotai/abide": "2026-12-09",
-    "Raja0sama/vibex": "2026-12-09",
-    "alexyc9381/hiring-panel-skill": "2026-12-09",
-    "jonwheatley/pixel-path": "2026-12-09",
     "smixs/creative-director-skill": "2026-12-13",
     "Garinmckayl/anima": "2026-12-13",
     "mankidev/codixel": "2026-12-13",
@@ -51,6 +46,11 @@
     "gmickel/flow-next": "2026-12-14",
     "data-goblin/claude-code-filetree": "2026-12-14",
     "tzachbon/smart-ralph": "2026-12-14",
-    "emotixco/claude-skills-founder": "2026-12-14"
+    "emotixco/claude-skills-founder": "2026-12-14",
+    "zilliztech/memsearch": "2026-12-15",
+    "ReflexioAI/claude-smart": "2026-12-15",
+    "soyenriquerocha/the-architect": "2026-12-15",
+    "Aboudjem/humanizer-skill": "2026-12-15",
+    "kklimuk/docx-cli": "2026-12-15"
   }
 }
