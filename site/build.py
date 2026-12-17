@@ -2555,6 +2555,14 @@ def main() -> int:
         _protected = s["slug"] in OWN_SKILLS or s["slug"] in _click_keep or s["slug"] in _guide_slugs
         if not _protected and (_st < 10 or ("anthropic" in s["slug"] and _st < 200)):
             _allow.discard(s["slug"])
+    # Dec 17 2026 rebuild: GSC showed skill pages acting as doorway pages for repo-name queries
+    # (the real destination is GitHub) and dragging the whole site into "crawled - not indexed".
+    # Only our own skills and skills with a hand-written guide keep a page; every other skill
+    # links straight to GitHub, and the old URLs that had search impressions 301 to the repo.
+    _old_allow = set(_allow)
+    _allow = set(OWN_SKILLS) | _guide_slugs
+    _REDIRECT_TO_REPO = {s["slug"]: s.get("repo_url") for s in skills
+                         if s["slug"] in _old_allow and s["slug"] not in _allow and (s.get("repo_url") or "").startswith("https://github.com/")}
     for s in skills:
         s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
@@ -2724,8 +2732,14 @@ def main() -> int:
     # Best-of guides
     bests = best_pages(skills)
     best_pages_cache[:] = bests
+    _KEEP_BEST = {"git", "game-dev", "docker", "obsidian", "data", "react", "marketing", "seo", "automation", "security"}
     for slug, label, items in bests:
-        write_file(f"best/{slug}/index.html", render_best(slug, label, items))
+        _pg = render_best(slug, label, items)
+        if slug not in _KEEP_BEST:  # Dec 17 2026: topic pages with no search demand stay live but noindex
+            _pg = _pg.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+            write_file(f"best/{slug}/index.html", _pg)
+            continue
+        write_file(f"best/{slug}/index.html", _pg)
         urls.append(f"/best/{slug}/")
     write_file("best/index.html", render_best_index(bests))
     urls.append("/best/")
@@ -2793,7 +2807,10 @@ def main() -> int:
     # Cloudflare Pages config + 404
     write_file("_headers", CF_HEADERS)
     # 301s for skill URLs Google already knows that now live under another slug
-    write_file("_redirects", "\n".join(f"{a} {b} 301" for a, b in OLD_URL_REDIRECTS.items()) + "\n")
+    _rr = [f"{a} {b} 301" for a, b in OLD_URL_REDIRECTS.items()]
+    _built = {p.name for p in (OUT / "skills").iterdir() if p.is_dir()} if (OUT / "skills").exists() else set()
+    _rr += [f"/skills/{slug}/ {url} 301" for slug, url in sorted(_REDIRECT_TO_REPO.items()) if slug not in _built][:1800]
+    write_file("_redirects", "\n".join(_rr) + "\n")
     write_file("404.html", NOT_FOUND)
     if (ROOT / "og.png").exists():
         shutil.copy(ROOT / "og.png", OUT / "og.png")
