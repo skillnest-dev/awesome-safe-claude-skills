@@ -2545,6 +2545,16 @@ def main() -> int:
     _allow = set(_keep_cfg["gsc"]) | set(_keep_cfg["top"]) | set(_keep_cfg["own"])
     _allow |= {s["slug"] for s in skills if weekly_installs(s) >= 200}  # real demand this week
     _allow |= {r.split("/")[1] for r in _GUIDES if r.startswith("skills/")}  # hand-written guide pages
+    # Dec 17 2026: also drop near-duplicates Google treats as copies (mirrors/forks of the official
+    # anthropics/skills repo) and tiny repos (<10 stars), unless the page already earns clicks.
+    _click_keep = {"stickman-video-director", "line-art-animation", "t3code", "xiaodou-open-platform",
+                   "humanizer-indonesia", "cleanyourtv", "scroll-craft"}
+    _guide_slugs = {r.split("/")[1] for r in _GUIDES if r.startswith("skills/")}
+    for s in skills:
+        _st = s.get("stars") or 0
+        _protected = s["slug"] in OWN_SKILLS or s["slug"] in _click_keep or s["slug"] in _guide_slugs
+        if not _protected and (_st < 10 or ("anthropic" in s["slug"] and _st < 200)):
+            _allow.discard(s["slug"])
     for s in skills:
         s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")

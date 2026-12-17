@@ -385,3 +385,5 @@ def _strip(s: str) -> str:
 
 from howto_more import MORE as _MORE
 GUIDES.extend(_MORE)
+from howto_setup import SETUP as _SETUP
+GUIDES.extend(_SETUP)
