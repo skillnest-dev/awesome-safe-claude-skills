@@ -11,13 +11,13 @@ SETUP2 = [
  "desc": "What 'Repeated 529 Overloaded errors' and 'Opus is experiencing high load' mean in Claude Code, why it isn't your usage limit, and how to keep working with /model.",
  "h1": "Fix \"API Error: Repeated 529 Overloaded errors\" in Claude Code",
  "answer": "A 529 means the API is temporarily at capacity for everyone, and Claude Code has already retried several times before showing it. It is <strong>not</strong> your usage limit and doesn't count against your quota. Check <code>status.claude.com</code>, wait a few minutes, or run <code>/model</code> and switch to another model: capacity is tracked per model.",
- "intro": "You'll see this as <code>API Error: Repeated 529 Overloaded errors</code>, or as a softer prompt such as <code>Opus is experiencing high load, please use /model to switch to Sonnet</code>. Both are the same thing: too many requests for that model right now. Nothing is wrong with your account, install or code.",
+ "intro": "You'll see this as <code>API Error: Repeated 529 Overloaded errors</code>, or as a softer prompt such as <code>Opus is experiencing high load, please use /model to switch to Sonnet</code>. Both are the same thing: too many requests for that model right now. Claude Code retries server errors, overloads and timeouts up to 10 times with exponential backoff before it shows the message, so reinstalling or restarting won't help.",
  "steps": [
   "<strong>Check status:</strong> open <code>status.claude.com</code> (or the provider status page named in the message) for a capacity notice.",
   "<strong>Switch model to keep working:</strong> run <code>/model sonnet</code> (or <code>/model</code> to pick). Each model has separate capacity, so another one is often fine.",
   "<strong>Or wait a few minutes</strong> and send the message again; the session and your work are intact.",
   "<strong>In the Claude desktop app</strong> the message reads <code>Opus is experiencing high load. Switch to Sonnet.</code>: use the app's model picker.",
-  "<strong>Switch back later</strong> with <code>/model opus</code> when load drops.",
+  "<strong>Stop it happening again:</strong> start with <code>claude --fallback-model sonnet,haiku</code> so Claude Code switches automatically when the main model is overloaded, or save the chain with the <code>fallbackModel</code> setting.",
  ],
  "body_extra": """<h2>529 vs other errors</h2>
 <table><thead><tr><th>Message</th><th>What it means</th><th>Your quota?</th></tr></thead><tbody>
