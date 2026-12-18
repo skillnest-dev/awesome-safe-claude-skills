@@ -27,7 +27,12 @@
     "nolangz/pixel2motion": "#14 2026-12-13",
     "lackeyjb/playwright-skill": "#64 2026-12-13",
     "erkamyaman/unslop-anything": "#1537 2026-12-13",
-    "caru-ini/stack-diagram": "#15 2026-12-13"
+    "caru-ini/stack-diagram": "#15 2026-12-13",
+    "danielwh2/sprite-stacking": "#13 2026-12-17",
+    "morganlinton/BeautifulRust": "#21 2026-12-17",
+    "haidrrrry/claude-remotion-skill": "#10 2026-12-17",
+    "Jaksenc/icon-design": "#2 2026-12-17",
+    "devcelio/resume-template": "#10 2026-12-17"
   },
   "proposed": {
     "smixs/creative-director-skill": "2026-12-13",
@@ -57,10 +62,10 @@
     "alexgreensh/anidoodle": "2026-12-16",
     "yctimlin/mcp_excalidraw": "2026-12-16",
     "digitalsamba/agent-video-toolkit": "2026-12-16",
-    "danielwh2/sprite-stacking": "2026-12-17",
-    "morganlinton/BeautifulRust": "2026-12-17",
-    "haidrrrry/claude-remotion-skill": "2026-12-17",
-    "Jaksenc/icon-design": "2026-12-17",
-    "devcelio/resume-template": "2026-12-17"
+    "DenisSergeevitch/agents-best-practices": "2026-12-18",
+    "brianlee0113/hire-your-mck": "2026-12-18",
+    "sergiobanhos/generate-icons": "2026-12-18",
+    "scrolltide/ai-studio-skill": "2026-12-18",
+    "quant-sentiment-ai/claude-equity-research": "2026-12-18"
   }
 }
