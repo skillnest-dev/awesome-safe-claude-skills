@@ -110319,5 +110319,18 @@
   "has_marketplace": false,
   "skill_path": "",
   "skill_count": 9
+ },
+ "skill-scout": {
+  "license": "MIT",
+  "pushed_at": "2026-12-18",
+  "archived": false,
+  "repo_stars": 0,
+  "has_marketplace": true,
+  "skill_path": "skills/skill-scout",
+  "skill_md": {
+   "name": "skill-scout",
+   "description": "Find a Claude Code skill for a task and check it for risky code before installing it, or audit the skills already installed. Use when the user asks \"is there a skill for X\", wants a skill recommendation, pastes a skill's GitHub link and asks if it is safe or worth installing, is about to install a skill from GitHub, or asks to check, audit or clean up their installed skills."
+  },
+  "has_scripts": true
  }
 }
