@@ -2767,6 +2767,34 @@ def main() -> int:
         write_file(f"api/v1/skills/{_slug}.json", _doc)
     for _cat, _doc in _parts["categories"].items():
         write_file(f"api/v1/categories/{_cat}.json", _doc)
+    # Compact index for the skill-scout skill (one small download, searched locally)
+    _full = json.loads(_api)["skills"]
+    _rows = []
+    for _s in _full:
+        _sf = _s.get("safety") or {}
+        _ins = _s.get("install") or {}
+        _rows.append({
+            "s": _s["slug"], "n": _s.get("name") or _s["slug"], "a": _s.get("author") or "",
+            "d": (_s.get("description") or "")[:200], "t": (_s.get("tags") or [])[:8],
+            "c": _s.get("category") or "", "st": _s.get("stars") or 0,
+            "v": _sf.get("verdict") or "not_scanned",
+            "f": [f["label"] for f in (_sf.get("flags") or []) if f.get("severity") in ("high", "medium")][:4],
+            "h": (_sf.get("hosts") or [])[:5],
+            "r": _s.get("repo_url") or "", "lc": _s.get("last_commit") or "",
+            "o": bool(_s.get("official")),
+            "i": _ins.get("skills_cli") or _ins.get("claude_code") or "",
+            "p": _ins.get("plugin_marketplace") or "",
+        })
+    _wk = {}
+    for _t in INSTALLS.get("trending") or []:
+        _wk[_t["source"]] = _wk.get(_t["source"], 0) + int(_t.get("weekly") or 0)
+    for _row in _rows:
+        _m = _re.search(r"github\.com/([^/#?]+)/([^/#?]+)", _row["r"])
+        _k = f"{_m.group(1)}/{_m.group(2)}".lower().removesuffix(".git") if _m else ""
+        _row["w"] = _wk.get(_k, 0)
+    write_file("api/v1/search.json", json.dumps(
+        {"generated_at": json.loads(_api).get("generated_at"), "count": len(_rows), "skills": _rows},
+        ensure_ascii=False, separators=(",", ":")))
     from howto_page import GUIDES as _HOWTO, render_guide as _render_guide, render_index as _render_howto_index
     _by_slug = {x["slug"]: x for x in skills}
     for _g in _HOWTO:
