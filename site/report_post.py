@@ -58,6 +58,8 @@ def build_post(project: Path, skills: list[dict]) -> dict:
     html = f"""
 <p>Claude Code skills are folders of instructions, and often scripts, that Claude runs on your machine with your permissions. We scanned the files of <strong>{n:,} public skills</strong> listed on SkillNest ({s['files']:,} files, scanned {s['first']} to {s['last']}) to see what they actually do. Most are harmless, but {pct(flagged)} do at least one thing worth knowing before you install.</p>
 
+<p>For the wider picture (installs, update churn, spec compliance and licenses), see the <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> report.</p>
+
 <h2>Key findings</h2>
 <ul>
 <li><strong>{pct(s['code'])} ship code</strong> that runs on your machine. The other {pct(n - s['code'])} are instructions only.</li>

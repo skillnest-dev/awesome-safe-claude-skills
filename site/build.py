@@ -237,7 +237,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -2572,6 +2572,39 @@ def main() -> int:
     # Home
     from report_post import build_post as _report
     BLOG_POSTS.insert(0, _report(PROJECT, skills))
+
+    # Annual data report (standalone page + downloadable JSON)
+    import state_report as _state
+    _sr = _state.build(PROJECT, skills)
+    _sr_body = f"""<div class="wrap">
+<div class="detail" style="display:block;max-width:760px">
+<div class="breadcrumb"><a href="/">Home</a> › Reports › {esc(_sr['title'])}</div>
+<h1>{esc(_sr['title'])}</h1>
+<p class="short">{esc(_sr['lede'])}</p>
+<p style="color:var(--muted);font-size:14px;margin-bottom:28px">{SITE_NAME} · Published <time datetime="{_sr['published']}">{_sr['published']}</time> · Data updated weekly</p>
+<article class="long">{_sr['body']}{_post_faq_html({'faq': _sr['faq']})}</article>
+</div>
+</div>"""
+    _sr_ld = [
+        {"@context": "https://schema.org", "@type": "Article", "headline": _sr["title"], "description": _sr["description"],
+         "datePublished": _sr["published"], "dateModified": _sr["data"]["activity"]["as_of"] or _sr["published"],
+         "mainEntityOfPage": f"{SITE_URL}{_sr['url']}", "image": f"{SITE_URL}/og.png",
+         "author": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
+         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"}},
+        {"@context": "https://schema.org", "@type": "Dataset", "name": "State of Agent Skills 2027 dataset",
+         "description": _sr["description"], "url": f"{SITE_URL}{_sr['url']}", "license": "https://creativecommons.org/licenses/by/4.0/",
+         "creator": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
+         "dateModified": _sr["data"]["activity"]["as_of"] or _sr["published"],
+         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{SITE_URL}/data/{_sr['slug']}.json"}]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in _sr["faq"]]},
+    ]
+    _sr_head = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in _sr_ld)
+    write_file(f"{_sr['slug']}/index.html", layout(title=_sr["seo_title"], description=_sr["description"], body=_sr_body,
+                                                   canonical=_sr["url"], extra_head=_sr_head))
+    write_file(f"data/{_sr['slug']}.json", json.dumps({"report": _sr["title"], "url": f"{SITE_URL}{_sr['url']}",
+                                                       "license": "CC BY 4.0", **_sr["data"]}, indent=1, ensure_ascii=False))
+    urls.append(_sr["url"])
     write_file("index.html", render_home(skills))
 
     # Skill detail
