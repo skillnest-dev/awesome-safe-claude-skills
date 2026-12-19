@@ -16,7 +16,7 @@ URL = f"/{SLUG}/"
 PUBLISHED = "2026-12-19"
 
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-WHEN_RE = re.compile(r"\b(use (it |this |this skill )?(when|for|whenever|if)|triggers? (on|when)|when the user|whenever the user|invoke when|activate when)\b", re.I)
+WHEN_RE = re.compile(r"(\buse (it |this |this skill )?(when|for|whenever|if|after|before|on)\b|\btriggers?\b|\bwhen(ever)?\b|\bif the user\b|\binvoke\b|\bactivate\b|时使用|使用时|時に使用|ときに|場合|때 사용|사용하세요|경우)", re.I)
 
 
 def _d(s: str) -> date | None:
@@ -63,7 +63,8 @@ def compute(project: Path, listed: list[dict] | None = None) -> dict:
 
     # Installs (public all-time counts from skills.sh, summed per repo)
     irepos = installs.get("repos") or {}
-    iv = sorted(((k, int(v.get("installs") or 0)) for k, v in irepos.items()), key=lambda kv: -kv[1])
+    # Repos stored with skills == 0 were not found on skills.sh; they are unknown, not zero installs
+    iv = sorted(((k, int(v.get("installs") or 0)) for k, v in irepos.items() if int(v.get("skills") or 0) > 0), key=lambda kv: -kv[1])
     IR, itot = len(iv), sum(v for _, v in iv) or 1
     out["installs"] = {"source": "skills.sh", "as_of": installs.get("updated", ""), "repos": IR, "total": itot,
                        "top10_share": _pct(sum(v for _, v in iv[:10]), itot),
@@ -87,7 +88,13 @@ def compute(project: Path, listed: list[dict] | None = None) -> dict:
 
     # Licenses
     M = len(mv)
-    lic = Counter((v.get("license") or "None") for v in mv)
+    def _lic(v: dict) -> str:
+        l = v.get("license") or ""
+        if l:
+            return l
+        fm = v.get("skill_md") if isinstance(v.get("skill_md"), dict) else {}
+        return "Declared in SKILL.md only" if "license" in (fm.get("keys") or []) else "None"
+    lic = Counter(_lic(v) for v in mv)
     out["licenses"] = {"repos": M, "top": [{"license": k, "pct": _pct(c, M)} for k, c in lic.most_common(6)],
                        "none_pct": _pct(lic.get("None", 0), M)}
 
@@ -117,7 +124,8 @@ def compute(project: Path, listed: list[dict] | None = None) -> dict:
     rules = Counter(r for v in sc for r in {f["rule"] for f in v.get("findings") or []})
     verdicts = Counter(v["verdict"] for v in sc)
     dates = sorted(v.get("scanned_at", "") for v in sc if v.get("scanned_at"))
-    out["scan"] = {"skills": N, "files": sum(int(v.get("files_scanned") or 0) for v in sc),
+    pipe_code = sum(1 for v in sc if any(f["rule"] == "remote-pipe" and not (f.get("file") or "").lower().endswith(".md") for f in v.get("findings") or []))
+    out["scan"] = {"skills": N, "remote_pipe_code_pct": _pct(pipe_code, N), "files": sum(int(v.get("files_scanned") or 0) for v in sc),
                    "first": dates[0] if dates else "", "last": dates[-1] if dates else "",
                    "ships_code_pct": _pct(sum(1 for v in sc if v.get("has_code")), N),
                    "remote_pipe_pct": _pct(rules["remote-pipe"], N),
@@ -156,50 +164,50 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
     lede = (f"An independent look at {n_skills:,} public Agent Skills going into 2027: who gets installed, "
             f"how fast skills change, what they run on your machine and how well they follow the spec.")
     body = f"""
-<p><strong>Agent Skills</strong> (folders with a <code>SKILL.md</code> file that Claude Code, Codex, Cursor and other agents load on demand) went from a new format to thousands of public repositories in about a year. This report looks at that ecosystem with data: {n_skills:,} skills from {d['authors']:,} authors indexed by SkillNest, a file-level scan of {sc['skills']:,} of them ({sc['files']:,} files), and public install counts from skills.sh for {ins['repos']:,} repositories. All numbers are recomputed with every weekly rescan; the <a href="/data/{SLUG}.json">full dataset is free to download</a>.</p>
+<p><strong>Agent Skills</strong> (folders with a <code>SKILL.md</code> file that Claude Code, Codex, Cursor and other agents load on demand) went from a new format to thousands of public repositories in about a year. This report looks at that ecosystem with data: {n_skills:,} skills from {d['authors']:,} authors indexed by SkillNest, a file-level scan of {sc['skills']:,} of them ({sc['files']:,} files), and public install counts from skills.sh for the {ins['repos']:,} listed repositories we could match there. All numbers are recomputed with every weekly rescan; the <a href="/data/{SLUG}.json">full dataset is free to download</a>.</p>
 
 <h2 id="findings">Key findings</h2>
 <ol>
-<li><strong>Installs are winner-take-most.</strong> The 10 most-installed repositories account for {ins['top10_share']}% of the {ins['total']/1e6:,.0f} million all-time installs we track, and {ins['under100_pct']}% of tracked repositories have fewer than 100 installs.</li>
+<li><strong>Installs are winner-take-most.</strong> The 10 most-installed repositories account for {ins['top10_share']}% of the {ins['total']/1e6:,.0f} million all-time installs we matched on skills.sh, while {ins['under100_pct']}% of matched repositories have fewer than 100.</li>
 <li><strong>Most skills are tiny projects.</strong> The median skill repository has {s['median']:g} GitHub stars; {s['zero_pct']}% have none. The top 1% of repositories hold {s['top1pct_share']}% of all stars.</li>
-<li><strong>Skill repositories change constantly.</strong> {act['buckets'][0]['pct']}% were updated in the last 7 days and {act['changed_30d_pct']}% in the last 30, so a skill you checked last month may not be the same today.</li>
-<li><strong>Half of all skills run code on your machine.</strong> {sc['ships_code_pct']}% ship scripts; {sc['remote_pipe_pct']}% pipe a remote script into a shell, {sc['mcp_pct']}% bundle an MCP server and {sc['hooks_pct']}% install hooks that run automatically.</li>
-<li><strong>Descriptions are the weak spot.</strong> {md['no_when_pct']}% of descriptions never say when to use the skill, the part the spec asks for and agents rely on to decide whether to load it.</li>
+<li><strong>Skill repositories change constantly.</strong> {act['buckets'][0]['pct']}% had a push in the last 7 days and {act['changed_30d_pct']}% in the last 30. Not every push touches the skill itself, but a skill you checked last month may not be the same today.</li>
+<li><strong>About half of scanned skills ship scripts.</strong> {sc['ships_code_pct']}% include code files; {sc['hooks_pct']}% install hooks that run automatically and {sc['mcp_pct']}% reference or configure an MCP server. {sc['remote_pipe_pct']}% contain a <code>curl … | sh</code>-style install line, mostly in their docs ({sc['remote_pipe_code_pct']}% in scripts or config).</li>
+<li><strong>Descriptions are the weak spot.</strong> About {md['no_when_pct']:.0f}% of descriptions contain no trigger wording at all ("use when", "when…", "trigger", or the Chinese, Japanese and Korean equivalents), even though the spec asks every description to say when to use the skill.</li>
 <li><strong>Skills are cheap but not free.</strong> The median description is {md['desc_median_chars']:g} characters (about {md['desc_median_tokens']} tokens). With 50 skills installed, roughly {md['context_50_skills_tokens']:,.0f} tokens of descriptions sit in context before you type anything.</li>
-<li><strong>{lic['none_pct']}% of skill repositories have no license</strong>, which means you may not legally copy or adapt them.</li>
+<li><strong>{lic['none_pct']}% of skill repositories declare no license</strong> (neither a LICENSE file GitHub recognizes nor a license field in SKILL.md), so they may not be free to copy or adapt.</li>
 </ol>
 
 <h2 id="installs">1. Installs: a few publishers take almost everything</h2>
-<p>All-time installs reported by skills.sh, summed per repository, in millions (as of {ins['as_of']}):</p>
+<p>All-time installs as reported by skills.sh (not independently verified), summed per repository, in millions (as of {ins['as_of']}):</p>
 {_bars(top10_rows, unit="M")}
-<p>The top 1% of {ins['repos']:,} tracked repositories hold {ins['top1pct_share']}% of installs, while the median repository has just {ins['median']:,.0f} installs. Distribution, not quality, decides most of this: official vendor packs and skills promoted by large accounts dominate. For users it means the leaderboard tells you what is popular, not what is good or safe for your task.</p>
+<p>The top 1% of the {ins['repos']:,} matched repositories hold {ins['top1pct_share']}% of installs; the median matched repository has {ins['median']:,.0f}. Official vendor packs and a handful of large publishers dominate. This sample covers only skills SkillNest lists and could match on skills.sh, starting with trending ones, so it is not a census of every install. For users the takeaway is simple: a leaderboard shows what is popular, not what fits your task or is safe.</p>
 
 <h2 id="activity">2. Skills change constantly</h2>
-<p>Time since each skill repository was last updated (as of {act['as_of']}):</p>
+<p>Time since each skill repository last had a push to any branch (as of {act['as_of']}):</p>
 {_bars([(b['label'], b['pct']) for b in act['buckets']])}
 <p>Only {act['archived']} of {act['repos']:,} repositories are archived. Fast iteration is good, but it also means a skill that looked fine when you installed it can add a script, a hook or a new network call next week. A one-time review is not enough; SkillNest rescans every listed skill weekly for that reason.</p>
 
 <h2 id="machine">3. What skills do on your machine</h2>
 <p>Share of {sc['skills']:,} scanned skills in which each pattern appears at least once (scanned {sc['first']} to {sc['last']}):</p>
-{_bars([("Ships code", sc['ships_code_pct']), ("Reads env variables", sc['env_read_pct']), ("Runs shell commands", sc['shell_pct']), ("Contacts other hosts", sc['external_hosts_pct']), ("Bundles an MCP server", sc['mcp_pct']), ("Installs hooks", sc['hooks_pct']), ("Pipes remote script to shell", sc['remote_pipe_pct'])])}
+{_bars([("Ships code", sc['ships_code_pct']), ("Reads env variables", sc['env_read_pct']), ("Runs shell commands", sc['shell_pct']), ("Contacts other hosts", sc['external_hosts_pct']), ("References an MCP server", sc['mcp_pct']), ("Installs hooks", sc['hooks_pct']), ("curl | sh line (any file)", sc['remote_pipe_pct']), ("curl | sh line in scripts", sc['remote_pipe_code_pct'])])}
 <p>Overall, {sc['low_pct']}% showed no risky pattern, {sc['review_pct']}% were worth a look before installing, and {sc['high']} matched a high-risk pattern. Details by pattern, and why stars are not a safety signal, are in the <a href="/blog/claude-code-skills-security-report/">skills security report</a>. To check one skill, paste its GitHub link into the <a href="/tools/skill-safety-checker/">Skill Safety Checker</a>.</p>
 
 <h2 id="quality">4. How well skills follow the spec</h2>
 <p>The <a href="https://agentskills.io/specification" rel="noopener">Agent Skills specification</a> asks for a lowercase <code>name</code> of up to 64 characters, a <code>description</code> of up to 1,024 characters that says what the skill does and when to use it, and a <code>SKILL.md</code> under 500 lines. Across {md['parsed']:,} parsed <code>SKILL.md</code> files:</p>
 <div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
 <tr><th>Check</th><th>Result</th></tr>
-<tr><td>Description gives no "use when…" style trigger</td><td>{md['no_when_pct']}%</td></tr>
-<tr><td>Description at or over the 1,024-character limit</td><td>{md['desc_at_cap_pct']}%</td></tr>
+<tr><td>Description has no trigger wording at all</td><td>about {md['no_when_pct']:.0f}%</td></tr>
+<tr><td>Description at the 1,024-character limit (longer text is cut there)</td><td>{md['desc_at_cap_pct']}%</td></tr>
 <tr><td>Description under 40 characters</td><td>{md['desc_under_40_pct']}%</td></tr>
-<tr><td>Name breaks the naming rules (case, characters, length)</td><td>{md['bad_name_pct']}%</td></tr>
+<tr><td>Name breaks the naming rules (case, characters, length; folder match not checked)</td><td>at least {md['bad_name_pct']}%</td></tr>
 <tr><td>SKILL.md over 500 lines</td><td>{md['over_500_lines_pct']}% (median {md['lines_median']:g} lines)</td></tr>
 <tr><td>Declares a <code>license</code> field / <code>allowed-tools</code> / <code>compatibility</code></td><td>{md['field_use']['license']}% / {md['field_use']['allowed-tools']}% / {md['field_use']['compatibility']}%</td></tr>
 </table></div>
-<p>The trigger gap matters most. An agent sees only names and descriptions until it decides to load a skill, so a description that never says when to use it is a common reason a skill "doesn't trigger". The "use when" check is a phrase match, so it undercounts descriptions that state the trigger in other words; treat it as an upper bound.</p>
+<p>The trigger gap matters most. An agent sees only names and descriptions until it decides to load a skill, so a description that never says when to use it is a common reason a skill "doesn't trigger". The check is a loose keyword match in English, Chinese, Japanese and Korean; descriptions in other languages or with unusual wording can be miscounted, so read it as an approximate share.</p>
 
 <h2 id="licenses">5. Licenses</h2>
 {_bars([(x['license'], x['pct']) for x in lic['top']])}
-<p>Permissive licenses dominate, but {lic['none_pct']}% of repositories ship without one. Without a license the author keeps all rights, so copying a skill into a company repository is not allowed even if the code is public.</p>
+<p>Permissive licenses dominate, but {lic['none_pct']}% of repositories declare no license anywhere. Without a license the author keeps all rights by default, so public code is not automatically free to copy into your own projects.</p>
 
 <h2 id="meaning">What this means going into 2027</h2>
 <ul>
@@ -209,7 +217,7 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 </ul>
 
 <h2 id="method">Method and limits</h2>
-<p>Skills come from SkillNest's index of public GitHub repositories with a <code>SKILL.md</code> ({n_skills:,} skills). Repository metadata (stars, license, last push, archived) comes from the GitHub API; <code>SKILL.md</code> frontmatter was parsed for {md['parsed']:,} skills. Install counts are skills.sh's public all-time figures, summed per repository; SkillNest does not measure installs itself. The safety numbers come from SkillNest's open-source <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">pattern scanner</a>, which reads only the files that belong to each skill; it is a pattern scan, not an audit, and can both miss and over-flag. Token figures assume about 4 characters per token. Stored descriptions are capped at 1,024 characters, so "at or over the limit" includes descriptions that were longer.</p>
+<p>Skills come from SkillNest's index of public GitHub repositories with a <code>SKILL.md</code> ({n_skills:,} skills). Repository metadata (stars, license, last push, archived) comes from the GitHub API; <code>SKILL.md</code> frontmatter was parsed for {md['parsed']:,} skills. Install counts are skills.sh's public all-time figures, summed per repository, for listed repositories we could match by name (repositories we could not match are excluded); SkillNest does not measure installs itself. "Last push" is GitHub's repository-wide pushed_at, so a push may not touch the skill itself. The "curl | sh" and MCP patterns also fire on documentation and examples, which is why scripts-only figures are shown separately. The safety numbers come from SkillNest's open-source <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">pattern scanner</a>, which reads only the files that belong to each skill; it is a pattern scan, not an audit, and can both miss and over-flag. Token figures assume about 4 characters per token. Stored descriptions are capped at 1,024 characters, so "at or over the limit" includes descriptions that were longer.</p>
 
 <h2 id="cite">Data and citation</h2>
 <p>Download the aggregated numbers as <a href="/data/{SLUG}.json">JSON</a>. You are welcome to quote and chart them; please link to this page:</p>
@@ -219,11 +227,11 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
         ("How many Agent Skills are there?",
          f"SkillNest indexes {n_skills:,} public skills from {d['authors']:,} authors on GitHub as of {act['as_of']}. Many more exist in private repositories."),
         ("Which Agent Skills are installed the most?",
-         f"Installs are highly concentrated: the 10 most-installed repositories account for {ins['top10_share']}% of all-time installs reported by skills.sh."),
+         f"Installs are highly concentrated: among listed skills we matched on skills.sh, the 10 most-installed repositories account for {ins['top10_share']}% of all-time installs."),
         ("Are Agent Skills safe?",
-         f"Most showed no risky pattern ({sc['low_pct']}% of {sc['skills']:,} scanned), but {sc['ships_code_pct']}% ship code that runs on your machine and {sc['remote_pipe_pct']}% pipe a remote script into a shell. Check a skill before installing it."),
+         f"Most showed no risky pattern ({sc['low_pct']}% of {sc['skills']:,} scanned), but {sc['ships_code_pct']}% ship scripts and {sc['remote_pipe_code_pct']}% have a curl | sh-style install line in their scripts or config. Check a skill before installing it."),
         ("Why doesn't my skill trigger?",
-         f"Agents decide from the name and description alone. {md['no_when_pct']}% of public skill descriptions never say when to use the skill; adding a clear 'Use when…' sentence with the words users actually type usually fixes it."),
+         f"Agents decide from the name and description alone. About {md['no_when_pct']:.0f}% of public skill descriptions contain no trigger wording at all; adding a clear 'Use when…' sentence with the words users actually type usually fixes it."),
     ]
     return {"slug": SLUG, "url": URL, "title": title, "lede": lede, "body": body, "faq": faq,
             "data": d, "published": PUBLISHED,
