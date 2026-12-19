@@ -107,6 +107,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .detail{display:grid;grid-template-columns:1fr 280px;gap:40px;padding:40px 0}
 @media(max-width:800px){.detail{grid-template-columns:1fr}}
 @media(max-width:800px){.m-only{display:flex}}
+@media(max-width:1100px){nav .wrap{overflow-x:auto;white-space:nowrap;scrollbar-width:none}nav .wrap::-webkit-scrollbar{display:none}nav a{flex:none}}
 @media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:0;position:static}nav:after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,#0a0a0f);pointer-events:none}nav{position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
 .detail h1{font-size:40px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
 .detail .short{font-size:18px;color:var(--muted);margin-bottom:28px}
@@ -227,6 +228,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/best/">Best skills</a>
 <a href="/tools/skill-safety-checker/">Safety checker</a>
 <a href="/tools/skill-md-validator/">Validator</a>
+<a href="/tools/markdown-viewer/">Markdown viewer</a>
 <a href="/tools/pagesnap/">PageSnap</a>
 <a href="/safety/">Safety</a>
 <a href="/blog/">Blog</a>
@@ -2686,6 +2688,10 @@ def main() -> int:
     if render_validator:
         write_file("tools/skill-md-validator/index.html", render_validator(layout))
         urls.append("/tools/skill-md-validator/")
+    from markdown_viewer_page import VENDOR as _mdv, render_markdown_viewer
+    shutil.copytree(_mdv, OUT / "tools" / "markdown-viewer", dirs_exist_ok=True)
+    write_file("tools/markdown-viewer/index.html", render_markdown_viewer(layout))
+    urls.append("/tools/markdown-viewer/")
     from checker_page import render_checker
     _sc = Counter((s.get("safety") or {}).get("verdict") for s in skills)
     write_file("tools/skill-safety-checker/index.html", render_checker(layout, {"total": sum(_sc[v] for v in ("low", "review", "high")), "review": _sc["review"], "high": _sc["high"]}))

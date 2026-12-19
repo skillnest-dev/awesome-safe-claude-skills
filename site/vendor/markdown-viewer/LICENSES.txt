@@ -1,0 +1,6 @@
+marked 18.4.0 (MIT), https://github.com/markedjs/marked
+DOMPurify 3.5.1 (Apache-2.0 or MPL-2.0), https://github.com/cure53/DOMPurify
+highlight.js 11.9.0 (BSD-3-Clause), https://github.com/highlightjs/highlight.js
+pdfmake 0.2.20 (MIT), https://github.com/bpampuch/pdfmake
+Roboto (Apache-2.0), bundled in vfs_fonts.js
+DejaVu Sans Mono subset (Bitstream Vera / DejaVu license), https://dejavu-fonts.github.io/License.html
