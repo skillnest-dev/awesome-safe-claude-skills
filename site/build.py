@@ -229,6 +229,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/tools/skill-safety-checker/">Safety checker</a>
 <a href="/tools/skill-md-validator/">Validator</a>
 <a href="/tools/markdown-viewer/">Markdown viewer</a>
+<a href="/tools/llm-cost-calculator/">LLM costs</a>
 <a href="/tools/pagesnap/">PageSnap</a>
 <a href="/safety/">Safety</a>
 <a href="/blog/">Blog</a>
@@ -239,7 +240,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -1280,6 +1281,7 @@ ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-w
 <li><strong>An automated <a href="/safety/">safety scan</a></strong> reads each skill's files every week and flags things like remote scripts piped into a shell, auto-running hooks and credential access.</li>
 <li><strong><a href="/best/">Best-of guides</a></strong> pick the strongest skills for a task, from SEO to slide decks.</li>
 <li><strong>Free tools</strong> such as the <a href="/tools/skill-md-validator/">SKILL.md validator</a> help authors ship skills that load and trigger.</li>
+<li><strong>Our own skills:</strong> <a href="/skills/skill-doctor/">skill-doctor</a>, <a href="/skills/skill-scout/">skill-scout</a>, <a href="/skills/humblebrag/">humblebrag</a> and <a href="/skills/polymarket-brief/">polymarket-brief</a>.</li>
 </ul>
 <h2>How skills get listed</h2>
 <p>Skills are found by scanning public GitHub repositories, and authors can <a href="/submit/">submit their own</a>. Listings are free. Rankings use relevance and GitHub stars; nobody can pay to change a skill's safety result.</p>
@@ -2692,6 +2694,9 @@ def main() -> int:
     shutil.copytree(_mdv, OUT / "tools" / "markdown-viewer", dirs_exist_ok=True)
     write_file("tools/markdown-viewer/index.html", render_markdown_viewer(layout))
     urls.append("/tools/markdown-viewer/")
+    from llm_cost_page import render_llm_cost
+    write_file("tools/llm-cost-calculator/index.html", render_llm_cost(layout))
+    urls.append("/tools/llm-cost-calculator/")
     from checker_page import render_checker
     _sc = Counter((s.get("safety") or {}).get("verdict") for s in skills)
     write_file("tools/skill-safety-checker/index.html", render_checker(layout, {"total": sum(_sc[v] for v in ("low", "review", "high")), "review": _sc["review"], "high": _sc["high"]}))
@@ -2793,7 +2798,6 @@ def main() -> int:
     # Submit
     import submit_page
     write_file("submit/index.html", submit_page.render(layout, SITE_NAME))
-    urls.append("/submit/")
 
     # Data endpoint
     for s in skills:

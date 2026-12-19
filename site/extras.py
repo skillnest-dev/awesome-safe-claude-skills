@@ -377,6 +377,7 @@ def llms_extra(site_url: str) -> list[str]:
     return ["", "## Tools and data",
             f"- [SKILL.md validator]({site_url}/tools/skill-md-validator/): check frontmatter and naming in the browser",
             f"- [Markdown viewer]({site_url}/tools/markdown-viewer/): preview .md files in the browser and save them as PDF or HTML",
+            f"- [LLM API cost calculator]({site_url}/tools/llm-cost-calculator/): compare monthly costs for Claude, GPT and Gemini models",
             f"- [Public API docs]({site_url}/api/): free JSON API, no key; search index, one file per skill and per category",
             f"- [Full dataset]({site_url}/api/v1/skills.json): every skill with install commands, license, last commit, trigger description and safety scan result",
             f"- [Search index]({site_url}/api/v1/index.json): compact list (slug, name, category, description, tags, stars, safety verdict)",
