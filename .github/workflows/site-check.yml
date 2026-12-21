@@ -1,0 +1,65 @@
+name: Site check
+
+# Every day: check the live site and the README links.
+# If something is broken, open (or update) one issue titled "Site check failed",
+# which GitHub emails to the repo owner. When everything passes again, the issue is closed.
+
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 06:17 in Vietnam
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/site_check.py'
+      - '.github/workflows/site-check.yml'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Wait for a fresh deploy
+        if: github.event_name == 'push'
+        run: sleep 180
+
+      - name: Check site
+        id: check
+        run: |
+          set +e
+          python3 scripts/site_check.py > report.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat report.md
+
+      - name: Open or update the issue
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Site check failed"' --json number --jq '.[0].number')
+          { cat report.md; echo; echo "_Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}_"; } > body.md
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md
+          else gh issue create --title "Site check failed" --body-file body.md --assignee "${{ github.repository_owner }}"; fi
+          exit 1
+
+      - name: Close the issue when fixed
+        if: steps.check.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Site check failed"' --json number --jq '.[0].number')
+          [ -n "$n" ] && gh issue close "$n" --comment "Fixed: all checks pass again." || true
