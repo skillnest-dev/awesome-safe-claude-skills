@@ -1,0 +1,41 @@
+{
+ "_note": "Hand curation for the README list. exclude: apps, libraries or tutorials that only ship a SKILL.md on the side, or mirrors. category: fixes for entries filed under the wrong heading. Keys are repo URLs.",
+ "exclude": {
+  "https://github.com/LibreChat-AI/LibreChat": "chat app",
+  "https://github.com/lobehub/lobehub": "chat app",
+  "https://github.com/CherryHQ/cherry-studio": "desktop app",
+  "https://github.com/amruthpillai/reactive-resume": "resume app",
+  "https://github.com/wasp-lang/open-saas": "SaaS boilerplate",
+  "https://github.com/melonjs/melonJS": "game engine",
+  "https://github.com/ToolJet/ToolJet": "app builder",
+  "https://github.com/eclipse-theia/theia": "IDE framework",
+  "https://github.com/Wei-Shaw/sub2api": "API reseller admin",
+  "https://github.com/router-for-me/CLIProxyAPI": "API proxy",
+  "https://github.com/ashishpatel26/500-AI-Agents-Projects": "link list",
+  "https://github.com/rohitg00/ai-engineering-from-scratch": "course",
+  "https://github.com/patchy631/ai-engineering-hub": "tutorials",
+  "https://github.com/HKUDS/DeepTutor": "tutoring app",
+  "https://github.com/onlook-dev/onlook": "design app",
+  "https://github.com/decolua/9router": "not a skill",
+  "https://github.com/pascalorg/editor": "not a skill",
+  "https://github.com/genspark-ai/genoffice": "not a skill",
+  "https://github.com/manaflow-ai/cmux": "not a skill",
+  "https://github.com/iOfficeAI/AionUi": "not a skill",
+  "https://github.com/backblaze-labs/claude-skill-b2-cloud-storage": "not a skill"
+ },
+ "category": {
+  "https://github.com/maxrave-dev/kotlin-footguns": "development",
+  "https://github.com/timescale/pg-aiguide": "integrations",
+  "https://github.com/arpitg1304/robotics-agent-skills": "development",
+  "https://github.com/nagisanzenin/nonhuman": "development",
+  "https://github.com/chaseai-yt/claudex-loop": "meta",
+  "https://github.com/Storybloq/storybloq": "meta",
+  "https://github.com/yanliudesign/mono-color-skill": "design",
+  "https://github.com/Alisa0808/vox-director": "content-creation",
+  "https://github.com/0x0funky/agent-sprite-forge": "game-dev",
+  "https://github.com/QingYunA/answer-me-with-html": "charts",
+  "https://github.com/yizhiyanhua-ai/fireworks-tech-graph": "charts",
+  "https://github.com/Gentleman-Programming/gentle-shell": "development",
+  "https://github.com/feitangyuan/onetake": "content-creation"
+ }
+}

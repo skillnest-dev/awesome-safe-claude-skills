@@ -88,6 +88,8 @@ def apply(rel: str, content: str, guides: dict) -> str:
         i = content.index(inst)
         j = content.find('<div class="section-h">', i + len(inst))
         content = content[:i] + section + (content[j:] if j > 0 else content[i + len(inst):])
+    elif '<aside class="starbar"' in content:
+        content = content.replace('<aside class="starbar"', section.replace('class="guide"', 'class="wrap guide"') + '<aside class="starbar"', 1)
     elif "<footer" in content:
         content = content.replace("<footer", section.replace('class="guide"', 'class="wrap guide"') + "<footer", 1)
     faq = _faq_ld(g["html"])

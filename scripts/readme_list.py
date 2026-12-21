@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 API = ROOT / "site" / "dist" / "api" / "v1" / "skills.json"
 README = ROOT / "README.md"
+CURATION = ROOT / "data" / "readme_curation.json"
 START, END = "<!-- LIST:START -->", "<!-- LIST:END -->"
 PER_CATEGORY = 12
 MIN_STARS = 20
@@ -57,15 +58,23 @@ def main() -> int:
     data = json.loads(API.read_text(encoding="utf-8"))
     skills = data["skills"]
     cutoff = (dt.date.today() - dt.timedelta(days=MAX_AGE_DAYS)).isoformat()
+    cur = json.loads(CURATION.read_text(encoding="utf-8")) if CURATION.exists() else {}
+    excluded = {u.lower().rstrip("/") for u in cur.get("exclude", {})}
+    recat = {u.lower().rstrip("/"): c for u, c in cur.get("category", {}).items()}
     by_cat: dict[str, list[dict]] = {}
     for s in skills:
+        url = (s.get("repo_url") or "").lower().rstrip("/")
+        if url in excluded or "mirror of" in (s.get("description") or "").lower():
+            continue
+        if not (s.get("trigger_description") or "").strip():  # no SKILL.md description found: an app or library, not a skill
+            continue
         verdict = (s.get("safety") or {}).get("verdict")
         if verdict not in BADGE or (s.get("stars") or 0) < MIN_STARS or (s.get("last_commit") or "") < cutoff:
             continue
         desc = s.get("description") or ""
         if "original description is in" in desc or len(desc) < 25:  # no usable English summary: not list-worthy
             continue
-        by_cat.setdefault(s.get("category") or "other", []).append(s)
+        by_cat.setdefault(recat.get(url) or s.get("category") or "other", []).append(s)
 
     total, sections, toc = 0, [], []
     for slug, heading in CATEGORIES:

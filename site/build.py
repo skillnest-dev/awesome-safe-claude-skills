@@ -130,7 +130,8 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .qa{margin:14px 0 6px;padding:14px 16px;border-left:4px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:8px}
 .qa h2{font-size:18px;margin:0 0 8px}.qa p{margin:6px 0}.qa pre{overflow-x:auto;padding:10px;border-radius:6px;background:rgba(127,127,127,.15);margin:8px 0}
 .qa .qa-src{font-size:13px;color:var(--muted);margin-top:8px}
-footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px;margin-top:60px}
+footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px}
+.starbar{margin-top:60px;border-top:1px solid var(--border);background:#14101f;padding:22px 0}.starbar .wrap{display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.starbar p{margin:0;color:#c3c7cd;max-width:70ch}.starbar b{color:#fff}.starbar a,nav a.ghstar{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;text-decoration:none}.starbar a{background:#a78bfa;color:#14101f}.starbar a:hover{background:#c4b5fd}nav a.ghstar{white-space:nowrap;border:1px solid #a78bfa;color:#e9e3ff}nav a.ghstar:hover{background:#a78bfa;color:#14101f}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
 .tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
 .tag-cloud a{display:inline-block;padding:6px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--muted)}
@@ -235,9 +236,10 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/blog/">Blog</a>
 <a href="/submit/">Submit a skill</a>
 <div class="spacer"></div>
-<a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">GitHub</a>
+<a class="ghstar" href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star on GitHub</a>
 </div></nav>
 {body}
+<aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
 <div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
@@ -372,7 +374,7 @@ def render_home(skills: list[dict]) -> str:
 <div><b>{len(categories)}</b>categories</div>
 <div><b>{len(tags)}</b>tags</div>
 </div>
-<p style="margin-top:18px;font-size:15px"><a href="/tools/pagesnap/">New: PageSnap</a>, a Chrome extension for full-page screenshots you can annotate and paste into Claude Code.</p>
+<p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. <a href="/tools/pagesnap/">New: PageSnap</a>, a Chrome extension for full-page screenshots you can annotate and paste into Claude Code.</p>
 </section>
 
 <section>
@@ -2862,7 +2864,7 @@ def main() -> int:
     if _made and _hi.exists():
         _items = "".join(f'<li><a href="{u}">{esc(_GUIDES[u.lstrip("/") + "index.html"]["h1"] or _GUIDES[u.lstrip("/") + "index.html"]["title"])}</a></li>' for u in _made)
         _t = _hi.read_text(encoding="utf-8")
-        _t = _t.replace("<footer", f'<section class="wrap"><h2>Fix common problems</h2><ul>{_items}</ul></section>\n<footer', 1)
+        _t = _t.replace('<aside class="starbar"', f'<section class="wrap"><h2>Fix common problems</h2><ul>{_items}</ul></section>\n<aside class="starbar"', 1)
         _hi.write_text(_t, encoding="utf-8")
     # Sitemap, robots, RSS
     for _rel in _GUIDES:
