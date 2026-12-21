@@ -39,6 +39,15 @@ CATEGORIES = [  # (slug, heading); categories with fewer than 3 picks are skippe
     ("game-dev", "Game Development"),
 ]
 BADGE = {"low": "🟢", "review": "🟡"}
+DIST = ROOT / "site" / "dist"
+CHECKER = "https://skillnest.dev/tools/skill-safety-checker/?repo="
+
+
+def link(s: dict) -> str:
+    """The skill's page if the build made one, else the safety checker run on its repo (never a 404)."""
+    if (DIST / "skills" / s["slug"] / "index.html").exists():
+        return s["url"]
+    return CHECKER + s["repo_url"]
 
 
 def one_line(text: str, limit: int = 110) -> str:
@@ -92,7 +101,7 @@ def main() -> int:
         picks.sort(key=lambda s: -(s.get("stars") or 0))
         anchor = re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
         toc.append(f"[{heading}](#{anchor})")
-        rows = [f"- {BADGE[s['safety']['verdict']]} **[{s['name']}]({s['url']})** ({stars(s.get('stars') or 0)}★) — "
+        rows = [f"- {BADGE[s['safety']['verdict']]} **[{s['name']}]({link(s)})** ({stars(s.get('stars') or 0)}★) — "
                 f"{one_line(s.get('description'))} · [source]({s['repo_url']})" for s in picks]
         sections.append(f"### {heading}\n\n" + "\n".join(rows))
         total += len(picks)
