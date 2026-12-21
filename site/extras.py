@@ -386,4 +386,5 @@ def llms_extra(site_url: str) -> list[str]:
             f"- [Search index]({site_url}/api/v1/index.json): compact list (slug, name, category, description, tags, stars, safety verdict)",
             f"- Per skill: {site_url}/api/v1/skills/<slug>.json",
             f"- [New skills RSS]({site_url}/new/feed.xml): skills added in the weekly GitHub scan",
-            f"- [Author badge]({site_url}/badge/): README badge for listed skills"]
+            f"- [Author badge]({site_url}/badge/): README badge for listed skills",
+            f"- [Is it safe? reviews]({site_url}/is-it-safe/): hand-checked security reviews of popular skills (find-skills, agent-browser, remotion-best-practices, improve-codebase-architecture, hyperframes-registry)"]
