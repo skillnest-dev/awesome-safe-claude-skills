@@ -387,4 +387,5 @@ def llms_extra(site_url: str) -> list[str]:
             f"- Per skill: {site_url}/api/v1/skills/<slug>.json",
             f"- [New skills RSS]({site_url}/new/feed.xml): skills added in the weekly GitHub scan",
             f"- [Author badge]({site_url}/badge/): README badge for listed skills",
+            f"- [Skill Scan GitHub Action]({site_url}/tools/skill-scan-action/): free action that scans every SKILL.md folder in a repo on each pull request",
             f"- [Is it safe? reviews]({site_url}/is-it-safe/): hand-checked security reviews of popular skills (find-skills, agent-browser, remotion-best-practices, improve-codebase-architecture, hyperframes-registry)"]
