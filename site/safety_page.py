@@ -29,6 +29,7 @@ CSS = """<style>
 .safety-box .sev.high{color:#fca5a5}.safety-box .sev.medium{color:#fcd34d}.safety-box .sev.info{color:var(--muted)}
 .safety-box .snip{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 .safety-box .foot{font-size:12.5px;color:var(--muted);margin-top:12px}
+.safety-box ul.hist{list-style:none;margin:6px 0 0}.safety-box ul.hist li{font-size:13px;color:var(--muted);margin:4px 0}.safety-box ul.hist b{color:var(--fg)}
 .sv-stats{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
 .sv-stats div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:150px}
 .sv-stats b{display:block;font-size:26px;color:#fff}
@@ -59,6 +60,43 @@ def chip(s: dict) -> str:
 def _repo(url: str):
     m = re.match(r"https?://github\.com/([^/]+)/([^/#?]+)", url or "")
     return (m.group(1), m.group(2).removesuffix(".git")) if m else None
+
+
+def _describe(prev: dict | None, ev: dict) -> str:
+    vl = lambda v: VERDICTS.get(v, VERDICTS["unscanned"])[0]  # noqa: E731
+    if not prev:
+        bits = [vl(ev.get("verdict")), "ships code" if ev.get("has_code") else "instructions only"]
+        if ev.get("hooks"):
+            bits.append("has hooks")
+        if ev.get("mcp"):
+            bits.append("bundles an MCP server")
+        return "First scan: " + ", ".join(bits)
+    ch = []
+    if prev.get("verdict") != ev.get("verdict"):
+        ch.append(f"verdict {vl(prev.get('verdict'))} → {vl(ev.get('verdict'))}")
+    for k, on, off in (("has_code", "added scripts", "removed its scripts"), ("hooks", "added hooks", "removed hooks"),
+                       ("mcp", "added an MCP server", "removed its MCP server")):
+        if bool(prev.get(k)) != bool(ev.get(k)):
+            ch.append(on if ev.get(k) else off)
+    if (prev.get("hosts") or 0) != (ev.get("hosts") or 0):
+        ch.append(f"outside hosts {prev.get('hosts') or 0} → {ev.get('hosts') or 0}")
+    if (prev.get("high") or 0) != (ev.get("high") or 0):
+        ch.append(f"high-risk findings {prev.get('high') or 0} → {ev.get('high') or 0}")
+    txt = "; ".join(ch)
+    return txt[:1].upper() + txt[1:] if txt else "Rescanned"
+
+
+def history_html(events: list[dict]) -> str:
+    """Week-by-week record of how this skill's scan result changed. Only shown once there is a change."""
+    if len(events) < 2:
+        return ""
+    rows, prev = [], None
+    for ev in events:
+        rows.append((ev, _describe(prev, ev)))
+        prev = ev
+    items = "".join(f'<li><b>{_e(ev.get("date"))}</b>{" · <code>" + _e(ev["commit"]) + "</code>" if ev.get("commit") else ""} · {_e(txt)}</li>'
+                    for ev, txt in reversed(rows[-8:]))
+    return f'<p style="margin-top:12px;font-weight:600;font-size:14px">Scan history</p><ul class="hist">{items}</ul>'
 
 
 def section(s: dict) -> str:
@@ -94,6 +132,7 @@ def section(s: dict) -> str:
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
 {"<ul>" + facts_html + "</ul>" if facts_html else ""}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
+{history_html(s.get("safety_history") or [])}
 <p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="/tools/skill-safety-checker/">Check another skill</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
 </div>"""
 

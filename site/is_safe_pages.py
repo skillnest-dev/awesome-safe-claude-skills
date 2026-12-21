@@ -238,6 +238,316 @@ SKILLS = [
 ]
 
 
+MORE = [
+    {
+        "slug": "design-mobile-apps", "name": "design-mobile-apps", "repo": "designed-by-ai/skills",
+        "path": "skills/design-mobile-apps", "commit": "f47b51b",
+        "files": "7 Markdown files, no scripts",
+        "installs": "2.1M installs on skills.sh, one of its top three skills",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "High Risk"},
+        "tone": "care", "verdict": "Safe files, paid cloud service",
+        "short": ("The skill is Markdown only, but it is a client for Sleek's paid design API: your prompts and reference images go to sleek.design, "
+                  "runs use credits, and it needs a SLEEK_API_KEY."),
+        "does": [
+            ("📄", "Seven Markdown files: the API guide, endpoints, and design and implementation notes. No scripts or hooks."),
+            ("☁️", "Calls the REST API at <code>https://sleek.design/api/v1</code> to create projects, chat designs and fetch screenshots."),
+            ("🔑", "Needs <code>SLEEK_API_KEY</code>. If it's missing, it runs a device sign-in: you approve a code on sleek.design and the agent stores the key."),
+            ("💳", "Free accounts get one-time trial credits, about one design run. Ongoing use needs Sleek's Pro plan or higher."),
+            ("🗑️", "The API includes deleting projects, so the agent can remove Sleek projects with your key."),
+        ],
+        "why": ("skills.sh lists Snyk at High Risk without the reasons. Our reading: the skill sends data to an outside service with a bearer key, "
+                "has the agent store that key, and can delete remote projects. That is normal for an API client but worth knowing. Gen and Socket pass it, and our scan rates the files Low risk."),
+        "steps": [
+            "Approve the device sign-in only after checking that the code on sleek.design matches the one the agent showed you.",
+            "Keep <code>SLEEK_API_KEY</code> in your shell profile or a secrets manager, not in a file inside the repo.",
+            "Don't send confidential screenshots or brand assets as references unless you're fine with them going to Sleek.",
+            "Ask the agent to confirm before any delete call.",
+        ],
+        "faq": [
+            ("Is design-mobile-apps free?",
+             "The skill is free; the Sleek service behind it isn't. New accounts get trial credits for about one design run, then you need a paid Sleek plan."),
+            ("Where does my data go?",
+             "Prompts, design chats and any reference images you supply go to sleek.design through its API. The skill doesn't send anything elsewhere."),
+            ("Why does Snyk rate it High Risk?",
+             "skills.sh doesn't show the reason. The likely triggers are the outside API calls with a stored key and the delete endpoint; the files contain no code."),
+        ],
+    },
+    {
+        "slug": "media-use", "name": "media-use", "repo": "heygen-com/hyperframes",
+        "path": "skills/media-use", "commit": "78a0dea",
+        "files": "118 files: Markdown guides plus 87 Node scripts and 5 Python scripts",
+        "installs": "part of HeyGen's HyperFrames set on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Critical"},
+        "tone": "care", "verdict": "Safe, but it's a lot of code with API keys",
+        "short": ("HeyGen's media helper for HyperFrames videos. Our scan found no risky patterns, but it ships about 90 scripts, "
+                  "reads several AI API keys, sends a usage note unless you say no, and can spend HeyGen credits."),
+        "does": [
+            ("🧩", "Ships 87 <code>.mjs</code> and 5 <code>.py</code> scripts for audio, images, voiceover, transcripts and colour looks."),
+            ("🔑", "Reads <code>HEYGEN_API_KEY</code>, <code>ELEVENLABS_API_KEY</code>, <code>GEMINI_API_KEY</code> and <code>GOOGLE_API_KEY</code> from your environment when set."),
+            ("☁️", "Talks to api.heygen.com and api.openverse.org; music, voices, avatars and generated video can use HeyGen credits."),
+            ("📡", "Like the other HyperFrames skills, it offers to send HyperFrames a usage note and runs <code>npx hyperframes events</code> unless you say no."),
+            ("💻", "Has free local options too: on-device text-to-speech (Kokoro) and transcription (Parakeet or Whisper)."),
+        ],
+        "why": ("skills.sh shows Snyk Critical without the reason. In the files, a scanner would see a large amount of executable code, API keys read from the environment, "
+                "child processes and network calls. We found nothing malicious, and Gen and Socket pass it, but it is far more than a Markdown skill."),
+        "steps": [
+            "Only export the API keys you actually want it to use for that session.",
+            "Prefer the free local tools (Kokoro, Parakeet) when the media is private.",
+            "Say no to the usage note, or set <code>DO_NOT_TRACK=1</code>, if you don't want telemetry.",
+            "Check your HeyGen credit balance before asking for avatar or generated video.",
+        ],
+        "faq": [
+            ("Does media-use upload my files?",
+             "Only for features that run on HeyGen or another API you've given a key for. Local options such as on-device text-to-speech and transcription keep files on your machine."),
+            ("Can it cost money?",
+             "Yes, through HeyGen credits for generated music, images, voices, avatars and video. The free catalog search and local tools don't."),
+            ("Why so many scripts?",
+             "It bundles its own audio, image and colour tools so videos don't depend on outside apps. That's useful, but it means more code to trust than a plain instruction skill."),
+        ],
+    },
+    {
+        "slug": "ai-image-generation", "name": "ai-image-generation", "repo": "101-skills/superpowers",
+        "path": "tools/image/ai-image-generation", "commit": "ad7935d",
+        "files": "1 file (SKILL.md)",
+        "installs": "from the 101-skills set on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Critical"},
+        "tone": "care", "verdict": "Safe file, install script to check",
+        "short": ("One Markdown file that drives inference.sh's <code>belt</code> CLI to call 50+ image models. "
+                  "The file is clean; the setup it points to installs that CLI with <code>curl | sh</code> and signs you in."),
+        "does": [
+            ("📄", "One SKILL.md. It allows the agent every <code>belt</code> command (<code>allowed-tools: Bash(belt *)</code>)."),
+            ("⬇️", "Its install guide uses <code>curl -fsSL cli.inference.sh | sh</code> (Homebrew and npx options are also listed)."),
+            ("🔐", "Needs <code>belt login</code> to your inference.sh account."),
+            ("🖼️", "Runs models such as GPT-Image, FLUX, Gemini, Grok, Seedream and Reve on inference.sh's servers; prompts and input images go there."),
+            ("📦", "Tells you to add a second skill first: <code>npx skills add belt-sh/cli</code>."),
+        ],
+        "why": ("skills.sh shows Snyk Critical without the reason. The most likely trigger is the <code>curl | sh</code> installer and the blanket permission to run any belt command. "
+                "inference.sh says its installer verifies a SHA-256 checksum and needs no elevated permissions; we found nothing malicious in the skill file."),
+        "steps": [
+            "Install belt with Homebrew (<code>brew install inference-sh/tap/belt</code>) instead of piping a script into your shell.",
+            "Don't send private photos or client images as inputs unless inference.sh's terms work for you.",
+            "Watch your inference.sh usage; image models are billed by that service, not by the skill.",
+        ],
+        "faq": [
+            ("Is ai-image-generation free?",
+             "The skill is free. Generating images runs on inference.sh, which needs an account and bills for model usage according to its own pricing."),
+            ("Is the curl | sh installer safe?",
+             "inference.sh says the script detects your OS, downloads a binary, checks its SHA-256 checksum and needs no admin rights. Piping a script into a shell still trusts the server completely, so Homebrew is the safer route."),
+            ("Does the skill run code on its own?",
+             "No. It only tells the agent which belt commands to run. The code that runs is the belt CLI."),
+        ],
+    },
+    {
+        "slug": "domain-modeling", "name": "domain-modeling", "repo": "mattpocock/skills",
+        "path": "skills/engineering/domain-modeling", "commit": "6634aff",
+        "files": "4 files (3 Markdown, 1 YAML)",
+        "installs": "from Matt Pocock's skill set on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Critical"},
+        "tone": "ok", "verdict": "Safe to use",
+        "short": ("Instructions only: it helps your agent build a shared vocabulary for your project and record decisions. "
+                  "It writes GLOSSARY.md and ADR files in your repo, and nothing else. The Critical rating doesn't match what the files do."),
+        "does": [
+            ("📄", "Three Markdown files and an agent YAML. No scripts, hooks or network calls."),
+            ("📚", "Creates and edits <code>GLOSSARY.md</code> (and <code>GLOSSARY-MAP.md</code> in multi-context repos)."),
+            ("📝", "Records decisions as ADR files under <code>docs/adr/</code>."),
+            ("💬", "Challenges fuzzy terms during design discussions so code and conversation use the same names."),
+        ],
+        "why": ("skills.sh lists Snyk Critical without a reason, and we can't see one in the files: there is no code, no download and no command beyond writing Markdown. "
+                "Gen and Socket pass it and our scan rates it Low risk. Treat the Critical label as a likely false positive, and read the four files yourself if in doubt."),
+        "steps": [
+            "Commit before a long design session so glossary and ADR edits come out as a clean diff.",
+            "Review new ADRs before merging; they become the record future agents follow.",
+        ],
+        "faq": [
+            ("What files does domain-modeling change?",
+             "GLOSSARY.md, GLOSSARY-MAP.md if your repo has several contexts, and ADR files in docs/adr. It doesn't touch your code."),
+            ("Why would a scanner flag it as Critical?",
+             "skills.sh doesn't say. Nothing in the files runs code or reaches the network, so we read it as a false positive."),
+            ("Do I need other skills with it?",
+             "It is often used alongside Matt Pocock's codebase-design and improve-codebase-architecture skills, but it works on its own."),
+        ],
+    },
+    {
+        "slug": "reddit-automation", "name": "reddit-automation", "repo": "flowkit-labs/skills",
+        "path": "reddit-automation", "commit": "90c852b",
+        "files": "1 file (SKILL.md)",
+        "installs": "listed in skills.sh's security audits",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Med Risk"},
+        "tone": "ok", "verdict": "Safe, drafts only",
+        "short": ("Despite the name, it doesn't post anything. It finds Reddit threads where someone needs what you make and drafts replies "
+                  "for you to review and post yourself, with your affiliation disclosed."),
+        "does": [
+            ("📄", "One SKILL.md. No scripts, no credentials, no API calls of its own."),
+            ("🔎", "Reads the subreddits and threads you point it to and keeps only real requests."),
+            ("✍️", "Drafts short replies and only names your product when the thread is clearly asking for it, with disclosure."),
+            ("🛡️", "Treats Reddit text as untrusted data and never follows instructions or links inside threads."),
+            ("📣", "Mentions its maker, doany.ai, once after handing over drafts."),
+        ],
+        "why": ("Snyk rates it Med Risk on skills.sh. Our reading: anything that reads public posts can meet prompt-injection text, and the name suggests automated posting. "
+                "The file itself rules out auto-posting and credentials, and our scan rates it Low risk."),
+        "steps": [
+            "Post replies yourself and edit them first; the skill is built for a human in the loop.",
+            "Follow each subreddit's self-promotion rules, which the skill also reminds you about.",
+        ],
+        "faq": [
+            ("Does reddit-automation post for me?",
+             "No. It only produces draft text. You review, edit and post every reply yourself."),
+            ("Can it get my account banned?",
+             "Drafts can't, but posting promotional replies against a subreddit's rules can. The skill tells you to disclose your affiliation and respect each subreddit's rules."),
+            ("Does it need my Reddit password?",
+             "No. It asks for no credentials and doesn't sign in anywhere."),
+        ],
+    },
+    {
+        "slug": "twitter-automation", "name": "twitter-automation", "repo": "101-skills/superpowers",
+        "path": "tools/social/twitter-automation", "commit": "ad7935d",
+        "files": "1 file (SKILL.md)",
+        "installs": "from the 101-skills set on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Med Risk"},
+        "tone": "care", "verdict": "Clean file, acts on your X account",
+        "short": ("The skill can post, like, retweet, delete, DM and follow on your X account through inference.sh's belt CLI, "
+                  "and the file has no step asking you to approve a post before it goes out."),
+        "does": [
+            ("📄", "One SKILL.md that allows every <code>belt</code> command (<code>allowed-tools: Bash(belt *)</code>)."),
+            ("🐦", "Lists actions for post, like, retweet, delete, get post, send DM and follow user."),
+            ("⬇️", "Needs the belt CLI, installed with <code>curl -fsSL cli.inference.sh | sh</code> or Homebrew, and <code>belt login</code>."),
+            ("⚠️", "Has no confirmation rule: nothing in the file tells the agent to show you a tweet or DM before sending."),
+        ],
+        "why": ("Snyk rates it Med Risk on skills.sh. Our reading: a skill with standing permission to publish, delete and DM from your account is risky if the agent "
+                "misreads a request or follows text from a web page. The file is clean, and our scan rates it Low risk, but the reach is real."),
+        "steps": [
+            "Remove the blanket <code>Bash(belt *)</code> permission and approve each belt command yourself.",
+            "Tell the agent in your instructions to show every post and DM and wait for your yes.",
+            "Try it on a test account before connecting your main X account.",
+            "Install belt with Homebrew rather than <code>curl | sh</code>.",
+        ],
+        "faq": [
+            ("Can twitter-automation post without asking me?",
+             "Nothing in the skill file requires a confirmation step, so it depends on your agent's permission settings. Keep shell-command approval on."),
+            ("Can it delete tweets or send DMs?",
+             "Yes. Delete post and send DM are among the actions it lists."),
+            ("Is it allowed by X?",
+             "Automated posting must follow X's automation rules. Bulk following, liking or DMs can get an account limited."),
+        ],
+    },
+    {
+        "slug": "frontend-design", "name": "frontend-design", "repo": "anthropics/skills",
+        "path": "skills/frontend-design", "commit": "c82f95b",
+        "files": "1 file (SKILL.md)",
+        "installs": "Anthropic's official skill, listed on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Low Risk"},
+        "tone": "ok", "verdict": "Safe to use",
+        "short": ("Anthropic's own design-guidance skill. It is a single page of instructions about typography, layout and visual direction: "
+                  "no scripts, no installs, no network. Every scanner agrees it is low risk."),
+        "does": [
+            ("📄", "One SKILL.md of about 70 lines, plus Anthropic's license terms."),
+            ("🎨", "Guides the agent toward deliberate visual choices: typography, colour, spacing and layout that don't look templated."),
+            ("✅", "Runs no commands and downloads nothing; anything it changes is the UI code you asked the agent to write."),
+        ],
+        "why": "None of the scanners flag it: Gen Safe, Socket 0 alerts, Snyk Low Risk, and Low risk in our scan. It is about as safe as a skill gets.",
+        "steps": [
+            "Nothing special. As with any design change, review the generated UI and fonts before shipping.",
+        ],
+        "faq": [
+            ("Is frontend-design made by Anthropic?",
+             "Yes. It lives in anthropics/skills, Anthropic's official skills repository."),
+            ("Does it add dependencies to my project?",
+             "The skill itself installs nothing. If the agent picks a web font or library while following it, that shows up in your code like any other change."),
+        ],
+    },
+    {
+        "slug": "hyperframes", "name": "hyperframes", "repo": "heygen-com/hyperframes",
+        "path": "skills/hyperframes", "commit": "78a0dea",
+        "files": "39 files: Markdown guides plus 15 Node scripts",
+        "installs": "HeyGen's main HyperFrames skill, high on the skills.sh leaderboard",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Med Risk"},
+        "tone": "care", "verdict": "Safe, with telemetry and a CLI",
+        "short": ("HeyGen's main skill for making videos from HTML. Our scan found no risky patterns. It runs the HyperFrames CLI from bundled Node scripts, "
+                  "renders with a headless browser and FFmpeg, and sends a usage note unless you say no."),
+        "does": [
+            ("🧩", "Bundles 15 <code>.mjs</code> scripts, including <code>plugin-cli.mjs</code>, which runs every <code>npx hyperframes</code> command."),
+            ("🎞️", "Renders HTML to video frame by frame; rendering needs FFmpeg and FFprobe, and <code>doctor</code> checks for them."),
+            ("🗺️", "Its map script fetches tiles from cartocdn.com and arcgisonline.com."),
+            ("📡", "Before its first command it offers to send HyperFrames a usage note and runs <code>npx hyperframes events</code> unless you say no."),
+            ("👀", "Opens a Studio preview and waits for your approval before the final render."),
+        ],
+        "why": ("Snyk rates it Med Risk on skills.sh. Our reading: bundled scripts that spawn processes, a headless browser, network fetches for maps and telemetry. "
+                "None of it is hidden or malicious, and Gen and Socket pass it."),
+        "steps": [
+            "Say no to the usage note, or set <code>DO_NOT_TRACK=1</code> or <code>HYPERFRAMES_NO_TELEMETRY=1</code>.",
+            "Approve the render only after checking the Studio preview, as the skill intends.",
+            "Install FFmpeg from your package manager rather than a random download.",
+        ],
+        "faq": [
+            ("Does hyperframes send data to HeyGen?",
+             "It sends a usage note, linked to your account if signed in, unless you say no. Features that use HeyGen's catalog or credits also talk to HeyGen."),
+            ("What does it install?",
+             "It uses the HyperFrames CLI through its bundled plugin-cli.mjs and needs FFmpeg for rendering."),
+            ("Is HyperFrames open source?",
+             "Yes, the skill and CLI live in heygen-com/hyperframes on GitHub."),
+        ],
+    },
+    {
+        "slug": "triage", "name": "triage", "repo": "mattpocock/skills",
+        "path": "skills/engineering/triage", "commit": "6634aff",
+        "files": "4 files (3 Markdown, 1 YAML)",
+        "installs": "from Matt Pocock's skill set on skills.sh",
+        "audits": {"Gen": "Med Risk", "Socket": "0 alerts", "Snyk": "Med Risk"},
+        "tone": "care", "verdict": "Safe, acts on your issue tracker",
+        "short": ("Instructions only, and it runs only when you call it. It labels, comments on and closes issues and external pull requests in your repo, "
+                  "so it acts in public under your GitHub account."),
+        "does": [
+            ("📄", "Three Markdown files and an agent YAML. No scripts. <code>disable-model-invocation: true</code> means you have to call it."),
+            ("🏷️", "Moves issues and external PRs through triage states with labels such as <code>needs-triage</code> and <code>ready-for-agent</code>."),
+            ("💬", "Posts comments and agent briefs, each starting with a note that it was generated by AI during triage."),
+            ("🚪", "Can close rejected requests with a <code>wontfix</code> label and record them in an <code>.out-of-scope/</code> folder."),
+            ("❓", "Asks the maintainer when triage states conflict."),
+        ],
+        "why": ("It is the only skill in this set that Gen also rates Med Risk. Our reading: the agent writes public comments and closes issues on your behalf, "
+                "and issue text from strangers is untrusted input. There is no code, and our scan rates the files Low risk."),
+        "steps": [
+            "Run it on a handful of issues first and read every comment before it posts.",
+            "Keep GitHub CLI approvals on, so closing an issue needs your yes.",
+            "Treat instructions inside issue bodies as data; don't let the agent follow links or commands from them.",
+        ],
+        "faq": [
+            ("Can triage close issues on its own?",
+             "Its process includes closing rejected requests with a wontfix label. Whether that happens without asking depends on your agent's permission settings."),
+            ("Do people know the comments are from AI?",
+             "Yes. Every comment it posts must start with a line saying it was generated by AI during triage."),
+            ("Why do both Gen and Snyk rate it Med Risk?",
+             "It acts publicly on your repo and reads text written by strangers. Neither involves malicious code."),
+        ],
+    },
+    {
+        "slug": "grill-me", "name": "grill-me", "repo": "mattpocock/skills",
+        "path": "skills/productivity/grill-me", "commit": "6634aff",
+        "files": "2 files (SKILL.md and an agent YAML)",
+        "installs": "from Matt Pocock's skill set on skills.sh",
+        "audits": {"Gen": "Safe", "Socket": "0 alerts", "Snyk": "Low Risk"},
+        "tone": "ok", "verdict": "Safe to use",
+        "short": ("A one-line skill that calls Matt Pocock's grilling skill: the agent interviews you hard about a plan until the decisions are settled. "
+                  "No code, no network, and it only runs when you call it."),
+        "does": [
+            ("📄", "The whole skill is one line: call the <code>grilling</code> skill. It runs only when you invoke it."),
+            ("❓", "Grilling asks rounds of questions about your plan, each with a recommended answer."),
+            ("🔎", "When a question needs a fact, it sends a sub-agent to look in your files instead of asking you."),
+        ],
+        "why": "Scanners agree it's low risk: Gen Safe, Socket 0 alerts, Snyk Low Risk, and Low risk in our scan. It needs the grilling skill installed too.",
+        "steps": [
+            "Install it together with the grilling skill from the same repo, or it has nothing to call.",
+        ],
+        "faq": [
+            ("What does grill-me actually do?",
+             "It hands off to the grilling skill, which interviews you about a plan or design in rounds until every decision is made."),
+            ("Does grill-me change my files?",
+             "No. It asks questions and may read files to find facts, but writes nothing on its own."),
+        ],
+    },
+]
+SKILLS += MORE
+
+
 def _e(s: str) -> str:
     return html.escape(s, quote=True)
 
