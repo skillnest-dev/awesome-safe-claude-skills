@@ -377,6 +377,7 @@ def main() -> int:
                 print(f"[safety] {done}/{len(todo)}")
 
     out = dict(sorted(out.items()))
+    record_history(out)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     counts: dict[str, int] = {}
     for v in out.values():
@@ -384,6 +385,36 @@ def main() -> int:
     print(f"[safety] wrote {len(out)} entries: {counts}")
     return 0
 
+
+HISTORY = OUT.parent / "safety_history.json"
+TRACKED = ("verdict", "has_code", "hooks", "mcp")
+
+
+def _state(r: dict) -> dict:
+    return {"verdict": r.get("verdict"), "has_code": bool(r.get("has_code")), "hooks": bool(r.get("hooks")),
+            "mcp": bool(r.get("mcp")), "hosts": len(r.get("hosts") or []),
+            "high": sum(1 for f in r.get("findings") or [] if f.get("severity") == "high")}
+
+
+def record_history(out: dict) -> None:
+    """Append an event per skill whenever its scan result materially changes (verdict, code, hooks, MCP,
+    number of outside hosts or high findings). The first scan is the baseline. Keeps the last 25 events."""
+    hist = json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else {}
+    today = date.today().isoformat()
+    changed = 0
+    for slug, r in out.items():
+        if r.get("verdict") not in ("low", "review", "high"):
+            continue
+        st = _state(r)
+        ev = hist.setdefault(slug, [])
+        last = {k: ev[-1].get(k) for k in st} if ev else None
+        if last == st:
+            continue
+        ev.append({"date": r.get("scanned_at") or today, "commit": "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:7], **st})
+        del ev[:-25]
+        changed += 1
+    HISTORY.write_text(json.dumps(dict(sorted(hist.items())), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"[safety] history: {changed} skills changed")
 
 if __name__ == "__main__":
     raise SystemExit(main())
