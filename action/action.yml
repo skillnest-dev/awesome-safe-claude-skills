@@ -1,0 +1,26 @@
+name: SkillNest Skill Scan
+description: Scan the agent skills (SKILL.md folders) in your repo for remote shell pipes, auto-running hooks, MCP servers and other risky patterns before they land.
+author: skillnest-dev
+branding:
+  icon: shield
+  color: purple
+inputs:
+  path:
+    description: Folder to search for skills (every folder that contains a SKILL.md is scanned).
+    default: "."
+  fail-on:
+    description: Fail the check at this verdict or worse. One of high, review, never.
+    default: high
+outputs:
+  verdict:
+    description: Worst verdict across all scanned skills (low, review or high).
+    value: ${{ steps.scan.outputs.verdict }}
+  skills:
+    description: Number of skills scanned.
+    value: ${{ steps.scan.outputs.skills }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      run: python3 "${{ github.action_path }}/skill_scan.py" --path "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}"

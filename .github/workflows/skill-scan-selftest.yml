@@ -1,0 +1,17 @@
+name: Skill scan action self-test
+on:
+  pull_request:
+    paths: ["action/**", "scripts/scan_safety.py"]
+  workflow_dispatch:
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        uses: ./action
+        with:
+          path: action/testdata
+          fail-on: review
+      - name: Check outputs
+        run: test "${{ steps.scan.outputs.verdict }}" = "low" && test "${{ steps.scan.outputs.skills }}" = "1"
