@@ -40,11 +40,6 @@
     "quant-sentiment-ai/claude-equity-research": "#13 2026-12-18"
   },
   "proposed": {
-    "zilliztech/memsearch": "2026-12-15",
-    "ReflexioAI/claude-smart": "2026-12-15",
-    "soyenriquerocha/the-architect": "2026-12-15",
-    "Aboudjem/humanizer-skill": "2026-12-15",
-    "kklimuk/docx-cli": "2026-12-15",
     "ljagiello/ctf-skills": "2026-12-16",
     "NiazMorshed2007/reanimate": "2026-12-16",
     "alexgreensh/anidoodle": "2026-12-16",
@@ -54,6 +49,11 @@
     "Mingo07-dev/Clean_your_phone": "2026-12-20",
     "jnMetaCode/ai-shortfilm-prompts": "2026-12-20",
     "deusyu/translate-book": "2026-12-20",
-    "JimmySadek/video-fetcher-to-markdown": "2026-12-20"
+    "JimmySadek/video-fetcher-to-markdown": "2026-12-20",
+    "aldegad/sprite-gen": "2026-12-21",
+    "doorlessai/explainer-video": "2026-12-21",
+    "mankidev/antialgorithm": "2026-12-21",
+    "TiElixir/blender-anything": "2026-12-21",
+    "AgriciDaniel/claude-youtube": "2026-12-21"
   }
 }
