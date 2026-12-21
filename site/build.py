@@ -2492,12 +2492,14 @@ def main() -> int:
         print(f"[safety] filtered {len(raw_skills) - len(skills)} blocked skill(s)")
     _meta = X.load_meta(PROJECT / "data" / "skill_meta.json")
     _safety = SV.load(PROJECT / "data" / "safety.json")
+    _safety_hist = SV.load(PROJECT / "data" / "safety_history.json")
     _repo_key = lambda s: _re.sub(r"(https?://github\.com/[^/]+/[^/#?]+).*", r"\1", (s.get("repo_url") or "").lower()).removesuffix(".git")  # noqa: E731
     _repo_n = Counter(_repo_key(s) for s in skills if s.get("repo_url"))
     for s in skills:
         s["repo_listings"] = _repo_n.get(_repo_key(s), 0)
     for s in skills:
         s["safety"] = _safety.get(s["slug"]) or {}
+        s["safety_history"] = _safety_hist.get(s["slug"]) or []
         s["meta"] = _meta.get(s["slug"]) or {}
         m = s["meta"]
         if not s.get("stars") and m.get("repo_stars"):
