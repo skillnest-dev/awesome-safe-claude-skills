@@ -27,6 +27,9 @@ HELPER = """get() {  # folder  owner/repo  commit  path-in-repo
 mkdir -p "$HOME/.claude/skills\""""
 
 
+PACK_CSS = '''<style>.pack .section-h{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:32px 0 12px;font-weight:600}.pack .long{font-size:16px;line-height:1.7;margin-bottom:14px}.pk{width:100%;border-collapse:collapse;font-size:14px}.pk th,.pk td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid #22222d;line-height:1.5}.pk th{color:var(--muted);font-weight:600;font-size:12px}.pk td:first-child{min-width:150px}.pack pre{white-space:pre;overflow-x:auto}.pack h3{font-size:17px;margin:18px 0 6px}</style>'''
+
+
 def load() -> list[dict]:
     try:
         return json.loads(PACKS_PATH.read_text(encoding="utf-8"))
@@ -113,7 +116,7 @@ def render_pack(p: dict, packs: list[dict], layout, esc, site_name: str) -> str:
     list_ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": p["title"], "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": f"https://skillnest.dev/skills/{r['slug']}/", "name": r["s"].get("name") or r["slug"]}
         for i, r in enumerate(rows)]})
-    body = f"""<style>.pack .section-h{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:32px 0 12px;font-weight:600}.pack .long{font-size:16px;line-height:1.7;margin-bottom:14px}.pk{width:100%;border-collapse:collapse;font-size:14px}.pk th,.pk td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid #22222d;line-height:1.5}.pk th{color:var(--muted);font-weight:600;font-size:12px}.pk td:first-child{min-width:150px}.pack pre{white-space:pre;overflow-x:auto}.pack h3{font-size:17px;margin:18px 0 6px}</style><div class="wrap pack" style="max-width:960px">
+    body = PACK_CSS + f"""<div class="wrap pack" style="max-width:960px">
 <div class="breadcrumb" style="margin-top:24px"><a href="/">Home</a> › <a href="/packs/">Skill packs</a> › {esc(p['title'])}</div>
 <section class="hero" style="padding:28px 0 10px">
 <h1>{esc(p['title'])}: {n} safety-scanned Claude Code skills, one install</h1>
