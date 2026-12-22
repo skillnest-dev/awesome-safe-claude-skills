@@ -2995,6 +2995,12 @@ def main() -> int:
         write_file(f"alternatives/{_k}/index.html", _alt.render_site(_k, layout, esc))
         urls.append(f"/alternatives/{_k}/")
 
+    # MCP server landing page
+    import mcp_server_page as _mcpsrv
+    write_file("tools/skillnest-mcp/index.html", _mcpsrv.render(layout, esc))
+    if _mcpsrv.PUBLISHED:
+        urls.append("/tools/skillnest-mcp/")
+
     # Browser extension landing page
     import extension_page as _ext
     write_file("tools/skillnest-extension/index.html", _ext.render(layout, esc))
@@ -3025,6 +3031,7 @@ def main() -> int:
     # Data endpoint
     for s in skills:
         s["install"] = install_cmd(s)
+        s["_has_page"] = (OUT / "skills" / s["slug"] / "index.html").exists()
     _api = X.api_json(skills, SITE_URL, install_cmd)
     write_file("api/v1/skills.json", _api)
     _parts = X.api_docs(_api)

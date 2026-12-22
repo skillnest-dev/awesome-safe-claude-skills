@@ -330,11 +330,18 @@ def render_badge_page(layout, site_url: str, site_name: str, holders: list | Non
 
 # ---------- API + feeds ----------
 
+def _page(s: dict, site_url: str, frag: str = "") -> str | None:
+    """Skill page URL, or None for skills without a page (most listed skills), so the API never links a 404."""
+    if s.get("_has_page") is False:
+        return None
+    return f"{site_url}/skills/{s['slug']}/{frag}"
+
+
 def api_safety(s: dict, site_url: str) -> dict:
     """Safety scan summary for the API: verdict plus the distinct flags, no file contents."""
     r = s.get("safety") or {}
     if r.get("verdict") not in ("low", "review", "high"):
-        return {"verdict": "not_scanned", "page": f"{site_url}/skills/{s['slug']}/#safety"}
+        return {"verdict": "not_scanned", "page": _page(s, site_url, "#safety")}
     flags, seen = [], set()
     for f in r.get("findings") or []:
         key = (f.get("rule"), f.get("severity"))
@@ -344,7 +351,7 @@ def api_safety(s: dict, site_url: str) -> dict:
         flags.append({"rule": f.get("rule"), "severity": f.get("severity"), "label": f.get("label")})
     return {"verdict": r["verdict"], "runs_code": bool(r.get("has_code")), "hooks": bool(r.get("hooks")),
             "mcp": bool(r.get("mcp")), "hosts": (r.get("hosts") or [])[:20], "flags": flags,
-            "scanned_at": r.get("scanned_at"), "page": f"{site_url}/skills/{s['slug']}/#safety"}
+            "scanned_at": r.get("scanned_at"), "page": _page(s, site_url, "#safety")}
 
 
 def api_docs(skills_doc: str) -> dict:
@@ -368,7 +375,7 @@ def api_json(skills: list[dict], site_url: str, install_cmd) -> str:
         m = s.get("meta") or {}
         out.append({
             "slug": s["slug"], "name": s["name"], "author": s.get("author"),
-            "url": f"{site_url}/skills/{s['slug']}/", "repo_url": s.get("repo_url"),
+            "url": _page(s, site_url), "repo_url": s.get("repo_url"),
             "category": s.get("category"), "tags": s.get("tags") or [],
             "description": s.get("short_description", ""), "trigger_description": trigger_desc(s),
             "stars": s.get("stars") or 0, "license": m.get("license") or None,

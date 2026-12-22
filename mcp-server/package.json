@@ -1,0 +1,19 @@
+{
+  "name": "skillnest-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for SkillNest: find Claude Code skills that passed a safety scan, see what a skill does on your machine, and get its install command.",
+  "mcpName": "io.github.skillnest-dev/skillnest",
+  "type": "module",
+  "bin": { "skillnest-mcp": "index.js" },
+  "files": ["index.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.js" },
+  "keywords": ["mcp", "claude-code", "agent-skills", "skills", "security", "skillnest"],
+  "homepage": "https://skillnest.dev/tools/skillnest-mcp/",
+  "repository": { "type": "git", "url": "git+https://github.com/skillnest-dev/awesome-safe-claude-skills.git", "directory": "mcp-server" },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.0"
+  }
+}

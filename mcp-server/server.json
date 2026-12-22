@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.skillnest-dev/skillnest",
+  "title": "SkillNest",
+  "description": "Find Claude Code skills that passed a safety scan, check any skill repo, and get install commands.",
+  "repository": { "url": "https://github.com/skillnest-dev/awesome-safe-claude-skills", "source": "github", "subfolder": "mcp-server" },
+  "websiteUrl": "https://skillnest.dev/tools/skillnest-mcp/",
+  "version": "1.0.0",
+  "packages": [
+    { "registryType": "npm", "identifier": "skillnest-mcp", "version": "1.0.0", "transport": { "type": "stdio" } }
+  ]
+}
