@@ -15,17 +15,18 @@ def render(layout, esc) -> str:
 <section style="padding-top:8px">
 <h2>What it does</h2>
 <ul class="long" style="margin:0 0 6px 18px">
-<li><strong>Listed skills:</strong> shows the result of our weekly <a href="/safety/">safety scan</a> and when it ran, with a link to the skill's page.</li>
+<li><strong>Listed skills:</strong> shows the result of our weekly <a href="/safety/">safety scan</a>, why (for example "installs hooks that run automatically"), and when it ran, with a link to the skill's page.</li>
+<li><strong>Toolbar icon:</strong> a colored mark on the SkillNest icon (✓, ! or !!) and the full result when you click it, even with the corner badge turned off.</li>
 <li><strong>Repositories with several skills:</strong> shows the riskiest result among them, or the one for the folder you are looking at.</li>
 <li><strong>Skills we have not scanned:</strong> if the repository has a SKILL.md, it offers to scan it with the free <a href="/tools/skill-safety-checker/">skill safety checker</a>, which runs in your browser.</li>
-<li>Click × to hide the badge for that repository until you close the tab.</li>
+<li>Click × to hide the badge for that repository until you close the tab, or turn the corner badge off in the extension's menu.</li>
 </ul>
 <h2 id="privacy">Privacy</h2>
 <ul class="long" style="margin:0 0 6px 18px">
 <li>The extension does not collect, store or send any data about you or the pages you visit.</li>
 <li>Twice a day it downloads one public file, <a href="/api/v1/repos.json">skillnest.dev/api/v1/repos.json</a>, the same list anyone can read. Looking up the repository you are viewing happens on your computer.</li>
 <li>It only runs on github.com, and only reads the page address and whether the file list shows a SKILL.md.</li>
-<li>Permissions: <code>storage</code>, to keep that public file for 12 hours. No analytics, no ads, no accounts.</li>
+<li>Permissions: <code>storage</code>, to keep that public file for 12 hours and your corner-badge setting; <code>activeTab</code>, so the menu can show the result for the tab you clicked it on. No analytics, no ads, no accounts.</li>
 </ul>
 <h2>Why a badge on GitHub?</h2>
 <p class="long">Most people find skills through a link to a GitHub repository, not through a directory. A skill is code that Claude runs with your permissions, so the moment you are about to copy the install command is the moment a second opinion helps. The scan is pattern-based: Low risk means no risky patterns were found, not that a person audited the code.</p>
