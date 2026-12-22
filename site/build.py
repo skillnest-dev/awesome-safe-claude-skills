@@ -3181,7 +3181,7 @@ def main() -> int:
     # Links to skills without a page point to their GitHub repo
     # Any skill whose page was not built (thin, or no search demand) links to GitHub instead of a 404.
     _ext = {x["slug"]: x.get("repo_url") or "" for x in skills if not (OUT / "skills" / x["slug"] / "index.html").exists()}
-    _rx = _re.compile(r'href="/skills/([^"/]+)/(#[^"]*)?"')
+    _rx = _re.compile(r'href="/skills/([^"/]+)/?([#?][^"]*)?"')
     _fixed = 0
     for _p in OUT.rglob("*.html"):
         _t = _p.read_text(encoding="utf-8")
@@ -3211,6 +3211,23 @@ def main() -> int:
     print(f"[gen] tag pages:      {len(tags)}")
     print(f"[gen] compare pages:  {compare_count}")
     print(f"[gen] total URLs:     {len(urls)}")
+
+    # Final gate: SEO audit of the whole built site (scripts/seo_audit.py). Any error fails the build,
+    # so Cloudflare keeps the last good deploy live and the GitHub workflow emails the owner.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("seo_audit", PROJECT / "scripts" / "seo_audit.py")
+    _audit = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_audit)
+    _errs, _warns = _audit.audit(OUT)
+    for _w in _warns:
+        print(f"[seo-audit] warning: {_w}")
+    for _e in _errs:
+        print(f"[seo-audit] ERROR: {_e}")
+    print(f"[seo-audit] {len(_errs)} errors, {len(_warns)} warnings")
+    if _errs and os.environ.get("SEO_AUDIT") != "off":
+        print("[seo-audit] build failed: fix the errors above (or set SEO_AUDIT=off for an emergency deploy)")
+        return 1
+    return 0
 
 # SKILLNEST_SAFETY_GUARD
 _BLOCKED_REPOS = {

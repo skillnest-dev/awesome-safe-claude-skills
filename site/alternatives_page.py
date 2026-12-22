@@ -128,6 +128,6 @@ def render_index(layout, esc) -> str:
 </ul>
 {_sources(esc)}
 </div>"""
-    return layout(title="Claude Code Skill Directories Compared: skills.sh, SkillsMP & More",
+    return layout(title="Claude Skill Directories Compared: skills.sh, SkillsMP & More",
                   description="skills.sh, Skills Directory, SkillsMP, skills-hub.ai and SkillNest compared: safety checks, change alerts, install, popularity data, API and price.",
                   body=body, canonical="/alternatives/")

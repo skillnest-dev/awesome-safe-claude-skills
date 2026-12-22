@@ -1,0 +1,68 @@
+name: Build check
+
+# Every push that touches the site: build it and run the SEO audit (scripts/seo_audit.py).
+# The same audit runs inside Cloudflare's build, so a failing build never goes live;
+# this workflow makes the failure visible: it opens (or updates) an issue "Build check failed",
+# which GitHub emails to the repo owner, and closes it once the build passes again.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'content/**'
+      - 'data/**'
+      - 'scripts/seo_audit.py'
+      - '.github/workflows/build-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: build-check
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build site and run the SEO audit
+        id: build
+        env:
+          SITE_URL: https://skillnest.dev
+        run: |
+          set +e
+          python site/build.py > build.log 2>&1
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          tail -60 build.log
+
+      - name: Open or update the issue
+        if: steps.build.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "The site build failed, so Cloudflare kept the previous version live."; echo;
+            echo '```'; grep -E "ERROR|Traceback|Error" build.log | head -40; echo '```'; echo;
+            echo "_Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}_"; } > body.md
+          n=$(gh issue list --state open --search 'in:title "Build check failed"' --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md
+          else gh issue create --title "Build check failed" --body-file body.md --assignee "${{ github.repository_owner }}"; fi
+          exit 1
+
+      - name: Close the issue when the build passes
+        if: steps.build.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Build check failed"' --json number --jq '.[0].number')
+          [ -n "$n" ] && gh issue close "$n" --comment "Build passes again." || true
