@@ -1,0 +1,42 @@
+<h3>Babysit PR</h3>
+<h4>Waiting</h4>
+<p>Never write your own polling or <code>sleep</code> loop. Use one watcher per PR:</p>
+<ul>
+<li><strong>In T3 Code:</strong> Handle current checks and comments first, then call
+  <code>watch_pull_request</code> and end your turn. Call <code>unwatch_pull_request</code> before
+  handing off, blocking, or asking the user a question.</li>
+<li><strong>Outside T3 Code:</strong> Run <code>scripts/pr-wait &lt;pr&gt; [--repo owner/name] [--until ready|green|any-change]</code>
+  from this skill's directory (exit 0 = ready/merged, 1 = needs action, 2 = bad
+  input).</li>
+</ul>
+<p>If a wake needs no action, end your turn silently (never post "still waiting").
+If watching fails on GitHub rate limits, check
+<code>gh api rate_limit --jq .resources.graphql</code> and use REST endpoints
+(<code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/pulls/&lt;n&gt;</code> and <code>.../commits/&lt;sha&gt;/check-runs</code>)
+when GraphQL is low.</p>
+<h4>Reviews and CI</h4>
+<ul>
+<li>Act only on checks and comments newer than the latest push. Verify every bot
+  finding against the code before changing anything, and separate real breaks
+  from CI flakes.</li>
+<li>Read <code>.macroscope/check-run-agents/*.md</code> if present before replying to
+  Macroscope findings.</li>
+<li>CodeRabbit is advisory: fix real bugs it catches, but never wait for it or
+  hold a merge on it.</li>
+<li>Dismiss false positives or low-value asks with a written reason and resolve
+  the thread (<code>leaving-pr-comments</code>).</li>
+<li>Keep the PR small: prove each fix, keep a permanent test only if it clears
+  the repo's testing bar, and prefer deleting or narrowing code. If review
+  fixes start growing the PR meaningfully, stop immediately and check with the
+  user.</li>
+</ul>
+<h4>Base branch and merge</h4>
+<ul>
+<li>Run <code>git fetch</code> and check <code>main</code> before calling the PR ready or merging
+  (<code>watch_pull_request</code> alerts on conflicts, not <code>BEHIND</code>). Rebase if <code>BEHIND</code>,
+  <code>DIRTY</code>, or if new base commits touch this PR's files.</li>
+<li>If another PR makes this one obsolete, unwatch, report it, and ask before
+  closing unless closure was authorized.</li>
+<li>Merge only if explicitly requested; otherwise unwatch and report that the PR
+  is ready.</li>
+</ul>

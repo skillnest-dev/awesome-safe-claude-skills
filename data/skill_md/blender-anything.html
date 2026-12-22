@@ -1,0 +1,103 @@
+<h3>BLENDER-ANYTHING: video to Blender</h3>
+<p>Measure first, model second. Two people can model a chair by eye and both look fine; put them in the same shot as the video and both are visibly wrong. Solving the cameras first means every later question ("how wide is that desk?", "is this lamp too warm?") has an answer you can check against a frame.</p>
+<p>The loop: <strong>frames → marks → solve → measure → build → light → compare</strong>, then go round again on whatever the comparison shows.</p>
+<p><strong>If they only want measurements</strong>, stop after step 4. Give each number with its error and say what set the scale. Get it from the solve or <code>scripts/measure.py</code>, not by judging a frame by eye.</p>
+<p><strong>If they want the scene</strong>, the target is the filmed place, not a tidy sketch of it. Model everything you can make out in a sharp frame, down to cables, handles, sockets and the clutter on a desk, unless they ask for a rough version.</p>
+<h4>What you need</h4>
+<ul>
+<li>Python 3.10 or newer; <code>ffmpeg</code> on PATH; Blender 5 (tested on 5.3; older versions are untested). Check before starting. The Python packages are yours to install: see "Set up Python" below.</li>
+<li>Optional: a 3D scan of the place (phone LiDAR or photogrammetry), or RealityScan on Windows to make one from the frames.</li>
+<li>Scripts live in <code>scripts/</code> next to this file. <code>scripts/blender/</code> runs inside Blender.</li>
+<li>Build in <strong>background Blender</strong> (<code>blender -b</code>). It is faster, and it leaves any Blender the person has open alone. A Blender MCP server is handy for showing the result, not needed for the work.</li>
+<li>Keep working files in a scratch folder. Only the .blend, the renders, the evidence table and <code>.venv</code> belong in the person's folder.</li>
+</ul>
+<h4>Set up Python</h4>
+<p>Do this before anything else, and do not ask the person to do it. The packages go in <code>.venv</code> in their project folder, never in their system or user Python.</p>
+<p>If <code>.venv</code> is already there, reuse it and skip the first line: making it again can wipe it. With <code>uv</code>:</p>
+<pre><code>uv venv --python &quot;&gt;=3.10&quot; .venv
+uv pip install --python .venv &quot;numpy&gt;=1.24&quot; &quot;scipy&gt;=1.10&quot; &quot;pillow&gt;=10&quot;
+</code></pre>
+<p>Keep <code>--python .venv</code> on the install, or <code>uv</code> may pick another active environment. Without <code>uv</code> (the first <code>python</code> may be <code>python3</code> or <code>py</code>):</p>
+<pre><code>python -m venv .venv
+.venv/bin/python -m pip install &quot;numpy&gt;=1.24&quot; &quot;scipy&gt;=1.10&quot; &quot;pillow&gt;=10&quot;
+</code></pre>
+<p><strong>On Windows, write <code>.venv/Scripts/python</code> wherever this skill says <code>.venv/bin/python</code>.</strong> Run every script that way, from the project folder, with the full path to <code>scripts/</code>. There is nothing to activate. Scripts run with <code>blender -b -P</code> use Blender's own Python and need none of this.</p>
+<p>If it fails, fix the environment or tell the person what is missing. Do not fall back to a plain <code>pip install</code>, <code>--user</code> or <code>--break-system-packages</code>.</p>
+<h4>1. Look before planning</h4>
+<pre><code>.venv/bin/python scripts/frames.py extract clip.mp4 work/frames --fps 4
+.venv/bin/python scripts/frames.py sheet work/frames work/sheet.jpg
+</code></pre>
+<p>View the sheets, then single frames at full size. Work out:</p>
+<ul>
+<li><strong>When it was filmed.</strong> <code>extract</code> prints the UTC time; convert it. A clip from 4:47 in the morning has no sun in it, however bright it looks.</li>
+<li><strong>What lights it.</strong> Follow shadows back to their source. Often one lamp does nearly everything.</li>
+<li><strong>The surfaces</strong>, as a plan: ground, walls, facades, roofs. Rough sizes are fine. Do not assume right angles.</li>
+<li><strong>Something of known size</strong>: tiles, bricks, paving, a door (about 2.0 to 2.1 m), a car, an A4 sheet.</li>
+<li><strong>A 3D scan.</strong> If the person has a LiDAR or photogrammetry scan, or a LiDAR phone to make one, use it: see "With a 3D scan" below.</li>
+<li><strong>Any second source</strong>: a floor plan, a satellite view, or a screenshot of a robot vacuum's map. If the place is a home, ask for one, and carry on with the video while you wait. Use it to check the solve, not to replace it, and work out its scale rather than trusting it. A vacuum map is drawn in square cells, often 5 cm: count pixels per cell to get its scale, and read a wall's angle from its staircase (one cell across for every three along is 18.4°). The outline is where the robot could drive, so furniture against a wall looks like wall.</li>
+</ul>
+<p>If the scene is mostly foliage, terrain, water or crowds, say early that this method fits badly: it needs corners and flat surfaces. Photogrammetry or Gaussian splatting suits those better.</p>
+<p>Before you start marking, tell the person in a few sentences what you see, what will set the scale, and what was never filmed. Then keep going. This job is long, so add a line when the solve is in, when the first comparison is ready, and when something changes the plan.</p>
+<h4>2. Mark points</h4>
+<pre><code>.venv/bin/python scripts/frames.py grid work/frames work/g.jpg 12 40
+</code></pre>
+<p>Choose 20 to 40 sharp frames that overlap. Read pixel positions of small, unmistakable things (corners, screws, sockets, the end of a rod) off the gridded frames, and write them into <code>scene.json</code>. Where a corner is small or soft, read it from a close-up instead: <code>frames.py crop work/frames work/c.jpg 12:100,680,620,1280 --scale 3</code> keeps the full-frame pixel numbers on its rulers. <strong>Read <code>references/scene-config.md</code> for the format and what makes a good mark.</strong></p>
+<p>Aim for 8 to 15 marks in every frame, and for each thing to appear in several frames filmed from different spots. Everything after this step inherits its mistakes, so it is the one to be slow and careful with.</p>
+<h4>3. Solve</h4>
+<pre><code>.venv/bin/python scripts/solve_scene.py work/scene.json work/solution.json
+</code></pre>
+<p>Read the report rather than just the file:</p>
+<ul>
+<li><strong>Median miss</strong> of 1 to 3 px is good. Above about 5, look at the "worst marks" list: usually one mark names the wrong thing.</li>
+<li><strong>"not solved"</strong> frames share too little with the rest. Mark more shared points or drop them. Do not place them by eye.</li>
+<li><strong>"SCALE IS A GUESS"</strong> means nothing in the config has a real size. Fix it, or tell the person sizes are relative.</li>
+<li>Every point has a standard error in <code>stderr</code>. Use it: a desk that is 1.40 m ± 2 cm and one that is 1.40 m ± 30 cm are different facts.</li>
+</ul>
+<p>Check scale with <code>scripts/flatten.py</code>, which shows the ground from straight above: if the tiles come out at 560 mm instead of 600, everything is 7% small. When two ways of counting tiles both fit, use a second size to decide.</p>
+<h4>With a 3D scan</h4>
+<p>Read <code>references/scans.md</code> first. In short:</p>
+<pre><code>.venv/bin/python scripts/scan.py prepare scan.ply work/scan                    # then look at work/scan/plan.png
+.venv/bin/python scripts/scan.py align work/scan work/solution.json            # after solving: where do they disagree?
+</code></pre>
+<ul>
+<li><strong>Check</strong> every solve against the scan. A gap marked <code>&lt;-- check</code> is something to look into on the frames, not something to average away.</li>
+<li><strong>Size</strong>: only when the video has nothing of known size, <code>scan.py feed</code> passes the scan's distances into a second solve. A tape measure beats a scan. A photogrammetry scan has no size until one distance is measured.</li>
+<li><strong>Cameras</strong>: <code>realityscan.py</code> and <code>scan.py cameras</code> can replace marking and solving. Prove it by laying renders over frames, and fall back to marks if many frames are missing or the mesh is poor.</li>
+<li>Say which numbers came from the scan, and do not quote it as more exact than it is (a few centimetres).</li>
+</ul>
+<h4>4. Measure the rest</h4>
+<p>Import <code>scripts/measure.py</code> from a short script (its docstring shows how) for anything you did not mark: <code>tri</code> for things seen from two places, <code>on</code> for things on a solved surface, <code>at_height</code> for things at a known height, <code>sun</code> for daylight direction. Believe its WEAK DEPTH warning.</p>
+<h4>5. Build</h4>
+<p>Write one Python scene script on top of <code>scripts/blender/kit.py</code> and re-run it from scratch each time. <code>examples/rebuild_example.py</code> in the repository shows the shape. Start with surfaces and large objects, render, and compare before adding detail. Then work through the frames area by area and add what is missing.</p>
+<p>Keep the rounds quick: render only the few frames that show what you changed, at <code>--scale 0.25</code> to <code>0.5</code>, and leave the full set for the end. Run long renders in the background and mark, measure or write the next part meanwhile. Run one Blender render at a time, because two share the same graphics memory.</p>
+<p>Tag each object with how you know it:</p>
+<pre><code>evidence(obj, 'measured', 'four corners solved', 0.02)
+evidence(obj, 'estimated', 'one view, depth from typical size')
+evidence(obj, 'guessed', 'behind the curtain, never filmed')
+write_evidence('scene-evidence.md')
+</code></pre>
+<p><code>measured</code> means the solver or a real triangulation placed it, not that it looks right. This table is what lets the person trust the model, so be strict with it.</p>
+<p><strong>Read <code>references/light-and-materials.md</code></strong> before doing materials, cloth or lamps; it covers what reads as real and what does not.</p>
+<h4>6. Match light and colour</h4>
+<p>Colour only means something once exposure is handled, because a phone changes exposure constantly.</p>
+<pre><code>blender -b work/scene.blend -P scripts/blender/render_views.py -- work/raw --scale 0.25 --samples 64 --raw
+.venv/bin/python scripts/fit_look.py work/raw work/frames work/look.json
+</code></pre>
+<p><code>fit_look.py</code> finds the phone's exposure for each frame and its lens haze. Pass <code>look.json</code> to <code>add_cameras</code> and <code>add_haze</code>, and run the scene script again. The exposures should behave like a phone: down when a lamp is in shot, up when looking away. If they jump about, the lights are wrong, not the exposure.</p>
+<p>Then render the frames your patches are in, and compare. <code>compare.py</code> shows the <code>patches.json</code> format at the top; it skips a patch whose frame has no render, without saying so.</p>
+<pre><code>blender -b work/scene.blend -P scripts/blender/render_views.py -- work/renders --frames 4,13,67
+.venv/bin/python scripts/compare.py colour work/renders work/frames work/patches.json
+</code></pre>
+<p>This gives hue ratios per surface. Correct the light's colour first, using the ceiling or something white, and the materials second.</p>
+<h4>7. Compare, honestly</h4>
+<p>Render again after every change, then:</p>
+<pre><code>.venv/bin/python scripts/compare.py sheet work/renders work/frames work/compare.jpg 4 13 67
+</code></pre>
+<p>Look at the sheet at full size and list what is still wrong or missing. You are done when what is left is small, or cannot be settled from the footage, and you can say which. Change one group of things per round, and when a change makes something worse, say so and go back.</p>
+<p>Finish with: the .blend, an overview render, the comparison sheet and the evidence table. In the summary give the main sizes with their errors, how scale was set, what is estimated or guessed, and what is still wrong. The person will not see your working, so anything left out here is lost to them. Never describe a guess as a measurement.</p>
+<h4>Working with someone's files and home</h4>
+<ul>
+<li><strong>Decide the small things yourself.</strong> Marks, materials, render settings and rebuilding your own files need no permission. Ask before you replace something of theirs, upload anything, or accept terms or a sign-in for them.</li>
+<li><strong>Their edits come first.</strong> Before replacing a .blend, run <code>scripts/blender/snapshot.py</code> on their file and on your last version, diff them, and carry their changes over. Keep a copy of theirs. If Blender is open with unsaved changes, check what they are before loading anything.</li>
+<li><strong>A video of a home shows more than furniture.</strong> Leave people out. Replace readable screens, letters, photos and number plates with neutral stand-ins, and use original designs where the footage shows someone else's characters or artwork. Do not upload or publish the footage or renders unless asked.</li>
+</ul>

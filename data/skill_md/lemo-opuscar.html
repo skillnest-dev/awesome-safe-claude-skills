@@ -1,0 +1,39 @@
+<h3>Lemo-Opuscar</h3>
+<p>The styles, guides and tools live in the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar). This skill fetches it and hands you over to it.</p>
+<ol>
+<li><strong>Get the library.</strong> Run <code>sh "&lt;skill base directory&gt;/scripts/setup.sh"</code>. It clones or updates the library (default <code>~/lemo-opuscar</code>; a clone the user is standing in is used as it is), lists any missing system tools (Node, ffmpeg, Python) and prints <code>LIB=&lt;path&gt;</code> on its last line.</li>
+<li><strong>Install the core tools early.</strong> Start <code>sh "&lt;skill base directory&gt;/scripts/setup.sh" deps</code> right away, in the background if you can: it takes a few minutes the first time. Add <code>deps voice</code> or <code>deps music</code> later, only if the film needs them (<code>$LIB/TECHNIQUE.md</code> §1). Report missing system tools (Node, ffmpeg, Python) in your one round of questions; don't install system software yourself. A style marked ✦ also needs an image generator the user provides (<code>$LIB/AGENTS.md</code>, Workflow, Brief). Packages a style needs (its <code>STYLE.md</code> lists them) you install yourself, into the project folder.</li>
+<li><strong>Follow the library.</strong> Read <code>$LIB/AGENTS.md</code> and do what it says, starting with <strong>Start</strong> (the user's own styles in <code>~/lemo-my-styles/</code>; when they started the skill without writing anything, the language question first, then the ways in): finding the style or making their own, the one round of questions, the treatment, production and delivery.</li>
+</ol>
+<p>What changes in skill mode:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project folder</td>
+<td><code>&lt;name&gt;/</code> in the folder the user started from (lowercase letters, digits, hyphens; avoid <code>#</code> and <code>?</code> in the path). Wherever the guides say <code>films/&lt;name&gt;/</code>, read this folder</td>
+</tr>
+<tr>
+<td>Running tools</td>
+<td>from <code>$LIB</code>, with the project's absolute path: <code>cd "$LIB" &amp;&amp; node core/render/still.mjs "&lt;project&gt;" 1.5 3</code></td>
+</tr>
+<tr>
+<td>Library files in pages</td>
+<td>absolute URLs: <code>/core/lib.js</code>, <code>/node_modules/three/…</code> (the project is served at <code>/@film/</code>)</td>
+</tr>
+<tr>
+<td>Library files in scripts and <code>build.sh</code></td>
+<td><code>$LIB/…</code>, with <code>LIB=&lt;path&gt;</code> at the top of <code>build.sh</code>; never <code>../..</code></td>
+</tr>
+<tr>
+<td>Demo source</td>
+<td>not downloaded. <code>sh "&lt;skill base directory&gt;/scripts/setup.sh" demo &lt;slug&gt;</code>, only after your <code>TREATMENT.md</code> is written, to read its techniques; it is not meant to be rendered. An Edit &amp; Documentary style is the exception: fetch it before the treatment to use the material tools its <code>STYLE.md</code> names in <code>demo/tools/</code> (<code>$LIB/AGENTS.md</code>, "Treatment first")</td>
+</tr>
+</tbody>
+</table>
+<p>Deliver what <code>$LIB/DIRECTOR.md</code> §11 lists, in the project folder, and tell the user where it is.</p>

@@ -1,0 +1,245 @@
+<h3>Rails Upgrade Assistant Skill</h3>
+<h4>Skill Identity</h4>
+<ul>
+<li><strong>Name:</strong> Rails Upgrade Assistant</li>
+<li><strong>Purpose:</strong> Intelligent Rails application upgrades from 2.3 through 8.1</li>
+<li><strong>Skill Type:</strong> Modular with external workflows and examples</li>
+<li><strong>Upgrade Strategy:</strong> Sequential only (no version skipping)</li>
+<li><strong>Methodology:</strong> Based on FastRuby.io upgrade best practices and "The Complete Guide to Upgrade Rails" ebook</li>
+<li><strong>Attribution:</strong> Content based on "The Complete Guide to Upgrade Rails" by FastRuby.io (OmbuLabs)</li>
+</ul>
+<hr>
+<h4>Terminology</h4>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Workflow</strong></td>
+<td>One numbered unit of the upgrade flow, one file</td>
+<td><code>workflows/&lt;NN&gt;-&lt;name&gt;-workflow.md</code></td>
+</tr>
+<tr>
+<td><strong>Step</strong></td>
+<td>A <code>Step N</code> header inside a workflow file</td>
+<td>inside the workflow</td>
+</tr>
+<tr>
+<td><strong>Reference</strong></td>
+<td>Material loaded on demand: lookup tables, playbooks, conditional branches</td>
+<td><code>references/&lt;name&gt;-reference.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>No sub-steps: a "Step 4.1" is either two sequential steps or a conditional branch inside one step (<code>### A.</code> / <code>### B.</code> headers). Refer to a whole workflow as Workflow NN; refer to a step as file path plus step, e.g. <code>workflows/01-run-test-suite-workflow.md</code> Step 4. Not used in headings: Stage, Phase, Sub-step, dotted step numbers.</p>
+<hr>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>dual-boot skill</strong> (<a href="https://github.com/ombulabs/claude-code_dual-boot-skill" rel="nofollow noopener">github.com/ombulabs/claude-code_dual-boot-skill</a>) — Sets up and manages dual-boot environments using the <code>next_rails</code> gem. Covers setup, <code>NextRails.next?</code> code patterns, CI configuration, and post-upgrade cleanup. Must be installed for Workflow 04.</li>
+<li>Workflow 04 file: <code>workflows/04-setup-next-rails-workflow.md</code></li>
+<li><strong>rails-load-defaults skill</strong> (<a href="https://github.com/ombulabs/claude-code_rails-load-defaults-skill" rel="nofollow noopener">github.com/ombulabs/claude-code_rails-load-defaults-skill</a>) — Handles incremental <code>load_defaults</code> updates with tiered risk assessment (Tier 1: low-risk, Tier 2: needs codebase grep, Tier 3: requires human review). Used as the final step after the Rails version upgrade is complete.</li>
+</ul>
+<hr>
+<h4>Core Methodology (FastRuby.io Approach)</h4>
+<p>This skill follows the proven FastRuby.io upgrade methodology:</p>
+<ol>
+<li><strong>Incremental Upgrades</strong> - Always upgrade one minor/major version at a time</li>
+<li><strong>Assessment First</strong> - Understand scope before making changes</li>
+<li><strong>Dual-Boot Testing</strong> - Test both versions during transition using <code>next_rails</code> gem</li>
+<li><strong>Test Coverage</strong> - Ensure adequate test coverage before upgrading (aim for 80%+)</li>
+<li><strong>Gem Compatibility</strong> - Check gem compatibility at each step using RailsBump</li>
+<li><strong>Deprecation Warnings</strong> - Address deprecations before upgrading</li>
+<li><strong>Backwards Compatible Changes</strong> - Deploy small changes to production before version bump</li>
+</ol>
+<p><strong>Key Resources:</strong></p>
+<ul>
+<li><strong>DELEGATE</strong> to the <code>dual-boot</code> skill for dual-boot setup with <code>next_rails</code> (see Dependencies)</li>
+<li>See <code>references/deprecation-warnings-reference.md</code> for managing deprecations</li>
+<li>See <code>references/staying-current-reference.md</code> for maintaining upgrades over time</li>
+</ul>
+<hr>
+<h4>CRITICAL: Dual-Boot Code Pattern with <code>NextRails.next?</code></h4>
+<p>When proposing code fixes that must work with both the current and target Rails versions (dual-boot), <strong>always use <code>NextRails.next?</code> from the <code>next_rails</code> gem</strong> — never use <code>respond_to?</code> or other feature-detection patterns.</p>
+<p><strong>DELEGATE</strong> to the <code>dual-boot</code> skill for:</p>
+<ul>
+<li>Setup and initialization (<code>next_rails --init</code>, <code>Gemfile.next</code>)</li>
+<li><code>NextRails.next?</code> code patterns and examples</li>
+<li>CI configuration for dual-boot testing</li>
+<li>Post-upgrade cleanup (removing dual-boot branches)</li>
+</ul>
+<p><strong>DEPENDENCY:</strong> Requires the <a href="https://github.com/ombulabs/claude-code_dual-boot-skill" rel="nofollow noopener">dual-boot skill</a></p>
+<hr>
+<h4>Available Resources</h4>
+<h5>Core Documentation</h5>
+<ul>
+<li><code>SKILL.md</code> - This file (entry point)</li>
+</ul>
+<h5>Version-Specific Guides (Load as needed)</h5>
+<p><strong>Legacy Rails:</strong></p>
+<ul>
+<li><code>version-guides/upgrade-3.2-to-4.0.md</code> - Rails 3.2 → 4.0 (Strong Parameters)</li>
+<li><code>version-guides/upgrade-4.0-to-4.1.md</code> - Rails 4.0 → 4.1 (Spring, secrets.yml, enums)</li>
+<li><code>version-guides/upgrade-4.1-to-4.2.md</code> - Rails 4.1 → 4.2 (ActiveJob, Web Console)</li>
+<li><code>version-guides/upgrade-4.2-to-5.0.md</code> - Rails 4.2 → 5.0 (ApplicationRecord)</li>
+</ul>
+<p><strong>Modern Rails:</strong></p>
+<ul>
+<li><code>version-guides/upgrade-5.0-to-5.1.md</code> - Rails 5.0 → 5.1 (Encrypted secrets)</li>
+<li><code>version-guides/upgrade-5.1-to-5.2.md</code> - Rails 5.1 → 5.2 (Active Storage, Credentials)</li>
+<li><code>version-guides/upgrade-5.2-to-6.0.md</code> - Rails 5.2 → 6.0 (Zeitwerk)</li>
+<li><code>version-guides/upgrade-6.0-to-6.1.md</code> - Rails 6.0 → 6.1 (Horizontal sharding)</li>
+<li><code>version-guides/upgrade-6.1-to-7.0.md</code> - Rails 6.1 → 7.0 (Hotwire/Turbo)</li>
+<li><code>version-guides/upgrade-7.0-to-7.1.md</code> - Rails 7.0 → 7.1 (Composite keys)</li>
+<li><code>version-guides/upgrade-7.1-to-7.2.md</code> - Rails 7.1 → 7.2 (Transaction jobs)</li>
+<li><code>version-guides/upgrade-7.2-to-8.0.md</code> - Rails 7.2 → 8.0 (Propshaft)</li>
+<li><code>version-guides/upgrade-8.0-to-8.1.md</code> - Rails 8.0 → 8.1 (bundler-audit)</li>
+</ul>
+<h5>Examples (Load when user needs clarification)</h5>
+<ul>
+<li><code>examples/simple-upgrade.md</code> - Single-hop upgrade example</li>
+<li><code>examples/multi-hop-upgrade.md</code> - Multi-hop upgrade example</li>
+</ul>
+<h5>External Dependencies</h5>
+<ul>
+<li><strong>dual-boot skill</strong> - Dual-boot setup and management with next_rails (Workflow 04) (https://github.com/ombulabs/claude-code_dual-boot-skill)</li>
+<li><strong>rails-load-defaults skill</strong> - Incremental load_defaults alignment (Workflow 12) (https://github.com/ombulabs/claude-code_rails-load-defaults-skill)</li>
+<li><strong><code>upgrade-cleanup</code> companion plugin</strong> - User-triggered. Removes dual-boot scaffolding and drops <code>NextRails.next?</code> / <code>NextRails.current?</code> branches. Deprecation triage stays with this skill for the next hop.</li>
+</ul>
+<h5>Reference Materials</h5>
+<ul>
+<li><code>references/sequential-strategy-reference.md</code> - Sequential upgrade rule (no version skipping) and the supported upgrade paths tables. Load in Workflow 03.</li>
+<li><code>references/request-patterns-reference.md</code> - Which workflows run for each request shape (full upgrade, multi-hop, analysis only, reports only). Read at the start of a session.</li>
+<li><code>references/next-hop-readiness-reference.md</code> - Read-only answer to "what do I need for the next Rails version?". Load for the Next-Hop Readiness request shape.</li>
+<li><code>references/no-test-suite-smoke-reference.md</code> - <strong>Load from Workflow 01 when no runnable RSpec/Minitest suite exists</strong> - Rails boot, routes, migration-status, and build smoke baseline with partial-confidence reporting</li>
+<li><code>references/deprecation-warnings-reference.md</code> - Finding and fixing deprecations</li>
+<li><code>references/staying-current-reference.md</code> - Keeping up with Rails releases</li>
+<li><code>references/breaking-changes-by-version-reference.md</code> - Quick lookup</li>
+<li><code>references/multi-hop-strategy-reference.md</code> - Multi-version planning</li>
+<li><code>references/testing-checklist-reference.md</code> - Comprehensive testing</li>
+<li><code>references/gem-compatibility-reference.md</code> - Gem update order and the "no compatible version" playbook (fork / vendor / replace). Load only when Workflow 06's compatibility check produced blockers.</li>
+<li><code>references/js-compressor-sprockets-mismatch-reference.md</code> - Keeping terser working when the target Rails pins Sprockets to the 2.x line. Load only when JS_COMPRESSOR_GEM_MISMATCH fires.</li>
+</ul>
+<h5>Detection Pattern Resources</h5>
+<ul>
+<li><code>detection-scripts/patterns/rails-*.yml</code> - Version-specific patterns for direct detection</li>
+<li><code>detection-scripts/scan_patterns.rb</code> - Runs every pattern for a hop against the app and prints a findings table. Run it in Workflow 05 instead of one Grep per pattern.</li>
+<li><code>detection-scripts/gem_limits.rb</code> - Lists the locked gems whose gemspec excludes the target Rails, from the lockfile alone. First pass of Workflow 06.</li>
+</ul>
+<h5>Report Templates</h5>
+<ul>
+<li><code>templates/upgrade-report-template.md</code> - Main upgrade report structure</li>
+<li><code>templates/app-update-preview-template.md</code> - Configuration preview</li>
+</ul>
+<hr>
+<h4>Workflow index</h4>
+<p>When user requests an upgrade, follow this workflow. Sequential Process is Critical: run in order, read each file when you reach it. Gates block.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Name</th>
+<th>Purpose</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>Verify latest patch</td>
+<td>MANDATORY PRE-STEP. App on the latest patch of its current series before any minor/major hop</td>
+<td><code>workflows/00-verify-latest-patch-workflow.md</code></td>
+</tr>
+<tr>
+<td>01</td>
+<td>Run test suite</td>
+<td>MANDATORY FIRST STEP. How to run and verify test suite; blocks on any failure</td>
+<td><code>workflows/01-run-test-suite-workflow.md</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td>Resolve deprecation warnings</td>
+<td>Make warnings visible, collect what the current version emits, fix them on the current version</td>
+<td><code>workflows/02-resolve-deprecation-warnings-workflow.md</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td>Validate upgrade path</td>
+<td>Single-hop or multi-hop, individual hops planned</td>
+<td><code>workflows/03-validate-upgrade-path-workflow.md</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td>Set up next_rails</td>
+<td>EARLY SETUP. Delegated to the skill listed under External Dependencies</td>
+<td><code>workflows/04-setup-next-rails-workflow.md</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td>Detect breaking changes</td>
+<td>How to run breaking change detection directly</td>
+<td><code>workflows/05-detect-breaking-changes-workflow.md</code></td>
+</tr>
+<tr>
+<td>06</td>
+<td>Check gem compatibility</td>
+<td>Per-lockfile gem compatibility check against the target Rails version</td>
+<td><code>workflows/06-check-gem-compatibility-workflow.md</code></td>
+</tr>
+<tr>
+<td>07</td>
+<td>Boot smoke test</td>
+<td>Boot under <code>Gemfile.next</code> and run the models suite there, to catch what the resolver and the grep can't see</td>
+<td><code>workflows/07-boot-smoke-test-workflow.md</code></td>
+</tr>
+<tr>
+<td>08</td>
+<td>Generate upgrade report</td>
+<td>How to generate upgrade reports</td>
+<td><code>workflows/08-generate-upgrade-report-workflow.md</code></td>
+</tr>
+<tr>
+<td>09</td>
+<td>Generate app:update preview</td>
+<td>How to generate app:update previews</td>
+<td><code>workflows/09-generate-app-update-preview-workflow.md</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Implement and upgrade</td>
+<td>Present reports, apply fix-before-bump changes, bump the Gemfile, run tests against both versions</td>
+<td><code>workflows/10-implement-and-upgrade-workflow.md</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Sync CI config</td>
+<td>MANDATORY before opening the upgrade PR. How to verify CI config matches the upgraded Gemfile</td>
+<td><code>workflows/11-sync-ci-workflow.md</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Align load_defaults</td>
+<td>AFTER THE UPGRADE IS COMPLETE. Delegates to the rails-load-defaults skill</td>
+<td><code>workflows/12-align-load-defaults-workflow.md</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Mention cleanup</td>
+<td>USER-TRIGGERED. Delegates to the <code>upgrade-cleanup</code> plugin only when the user explicitly asks</td>
+<td><code>workflows/13-mention-cleanup-workflow.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>The Purpose column is a summary. Gates live only in each workflow's <code>## Gates</code> section. Which workflows run depends on the request shape (full upgrade, multi-hop, analysis only, reports only): <code>references/request-patterns-reference.md</code>.</p>
+<hr>
+<h4>Key Principles</h4>
+<ol>
+<li><strong>Run Detection Directly</strong> (run <code>detection-scripts/scan_patterns.rb</code>, then Read the affected files; never generate a detection script for the user to run)</li>
+<li><strong>Load Workflows as Needed</strong> (don't hold everything in memory)</li>
+<li><strong>Follow FastRuby.io Methodology</strong> (incremental upgrades, assessment first)</li>
+</ol>
+<p>Everything else that used to be listed here lives in the workflow it governs: see each workflow's Purpose and Gates.</p>

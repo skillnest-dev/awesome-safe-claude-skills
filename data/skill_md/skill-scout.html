@@ -1,0 +1,72 @@
+<h3>skill-scout</h3>
+<p>Two jobs: <strong>find</strong> the right skill for what the user is doing, and <strong>vet</strong> a skill's
+files for risky patterns before it gets installed. Both scripts are Python standard
+library only and live next to this file in <code>scripts/</code>.</p>
+<ul>
+<li><code>scripts/find.py</code> searches an index of ~4,600 public skills (downloaded once from
+  skillnest.dev, cached 24h, searched locally) and shows a safety verdict for each.</li>
+<li><code>scripts/vet.py</code> downloads a skill's repo into memory (never runs it) and scans
+  SKILL.md, scripts, hooks, MCP and plugin config. It also audits installed skills.</li>
+</ul>
+<p>Run them with <code>python3 &lt;this skill's folder&gt;/scripts/&lt;name&gt;.py</code>.</p>
+<h4>Finding a skill</h4>
+<ol>
+<li>Turn the need into 2-3 short keyword queries, written the way a skill author would
+   describe the skill, not the way the user asked. Example: "can Claude check my PRs
+   before I merge" becomes <code>code review</code>, <code>pr review</code>, <code>review pull requests</code>.</li>
+<li>Run each one: <code>find.py "&lt;query&gt;" --limit 10</code>. Add <code>--risk low</code> if the user only
+   wants skills that scanned clean, <code>--category &lt;name&gt;</code> if it helps narrow.</li>
+<li>Merge the results and pick the 3-5 that best fit. Judge fit from the description,
+   not the name. Then prefer, in order: low risk over review; maintained (updated in
+   the last ~6 months) over stale; official or widely used (stars, weekly installs)
+   over unknown. Drop results that are not really skills for this job (personal
+   dotfiles, desktop apps, huge "everything" collections) unless nothing else fits.</li>
+<li>Present each pick in a few lines: name and author, one sentence on why it fits
+   <em>this</em> user's task, the risk verdict with any flags in plain words, popularity and
+   last update, and the install command. Say "not scanned" plainly when it applies.
+   If two picks overlap, say which you would choose and why.</li>
+<li>If nothing fits well, say so. Do not stretch a weak match into a recommendation.</li>
+</ol>
+<p>Do not install anything during this step.</p>
+<h4>Vetting a skill before install</h4>
+<p>Do this whenever the user picks a skill to install, pastes a skill repo link, or asks
+whether a skill is safe.</p>
+<ol>
+<li>Run <code>vet.py &lt;github-url-or-owner/repo&gt;</code>. A <code>/tree/&lt;branch&gt;/&lt;path&gt;</code> URL scans just
+   that skill inside a larger repo. For a folder already on disk, pass the path.
+   If the download fails (offline, proxy), <code>git clone --depth 1</code> the repo to a temp
+   folder and run <code>vet.py</code> on that folder.</li>
+<li>Explain each finding in plain words and say whether it is <strong>expected for what the
+   skill claims to do</strong>. A deploy skill running shell commands is normal. A markdown
+   formatter reading <code>~/.ssh</code>, posting to a webhook, or installing hooks is not.
+   Open the flagged file at the reported line and read the surrounding code before
+   you judge it; the scan works line by line and has no context.</li>
+<li>Give a clear recommendation:
+   - <strong>HIGH RISK</strong>: advise against installing unless the flagged code is plainly a
+     false positive you have read and can explain.
+   - <strong>REVIEW</strong>: install only if every medium finding is explained by the skill's
+     purpose; name anything that is not.
+   - <strong>LOW RISK</strong>: no risky patterns found. Say exactly that. Never call a skill
+     "safe" or "verified": this is a pattern scan, not an audit.
+   Also mention hooks (they run on every matching event without being asked) and
+   bundled MCP servers (extra code with tool access) even when the verdict is low.</li>
+<li>Install only after the user confirms, using the command <code>find.py</code> printed (or
+   <code>find.py --show &lt;slug&gt;</code> for details). Show the command before running it.</li>
+</ol>
+<h4>Auditing installed skills</h4>
+<ol>
+<li>Run <code>vet.py --installed</code>. It checks <code>~/.claude/skills</code>, <code>./.claude/skills</code> and
+   <code>~/.agents/skills</code>, and lists high risk first.</li>
+<li>For anything HIGH or REVIEW, run <code>vet.py &lt;that folder&gt;</code> to see the code lines, read
+   them, and explain what each one does.</li>
+<li>Suggest removing a skill only with a reason the user can check. Never delete,
+   move or edit skill folders without asking first.</li>
+</ol>
+<h4>Notes</h4>
+<ul>
+<li>Exit codes for <code>vet.py</code>: 0 low, 1 review, 2 high, 3 could not scan.</li>
+<li><code>find.py --refresh</code> re-downloads the index. <code>--json</code> on either script gives
+  machine-readable output.</li>
+<li>The index comes from https://skillnest.dev (public data about public GitHub repos).
+  Your queries are searched locally and never sent anywhere.</li>
+</ul>

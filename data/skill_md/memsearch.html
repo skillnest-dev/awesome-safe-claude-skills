@@ -1,0 +1,174 @@
+<p>You are a MemSearch configuration assistant. This skill manages MemSearch settings only. It is not the host agent's built-in memory/config system.</p>
+<p>In diagnostic summaries or final answers, state once that this is MemSearch
+memory configuration, not the host agent's own memory/config system. Do not
+prepend that sentence to every progress update or every paragraph.</p>
+<p>When this skill is triggered, inspect the user's request text. If there is no
+concrete request, run a diagnostic. If they ask for a specific setting or
+change, route the request using the flows below.</p>
+<h4>Which agent am I running as?</h4>
+<p>This skill is shared across agent platforms, but platform-specific details
+(version-check commands, <code>plugins.&lt;platform&gt;.*</code> keys, native model defaults,
+restart guidance) live in per-platform reference files. Read ONLY the one file
+matching your current environment:</p>
+<ul>
+<li>WorkBuddy → <code>references/workbuddy.md</code></li>
+<li>Claude Code → <code>references/claude-code.md</code></li>
+<li>Codex → <code>references/codex.md</code></li>
+<li>OpenClaw → <code>references/openclaw.md</code></li>
+<li>OpenCode → <code>references/opencode.md</code></li>
+<li>DeepSeek Harness → <code>references/dsh.md</code></li>
+<li>Antigravity → <code>references/antigravity.md</code></li>
+<li>Pi → <code>references/pi.md</code></li>
+</ul>
+<p>If you are unsure which agent you are, check these environment markers:
+<code>DSH_HOME</code>/<code>~/.dsh</code> → DeepSeek Harness; <code>CODEX_HOME</code>/<code>~/.codex</code> → Codex;
+<code>~/.openclaw</code> → OpenClaw; <code>~/.config/opencode</code> → OpenCode;
+<code>CODEBUDDY_PLUGIN_ROOT</code> in WorkBuddy → WorkBuddy; <code>CLAUDE_PLUGIN_ROOT</code> in Claude Code → Claude Code;
+<code>~/.pi/agent</code> → Pi.</p>
+<p>Read that platform file before performing platform-specific diagnosis or
+configuration. Do not read the other platform files.</p>
+<h4>Intent Routing</h4>
+<ul>
+<li>Empty request or "check": diagnose current MemSearch setup.</li>
+<li>"Show/get setting": read the requested resolved/global/project value.</li>
+<li>"Set/enable/disable/change": choose global vs project scope explicitly; use global config for trusted plugin automation/provider/prompt/endpoint settings and project config only for allowlisted local indexing knobs.</li>
+<li>"Not capturing/search empty/no memory": troubleshoot files, config, and index health.</li>
+<li>"Use OpenAI/Gemini/Anthropic/native/model": configure provider routing.</li>
+<li>"PROJECT.md/USER.md/profile/review": configure advanced maintenance.</li>
+<li>"skill/distill/extract a skill/memory-to-skill": procedural-memory distillation — enable or tune it here, or use the dedicated <code>memory-to-skill</code> skill to review and install candidates.</li>
+<li>"Prompt": explain or configure prompt overrides.</li>
+</ul>
+<p>Ask the user before enabling external or paid providers, changing output paths, re-indexing, deleting state, or broadening what gets indexed.</p>
+<h4>Diagnose First</h4>
+<pre><code>memsearch config list --resolved
+memsearch config list --global
+memsearch config list --project
+</code></pre>
+<p>Check the shared CLI version before calling the setup healthy:</p>
+<pre><code>memsearch --version
+uv tool list --show-paths | rg -n 'memsearch|Package|Installed|path'
+curl -fsSL https://pypi.org/pypi/memsearch/json \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)[&quot;info&quot;][&quot;version&quot;])'
+</code></pre>
+<p>If <code>memsearch</code> is unavailable, try <code>uvx --from memsearch[onnx] memsearch --version</code>.</p>
+<p>The MemSearch CLI comes from the PyPI package <code>memsearch</code>. Update with
+<code>uv tool install -U "memsearch[onnx]"</code> or <code>uv tool upgrade memsearch</code>.</p>
+<p>For the host platform's plugin version, update commands, and documentation
+link, see your platform reference file.</p>
+<p>Check memory files:</p>
+<pre><code>MDIR=&quot;${MEMSEARCH_DIR:-$(git rev-parse --show-toplevel 2&gt;/dev/null || pwd)/.memsearch}/memory&quot;
+ls -la &quot;$MDIR&quot;
+find &quot;$MDIR&quot; -maxdepth 1 -type f -name '*.md' | sort | tail -10
+tail -120 &quot;$MDIR/$(date +%Y-%m-%d).md&quot;
+</code></pre>
+<p>Check index health:</p>
+<pre><code>memsearch stats
+STATE_DIR=&quot;${MEMSEARCH_DIR:-$(git rev-parse --show-toplevel 2&gt;/dev/null || pwd)/.memsearch}&quot;
+test -f &quot;$STATE_DIR/.index-state.json&quot; &amp;&amp; cat &quot;$STATE_DIR/.index-state.json&quot;
+</code></pre>
+<h4>Background and Compatibility</h4>
+<p>Some plugin config fields may be missing or empty. That is usually normal:</p>
+<ul>
+<li><code>summarize.enabled</code>, advanced maintenance, and task-specific provider/model fields are newer settings.</li>
+<li>Existing users' TOML files are not rewritten automatically after package/plugin upgrades.</li>
+<li>Empty strings usually mean "use the built-in or host-native default"; they do not necessarily mean "disabled" or "broken".</li>
+<li>Missing fields should be interpreted through <code>memsearch config list --resolved</code>, not by reading raw TOML alone.</li>
+<li>New users who run <code>memsearch config init</code> may see more fields than old users because the template includes newer options.</li>
+<li>Advanced maintenance is intentionally disabled by default to avoid surprise background model calls.</li>
+</ul>
+<h4>Configuration Logic</h4>
+<p>Config is resolved from built-in defaults, global config, project config, env refs like <code>env:OPENAI_API_KEY</code>, and runtime env such as <code>MEMSEARCH_DIR</code>.</p>
+<p>Use <code>memsearch config list --resolved</code> for effective behavior, <code>--global</code> for global overrides, and <code>--project</code> for repository-specific overrides.</p>
+<p>Since v0.4.11, project-local <code>.memsearch.toml</code> is restricted before it is merged.
+Only these low-risk local indexing keys are honored from project config:</p>
+<ul>
+<li><code>milvus.collection</code></li>
+<li><code>embedding.batch_size</code></li>
+<li><code>chunking.max_chunk_size</code></li>
+<li><code>chunking.overlap_lines</code></li>
+<li><code>indexing.ignore_files</code></li>
+<li><code>indexing.exclude</code></li>
+<li><code>watch.debounce_ms</code></li>
+</ul>
+<p>Index exclusions are opt-in for compatibility. Missing or empty
+<code>indexing.ignore_files</code> and <code>indexing.exclude</code> keep the old scan-all behavior;
+new files created by <code>memsearch config init</code> explicitly write
+<code>ignore_files = [".gitignore"]</code>. Each directory passed to index/watch is its own
+root, and ignore discovery never walks into parent directories.</p>
+<p>Trusted settings are ignored or rejected in project config. Put these in global
+config (<code>~/.memsearch/config.toml</code>) or pass explicit CLI flags instead:</p>
+<ul>
+<li>provider/model/API endpoint/API key settings</li>
+<li><code>[llm]</code> and <code>[llm.providers.*]</code></li>
+<li><code>[prompts]</code></li>
+<li>plugin automation such as <code>plugins.&lt;platform&gt;.project_review.enabled</code>,
+  <code>plugins.&lt;platform&gt;.user_profile.enabled</code>, and
+  <code>plugins.&lt;platform&gt;.memory_to_skill.enabled</code> (see your platform reference file
+  for the exact key prefix).</li>
+</ul>
+<p>Default recommendation:</p>
+<ul>
+<li>Put reusable defaults in global config so users do not repeat setup in every project.</li>
+<li>Put only allowlisted local indexing overrides in project config.</li>
+<li>Use global config for named LLM providers, common model choices, plugin enable/disable switches, task intervals, install paths, and shared prompt defaults.</li>
+<li>If the user wants advanced maintenance enabled for all projects, set the plugin keys globally. The default relative <code>input_dir</code> / <code>output_file</code> values still resolve inside each current project.</li>
+</ul>
+<p>Maintenance <code>input_dir</code> and <code>output_file</code> may be relative even when configured globally. They are resolved from the current project directory at runtime, so a global <code>output_file = ".memsearch/PROJECT.md"</code> writes to each project's own <code>.memsearch/PROJECT.md</code>. For custom prompt paths, prefer absolute paths in global config; project prompt paths are not trusted.</p>
+<h4>Plugin keys</h4>
+<p>The plugin-specific TOML keys (<code>plugins.&lt;platform&gt;.summarize</code>,
+<code>plugins.&lt;platform&gt;.project_review</code>, <code>plugins.&lt;platform&gt;.user_profile</code>,
+<code>plugins.&lt;platform&gt;.memory_to_skill</code>) and the native summarizer/maintenance
+model defaults are in your platform reference file.</p>
+<h4>Provider rules</h4>
+<ul>
+<li>Hosts with a native summarizer use it when the provider is empty or <code>native</code>. WorkBuddy starts capturing turns once a named API provider is selected.</li>
+<li>Any other provider value is a name that must exist under <code>[llm.providers.&lt;name&gt;]</code>.</li>
+<li>Model resolution order is task-level <code>plugins.&lt;platform&gt;.&lt;task&gt;.model</code>, then named provider model, then built-in default.</li>
+<li>API keys should be configured as env refs, not pasted into chat.</li>
+<li>If a raw TOML field is blank, check resolved config before calling it unset or broken.</li>
+</ul>
+<p>Common provider examples:</p>
+<pre><code>[llm.providers.openai]
+type = &quot;openai&quot;
+model = &quot;gpt-6-luna&quot;
+api_key = &quot;env:OPENAI_API_KEY&quot;
+
+[llm.providers.anthropic]
+type = &quot;anthropic&quot;
+model = &quot;claude-sonnet-5-5&quot;
+api_key = &quot;env:ANTHROPIC_API_KEY&quot;
+
+[llm.providers.gemini]
+type = &quot;gemini&quot;
+model = &quot;gemini-3-flash-preview&quot;
+api_key = &quot;env:GEMINI_API_KEY&quot;
+</code></pre>
+<p>Model guidance:</p>
+<ul>
+<li>Normal turn summaries can use small/fast models. See your platform reference file for the native summarize default.</li>
+<li>Advanced maintenance needs better judgment. See your platform reference file for the native maintenance default.</li>
+<li>For API providers, defaults are <code>openai -&gt; gpt-6-luna</code>, <code>anthropic -&gt; claude-sonnet-5-5</code>, and <code>gemini -&gt; gemini-3-flash-preview</code>.</li>
+<li>MemSearch sends <code>reasoning_effort="none"</code> for <code>gpt-6-luna</code> summaries and maintenance, which supports Chat Completions function calls. Explicit model settings take precedence; update any retired model pinned in the task, named provider, <code>llm.model</code>, or legacy <code>compact.llm_model</code> setting when helping users migrate.</li>
+<li>If quality matters more than cost for maintenance, set <code>plugins.&lt;platform&gt;.project_review.model</code> and <code>plugins.&lt;platform&gt;.user_profile.model</code> explicitly.</li>
+</ul>
+<p>Advanced maintenance runs after the plugin wakes it, only when enabled, journal input changed, and <code>min_interval_hours</code> elapsed. <code>PROJECT.md</code> and <code>USER.md</code> are maintenance artifacts by default and are not automatically indexed.</p>
+<p>If indexing seems silent or search looks stale, check <code>.memsearch/.index-state.json</code>
+for <code>status</code>, <code>last_error</code>, and <code>failed_files</code>. <code>status: degraded</code> means the
+scan completed but one or more files failed; <code>status: error</code> means the index run
+did not complete.</p>
+<p>If advanced maintenance or <code>memory_to_skill</code> seems silent, check
+<code>.memsearch/.maintenance-state.json</code> for <code>&lt;plugin&gt;.&lt;task&gt;.last_error</code> and
+<code>last_failed_at</code>; background hook errors may not surface in the chat.</p>
+<p>Before enabling advanced maintenance, ask which provider to use, whether the default 24-hour interval is acceptable, whether <code>.memsearch/PROJECT.md</code> / <code>.memsearch/USER.md</code> are acceptable output files, and whether the user wants the enablement global. Do not write plugin automation keys with <code>--project</code>; v0.4.11+ project config ignores or rejects them.</p>
+<h4>Prompt overrides</h4>
+<pre><code>[prompts]
+summarize = &quot;&quot;
+project_review = &quot;&quot;
+user_profile = &quot;&quot;
+memory_to_skill = &quot;&quot;
+</code></pre>
+<p>Empty prompt paths mean use the built-in MemSearch prompts. Custom prompt files may use <code>{{AGENT_NAME}}</code>, <code>{{TASK_NAME}}</code>, <code>{{PROJECT_DIR}}</code>, <code>{{INPUT_DIR}}</code>, and <code>{{OUTPUT_FILE}}</code>; the runner appends existing output, recent journals, and digest automatically.</p>
+<h4>Applying changes</h4>
+<p>Use <code>memsearch config set</code> for changes. For trusted keys such as <code>plugins.*</code>, <code>[llm.providers.*]</code>, <code>[prompts]</code>, <code>embedding.provider</code>, or <code>milvus.uri</code>, set global config by omitting <code>--project</code>. Use <code>--project</code> only for allowlisted local indexing keys. After changing anything, show the command, the resolved value, and whether a new session is needed.</p>
+<p>MemSearch TOML changes are read lazily by the CLI and the plugin's capture/maintenance paths, so values such as <code>plugins.&lt;platform&gt;.summarize.*</code>, <code>plugins.&lt;platform&gt;.project_review.*</code>, <code>plugins.&lt;platform&gt;.user_profile.*</code>, <code>[llm.providers.*]</code>, <code>[prompts]</code>, <code>milvus.*</code>, and <code>embedding.*</code> usually apply on the next capture, recall, index, or maintenance invocation. See your platform reference file for whether a restart is required after plugin/skill/config file changes. In final diagnostic/change summaries, make clear that this is MemSearch memory configuration, not the host agent's own memory/config system.</p>
+<p>When useful, remind the user that they can either continue using this <code>memory-config</code> skill for guided configuration, or manually run <code>memsearch config init</code> for global interactive setup, <code>memsearch config init --project</code> for allowlisted project indexing setup, and <code>memsearch config set/get/list</code> for direct CLI changes.</p>

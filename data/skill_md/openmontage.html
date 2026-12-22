@@ -1,0 +1,238 @@
+<h3>LTX-2.3 Video Generation</h3>
+<p>Generate ~5 second video clips from text prompts or images using the LTX-2.3 22B DiT model.
+Runs on Modal (A100-80GB). Requires <code>MODAL_LTX2_ENDPOINT_URL</code> in <code>.env</code>.</p>
+<h4>Quick Reference</h4>
+<pre><code>### Text-to-video
+python3 tools/ltx2.py --prompt &quot;A sunset over the ocean, golden light on waves, cinematic&quot; --output sunset.mp4
+
+### Image-to-video (animate a still image)
+python3 tools/ltx2.py --prompt &quot;Gentle camera drift, soft ambient motion&quot; --input photo.jpg --output animated.mp4
+
+### Custom resolution and duration
+python3 tools/ltx2.py --prompt &quot;...&quot; --width 1024 --height 576 --num-frames 161 --output wide.mp4
+
+### Fast mode (fewer steps, quicker)
+python3 tools/ltx2.py --prompt &quot;...&quot; --quality fast --output quick.mp4
+
+### Reproducible output
+python3 tools/ltx2.py --prompt &quot;...&quot; --seed 42 --output reproducible.mp4
+</code></pre>
+<h4>Parameters</h4>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--prompt</code></td>
+<td>(required)</td>
+<td>Text description of the video</td>
+</tr>
+<tr>
+<td><code>--input</code></td>
+<td>-</td>
+<td>Input image for image-to-video</td>
+</tr>
+<tr>
+<td><code>--width</code></td>
+<td>768</td>
+<td>Video width (divisible by 64)</td>
+</tr>
+<tr>
+<td><code>--height</code></td>
+<td>512</td>
+<td>Video height (divisible by 64)</td>
+</tr>
+<tr>
+<td><code>--num-frames</code></td>
+<td>121</td>
+<td>Frame count, must satisfy <code>(n-1) % 8 == 0</code></td>
+</tr>
+<tr>
+<td><code>--fps</code></td>
+<td>24</td>
+<td>Frames per second</td>
+</tr>
+<tr>
+<td><code>--quality</code></td>
+<td>standard</td>
+<td><code>standard</code> (30 steps) or <code>fast</code> (15 steps)</td>
+</tr>
+<tr>
+<td><code>--steps</code></td>
+<td>30</td>
+<td>Override inference steps directly</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td>random</td>
+<td>Seed for reproducibility</td>
+</tr>
+<tr>
+<td><code>--output</code></td>
+<td>auto</td>
+<td>Output file path</td>
+</tr>
+<tr>
+<td><code>--negative-prompt</code></td>
+<td>sensible default</td>
+<td>What to avoid</td>
+</tr>
+</tbody>
+</table>
+<h4>Valid Frame Counts</h4>
+<p><code>(n - 1) % 8 == 0</code>: 25 (~1s), 49 (~2s), 73 (~3s), 97 (~4s), <strong>121 (~5s default)</strong>, 161 (~6.7s), 193 (~8s max practical).</p>
+<h4>Common Resolutions</h4>
+<table>
+<thead>
+<tr>
+<th>Resolution</th>
+<th>Ratio</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>768x512</td>
+<td>3:2</td>
+<td>Default, good balance</td>
+</tr>
+<tr>
+<td>512x512</td>
+<td>1:1</td>
+<td>Square, fastest</td>
+</tr>
+<tr>
+<td>1024x576</td>
+<td>16:9</td>
+<td>Widescreen</td>
+</tr>
+<tr>
+<td>576x1024</td>
+<td>9:16</td>
+<td>Portrait/vertical</td>
+</tr>
+</tbody>
+</table>
+<h4>Prompting Guide</h4>
+<p>LTX-2 responds well to cinematographic descriptions. Layer these dimensions:</p>
+<ul>
+<li><strong>Camera:</strong> "Slow dolly forward", "Aerial drone shot", "Tracking shot", "Static wide angle"</li>
+<li><strong>Lighting:</strong> "Golden hour", "Cinematic lighting", "Neon-lit", "Soft diffused light"</li>
+<li><strong>Motion:</strong> "Timelapse of...", "Slow motion", "Gentle camera drift", "Gradually transitions"</li>
+<li><strong>Style:</strong> "Shot on 35mm film", "Documentary style", "Clean minimal aesthetic"</li>
+<li><strong>Negative:</strong> Always implicitly avoids "worst quality, blurry, jittery, watermark, text, logo"</li>
+</ul>
+<p>Keep prompts under 200 words. Be specific about the scene.</p>
+<h5>Good Prompts</h5>
+<pre><code>### Atmospheric b-roll
+&quot;Aerial drone shot slowly flying over turquoise ocean waves breaking on white sand, golden hour sunlight, cinematic&quot;
+
+### Product/tech scene
+&quot;Close-up of hands typing on a mechanical keyboard, shallow depth of field, soft desk lamp lighting, cozy atmosphere&quot;
+
+### Abstract background
+&quot;Dark moody abstract background with flowing blue light streaks, subtle geometric grid, bokeh particles floating, cinematic tech atmosphere&quot;
+
+### Animate a portrait
+&quot;Professional headshot, subtle natural head movement, confident warm expression, studio lighting, shallow depth of field&quot;
+
+### Animate a slide/screenshot
+&quot;Gentle subtle particle effects floating across a presentation slide, soft ambient light shifts, very slight camera drift&quot;
+</code></pre>
+<h5>Bad Prompts</h5>
+<pre><code>### Too vague
+&quot;A cool video&quot;
+
+### Too many competing ideas
+&quot;A cat riding a skateboard while juggling fire on the moon during a thunderstorm&quot;
+
+### Describing text/UI (model can't render text reliably)
+&quot;A website showing the text 'Welcome to our platform'&quot;
+</code></pre>
+<h4>Video Production Use Cases</h4>
+<h5>B-Roll Clips</h5>
+<p>Generate atmospheric 5s shots for cutaways between narrated scenes:</p>
+<pre><code>python3 tools/ltx2.py --prompt &quot;Futuristic holographic interface, glowing data visualizations, clean workspace, cinematic&quot; --output broll_tech.mp4
+python3 tools/ltx2.py --prompt &quot;Aerial view of European city at golden hour, modern architecture&quot; --output broll_europe.mp4
+</code></pre>
+<h5>Animated Slide Backgrounds</h5>
+<p>Feed a slide screenshot and add subtle motion:</p>
+<pre><code>python3 tools/ltx2.py --prompt &quot;Gentle particle effects, soft ambient light shifts, very slight camera drift&quot; --input slide.png --output animated_slide.mp4
+</code></pre>
+<h5>Animated Portraits</h5>
+<p>Bring still headshots to life:</p>
+<pre><code>python3 tools/ltx2.py --prompt &quot;Subtle natural head movement, warm expression, professional lighting&quot; --input headshot.png --output animated_portrait.mp4
+</code></pre>
+<h5>Branded Intro/Outro</h5>
+<p>Generate abstract motion backgrounds for title cards:</p>
+<pre><code>python3 tools/ltx2.py --prompt &quot;Dark moody background with flowing blue and coral light streaks, bokeh particles, cinematic tech atmosphere, no text&quot; --output intro_bg.mp4
+</code></pre>
+<h5>Combining with Other Tools</h5>
+<p>LTX-2 generates raw clips. Combine with the rest of the toolkit:</p>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generate clip → upscale</td>
+<td><code>ltx2.py</code> → <code>upscale.py</code></td>
+</tr>
+<tr>
+<td>Generate clip → add to Remotion</td>
+<td><code>ltx2.py</code> → use as <code>&lt;OffthreadVideo&gt;</code> in composition</td>
+</tr>
+<tr>
+<td>Generate image → animate</td>
+<td><code>flux2.py</code> → <code>ltx2.py --input</code></td>
+</tr>
+<tr>
+<td>Generate clip → extract audio</td>
+<td><code>ltx2.py</code> → <code>ffmpeg -i clip.mp4 -vn audio.wav</code></td>
+</tr>
+<tr>
+<td>Generate clip → add voiceover</td>
+<td><code>ltx2.py</code> → mix with <code>qwen3_tts.py</code> output</td>
+</tr>
+</tbody>
+</table>
+<h4>Technical Details</h4>
+<ul>
+<li><strong>Model:</strong> LTX-2.3 22B DiT (Lightricks), bf16</li>
+<li><strong>GPU:</strong> A100-80GB on Modal (~$4.68/hr)</li>
+<li><strong>Inference:</strong> ~2.5 min per clip (768x512, 121 frames, 30 steps)</li>
+<li><strong>Cost:</strong> ~$0.20-0.25 per 5s clip</li>
+<li><strong>Cold start:</strong> ~60-90s (loading ~55GB weights)</li>
+<li><strong>Output:</strong> H.264 MP4 with synchronized ambient audio (24fps)</li>
+<li><strong>Max duration:</strong> ~8s (193 frames) per clip</li>
+</ul>
+<h5>Known Limitations</h5>
+<ul>
+<li><strong>Training data artifacts:</strong> ~30% of generations may have unwanted logos/text from training data. Re-run with different <code>--seed</code>.</li>
+<li><strong>Text rendering:</strong> Cannot reliably generate readable text in video. Use Remotion overlays instead.</li>
+<li><strong>Max duration:</strong> ~8s per clip. Longer content needs stitching.</li>
+<li><strong>Audio:</strong> Generated audio is ambient/environmental only. Use voiceover/music tools for speech and music.</li>
+<li><strong>License:</strong> Community License — free under $10M revenue, commercial license needed above that.</li>
+</ul>
+<h4>Setup</h4>
+<pre><code>### 1. Create Modal secret for HuggingFace (one-time)
+modal secret create huggingface-token HF_TOKEN=hf_your_token
+
+### 2. Deploy (downloads ~55GB of weights, takes ~10 min)
+modal deploy docker/modal-ltx2/app.py
+
+### 3. Save endpoint URL to .env
+echo &quot;MODAL_LTX2_ENDPOINT_URL=https://yourname--video-toolkit-ltx2-ltx2-generate.modal.run&quot; &gt;&gt; .env
+
+### 4. Test
+python3 tools/ltx2.py --prompt &quot;A candle flickering on a dark table, cinematic&quot; --output test.mp4
+</code></pre>
+<p><strong>Important:</strong> HuggingFace token needs read-access scope. Accept the <a href="https://huggingface.co/google/gemma-3-12b-it-qat-q4_0-unquantized" rel="nofollow noopener">Gemma 3 license</a> before deploying. Unauthenticated downloads are severely rate-limited.</p>

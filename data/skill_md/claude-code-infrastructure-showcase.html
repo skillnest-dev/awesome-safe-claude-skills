@@ -1,0 +1,299 @@
+<h3>Backend Development Guidelines</h3>
+<h4>Purpose</h4>
+<p>Establish consistency and best practices across backend services using modern Node.js/Express/TypeScript patterns.</p>
+<p>Written for Node.js/Express/TypeScript with Prisma and Sentry. Different stack? Adapt the architectural principles - see CLAUDE_INTEGRATION_GUIDE.md in the repo root.</p>
+<h4>When to Use This Skill</h4>
+<p>Automatically activates when working on:</p>
+<ul>
+<li>Creating or modifying routes, endpoints, APIs</li>
+<li>Building controllers, services, repositories</li>
+<li>Implementing middleware (auth, validation, error handling)</li>
+<li>Database operations with Prisma</li>
+<li>Error tracking with Sentry</li>
+<li>Input validation with Zod</li>
+<li>Configuration management</li>
+<li>Backend testing and refactoring</li>
+</ul>
+<hr>
+<h4>Quick Start</h4>
+<h5>New Backend Feature Checklist</h5>
+<ul>
+<li>[ ] <strong>Route</strong>: Clean definition, delegate to controller</li>
+<li>[ ] <strong>Controller</strong>: Extend BaseController</li>
+<li>[ ] <strong>Service</strong>: Business logic with DI</li>
+<li>[ ] <strong>Repository</strong>: Database access (if complex)</li>
+<li>[ ] <strong>Validation</strong>: Zod schema</li>
+<li>[ ] <strong>Sentry</strong>: Error tracking</li>
+<li>[ ] <strong>Tests</strong>: Unit + integration tests</li>
+<li>[ ] <strong>Config</strong>: Use unifiedConfig</li>
+</ul>
+<h5>New Microservice Checklist</h5>
+<ul>
+<li>[ ] Directory structure (see <a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/architecture-overview.md" rel="nofollow noopener">architecture-overview.md</a>)</li>
+<li>[ ] instrument.ts for Sentry</li>
+<li>[ ] unifiedConfig setup</li>
+<li>[ ] BaseController class</li>
+<li>[ ] Middleware stack</li>
+<li>[ ] Error boundary</li>
+<li>[ ] Testing framework</li>
+</ul>
+<hr>
+<h4>Architecture Overview</h4>
+<h5>Layered Architecture</h5>
+<pre><code>HTTP Request
+    ↓
+Routes (routing only)
+    ↓
+Controllers (request handling)
+    ↓
+Services (business logic)
+    ↓
+Repositories (data access)
+    ↓
+Database (Prisma)
+</code></pre>
+<p><strong>Key Principle:</strong> Each layer has ONE responsibility.</p>
+<p>See <a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/architecture-overview.md" rel="nofollow noopener">architecture-overview.md</a> for complete details.</p>
+<hr>
+<h4>Directory Structure</h4>
+<pre><code>service/src/
+├── config/              # UnifiedConfig
+├── controllers/         # Request handlers
+├── services/            # Business logic
+├── repositories/        # Data access
+├── routes/              # Route definitions
+├── middleware/          # Express middleware
+├── types/               # TypeScript types
+├── validators/          # Zod schemas
+├── utils/               # Utilities
+├── tests/               # Tests
+├── instrument.ts        # Sentry (FIRST IMPORT)
+├── app.ts               # Express setup
+└── server.ts            # HTTP server
+</code></pre>
+<p><strong>Naming Conventions:</strong></p>
+<ul>
+<li>Controllers: <code>PascalCase</code> - <code>UserController.ts</code></li>
+<li>Services: <code>camelCase</code> - <code>userService.ts</code></li>
+<li>Routes: <code>camelCase + Routes</code> - <code>userRoutes.ts</code></li>
+<li>Repositories: <code>PascalCase + Repository</code> - <code>UserRepository.ts</code></li>
+</ul>
+<hr>
+<h4>Core Principles (7 Key Rules)</h4>
+<h5>1. Routes Only Route, Controllers Control</h5>
+<pre><code>// ❌ NEVER: Business logic in routes
+router.post('/submit', async (req, res) =&gt; {
+    // 200 lines of logic
+});
+
+// ✅ ALWAYS: Delegate to controller
+router.post('/submit', (req, res) =&gt; controller.submit(req, res));
+</code></pre>
+<h5>2. All Controllers Extend BaseController</h5>
+<pre><code>export class UserController extends BaseController {
+    async getUser(req: Request, res: Response): Promise&lt;void&gt; {
+        try {
+            const user = await this.userService.findById(req.params.id);
+            this.handleSuccess(res, user);
+        } catch (error) {
+            this.handleError(error, res, 'getUser');
+        }
+    }
+}
+</code></pre>
+<h5>3. All Errors to Sentry</h5>
+<pre><code>try {
+    await operation();
+} catch (error) {
+    Sentry.captureException(error);
+    throw error;
+}
+</code></pre>
+<h5>4. Use unifiedConfig, NEVER process.env</h5>
+<pre><code>// ❌ NEVER
+const timeout = process.env.TIMEOUT_MS;
+
+// ✅ ALWAYS
+import { config } from './config/unifiedConfig';
+const timeout = config.timeouts.default;
+</code></pre>
+<h5>5. Validate All Input with Zod</h5>
+<pre><code>const schema = z.object({ email: z.string().email() });
+const validated = schema.parse(req.body);
+</code></pre>
+<h5>6. Use Repository Pattern for Data Access</h5>
+<pre><code>// Service → Repository → Database
+const users = await userRepository.findActive();
+</code></pre>
+<h5>7. Comprehensive Testing Required</h5>
+<pre><code>describe('UserService', () =&gt; {
+    it('should create user', async () =&gt; {
+        expect(user).toBeDefined();
+    });
+});
+</code></pre>
+<hr>
+<h4>Common Imports</h4>
+<pre><code>// Express
+import express, { Request, Response, NextFunction, Router } from 'express';
+
+// Validation
+import { z } from 'zod';
+
+// Database
+import { PrismaClient } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+
+// Sentry
+import * as Sentry from '@sentry/node';
+
+// Config
+import { config } from './config/unifiedConfig';
+
+// Middleware
+import { SSOMiddlewareClient } from './middleware/SSOMiddleware';
+import { asyncErrorWrapper } from './middleware/errorBoundary';
+</code></pre>
+<hr>
+<h4>Quick Reference</h4>
+<h5>HTTP Status Codes</h5>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Success</td>
+</tr>
+<tr>
+<td>201</td>
+<td>Created</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Bad Request</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Unauthorized</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Forbidden</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not Found</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Server Error</td>
+</tr>
+</tbody>
+</table>
+<h5>Service Templates</h5>
+<p><strong>Blog API</strong> (✅ Mature) - Use as template for REST APIs
+<strong>Auth Service</strong> (✅ Mature) - Use as template for authentication patterns</p>
+<hr>
+<h4>Anti-Patterns to Avoid</h4>
+<p>❌ Business logic in routes
+❌ Direct process.env usage
+❌ Missing error handling
+❌ No input validation
+❌ Direct Prisma everywhere
+❌ console.log instead of Sentry</p>
+<hr>
+<h4>Navigation Guide</h4>
+<table>
+<thead>
+<tr>
+<th>Need to...</th>
+<th>Read this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand architecture</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/architecture-overview.md" rel="nofollow noopener">architecture-overview.md</a></td>
+</tr>
+<tr>
+<td>Create routes/controllers</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/routing-and-controllers.md" rel="nofollow noopener">routing-and-controllers.md</a></td>
+</tr>
+<tr>
+<td>Organize business logic</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/services-and-repositories.md" rel="nofollow noopener">services-and-repositories.md</a></td>
+</tr>
+<tr>
+<td>Validate input</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/validation-patterns.md" rel="nofollow noopener">validation-patterns.md</a></td>
+</tr>
+<tr>
+<td>Add error tracking</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/sentry-and-monitoring.md" rel="nofollow noopener">sentry-and-monitoring.md</a></td>
+</tr>
+<tr>
+<td>Create middleware</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/middleware-guide.md" rel="nofollow noopener">middleware-guide.md</a></td>
+</tr>
+<tr>
+<td>Database access</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/database-patterns.md" rel="nofollow noopener">database-patterns.md</a></td>
+</tr>
+<tr>
+<td>Manage config</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/configuration.md" rel="nofollow noopener">configuration.md</a></td>
+</tr>
+<tr>
+<td>Handle async/errors</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/async-and-errors.md" rel="nofollow noopener">async-and-errors.md</a></td>
+</tr>
+<tr>
+<td>Write tests</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/testing-guide.md" rel="nofollow noopener">testing-guide.md</a></td>
+</tr>
+<tr>
+<td>See examples</td>
+<td><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/complete-examples.md" rel="nofollow noopener">complete-examples.md</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>Resource Files</h4>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/architecture-overview.md" rel="nofollow noopener">architecture-overview.md</a></h5>
+<p>Layered architecture, request lifecycle, separation of concerns</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/routing-and-controllers.md" rel="nofollow noopener">routing-and-controllers.md</a></h5>
+<p>Route definitions, BaseController, error handling, examples</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/services-and-repositories.md" rel="nofollow noopener">services-and-repositories.md</a></h5>
+<p>Service patterns, DI, repository pattern, caching</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/validation-patterns.md" rel="nofollow noopener">validation-patterns.md</a></h5>
+<p>Zod schemas, validation, DTO pattern</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/sentry-and-monitoring.md" rel="nofollow noopener">sentry-and-monitoring.md</a></h5>
+<p>Sentry init, error capture, performance monitoring</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/middleware-guide.md" rel="nofollow noopener">middleware-guide.md</a></h5>
+<p>Auth, audit, error boundaries, AsyncLocalStorage</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/database-patterns.md" rel="nofollow noopener">database-patterns.md</a></h5>
+<p>PrismaService, repositories, transactions, optimization</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/configuration.md" rel="nofollow noopener">configuration.md</a></h5>
+<p>UnifiedConfig, environment configs, secrets</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/async-and-errors.md" rel="nofollow noopener">async-and-errors.md</a></h5>
+<p>Async patterns, custom errors, asyncErrorWrapper</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/testing-guide.md" rel="nofollow noopener">testing-guide.md</a></h5>
+<p>Unit/integration tests, mocking, coverage</p>
+<h5><a href="https://github.com/diet103/claude-code-infrastructure-showcase/blob/HEAD/.claude/skills/backend-dev-guidelines/complete-examples.md" rel="nofollow noopener">complete-examples.md</a></h5>
+<p>Full examples, refactoring guide</p>
+<hr>
+<h4>Related Skills</h4>
+<ul>
+<li><strong>database-verification</strong> - Verify column names and schema consistency</li>
+<li><strong>error-tracking</strong> - Sentry integration patterns</li>
+<li><strong>skill-developer</strong> - Meta-skill for creating and managing skills</li>
+</ul>
+<hr>
+<p><strong>Skill Status</strong>: COMPLETE ✅
+<strong>Line Count</strong>: &lt; 500 ✅
+<strong>Progressive Disclosure</strong>: 11 resource files ✅</p>

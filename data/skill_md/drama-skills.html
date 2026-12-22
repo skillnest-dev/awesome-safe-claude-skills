@@ -1,0 +1,25 @@
+<h3>短剧视觉设定拆解</h3>
+<p>顺着剧本提炼跨场沿用的外观设定，统一写入 <code>剧集/&lt;EP&gt;/视觉设定.md</code>（每个条目使用二级标题 <code>## &lt;人物|造型|地点|道具&gt; · &lt;名称&gt;</code>）；分清固定本体与阶段状态，单镜姿势、左右手拿握、机位走位与生图/视频提示词交由下游对应环节负责。</p>
+<h4>快速开始</h4>
+<pre><code>使用 short-drama-assets 技能，从 EP001 剧本拆完人物、造型、地点、道具和本集状态
+</code></pre>
+<h4>工作流</h4>
+<ol>
+<li><strong>定年代与读视觉方向</strong>：读取当前剧本与项目视觉方向；在 <code>《视觉设定.md》</code> 顶部写明 <code>- 制作形态：&lt;画风形态与画幅&gt;</code> 与 <code>- 时代背景：</code>（尚未写明年代时按剧本里的设备、传播渠道、制服或年份提炼，依据不足标待创作者拍板），器物制式不与年代设定冲突，合理的日常物理旧化质感正常保留（见 <a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/asset-design-guide.md" rel="nofollow noopener">视觉设定拆解指南</a>）。</li>
+<li><strong>顺场盘点与归属定性</strong>：逐场盘点出镜人物、场景与戏用道具，归为沿用旧设定、新增造型/状态、新建条目或待创作者拍板（指代含糊处列候选待拍板，不硬猜；普通环境陈设与仅台词提及项不建档）。</li>
+<li><strong>分层写清外观与状态</strong>：每个条目先写跨场不变的 <code>- 外观特征：</code>，再在 <code>- 本集状态：</code> 记清阶段变化、原因与起止场次（跨多场持续或需单出参考图的换装单立 <code>造型</code> 条目；拄拐、手铐等持续限制行动的随身绑定写明起止场次；带字道具明确字迹处理方式）。不在 <code>视觉设定.md</code> 里回头抄录分镜 <code>SHOT-...</code> 或生图 <code>IMG-...</code> 编号列表。</li>
+<li><strong>按需填写声线、跨语言名称与连戏锁</strong>：
+   - <code>- 角色声线：</code> / <code>- 声音参考：</code>：无发声台词角色免填；<strong>一旦本集启用 <code>- 角色声线：</code>，《视觉设定.md》中所有在《剧本.md》有发声台词（含对白、<code>[VO]</code>、<code>[OS]</code>）的 <code>人物</code> 条目均须填写非空且不为 <code>无</code> 的 <code>- 角色声线：</code></strong>（主要发声角色细写音域质地与发声特征，次要配角简写音色语气即可，见 <a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/voice-direction.md" rel="nofollow noopener">角色声线与配音设定</a>）。
+   - <code>- 提示词名称：</code>：提示词与条目标题同语种时免填（仅易与普通环境词重名误判的条目填 <code>无</code>）；存在跨语种差异（如中文标题配外文提示词）时，建议为正文实际点名的 <code>人物</code>（及按需 <code>造型</code> / <code>地点</code> / <code>道具</code>）写一致拼写（从不点名写 <code>无</code>；跨语种人物缺项时脚本仅输出软 <code>WARNING</code> 提醒复核，不作硬阻断）。
+   - <code>- 连戏锁：</code>：对跨镜反复出现、画偏即穿帮的不变外观按需加锁（服装锁挂在 <code>造型</code> 条目下写 <code>镜头：入画</code>），<code>锁定词</code> 用于静态设定图、首帧与未由参考图锁住该外观的视频提示词（见 <a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/continuity-and-locks.md" rel="nofollow noopener">跨场连戏与连戏锁指南</a>）。</li>
+<li><strong>整集一次拆完</strong>：整集拆解请求一次写完整集，在回复末尾集中汇总新建/换装拆分决定、跨集结束状态与待创作者拍板的含混指代，不在《视觉设定.md》文末追加汇总小节。</li>
+</ol>
+<h4>按需查阅</h4>
+<ul>
+<li>阶段边界与规则分级：<a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/stage-contract.md" rel="nofollow noopener">阶段规则</a></li>
+<li>时代背景、出场盘点、人物/造型/地点/道具设计与综合示例：<a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/asset-design-guide.md" rel="nofollow noopener">视觉设定拆解指南</a></li>
+<li>跨场连戏衔接与 <code>LOCK-...</code> 连戏锁语法及适用范围：<a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/continuity-and-locks.md" rel="nofollow noopener">跨场连戏与连戏锁指南</a></li>
+<li>有对白角色声线分层写法、参考音控制边界与专名读音：<a href="https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/voice-direction.md" rel="nofollow noopener">角色声线与配音设定</a></li>
+</ul>
+<h4>完成标准</h4>
+<p>所有明确出场均已定性并写入 <code>剧集/&lt;EP&gt;/视觉设定.md</code>，固定 <code>外观特征</code> 与可变 <code>本集状态</code> 边界清晰。完成后可移交 <code>short-drama</code> 技能做局部或整集格式校验；图片提示词、分镜、审查和生产不自动启动。</p>

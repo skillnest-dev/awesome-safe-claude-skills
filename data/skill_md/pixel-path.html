@@ -1,0 +1,162 @@
+<h3>Pixel Path</h3>
+<p>Builds a folder you can open or host: <code>index.html</code> with <code>road.js</code> and <code>layout.js</code> (the fly-through), <code>data/</code> (the
+baked route) and <code>art/</code> (the pictures). Plain Node 18+, no npm installs (the self-check uses Playwright if present).
+Scripts are in <code>${CLAUDE_SKILL_DIR}/scripts/</code>; run them as <code>node ${CLAUDE_SKILL_DIR}/scripts/&lt;name&gt;.mjs ...</code>.
+Call the trip folder TRIP (e.g. <code>trips/bath-bristol</code>). Every step can be rerun and resumes where it stopped.</p>
+<p>The result is a first-person camera moving along the real road: the real buildings on their footprints, the real
+landmarks at their places, real land cover, hills and horizon. No interface beyond a small credits line. Scroll (or
+drag on a touch screen) to speed up, slow down or reverse.</p>
+<h4>Before you start, tell the user</h4>
+<ul>
+<li><strong>Only the art costs money</strong>, paid to RetroDiffusion from the user's own account. Routing, map data and the viewer are
+  free. Step 1 prints an estimate for their route at each level: <strong>show it to them and let them pick a level (or free
+  placeholders) before you bake or generate anything.</strong></li>
+<li><strong>No account?</strong> Send them to https://www.retrodiffusion.ai?ref=YBQJM823 and say that <strong>it is an affiliate link</strong>
+  (the author of this skill gets a referral). They create an API key and set it in their own terminal:
+  <code>export RETRODIFFUSION_API_KEY=...</code> (on a Mac they can store it in the Keychain instead:
+  <code>security add-generic-password -s pixel-path -a retrodiffusion -w</code>). <strong>Never ask for the key in the chat, never
+  print it, echo it or write it to a file.</strong></li>
+<li><strong>Attribution is required.</strong> The credits line (OpenStreetMap, OSRM, Terrain Tiles, Wikidata, RetroDiffusion) must stay
+  visible wherever the fly-through is shown.</li>
+<li><strong>Time.</strong> Baking takes about 20 to 60 seconds per 10 km. Run long bakes in the background.</li>
+</ul>
+<h4>The levels</h4>
+<p>Per region (a region is one look, e.g. "Georgian Bath"); $0.18 a picture at RetroDiffusion <code>rd_pro__default</code>
+(October 2026). The levels are nested: moving up a level only pays for the new pictures.</p>
+<table>
+<thead>
+<tr>
+<th>level</th>
+<th>per region</th>
+<th>1 region / 2 regions</th>
+<th>what you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>placeholders</td>
+<td>0</td>
+<td>$0 / $0</td>
+<td>code-drawn stand-ins for every picture</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>4</td>
+<td>4 / 8 pictures, $0.72 / $1.44</td>
+<td>3 kinds of building and a tree; every lot still filled, mirrored and tinted copies stretch the few pictures</td>
+</tr>
+<tr>
+<td><code>moderate</code></td>
+<td>about 14 + 4 landmarks</td>
+<td>18 / 32 pictures, $3.24 / $5.76</td>
+<td>about 10 buildings over the main kinds, 2 trees, a shrub, a street prop, the 4 best-known landmarks</td>
+</tr>
+<tr>
+<td><code>detailed</code></td>
+<td>about 26 + 10 landmarks</td>
+<td>36 / 62 pictures, $6.48 / $11.16</td>
+<td>up to 6 variants of each kind of building (up to 9 kinds), 3 trees, 2 shrubs, 3 street props, 10 landmarks</td>
+</tr>
+</tbody>
+</table>
+<h4>Steps</h4>
+<h5>1. Route and estimate (free, seconds)</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/route.mjs --out TRIP --from &quot;Bath, England&quot; --to &quot;Bristol, England&quot; [--via &quot;Keynsham&quot;]
+</code></pre>
+<p>Places can be names or <code>"lat,lon"</code>; add the region or country if a name is ambiguous. The start's country sets which
+side you drive on, miles or km on signs, and a yellow centre line in North America. It prints the distance and the
+<strong>estimate table</strong> (pictures and dollars for each level): show it and ask which level. <code>NoRoute</code> means no road connects
+them: add a <code>--via</code> on the road network. Set <code>PIXEL_PATH_USER_AGENT="name/1.0 (email)"</code> so the services know who asks.</p>
+<h5>2. Bake (free, slow)</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/bake.mjs --trip TRIP [--default-land desert]
+</code></pre>
+<p><code>--default-land desert</code> for arid routes. It prints, per 10 km, the buildings, land mix and place names, and at the end
+the best-known landmarks near the road: use them to choose regions and subjects. On Overpass errors it waits and retries
+across mirrors; if it still fails, rerun later (finished chunks are kept).</p>
+<h5>3. Plan the art (free)</h5>
+<p>One region (theme) per distinct look: usually 1 for a short or uniform route, 2 or 3 for city, countryside, another
+city. A region is <code>id|starts at km|description</code>. <strong>Write specific subjects</strong>: generic prompts give generic buildings,
+and the subject is what makes a place recognisable. Give up to 6 alternatives per role separated by <code>|</code> (each variant
+takes the next one). For landmarks, describe what the building looks like from the street
+(<code>--subject "lm-&lt;wikidata id&gt;=..."</code>): the model does not know the building by name.</p>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/plan-art.mjs --trip TRIP --detail moderate \
+  --theme &quot;bath|0|the Georgian city of Bath, England: honey-coloured Bath stone&quot; \
+  --theme &quot;bristol|11|Bristol, England: red brick and pastel-painted Victorian terraces&quot; \
+  --subject &quot;bath:terrace=a three-storey Georgian townhouse of Bath stone in a terrace, sash windows, a black door|...&quot; \
+  --subject &quot;bath:shop=a Georgian Bath stone building with a painted wooden shopfront, invented name|...&quot; \
+  --subject &quot;lm-Q2540426=the Roman Baths: a Bath stone colonnade and the Pump Room front with tall columns&quot;
+node ${CLAUDE_SKILL_DIR}/scripts/placeholder-art.mjs --trip TRIP
+</code></pre>
+<p>Kinds of building (house, terrace, shop, apartment, tower, civic, church, industrial, farm) get pictures in proportion
+to how much of the frontage they cover; other roles are <code>tree</code>, <code>bush</code>, <code>street</code> and the landmarks. Read the printed
+list and fix subjects that don't fit. The prompts already spell out the view and the isolation. Never ask for real
+brand logos, real business names or recognisable people.</p>
+<h5>4. Quote, confirm, generate</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/rd.mjs quote --trip TRIP                 # free: the exact total and the account balance
+node ${CLAUDE_SKILL_DIR}/scripts/rd.mjs run --trip TRIP --budget 6.50     # only after the user confirms the budget
+</code></pre>
+<p><code>--budget</code> is the trip's total including what it already spent; suggest about 25% over the quote for re-rolls (in tests, 10 to 35% of pictures came back unusable and were re-rolled). Every job
+is quoted and reserved in <code>art/ledger.json</code> before it is paid for; the run stops rather than go over the budget or the
+balance, and reruns never pay twice. Exit 3 means no key.</p>
+<h5>5. Clean (free), then look at the contact sheet</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/clean.mjs --trip TRIP
+</code></pre>
+<p>Floods away white backdrops, fills see-through holes in facades, hardens edges, crops, and drops pictures that still
+carry a background (over 55% of the outline opaque), painted sky, cut-off subjects or slivers. <strong>Open
+<code>TRIP/art/contact.png</code> with the Read tool and look at every picture.</strong> Add any that look wrong (a building at an angle,
+two buildings in one picture, a sign with a real brand, anything that would not stand on its own in a street) to
+<code>TRIP/art/drop.txt</code>, one name per line, and re-clean.</p>
+<h5>6. Self-check (do not skip it, do not stop while it reports problems)</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/check.mjs --trip TRIP [--fix --budget 6.50]
+</code></pre>
+<p>It installs the page, lays out the whole route exactly as the page will, and then, in headless Chromium:</p>
+<ul>
+<li><strong>sweeps the whole route:</strong> every 75 m of built-up road, with the camera moving, looking straight ahead and 30
+  degrees to each side, the sky painted magenta and every building drawn into a mask. It counts sky seen through a
+  building and slits of sky between two parts of the same street wall reaching down to the ground, and writes the 20
+  worst frames to <code>TRIP/check/worst-frames.png</code> (each frame as it looks, beside the same frame with the problem marked);</li>
+<li>renders sample frames (<code>TRIP/check/montage.png</code>, <code>shot-*.png</code>) and checks they are readable and named;</li>
+<li>reports gaps in built-up street walls, a building with the same picture as its neighbour, and dropped art.
+<code>--fix</code> re-rolls dropped pictures within the budget and checks again. The frame checks need Node 20+ and Playwright
+(<code>npm i -D playwright &amp;&amp; npx playwright install chromium</code>); without them, say plainly that the trip was not swept.</li>
+</ul>
+<h5>7. Look, then fix, until it is clean</h5>
+<p>Read <code>TRIP/check/worst-frames.png</code>, <code>TRIP/check/montage.png</code> and the <code>shot-*.png</code> frames. The trip is done only when
+the sweep reports no frames with sky through or between buildings <strong>and</strong> every frame you look at passes these
+questions: can you tell where you are (buildings, signs, landmarks)? Is there a gap in a street, sky through or behind
+a building, a building that looks like a flat card, a floating fragment, the same building twice side by side?
+Is anything broken, on a background, cut off, enormous or tiny? Fix what you find: a bad picture goes in
+<code>drop.txt</code> and <code>rd.mjs run --regen NAME</code> (it costs a picture: say so first); generic pictures need better subjects and
+<code>--regen</code>; a region that looks wrong needs another region. Run the check again after every fix. Tell the user honestly
+what is still imperfect.</p>
+<h5>8. View and hand over</h5>
+<pre><code>node ${CLAUDE_SKILL_DIR}/scripts/viewer.mjs --trip TRIP --serve 8080     # then open http://127.0.0.1:8080/
+</code></pre>
+<p>Any static server works (<code>file://</code> does not). To host, upload <code>index.html</code>, <code>road.js</code>, <code>layout.js</code>, <code>data/</code> and <code>art/</code>
+(not <code>.cache/</code>, <code>art/raw/</code>, <code>art/ledger.json</code>). Controls: scroll or drag to go faster or slower (keep going to reverse),
+arrow keys the same, Space pauses, I shows where you are, M a small map. URL options: <code>?km=3.2&amp;speed=60&amp;info=1&amp;map=1</code>.</p>
+<h4>Being polite to the services</h4>
+<p>One script at a time per service, with the built-in pauses. Everything is cached in <code>TRIP/.cache</code>, so reruns cost the
+services nothing. Never run several bakes in parallel; for many or very long routes, self-host OSRM and Overpass.</p>
+<h4>Credits and licences (attribution required)</h4>
+<ul>
+<li><strong>Map data © OpenStreetMap contributors</strong>, Open Database Licence (ODbL): https://www.openstreetmap.org/copyright.
+  The baked <code>data/</code> is a derived database: if you share it publicly it stays under the ODbL, with attribution.</li>
+<li><strong>Routing:</strong> OSRM, from OpenStreetMap data. <strong>Geocoding:</strong> Nominatim (OpenStreetMap Foundation), under its usage policy.</li>
+<li><strong>Elevation:</strong> Terrain Tiles (Mapzen/Tilezen on AWS Open Data): https://github.com/tilezen/joerd/blob/master/docs/attribution.md</li>
+<li><strong>Landmarks:</strong> Wikidata (CC0).</li>
+<li><strong>Art:</strong> generated with RetroDiffusion (https://www.retrodiffusion.ai?ref=YBQJM823, affiliate link) on the user's own
+  account, under RetroDiffusion's terms.</li>
+</ul>
+<h4>RetroDiffusion API assumptions (checked October 2026)</h4>
+<p><code>POST https://api.retrodiffusion.ai/v2/inferences</code> with header <code>X-RD-Token</code>; body <code>prompt, prompt_style, width,
+height, num_images, seed, remove_bg, input_palette</code>; <code>check_cost: true</code> returns <code>balance_cost</code> and <code>remaining_balance</code>
+for free; results in <code>base64_images</code>, or a <code>task_id</code> polled at <code>GET /v2/inferences/tasks/&lt;id&gt;</code>. Trust <code>rd.mjs quote</code>
+over the prices above. If the API changes, adjust <code>bodyOf()</code> and <code>api()</code> in <code>rd.mjs</code>.</p>
+<h4>Files</h4>
+<ul>
+<li><code>scripts/route.mjs</code> (with the estimate), <code>bake.mjs</code>; <code>kit.mjs</code> (roles, prompt recipes, levels); <code>plan-art.mjs</code>,
+  <code>rd.mjs</code>, <code>clean.mjs</code>, <code>placeholder-art.mjs</code>; <code>viewer.mjs</code>, <code>check.mjs</code>; <code>lib.mjs</code>.</li>
+<li><code>templates/viewer.html</code>, <code>road.js</code>, <code>layout.js</code>: the fly-through (commented, to be read). <code>templates/palette.png</code>: the
+  shared palette that keeps a kit coherent.</li>
+</ul>

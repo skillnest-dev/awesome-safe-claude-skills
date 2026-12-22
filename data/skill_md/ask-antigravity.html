@@ -1,0 +1,65 @@
+<h3>antigravity-helper</h3>
+<p>This skill lets any Anthropic-Skill-aware agent (Codex CLI, OpenCode, Pi.dev, plus Claude Code via <code>.claude/skills/</code>) delegate to the Antigravity CLI (<code>agy</code>) for code review and task analysis. It wraps the <code>ask-antigravity</code> companion script — a stateless Node.js dispatcher that assembles the prompt, writes it to a temp workspace directory, expresses analysis or write intent, runs <code>agy</code> in print mode, and extracts the marker-wrapped response so agy's tool-use narration never reaches the user.</p>
+<blockquote>
+<p>If you are running inside Claude Code, prefer the slash-command surface (<code>/ask-antigravity:review</code>, <code>/ask-antigravity:adversarial-review</code>, <code>/ask-antigravity:rescue</code>, <code>/ask-antigravity:setup</code>) provided by the ask-antigravity plugin. For Codex, prefer the native <code>ask-antigravity</code> plugin and its four Codex skills, which resolve the installed companion without an environment variable. This skill remains the portable fallback.</p>
+</blockquote>
+<h4>Prerequisites</h4>
+<ul>
+<li><strong><code>agy</code> CLI 1.1.15+ for reviews; 1.0.7+ for task/setup, installed and authenticated.</strong> Install with <code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code> or <code>brew install --cask antigravity-cli</code> (agy is not distributed via npm). Older agy hangs in headless print mode; the companion refuses to invoke it and asks for an upgrade. Sign in by running <code>agy</code> interactively and completing Google sign-in.</li>
+<li><strong><code>node</code> 18.18 or later</strong> on PATH.</li>
+<li><strong><code>ANTIGRAVITY_CLI_PLUGIN_CC_ROOT</code> env var</strong> pointing at the absolute path of the cloned <code>ask-antigravity</code> repository. If that variable is unset, ask the user for the path before running the companion.</li>
+<li><strong>Workspace trust.</strong> If <code>agy</code> has not been interactively trusted in the directory you invoke it from, trust the workspace in agy (it records <code>trustedWorkspaces</code> in its <code>settings.json</code>). Without trust, headless <code>agy</code> may refuse to proceed.</li>
+</ul>
+<h4>When to invoke this skill</h4>
+<p>Trigger on requests that match any of:</p>
+<ul>
+<li>"review my changes / diff / branch with Antigravity"</li>
+<li>"challenge this design choice / pressure-test this implementation"</li>
+<li>"ask Antigravity to investigate / analyze / fix X"</li>
+<li>"give me a second opinion on…" (especially when the question benefits from a large-context single pass)</li>
+</ul>
+<p>Do <strong>not</strong> trigger when the user only wants Claude's own review or when the task is small enough that delegation adds latency without value.</p>
+<h4>Invocations</h4>
+<p>All commands assume the working directory is the repo being reviewed/analyzed.</p>
+<h5>Code review (diff-based, structured markdown output)</h5>
+<pre><code>node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; review
+
+node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; review --base main
+</code></pre>
+<p>The output is markdown with a fixed skeleton: <code>## Summary</code> then <code>### Critical / High / Medium / Nits</code> sections. Stream it back to the user verbatim.</p>
+<h5>Adversarial review (diff-based, steerable, accepts focus text)</h5>
+<pre><code>node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; adversarial-review &quot;look for race conditions in the retry path&quot;
+</code></pre>
+<p>Same output shape; framing is "find reasons this should not ship" rather than general review.</p>
+<h5>Delegate a task / second opinion</h5>
+<pre><code>### Default: Antigravity analyzes and proposes. NOTE: this is not a sandbox — agy may
+### still edit files (see &quot;Not a guaranteed sandbox&quot; below). Run on a clean git tree.
+node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; task &quot;investigate why the build is failing in CI&quot;
+
+### Write intent: passes --dangerously-skip-permissions so agy won't stall on prompts.
+node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; task --write &quot;fix the failing test with the smallest safe patch&quot;
+</code></pre>
+<p>Prefer <code>--prompt-file &lt;path&gt;</code> over inline text when the task text is untrusted or contains shell metacharacters: it carries the text as data instead of on a shell command line.</p>
+<h5>Setup probe (local install + authentication evidence)</h5>
+<pre><code>node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; setup
+node &quot;$ANTIGRAVITY_CLI_PLUGIN_CC_ROOT/plugins/ask-antigravity/scripts/antigravity-companion.mjs&quot; setup --json
+</code></pre>
+<p>Ordinary setup does not verify a working authenticated session. For an explicitly requested connectivity check, add <code>--live</code> (also supports <code>--json</code>); this makes a minimal model call and may incur usage. The JSON live result is reported in <code>live.ok</code> and <code>live.detail</code>, separately from the authentication heuristic, and a failed live check exits nonzero.</p>
+<p>agy needs outbound service access. Recorded macOS headless startup also needed localhost socket binding and log writes under <code>~/.gemini/antigravity-cli/</code>; session state, crash output, and OAuth refresh may need additional writes in that tree. Do not assume an API key or log redirection removes these requirements. Respect the host's filesystem/network policy and report missing access. Do not change global permissions or automatically retry with broader access. Use interactive sign-in outside the headless call when authentication is missing.</p>
+<p>If the result reports <code>installed: false</code>, suggest installing agy with <code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code> or <code>brew install --cask antigravity-cli</code>. If <code>authenticated: false</code>, suggest running <code>agy</code> interactively to sign in.</p>
+<h4>Model selection</h4>
+<p>Reviews and rescue runs default to the model currently selected in the agy TUI (<code>/model</code> picker). Pass <code>--model "&lt;display name&gt;"</code> to any subcommand to override per call — valid names come from <code>agy models</code> (e.g. <code>Gemini 3.5 Flash (Low)</code>); they contain spaces, so quote them.</p>
+<h4>Backgrounding</h4>
+<p>The companion is stateless and synchronous; it does not manage background jobs. Claude Code can supply its own background facility. In Codex, run in the foreground and poll the same shell session until it exits. Consume <code>--wait</code>; report <code>--background</code> as unsupported before launching rather than silently substituting foreground execution.</p>
+<h4>What this skill is NOT</h4>
+<ul>
+<li><strong>Not a slash-command surface.</strong> Skills are model-invoked; for <code>/ask-antigravity:review</code>-style UX, install the ask-antigravity <em>plugin</em> into Claude Code instead.</li>
+<li><strong>Not stateful.</strong> No transcripts, no session resume, no PID tracking. Every invocation is a fresh one-shot agy call.</li>
+<li><strong>Not a guaranteed sandbox.</strong> <code>review</code> and <code>adversarial-review</code> include the whole diff in the prompt and run agy in a temporary working directory. Changing directories does not restrict filesystem access; host policy must enforce any required boundary. But <code>task</code> runs agy <strong>in the repo</strong>, and omitting <code>--write</code> does <em>not</em> stop it from editing files — on agy 1.1.1 no CLI flag does (verified: omitting <code>--dangerously-skip-permissions</code>, <code>--mode plan</code>, and <code>--sandbox</code> all still wrote). <code>--write</code> signals intent and auto-approves prompts; it is not a capability boundary. Run <code>task</code> on a clean git tree so any change is visible in <code>git diff</code>.</li>
+</ul>
+<h4>Reference</h4>
+<ul>
+<li>Source: ask-antigravity repository, <code>plugins/ask-antigravity/scripts/antigravity-companion.mjs</code></li>
+<li>License: Apache-2.0</li>
+<li>Test suite: <code>node --test tests/*.test.mjs</code> from the repo root (covering arg parsing, prompt assembly, git context collection, prompt-injection sanitization, symlink-exfiltration prevention, output capture/timeout handling, process-signal handling, and an end-to-end companion run against a fake <code>agy</code>). <code>AGY_LIVE=1 node --test tests/live.test.mjs</code> smoke-tests the real agy after upgrades.</li>
+</ul>

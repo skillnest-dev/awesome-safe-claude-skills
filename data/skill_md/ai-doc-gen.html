@@ -1,0 +1,62 @@
+<h3>Analyze Codebase</h3>
+<p>Produce five AI-readable analysis documents by running specialized analyzers <strong>in parallel</strong>, each writing to <code>.ai/docs/</code> in the target repository. These documents are the input for the <code>generate-readme</code> and <code>generate-ai-rules</code> skills, and are valuable on their own as machine-readable architecture maps.</p>
+<h4>Workflow</h4>
+<h5>1. Determine scope</h5>
+<ul>
+<li>Target repository: the current working directory unless the user names another path.</li>
+<li>Which analyses to run: all five by default. The user may exclude some (e.g., "skip the data flow analysis"). For projects with no meaningful API surface or request handling (pure libraries, simple scripts), suggest skipping the API and request-flow analyzers, but let the user decide.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Analyzer</th>
+<th>Reference file</th>
+<th>Output file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structure</td>
+<td><code>references/structure-analyzer.md</code></td>
+<td><code>.ai/docs/structure_analysis.md</code></td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td><code>references/dependency-analyzer.md</code></td>
+<td><code>.ai/docs/dependency_analysis.md</code></td>
+</tr>
+<tr>
+<td>Data flow</td>
+<td><code>references/data-flow-analyzer.md</code></td>
+<td><code>.ai/docs/data_flow_analysis.md</code></td>
+</tr>
+<tr>
+<td>Request flow</td>
+<td><code>references/request-flow-analyzer.md</code></td>
+<td><code>.ai/docs/request_flow_analysis.md</code></td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>references/api-analyzer.md</code></td>
+<td><code>.ai/docs/api_analysis.md</code></td>
+</tr>
+</tbody>
+</table>
+<h5>2. Run the analyzers in parallel</h5>
+<p>Create <code>.ai/docs/</code> in the target repo if it doesn't exist. Then spawn one subagent per selected analyzer, <strong>all in a single message</strong> so they run concurrently. Each subagent prompt should say:</p>
+<blockquote>
+<p>Read the instructions at <code>&lt;absolute path to this skill's references/&lt;analyzer&gt;.md&gt;</code> and follow them exactly for the repository at <code>&lt;absolute repo path&gt;</code>. Explore the codebase with your file tools as needed. Write your complete analysis to <code>&lt;absolute repo path&gt;/.ai/docs/&lt;output file&gt;</code>, following the exact output format in the instructions. In the written file, refer to files by repo-relative paths (e.g. <code>src/main.py</code>, not absolute paths) so the document is portable. Return a one-paragraph summary of what you found.</p>
+</blockquote>
+<p>Failures are isolated: if one analyzer fails, the others' results still count. Retry a failed analyzer once; if it fails again, note it in the final report and move on. Only treat the run as failed if every analyzer fails.</p>
+<h5>3. Verify and report</h5>
+<p>After all subagents finish:</p>
+<ol>
+<li>Confirm each expected output file exists and is non-trivial (has content under its section headings, not just the skeleton).</li>
+<li>Check that no absolute local paths leaked into the documents; replace any with repo-relative paths.</li>
+<li>Report to the user: which analyses succeeded, where the files are, and a short synthesis of the most important findings. Suggest <code>generate-readme</code> or <code>generate-ai-rules</code> as natural next steps.</li>
+</ol>
+<h4>Notes</h4>
+<ul>
+<li>Analysis documents are optimized for AI consumption, not human reading — that's intentional. Human-facing output comes from the generator skills.</li>
+<li>Recommend adding <code>.ai/docs/</code> to the repo (committed, not ignored) so future AI sessions and teammates benefit; but respect the project's existing convention if <code>.ai/</code> is gitignored.</li>
+</ul>

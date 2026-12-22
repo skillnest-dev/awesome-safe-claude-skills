@@ -1,0 +1,436 @@
+<h3>onetake</h3>
+<p>Short motion films about a product, built from the product. Not a video editor, not a slideshow
+generator: a <strong>composition</strong> (one HTML file, <code>window.__seek(t)</code>), a <strong>move library</strong> (<code>lib/motion.js</code>),
+<strong>footage</strong> recorded from the real thing, a <strong>sound palette</strong> that shares one room, and an <strong>oracle</strong>
+that says whether the cut has a rhythm and whether it carries, before a human has to watch it.</p>
+<p>These films taught it. <strong>motion-web</strong> took three cuts: one and two were rejected as 「PPT 式一个一个展示」
+for a uniform cadence — the rhythm half. <strong>Pocket Weather Club</strong> had the rhythm and was <em>still</em> PPT: its v1
+passed every rhythm check and was rejected, because each beat replaced the one before. v3 was accepted when
+every beat grew out of the last — the character lands on the headline, the page grows out of its card, a
+stage opens from the character. That is the carry half. <strong>One dot</strong> added the operator: with a still camera it was
+「就缺灵动的跟踪运镜」; with a camera that chases what each beat frames — lagging, leaning, settling — it was
+「运镜、镜头和物理都没问题」. <strong>knockon</strong> carried by cause: a light tabletop machine where every beat is the collision
+that starts the next. <strong>clearing</strong> carried by scale: one take from a year to a free half hour and back, a camera that
+chases the anchor on screen so it lands the same at 1× and 300×. <strong>overlap</strong> was the meaning lesson: its first cut was
+「美术挺棒但没看出来啥意思」, and adding labelled cursors made it worse; it read only once the idea was built into the
+artwork — an &amp; hidden in two noise plates that appears at the instant the passes come into register. <strong>iPhone 18 Pro domino</strong> took it into 3D: 12,346 instanced phones falling on a
+track's grid, where the lessons were the ear's — the reference's own music named by fingerprint after five tracks matched
+by numbers were rejected, pauses taken from the track instead of freezing the picture, and a foley swarm that stopped
+croaking once the lockstep was broken. <strong>onetake 2.0's own launch film</strong> was a UI reel: three agent apps rebuilt in HTML
+on one lateral take, every component doing its signature move, one song moving forward, sound led by recorded foley.
+Everything here exists so the next film starts where those films ended.
+None of it is a template. The numbers in the references are what one film measured — evidence of what happened, to check
+a new film against, never settings to copy; the cases are histories, not starting points. Each film is judged afresh by
+its own concept, its own music and the user's eye.</p>
+<h4>When this skill, and when not</h4>
+<ul>
+<li>A launch / teaser / intro clip for an app, a page, a skill, a feature — <strong>yes</strong>.</li>
+<li>A narrated feature demo (30–60 s) that shows the product being used, possibly in several languages — <strong>yes</strong>:
+  rebuild the UI instead of recording it (§4, <code>references/product-demo.md</code>).</li>
+<li>The user has a reference clip they want the <em>feel</em> of — <strong>yes</strong>, start at §1.</li>
+<li>A 3D product spectacle — a product model, thousands of instances, a chain reaction — <strong>yes</strong>: Blender (MCP) builds the
+  model only, three.js draws it inside the same <code>f(t)</code> comp (<code>references/3d.md</code>, <code>cases/domino-25s</code>).</li>
+<li>A UI reel — the product's own interface plays every part — <strong>yes</strong>: <code>references/ui-reel.md</code>.</li>
+<li>Long-form editing of existing footage with transitions — <strong>no</strong>.</li>
+<li>The user names HyperFrames or Remotion explicitly — use what they name. Otherwise this pipeline.</li>
+</ul>
+<h4>The protocol — in this order, no skipping</h4>
+<h5>1 · Deconstruct the reference before touching anything (硬规则)</h5>
+<pre><code>python3 scripts/analyze_ref.py ref.mp4 --out ana/     # energy map, cuts, stillness, contact sheets, motion line
+</code></pre>
+<p>Read the energy map and the sheets and write down the numbers the film has to match. The energy map says <em>when</em>
+the film moves; the <code>motion:</code> line says <em>how</em> —
+median t80 (snaps or S-curves) and smear (rendered with motion blur or not). What decided the motion-web film:
+the reference was <strong>34 % dead-still</strong>, had <strong>7 hard cuts</strong> in two bursts, and kept every element <strong>small with a
+lot of white space</strong>. None of that is obvious from watching once, and a film built without measuring it came
+out on a uniform cadence — twice. <code>references/reference-deconstruction.md</code>. A film made to beat a reference
+is held to the reference's own numbers: the infra reply's first cut was 62 % still against 8.5 %, and it
+came back as too slow (<em>Beating a reference</em>).</p>
+<h5>2 · Concept — three central ideas before any beat sheet (硬规则)</h5>
+<p>A concept is one sentence about the <em>picture</em>, not the product: the single idea the film is made of. Write three
+that differ in that idea — not three stories told with the same cards:</p>
+<ul>
+<li><strong>one element transforms through everything</strong> — a dot is the caret, splits into the skill list, hollows into a
+  loading ring, unrolls into a spring curve, lands as the dot on the i of the wordmark;</li>
+<li><strong>one camera move through scale</strong> — start inside the caret, pull out to the input, dive through the send button
+  into the work, come out through the finished film (<code>cases/clearing-15s</code>: a year → one day → a half hour → back);</li>
+<li><strong>a before/after split</strong> — the same beats as a slideshow on the left and carried on the right, until the right
+  side breaks into the left;</li>
+<li><strong>a chain reaction</strong> — every beat is the collision that starts the next (<code>cases/knockon-15s</code>);</li>
+<li><strong>resolution</strong> — one object is one pixel, and the same picture resolves as their number grows (1 → 3×3 → 10×10 →
+  32×32 → 100×100 phones, ending on the one left standing showing it whole: <code>cases/domino-25s</code>);</li>
+<li><strong>a state change in the picture's own material</strong> — every image arrives as heat and cools into a photo, shadows first
+  and steam last, so the reveal is ordered by the picture itself (<code>cases/infra-25s</code>);</li>
+<li><strong>a UI reel</strong> — the product's own components each do their signature move, each grown from a part of the last,
+  softened by defocus instead of a shutter, a kinetic tagline as the spine (<code>references/ui-reel.md</code>; every beat needs a
+  payoff, or it is the grey-UI film that was rejected);</li>
+<li>or a physical metaphor, one continuous surface, a typographic system…</li>
+</ul>
+<p>For each: the hook frame, what carries every boundary, what it rules out (no cards? no cuts?), and <strong>its look</strong> —
+a preset from <code>looks/</code> (<code>python3 scripts/look.py sheet</code> → <code>gallery/sheets/looks.png</code>: paper, dusk, tabletop,
+ultramarine, riso, ember, thermal, each measured from an accepted film), the product's own colours
+(<code>look.py from-shot shots/*.png --out look.json</code>), or one made for this film. Show the three and let the user pick.
+The template's story — kinetic words → typed prompt → ticking checklist → result → staccato
+hits → black wordmark — is one concept, never the default: an operation demo built on it passed every oracle leg
+(carry 1.00) and was sent back as 「和 motion web 很像…没有创造力」.</p>
+<h5>3 · Storyboard as rhythm <em>and</em> carry</h5>
+<p>Write the chosen concept as a <strong>beat sheet</strong>: <code>t · beat · what moves · what is still · what carries into the next
+beat</code>.</p>
+<p><strong>Rhythm.</strong> Vary shot length by ≥ 4× (0.25 s words next to 2.5 s holds). At least one stretch of near-silence in
+picture and sound. One story — the concept's — not a catalogue. Small elements, big ground.</p>
+<p><strong>Carry.</strong> At every section boundary, name the thing that survives it and moves: the hand, the subject, a
+container that becomes the next scene (<code>morphRect</code>), a stage that opens from the subject (<code>iris</code>), a camera that
+pushes into a card until it is the scene (<code>zoomThrough</code>), a cast that folds into the lockup (<code>gather</code> → <code>seal</code>).
+If nothing survives, it is a slide change, whatever the rhythm. Bare cuts belong to bursts of hits and the end
+card, when the concept has them. <code>references/rhythm.md</code>.</p>
+<h5>4 · Footage from the real thing — or the UI rebuilt from screenshots</h5>
+<pre><code>python3 scripts/record_footage.py footage.json --out footage/
+</code></pre>
+<p>Real pages, driven in real time by Playwright (wall-clock-paced sweeps, wheel steps, clicks),
+recorded at the size you will show them, with a magenta marker injected the instant the input starts
+so the action frame is findable afterwards. Frames come out at 30 fps as JPEG; the pointer path is
+saved so the composition can draw the hand back in — <strong>the viewer must see the cause, not just the
+effect</strong>. Config format in the script's docstring. A live 3D world or game is not recorded in real time:
+<code>scripts/step_record.py</code> steps the page's own clock through a synchronous <code>window.__step(t, dt)</code> and averages sub-frame
+renders into each frame (real shutter blur, no dropped frames). A product UI that only the real thing can show is a
+scripted screen take (onetake Pro: <code>references/real-takes.md</code>) — but propose the rebuild below first.</p>
+<p><strong>Or rebuild it.</strong> When the film walks through an app's features (and above all when it has a voice or other
+languages), the user screenshots or records only reference takes, and the UI is rebuilt in HTML in the reference's
+own pixel frame. Every string lives in a table, every state is written by a pure <code>set(state)</code>, and the replica sits
+on the plane where the camera can close in at any zoom. Highlights are measured from its DOM (<code>lib/ui_kit.js</code>).
+In every film, local emphasis is only ever a glowing rounded rectangle or a colour block painting across the words —
+never an underline, a colour/bold change, a pill or a sticker (<code>references/product-demo.md</code> § highlights).
+Narration comes from <code>scripts/vo_tools.py</code>: audition, lines, word times, subtitles. A second language is <code>?lang=</code>
+on the same comp, its VO mapped onto the authored timeline by <code>UIK.timeWarp</code> knots on words that mean the same
+thing, checked pixel-identical for the source language with <code>scripts/frame_diff.py</code>. The content stays the product's
+real output. Method, numbers and what bit: <code>references/product-demo.md</code>. It is a technique, not a look: palette,
+stage, camera grammar and transitions are chosen fresh in §2 every time.</p>
+<p><strong>A picture is a real photo.</strong> When the film needs an image (the product's output, a generated result), search for a
+licensed photo. Name the file, source and size before downloading, and record the author and licence. Then move it
+with SVG filters: a false-colour ramp, a threshold reveal ordered by its values, a mosaic resolve. Never paint the
+picture in a <code>&lt;canvas&gt;</code>, and never build a procedural 3D set for it: both were rejected as cheap
+(<code>references/composition.md</code> § <em>A real photo as material</em>, <code>cases/infra-25s</code>).</p>
+<h5>5 · Compose — one file, pure functions of time, moves from the library</h5>
+<pre><code>mkdir -p cases/my-film &amp;&amp; cp templates/comp.html lib/motion.js cases/my-film/   # the template loads motion.js → window.OM
+python3 scripts/probe.py my-film/comp.html        # as soon as it plays end to end: what carries each boundary, each move's curve
+</code></pre>
+<p>Pick moves by looking at <code>gallery/sheets/&lt;move&gt;.png</code> — six frames over the speed curve of what moves. The library
+has 44: entrances, carries, contact and live sims, camera and its projection helpers, a fluid set (a light field, ripples, silk, a belt, SwiftUI springs), and a heat set (hot type, a lit key, bracket type with trailing corners, the closed-form <code>chase</code> under them); each is a function of time returning numbers for a DOM
+transform or a canvas call. Never re-derive a spring or an ease with fixed constants. The template is the
+motion-web film (kinetic words, typed prompt, ticking checklist, fly-throughs, live sims, a hold, staccato hits,
+one continuous hand path every sim reads from) — copy its beats only when that is the concept picked in §2;
+otherwise keep its contract and helpers and write the concept's own beats. Everything is <code>f(t)</code>; sims are pre-simulated once at 240 Hz and
+sampled. Preview <code>?play</code>, pin <code>?t=6.4&amp;hud</code>. <code>references/motion-library.md</code>, <code>references/composition.md</code>.</p>
+<p><strong>The look ships with the comp.</strong> <code>python3 scripts/look.py apply ember cases/my-film/comp.html</code> (or a <code>look.json</code>)
+writes <code>look.js</code> beside it: the eight colours as CSS variables and <code>LOOK.color</code>, three OFL faces subset to the glyphs
+the comp sets and inlined, so the <code>file://</code> render gets real type. Load it before the comp's script, write against
+<code>var(--ink)</code> / <code>var(--display)</code> or <code>LOOK.font('display', 96)</code>, and chain <code>window.__ready</code> on <code>LOOK.ready</code>. Re-run it
+after copy changes; it names any character a face lacks (<code>--cjk &lt;font&gt;</code> for Chinese / Japanese / Korean).</p>
+<p><strong>Camera: keyed, but operated.</strong> <code>OM.camera(t, keys)</code> puts the camera where each beat needs it; the feel of an
+operator comes from how the keys are placed: key the subject ~0.1 s ahead on <code>sineInOut</code> to follow it, key the landing
+point before a snap on <code>expoInOut</code> to whip to it, add a hand (a slow two-sine float, zero in the holds) and <code>OM.shake</code>
+on every landing. Draw a faint <code>OM.lattice</code> farther back, or on an empty ground the move doesn't read. With a camera,
+<code>__track</code> returns screen boxes (<code>OM.projectBox</code>), <code>__motion</code> hands render.py the travel, and <code>__meta.inFrame</code> names
+what must never leave the frame. The method, with code: <code>references/composition.md</code> → <em>A camera</em>.</p>
+<h5>6 · Render — 1080p30 drafts, 4K60 only after acceptance</h5>
+<pre><code>python3 scripts/stills.py comp.html --times 0.7,2.4,3.8,6.2,9.9,12.7 --out stills.png   # look before you render
+python3 scripts/render.py comp.html --out draft.mp4 --sfx sfx.wav            # 1920×1080 · 30 fps · 180° shutter
+python3 scripts/render.py comp.html --out film.mp4 --final --sfx sfx.wav     # 3840×2160 · 60 fps, once the cut is accepted
+python3 scripts/render.py --remux draft.mp4 --sfx mix.wav                    # new mix into a rendered film, video copied
+</code></pre>
+<p>The shutter is real motion blur: each moving frame is several seeks across the open shutter, averaged in linear
+light; holds are detected and skip it. A capture is a Chrome screenshot (~150 ms; the page itself draws in under 1 ms),
+so render.py runs <code>--workers</code> browsers in parallel processes (default cores − 2, max 8, capped by free memory:
+4 GB kept in reserve, ~1 GB a draft worker, ~2 GB a <code>--final</code> one). Stopping a render: kill
+the workers too (<code>pgrep -f multiprocessing.spawn</code>, then <code>kill &lt;PID&gt;</code>) — killing only the parent left 8 orphans
+eating the CPU and a later plate render ran several times slower. A page that defines
+<code>window.__motion(t0, t1)</code> — the farthest anything travels on screen, camera included — gets as many captures per frame
+as keep copies 6 px apart (4–48); a fixed 8 stepped the one-dot film's 633 px/frame opening into bands. Budget: the
+one-dot camera cut took 103 s for 2,480 captures on 8 workers (one browser: ~0.2 s a capture, ~8.5 minutes) — tell
+the user the estimate before starting a long render. <strong>WebGL comps need <code>--gpu</code></strong> (render, stills, probe, verify):
+headless Chromium otherwise draws on SwiftShader at ~4× the cost; with it the domino film's 12,346 instanced phones
+rendered 4,382 captures in 119 s on 6 workers.</p>
+<h5>7 · Sound — a palette in a room, never one beep per event</h5>
+<p><strong>Music first, and never by statistics.</strong> If the reference has music, name it by fingerprint (Shazam a slice every
+12 s; onetake Pro ships <code>scripts/music_id.py</code> for it) — that is how both accepted films got theirs (the launch film's and the domino film's),
+while five free-library tracks matched to the reference's tempo, energy and sub were all rejected for the domino film.
+Then <code>music_map.py</code> the chosen track and put the comp on its grid. Keep a list of every track a film used or the user
+judged, with the verdict.</p>
+<pre><code>python3 dump_events.py &amp;&amp; python3 score.py         # the comp's __events() → a mix of recorded sources (the only way for a new film)
+python3 scripts/sfx_palette.py --demo demo.wav     # the old synthetic palette — kept because old cases' scores import it; not for new films
+</code></pre>
+<p>The <strong>synthetic palette</strong> (air, wood, glass, sub, bubble, wobble, tick in one reverb; <code>templates/sfx_score.example.py</code>)
+is history: old cases' score.py files import it, and <code>Score</code>, <code>gate</code>, <code>varispeed</code>, <code>pan_of</code>, <code>periodicity</code> and the
+room stay useful on recorded sources. Its sounds themselves are not used in a new film (below). Every accepted film since one-dot uses a <strong>score.py</strong>: recorded
+sources (Kenney's CC0 packs, UIowa MIS, Mixkit, Voxengo IRs — not shipped here; download them yourself; those films also layered synthesis under them, a new film does not), timed and panned
+from <code>window.__events()</code>, convolution reverb, the music ducked under the hits, mastered to −16 LUFS with the ceiling
+low enough (−3.5 to −4 dBTP) that the AAC render stays under verify's −3 dBFS. Fewer events than beats either way: the
+first motion-web pass put a raw sine pop on every event and was rejected as 低劣 within a minute. Before shipping any
+recorded source inside a product, check its licence (Mixkit's does not allow redistributing the files). <code>references/sound.md</code>.</p>
+<p><strong>The old palette is worn out</strong> — the user tired of it. The study of 76 launch clips
+(sound.md, <em>What Krea and Higgsfield do with sound</em>) found they almost never score events: one track carries the film,
+and 1–3 moments get a sound of their own (silence before the reveal, a riser with a suck into the drop, one signature
+sound). Start from the track and gate it for the reveal. <strong>The sounds themselves are recorded, never synthesised imitations</strong>
+(a synthesised glide / datatone / lowswell / thud set was rejected as cheap and deleted): mouse clicks, keys, impacts,
+whooshes and mallets come from recorded libraries (Kenney CC0, Iowa MIS, Mixkit, Voxengo IRs), and a
+UI the hand drives keeps its clicks. A film where the music is the metronome and every action has its own recorded
+sound is the other way: one song moving forward, never two, its own gaps left open (sound.md).</p>
+<p><strong>Music is royalty-free by default.</strong> Look for a track licensed for reuse (NCS, Pixabay Music, the YouTube Audio
+Library, Free Music Archive under a CC licence that allows it) and keep its source and licence next to the score. A
+commercial or copyrighted track goes in only when the user supplies it and says so; never pull one in on your own.</p>
+<h5>8 · Verify before showing</h5>
+<pre><code>python3 scripts/verify_promo.py draft.mp4 --comp comp.html --ref ref.mp4 --shots 0,1.6,3.0,4.8,7.0,9.6,12.1,13.25,14.3
+</code></pre>
+<p>Rhythm legs fail uniform shot lengths, no dead-still stretch, clipped or never-quiet audio. <strong>burst</strong> fails only
+when <code>--ref</code> has one and the film doesn't; without a reference it is a warning — a concept without hits isn't wrong.
+<strong>continuity</strong> fails beats that replace each other (carry score &lt; 0.5) — the only leg that failed both rejected
+Pocket Weather cuts (v1 0.00, v2 0.40) while the accepted films passed (v3 0.75; motion-web 0.56, a warning).
+<strong>curves</strong> fails fast moves (&gt; 80 px/frame) in a film without shutter blur. <strong>framing</strong> fails any frame where an id
+in <code>__meta.inFrame</code> is off frame (or, marked <code>'whole'</code>, cut) — the one-dot film's first camera render lost its dot
+behind a snap and nothing else noticed. With <code>--ref</code>, the reference's energy map and motion line print alongside.</p>
+<h4>Hard rules (each one cost a cut)</h4>
+<ul>
+<li><strong>Never default to the template's story.</strong> Three concepts that differ in their central idea; the user picks
+  (§2). A new film in the template's beats reads as the template, however good the craft.</li>
+<li><strong>Never carry the last film's look into the next.</strong> Palette, stage, camera grammar, transitions: the tools
+  (replica, narration, time warp) are reusable, the look is not. Name those choices in the concept round. A preset
+  from <code>looks/</code> is fine when it is picked there by name; a silent default is not.</li>
+<li><strong>A second language never forks the composition.</strong> <code>?lang=</code>, a time warp, and the source cut checked
+  pixel-identical. A copied comp doubles every later fix.</li>
+<li><strong>Never cut on a metronome.</strong> Equal shot lengths read as slides no matter how good each shot is.</li>
+<li><strong>Never replace a beat — carry it.</strong> Something on screen survives every section boundary and visibly moves or
+  scales into the next beat. Mutually exclusive scenes (<code>display:none</code> swaps) are slides even with perfect rhythm.
+  The exceptions are a burst of hard-cut hits and the end card.</li>
+<li><strong>Never show a page as a thumbnail expecting its motion to read.</strong> Either full-frame with the hand, or
+  a <em>component</em> of it live in a card. Small cards of whole pages showed nothing.</li>
+<li><strong>Never let the frame be always in motion — unless the reference never rests.</strong> Rests are what make the bursts
+  land; the motion-web reference is still a third of the time. A spectacle reference can be 0.4 % still with music wall
+  to wall (the domino film); then its pauses are the track's own drop-outs, never a frozen picture (it read as forced), and
+  <code>verify --ref</code> holds rest and audio to half the reference's own numbers.</li>
+<li><strong>Small elements, big ground.</strong> The genre's frame is 70 % white. Full-bleed footage is the exception
+  (one calm hold), not the rule.</li>
+<li><strong>The cause must be visible.</strong> The hand drawn from the recorded path, or the concept's own subject — a dot that
+  splits, a ball that lands. A page reacting to nothing reads as a screensaver.</li>
+<li><strong>Moves from the library, curves chosen by t80.</strong> One hand-rolled smootherstep everywhere makes every move the
+  same soft S-curve; snaps (<code>ease.expoOut</code>, t80 .23) and springs are what lands.</li>
+<li><strong>Fast moves need the shutter.</strong> Over 80 px/frame without motion blur strobes into copies. render.py's default
+  shutter is the fix; CSS blur is not.</li>
+<li><strong>A camera that chases, and never loses the subject.</strong> A still camera left the one-dot film 「就缺灵动的跟踪运镜」;
+  a camera that chases what each beat frames was accepted. Declare <code>__meta.inFrame</code>; for a snap, key where it lands
+  before it moves.</li>
+<li><strong>The move serves the information — never the other way round.</strong> When a word or number carries the meaning (a
+  keyword, a count, a formula, the thing the VO names), the camera owes the viewer a readable moment of it, inside its own
+  beat: big enough, square enough, long enough, not crowded by a second subject. Keep the motion — rise, ride the line as
+  it types, pass over it, land on it — but plan the move so it <em>delivers</em> the word instead of grazing it. The domino
+  insert's MCP list was accepted art-wise and still sent back: from that angle the keyword could not be read. Each film finds its own
+  move for it (references/3d.md § text in the world); check it with numbers, not by eye (<code>scripts/legible.py</code>).</li>
+<li><strong>Drafts at 30 fps.</strong> No 60 fps render before the cut is accepted.</li>
+<li><strong>A DOM UI replica: nothing 3D, nothing composited under it.</strong> No <code>rotateX</code> / <code>rotateY</code> on the plane, not even a
+  lean while it moves (3D path: rastered at scale 1, stretched by the zoom), and no <code>&lt;canvas&gt;</code> behind or inside it (a
+  canvas is always a composited layer; what's painted over it gets promoted and keeps the raster scale of an old
+  zoom). Both soften the type only in render.py's films, never in a fresh still. 1080p is enough. Slow camera
+  moves over small type jitter like heat haze when every frame re-rasterises it: render such a replica with
+  <code>render.py --plate 2</code> (raster once per held zoom, resample per frame — product-demo.md § 3). An element that is not showing is <code>display:none</code>, never <code>opacity:0</code>
+  or a leftover <code>clip-path</code> / <code>drop-shadow</code> (an invisible layer still promotes the window beside it and softens its type).</li>
+<li><strong>No particles / confetti / speck bursts.</strong> They read as a template. Let the type itself land with
+  squash and wobble if a beat needs a flourish.</li>
+<li><strong>No stock MG icon vocabulary.</strong> Film-strip cards with sprocket holes, ▶ play-button triangles, picture-placeholder
+  glyphs (frame + hills + sun), gold coins / ¥ / $, keys for "API", gears, lightning bolts: the clip-art of traditional
+  motion graphics. Hand-drawn or polished, they read as ugly traditional MG (a heap of film-strip cards burying the
+  character; a coin column and a gold key before it, too literal). When a beat needs "a clip",
+  "an image" or "money", show the real thing from the film (a frame of its own footage, a painting mid-stroke) or the
+  concept's own material, never the icon for it.</li>
+<li><strong>Over a bass-heavy track the low end is the music's.</strong> Infra's v4 sounded muddy: the foley's six sub hits put 72 %
+  of it under 300 Hz, where the track already was. Shifting the grid's phase changed nothing the user could hear; one
+  sub and a high-passed foley bus did. Split the stems, measure band shares, keep one sub, high-pass the rest
+  (<code>references/sound.md</code> § <em>A messy mix</em>). When <code>music_map.py</code> warns that the bands disagree on beat0, judge the grid
+  by ear with <code>--click</code>.</li>
+<li><strong>One material set for sound, one room.</strong> Every event getting its own synth tone is the audio version
+  of the slideshow.</li>
+<li><strong>Identical hits in lockstep become a tone.</strong> Many chains paced to the same beats struck together and the user heard
+  frogs croaking. Break the alignment and the sameness, and listen for it (sound.md; <code>periodicity()</code> flags it).</li>
+<li><strong>A camera that reframes on every beat is a metronome.</strong> Alternating set-ups read as swinging left and right, stiff; what was
+  accepted there had a reason to move (rhythm.md, the domino tree). Find this film's reason.</li>
+<li><strong>Everything deterministic.</strong> <code>__seek(t)</code> twice must give the same frame — the shutter depends on it; sims are
+  precomputed from a fixed seed; no <code>Math.random()</code> on the render path (<code>OM.rng(seed)</code>).</li>
+</ul>
+<h4>Files</h4>
+<table>
+<thead>
+<tr>
+<th>path</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/motion.js</code></td>
+<td>the move library → <code>window.OM</code>: curves, springs, entrances, carries, contact, sims, camera, fluid, heat</td>
+</tr>
+<tr>
+<td><code>looks/looks.json</code></td>
+<td>seven starting looks (eight colour tokens, three faces each) measured from accepted films; <code>looks/fonts/</code> the OFL faces and their licences</td>
+</tr>
+<tr>
+<td><code>scripts/look.py</code></td>
+<td><code>list</code> / <code>sheet</code> / <code>check</code> the looks, <code>from-shot</code> a look from product screenshots, <code>apply</code> → <code>look.js</code> with the faces subset and inlined</td>
+</tr>
+<tr>
+<td><code>lib/ui_kit.js</code></td>
+<td>→ <code>window.UIK</code>: a rebuilt UI on the plane (<code>stage</code>, <code>domLocal</code>, <code>rectCache</code>, <code>flow</code>), the content-hugging <code>glowRing</code>, legibility (<code>screenPx</code>, <code>zoomFor</code>), languages (<code>tr</code>, <code>loadFont</code>), <code>timeWarp</code> between a narration and the authored timeline, <code>subAt</code></td>
+</tr>
+<tr>
+<td><code>gallery/gallery.html</code></td>
+<td>one live demo per move (<code>?demo=ribbon&amp;play</code>); <code>gallery/sheets/&lt;move&gt;.png</code> six frames + speed graph; <code>gallery/sheets/looks.png</code> the looks</td>
+</tr>
+<tr>
+<td><code>scripts/analyze_ref.py</code></td>
+<td>reference → energy map, cuts, stillness, contact sheets, motion line (t80, smear), JSON</td>
+</tr>
+<tr>
+<td><code>scripts/record_footage.py</code></td>
+<td>config → real-time recordings with action marker → 30 fps frames + paths</td>
+</tr>
+<tr>
+<td><code>scripts/step_record.py</code></td>
+<td>a live WebGL/canvas page (3D world, game) → frames (+ <code>--mp4</code>) on a stepped clock via <code>window.__step(t, dt)</code>, each frame the mean of <code>--sub</code> renders over a 180° shutter; <code>--readback screenshot</code> for rAF-only pages</td>
+</tr>
+<tr>
+<td><code>scripts/probe.py</code></td>
+<td>comp → what is on screen per frame → continuity per boundary, curves per move</td>
+</tr>
+<tr>
+<td><code>scripts/render.py</code></td>
+<td>comp → mp4: 1080p30 draft by default, <code>--final</code> 4K60, shutter motion blur sized by <code>__motion</code> (a non-finite <code>__motion</code> stops the render), parallel <code>--workers</code>, <code>.render.json</code>; fails a <code>__meta.read</code> window that is not still (<code>&lt;out&gt;.FAILED.mp4</code>, exit 1)</td>
+</tr>
+<tr>
+<td><code>scripts/stills.py</code></td>
+<td>comp → contact sheet of chosen times; tiles keep the comp's aspect (<code>--width/--height</code>), <code>--query</code> adds URL parameters (<code>zones=1</code>)</td>
+</tr>
+<tr>
+<td><code>scripts/vo_tools.py</code></td>
+<td>narration: <code>tts</code> (Kokoro, English and Japanese via a kana reading, auditions), <code>words</code> (faster-whisper), <code>plan</code> (line starts), <code>subs</code> (chunked, timed)</td>
+</tr>
+<tr>
+<td><code>scripts/legible.py</code></td>
+<td>samples a comp's <code>__legible(t)</code>: each word's worst em height and squash in its read window, FAIL lines, <code>--zones zones.json</code> COVER under boxes another layer will cover (subtitles, a speaker window)</td>
+</tr>
+<tr>
+<td><code>scripts/frame_diff.py</code></td>
+<td>two comps (or one with <code>?lang=</code>) at chosen times → identical or not, with diff images</td>
+</tr>
+<tr>
+<td><code>scripts/music_map.py</code></td>
+<td>track → BPM ±0.05, beat0 (with the low band's phase and a warning when they disagree), bar map (level / sub / hats), first full bar, breaks, drop-outs (silent beats inside the track), heaviest 8 bars, key; <code>--click DIR</code> writes a click track on each phase</td>
+</tr>
+<tr>
+<td><code>scripts/sfx_palette.py</code></td>
+<td>the sound materials (incl. <code>tick</code>, a chain's contact; <code>gate</code>, <code>varispeed</code> to cut or bend a recorded mix), the room, <code>Score</code> helper (+ <code>Score.gate</code>), <code>periodicity()</code> for dense foley, <code>--demo</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify_promo.py</code></td>
+<td>the acceptance oracle: rhythm legs (rest / audio relative to <code>--ref</code>), plus continuity, curves and framing with <code>--comp</code></td>
+</tr>
+<tr>
+<td><code>scripts/gallery.py</code></td>
+<td>gallery demos → sheets</td>
+</tr>
+<tr>
+<td><code>scripts/test_motion.js</code></td>
+<td><code>node scripts/test_motion.js</code> — the library's numbers</td>
+</tr>
+<tr>
+<td><code>templates/comp.html</code></td>
+<td>composition skeleton (the motion-web film) on the library</td>
+</tr>
+<tr>
+<td><code>templates/footage.example.json</code></td>
+<td>a footage config in the format the motion-web film used</td>
+</tr>
+<tr>
+<td><code>templates/sfx_score.example.py</code></td>
+<td>the motion-web sound score (synthetic palette — history, not for a new film)</td>
+</tr>
+<tr>
+<td><code>references/reference-deconstruction.md</code></td>
+<td>how to read a reference in numbers</td>
+</tr>
+<tr>
+<td><code>references/ui-reel.md</code></td>
+<td>30 UI reels on X (light, dark, system films, section loops), measured: part-to-part components, containers that never squash content, defocus instead of shutter, a colour baton, the tagline's grammar, UR candidate moves</td>
+</tr>
+<tr>
+<td><code>references/rhythm.md</code></td>
+<td>rhythm (motion-web's three cuts) and carry (Pocket Weather's three)</td>
+</tr>
+<tr>
+<td><code>references/motion-library.md</code></td>
+<td>every move, applying it to DOM or canvas, the curve table, which carry for which boundary</td>
+</tr>
+<tr>
+<td><code>references/composition.md</code></td>
+<td>the <code>f(t)</code> architecture, primitives, hand path, probe, render and shutter</td>
+</tr>
+<tr>
+<td><code>references/sound.md</code></td>
+<td>palette, room, levels, what sounded cheap</td>
+</tr>
+<tr>
+<td><code>references/3d.md</code></td>
+<td>3D films: Blender (MCP) model → GLB → three.js in the comp, the IIFE bundle for <code>file://</code>, <code>--gpu</code>, instanced LODs, a screen shader, the chain as f(t) without physics, a 3D operator camera, what the model rounds taught</td>
+</tr>
+<tr>
+<td><code>references/product-demo.md</code></td>
+<td>feature demos without a recording: the replica, legibility, highlights from the DOM, narration, languages and the time warp, brand end clips, what bit</td>
+</tr>
+<tr>
+<td><code>cases/motion-web-15s/README.md</code></td>
+<td>case 1: the rhythm film — beat sheet and numbers</td>
+</tr>
+<tr>
+<td><code>cases/one-dot-15s/README.md</code></td>
+<td>case 3: one dot is the whole film — the concept step, an operator's camera, recorded + synthesised sound</td>
+</tr>
+<tr>
+<td><code>cases/knockon-15s/README.md</code></td>
+<td>case 4: the light chain-reaction film — causal carry, height from shadows, sound placed from the comp's <code>__events()</code></td>
+</tr>
+<tr>
+<td><code>cases/clearing-15s/README.md</code></td>
+<td>case 5: the one-take dive through scale — levels drawn in their own units, a screen-space camera for 1×–300×, sound driven by the zoom's speed</td>
+</tr>
+<tr>
+<td><code>cases/pith-21s/README.md</code></td>
+<td>case 6: the reverse dive — 440× → 0.52× out of one phosphor pixel, the product's own dark→light theme flip as the film's one transition, a mascot close-up used as the rhythm break, and a claim built from seven objects already on screen</td>
+</tr>
+<tr>
+<td><code>cases/ebb-15s/</code></td>
+<td>case 7: one take through five places, carried by a field of light — keyed camera with a hand, shake and depth, odometer digits, a flood that drains in rings onto the next scene, silk cards on belts at three depths</td>
+</tr>
+<tr>
+<td><code>cases/domino-25s/README.md</code></td>
+<td>case 9: 12,346 phones, one pixel each — a measured Blender model instanced in three.js, trigger times on the music's grid, an FPV ride and stepped pull-back on the beat, a dense-chain foley swarm</td>
+</tr>
+<tr>
+<td><code>cases/infra-25s/README.md</code></td>
+<td>case 10: every image starts as heat — a 2D film in a reference's own motion language, thermal false colour and per-pixel cooling as SVG filters on real photos (no canvas), the picture on a measured music grid, and a mix fixed by measuring it (a 141 ms flam, then foley and track sharing one low band)</td>
+</tr>
+<tr>
+<td><code>cases/clawd-desktop-19s/README.md</code></td>
+<td>case 11: the mascot is the pointer — a macOS desktop as a glass tabletop in three.js, Liquid Glass windows by transmission, every UI action caused by the character's body (click, type, drag, the window's "no"), a camera that rides the Dock and rises for Mission Control, the track's own drop-out as the breath before the drop</td>
+</tr>
+<tr>
+<td><code>cases/onetake-2-launch-36s/README.md</code></td>
+<td>case 12: onetake 2.0's launch film, a UI reel — three agent apps rebuilt in HTML on one lateral take, a faint one-hue halo as the carrier, a real edit's timeline, one song moving forward and foley-led sound</td>
+</tr>
+<tr>
+<td><code>cases/&lt;film&gt;/</code></td>
+<td>every film made with this skill: the film and a README (beat sheet, numbers, what was rejected and why). Also: overlap, unbroken, skill-demo, and onetake's own launch film. The films' source code is not included</td>
+</tr>
+</tbody>
+</table>
+<p>Requires: python3 with <code>playwright</code> (chromium), <code>numpy</code>, <code>scipy</code>, <code>Pillow</code>, <code>matplotlib</code>, <code>fonttools</code> + <code>brotli</code> (looks); <code>opencv-python</code> for the
+motion line; <code>ffmpeg</code> / <code>ffprobe</code>; <code>node</code> for the library tests. Narration: <code>faster-whisper</code> (python3), and Kokoro
+(<code>kokoro-onnx</code>, <code>soundfile</code>, plus <code>misaki[ja]</code> and <code>unidic-lite</code> for Japanese) in its own venv (<code>KPY</code>, see
+<code>scripts/vo_tools.py</code>). Use one python that has playwright and its matching chromium for everything that drives Chromium
+(<code>python3 -m playwright install chromium</code> after any playwright upgrade).</p>

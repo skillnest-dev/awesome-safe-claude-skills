@@ -1,0 +1,263 @@
+<h3>geo-sleuth (v2)</h3>
+<p>Goal: find a location that <strong>holds up under checking</strong>. Every conclusion must point to the clue it used, the command it ran and the file it produced.</p>
+<blockquote>
+<p><code>${CLAUDE_SKILL_DIR}</code> in commands means the directory containing this SKILL.md (the same for commands in references). Claude Code substitutes it automatically; in other agents, first <code>export CLAUDE_SKILL_DIR=&lt;absolute path of this directory&gt;</code> before running (if the shell doesn't keep variables between commands, prefix every command with it), or replace it with that path directly.</p>
+</blockquote>
+<p>The work is split into three layers. Remember this first, then read the flow:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Who</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision: which candidates exist, how evidence is scored, whether a candidate can be excluded, what to scan next</td>
+<td><strong>Script</strong> (candidate board)</td>
+<td><code>board.py</code></td>
+</tr>
+<tr>
+<td>Perception: reading text, table lookups, finding targets in satellite imagery, street-view matching</td>
+<td><strong>Scripts compute and rank first; you look only at the top few</strong></td>
+<td><code>intake.py</code> <code>ocr.py</code> <code>clues.py</code> <code>sat_scan.py</code> <code>match.py</code> <code>geo.py bearings</code></td>
+</tr>
+<tr>
+<td>Judgment: pulling clues out of the image, proposing hypotheses when the tables have nothing, deciding among the machine's top few</td>
+<td><strong>You</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The method comes from breaking down 14 photo-geolocation (网络迷踪) creator videos and 22 puzzles, plus several rounds of blind-test comparisons; the breakdown notes are not published with the repo. The lesson of v1: rules written as prose don't get executed, and two runs of the same skill version gave very different results; so v2 puts every rule that can be written as code into <code>board.py</code>.</p>
+<h4>Hard rules (always in force; ★ = enforced by board.py, just follow it)</h4>
+<ol>
+<li>If the user says the photo isn't theirs, or the image shows a private residence or minors, ask once what it's for before continuing; when the prompt already states the source or purpose (an evaluation puzzle, a puzzle setter's hint, the user says they took it), don't ask, and go to the finest level as usual.</li>
+<li><strong>Don't fabricate verification.</strong> "Measured on the map", "matched street view", "±10 m" must correspond to commands actually run and files actually produced in this session. If you didn't run it, write "unverified".</li>
+<li><strong>Precision needs a source</strong>: an error radius ≤100 m requires the intersection of two independent constraints, or a ground-level match on ≥3 invariant features. Before reporting a camera position, run a self-check: <code>pose.py project --horizon &lt;sea-horizon row&gt;</code> computes what the pitch should be and each feature's "expected row" for the current camera position; reconcile that with the photo (the depression angle to a target ≠ the camera's pitch; look up the camera position's elevation with <code>terrain.py elev</code> — if the height difference doesn't match the depression angles in the image, the camera position is wrong).</li>
+<li><strong>Once you have a unique anchor, close the loop</strong>: all later search and geometry starts from the anchor; don't go back to generic features like "blue-green lake water" or "tropical park" and pick the most famous place of that kind.</li>
+<li><strong>Compute bearings first, then identify structures</strong>: which block in satellite imagery is the tower or chimney in the photo is itself an interpretation. First compute its true bearing in the image with <code>sun.py compass</code> or a confirmed landmark, then use <code>geo.py bearings</code> to see which outline around the candidate camera position falls on that bearing; when nothing fits, first try both templates ("original/mirrored", "sunrise/sunset"); if not verified, only lower the tier, don't exclude.</li>
+<li>★ <strong>List the whole category before inferring</strong>: when inferring a region from "hill city", "tropical", "IP in a municipality", use <code>board.py children</code> to add all subordinate admin divisions as candidates, then rank them with evidence. Don't default to the main urban district, don't pick by population.</li>
+<li><strong>Metadata and hints are hypotheses</strong>: when EXIF, IP location, location tags or the puzzle setter's words conflict with the image, the image wins; don't invent a story to reconcile them. IP says country A but the hint or the regulation designs (plates, signs) point to another continent: intersect with <code>clues.py lookup territories &lt;country A&gt; --continent &lt;continent&gt;</code>.</li>
+<li><strong>Self-consistency</strong>: redo each key judgment once with a different crop or keyword set; if the two results differ by tens of kilometers or more, lower the tier.</li>
+<li>★ <strong>If you can't pin a point, give a range + what information is missing</strong>; when the candidates are a few discrete ones, don't take the midpoint: the main answer of <code>board.py report</code> is always the top-ranked candidate; the rest go into alternatives with discriminating tests.</li>
+<li>★ <strong>Exclusion and confirmation use the same standard</strong>: <code>board.py exclude</code> only accepts read/computed clues + a computed file (output of <code>geo.py frame</code>, <code>terrain.py</code>, etc.); observed and inferred clues can only down-weight via <code>evidence --against</code>, with the likelihood ratio clamped to 1/3–3 (inferred) or 1/5–5 (observed). Generating candidates from "there's an X nearby" is also filtering, and X must be something confirmed in the image. Fine-level candidates such as campuses, residential compounds and street segments must go on the board too: add a batch at once with <code>board.py add --from &lt;poi.py --out / osm.py geom output&gt; --level area/road</code>, don't hand-pick; when you drop one, write <code>evidence --against</code> with a comparison image, and <code>check</code> lists candidates without a single piece of evidence (meaning nobody looked at them); a finer candidate goes under the one that contains it (a point under its street segment: <code>--parent</code>, or <code>board.py move</code>), so its support counts in that level's ranking, and <code>check</code> fails when it skips a level; labels from third-party data (tree species in a municipal inventory, an exact school-name match) can only down-weight, never justify exclusion (in two cases the ground truth was skipped by hand exactly this way). <strong>The excluded extent must be ≤ the evidence extent</strong>: for candidates with extent, such as districts, areas and roads, <code>exclude</code> needs <code>--covers lat,lon[:lat,lon]</code> stating which stretch the evidence covers; the script rejects coverage below half (excluding a whole road after looking at one point on it failed in two cases).</li>
+<li>★ <strong>Population and fame are not evidence</strong>; scan order follows "share ÷ pages" (<code>board.py next</code>): finish the small districts first, put large districts last with a page cap.</li>
+</ol>
+<h4>Flow</h4>
+<p>You don't have to go through every step: if reverse image search in step 1 hits directly, jump to steps 6 and 7 to confirm. Every step's output goes on the candidate board.</p>
+<h5>Step 1: steps 0–3 in one command</h5>
+<pre><code>uv run ${CLAUDE_SKILL_DIR}/scripts/intake.py photo.jpg --out-dir intake/ [--box x0,y0,x1,y1 ...]
+uv run ${CLAUDE_SKILL_DIR}/scripts/board.py init --photo photo.jpg
+</code></pre>
+<p><code>intake.py</code> usually takes 1–2 minutes, longer on the first run because it installs dependencies: give the command a generous timeout (10+ minutes) or run it in the background. If a command timeout interrupts it, the reverse-image-search subprocesses may still be writing into <code>rev/</code>, but <code>intake.md</code> won't be generated; don't treat it as finished.</p>
+<p><code>intake.md</code> contains: metadata, OCR text (lines read from upscaled/tiled passes are marked pass=up/tile and are hypotheses), Baidu similar images (source-site counts + numbered contact sheet), reverse-image-search labels with tiered vote counts, likely residential compound/development names, the list of edge crops, and failed items. Then you do four things:</p>
+<ul>
+<li><strong>Look at the image</strong>: go through every crop in <code>edges/</code> (four edges, four corners); run through the checklist in <code>references/observe.md</code>; log each clue with <code>board.py clue "&lt;text&gt;" --kind &lt;kind&gt; --status observed|read|inferred|computed --file &lt;zoomed crop&gt;</code>. Be honest about status: text you read is read; "the building is probably 8 floors", "the road goes uphill" are inferred.</li>
+<li>When a computed result actually tests an earlier clue, link it with <code>clue "&lt;result&gt;" --kind &lt;kind&gt; --status computed --file &lt;output&gt; --resolves K1</code> (repeat <code>--resolves</code> for multiple clues). An unrelated computation does not resolve a pending infrastructure clue; this link records the test, not support for a location.</li>
+<li><strong>Lookup tables</strong>: calling codes, driving side, overseas territories are global; plates, area codes and other country tables come from region packs → <code>clues.py lookup &lt;kind&gt; &lt;value&gt; [--country &lt;cc&gt;]</code> (without <code>--country</code>, every pack is searched and matches from several countries are all returned). For those that resolve to an admin division, use <code>board.py apply --kind plate --value &lt;plate prefix&gt; --file &lt;zoomed crop&gt;</code> directly (adds candidates and evidence automatically; the other candidates at the same level are only down-weighted, not excluded).</li>
+<li><strong>Reverse-image-search results</strong>: first open <code>rev/&lt;name&gt;_baidu_similar.jpg</code> (the top-left tile is the query image) and look for near-duplicates of the same object or the same scene; if there are any, go by number to <code>similar[i].from</code> in the JSON to see the source page; compound, development or hotel names in the labels → <code>poi.py "&lt;name&gt;" --city &lt;city&gt; --out pois.json</code> to get coordinates; for same-name hits (several campuses, several branches) put them all on the board with <code>board.py add --from pois.json --level area</code>, then check; always open the screenshots, and once a post hits, look through the rest of its photo set. Choose where to search by object type (<code>references/search.md</code>).</li>
+<li><strong>Hints and metadata</strong>: log each as an inferred clue and state how credible it is; IP location only says where the person was when posting, and the posting time is not the capture time.</li>
+<li><strong>Country-specific material</strong>: while the country is still open, check <code>references/clues/global.md</code> (clues that separate countries). Country-specific clues, tables, preferred services and tips are in region packs (<code>regions/&lt;cc&gt;/</code>). Once a country is a candidate, run <code>regions.py show &lt;cc&gt;</code>: it prints the pack's lookups, services and a one-line index of its clue entries with line numbers; read only the entries you need. When the country is settled, <code>board.py country &lt;cc&gt;</code> and stop consulting <code>global.md</code>. <code>regions.py list</code> shows which packs exist; with no pack, use the global tools.</li>
+</ul>
+<h5>Step 2: list all candidates, score evidence, check the next step</h5>
+<pre><code>uv run ${CLAUDE_SKILL_DIR}/scripts/board.py children &lt;parent admin area&gt;          # municipality → all districts; country → first-level admin divisions (gazetteer.py queries OSM, with bbox)
+uv run ${CLAUDE_SKILL_DIR}/scripts/board.py evidence --clue K1 --for &lt;candidate A&gt;:5 --for &lt;candidate B&gt;:2 --against &lt;candidate C&gt;:0.3 --why &quot;…&quot; --file &lt;comparison image&gt;
+uv run ${CLAUDE_SKILL_DIR}/scripts/board.py rank
+uv run ${CLAUDE_SKILL_DIR}/scripts/board.py next
+</code></pre>
+<p><code>next</code> only ever says one of two things:</p>
+<ul>
+<li><strong>Can't separate</strong>: run discriminating tests from cheap to expensive, each one on all candidates at once — lookup tables → terrain (plain vs. hill city, <code>tiles.py fetch --zoom 13</code> or <code>terrain.py</code>) → vehicle livery (image search for "&lt;city&gt; &lt;color&gt; bus" in the local language; read route signs from the result images, compare the stripe along the bus rear by district) → street fixtures (street view per candidate built-up area) → river/road-network templates. Still can't separate after all of them: don't stop; scan in the "share ÷ pages" order it gives. <code>next</code> replaces these lines with the region pack's tips when the board's country is known.</li>
+<li><strong>Ready to narrow</strong>: first narrow the extent to the built-up area with <code>board.py urban &lt;candidate&gt;</code> (or give it by hand with <code>scan-bbox</code>), then write a falsification condition with <code>board.py falsify &lt;candidate&gt; --text "…"</code>, then go to step 3.</li>
+</ul>
+<p>The coarse environmental-location rules still apply: terrain before river width and building color; phenology must be paired with the month; take the intersection of rare facility combinations; recognizable species are only an exclusion tool; when all you have is a land type, first narrow to that type of land with a land-cover map (<code>references/clues/</code>).</p>
+<h5>Step 3: pick a branch to narrow down</h5>
+<table>
+<thead>
+<tr>
+<th>What you have</th>
+<th>Approach</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A unique anchor (building, statue, tower, scenic-area building)</td>
+<td>Anchor geometry: sight-line intersection, alignment lines, tangent lines, filtering buildings by camera height</td>
+<td><code>geometry.md</code></td>
+</tr>
+<tr>
+<td>Distant mountains, skyline</td>
+<td>Render candidate camera positions with <code>terrain.py view</code> and compare; this fixes only one sight line, then find a second constraint. No EXIF: don't assume the main camera (distant mountains are often zoomed); a best focal on the edge of the searched range means widen and rerun. Near range in front of a far one: score both layers</td>
+<td><code>geometry.md</code></td>
+</tr>
+<tr>
+<td>Clear shadows, lit faces, the sun in the frame</td>
+<td><code>sun.py locate / when / facing / compass</code>: latitude band, time, heading, true bearing of objects in the image</td>
+<td><code>sky.md</code></td>
+</tr>
+<tr>
+<td>Route numbers, railway or power-line specs, a large river</td>
+<td>Linear corridor + line-to-point: <code>osm.py route / crossings / along</code></td>
+<td><code>corridors.md</code></td>
+</tr>
+<tr>
+<td>Two or three kinds of infrastructure in one frame</td>
+<td><code>osm.py near --report</code>; crossings of two linear types <code>osm.py intersect</code> (bends are only annotated, not removed)</td>
+<td><code>corridors.md</code></td>
+</tr>
+<tr>
+<td>Linear infrastructure + unrecognized mountains, no text</td>
+<td>Compute horizons from elevation along the infrastructure and filter a whole region → score skyline + distance to infrastructure numerically → overlay the top 3–5 → fix the camera position from evenly spaced structures: <code>terrain.py scan --lines … --out hits.json --clusters-out clusters.json</code> → <code>terrain.py ridge photo.jpg --x0 … --x1 … --out ridge.json</code> → <code>terrain.py fit --hits hits.json --ridge ridge.json [--line … --line-dist …] --sheet top.jpg --photo photo.jpg</code> (for the fine search switch to <code>--at lat,lon --radius 800 --grid 100 --zoom 13</code>) → <code>imgprep.py piers photo.jpg --rows … --out cols.json --sheet piers.jpg</code> → <code>geo.py spacing --cols … --line … --span … --center lat,lon --ridge ridge.json</code></td>
+<td><code>corridors.md</code> 4.3, <code>geometry.md</code> 7.4 / 7.7</td>
+</tr>
+<tr>
+<td>Clear street layout, no anchor</td>
+<td><code>osm.py street-scan</code> to filter intersections → <code>tiles.py sheet</code> → street view</td>
+<td><code>corridors.md</code></td>
+</tr>
+<tr>
+<td>No near-duplicates from reverse image search, no text, only a set of scene elements (road spec + adjacent features + landform)</td>
+<td><strong>Don't hand-pick spots first</strong>: write the scene as one English query and let CLIP rank with <code>sat_scan.py grid --bbox &lt;coastal strip/corridor&gt; --zoom 17 --cell 360 --query … --neg …</code>; look only at the top 20–30 thumbnails; <code>grid</code> beats <code>points</code> because OSM features like <code>amenity=parking</code> may be incomplete</td>
+<td><code>search.md</code></td>
+</tr>
+<tr>
+<td>≥4 points of known location in the frame (window views, looking down; also level shots of distant towers, bridges, piers — fix the height)</td>
+<td><code>pose.py solve</code> solves camera position, heading and height; when several candidate positions all fit, score them one by one with <code>pose.py check --cands</code>; only robust Δchi2 &gt; 9 may go to <code>board.py exclude --computed</code></td>
+<td><code>geometry.md</code> section 10</td>
+</tr>
+<tr>
+<td>Want to exclude by "there's no X in the frame"</td>
+<td><code>geo.py frame</code> first computes whether X should be inside the frame, large enough and not occluded; only what it says can exclude goes to <code>board.py exclude --computed</code></td>
+<td><code>geometry.md</code> section 11</td>
+</tr>
+<tr>
+<td>An unnamed building of a recognizable class, search region narrowed</td>
+<td>Enumerate with <code>osm.py find</code> → nearby views facing each building with <code>gsv.py targets</code> → rank with <code>match.py</code>; use bounded batches</td>
+<td><code>search.md</code> section 6</td>
+</tr>
+<tr>
+<td>Recognizable facility type (grain dryer tower, feed mill, sugar mill, concrete batching plant)</td>
+<td>Look up the industry's distribution → enumerate large buildings with <code>osm.py buildings</code> → rank with <code>sat_scan.py points</code></td>
+<td><code>search.md</code></td>
+</tr>
+<tr>
+<td>Stores of a chain's sub-brand</td>
+<td>First search opening press releases for the address; use store locators only as a candidate pool → <code>osm.py along</code> + street-view sampling</td>
+<td><code>search.md</code></td>
+</tr>
+<tr>
+<td>Plane window, drone shots looking down</td>
+<td>Aerial branch</td>
+<td><code>aerial.md</code></td>
+</tr>
+</tbody>
+</table>
+<h5>Step 4: finding the spot in satellite imagery — the machine ranks first</h5>
+<pre><code>uv run ${CLAUDE_SKILL_DIR}/scripts/sat_scan.py grid --bbox &lt;scan_bbox&gt; --zoom 17 --preset track --multi-scale --top 30 --out sat.json --sheet sat_top.jpg --heat heat.jpg
+uv run ${CLAUDE_SKILL_DIR}/scripts/poi.py &quot;&lt;district&gt; &lt;school, in the local language&gt;&quot; --city &lt;city&gt; --region &lt;cc&gt; --out schools.json      # seeds: --seeds schools.json boosts nearby cells
+uv run ${CLAUDE_SKILL_DIR}/scripts/sat_scan.py points --points big.json --preset factory --out r.json --sheet r.jpg   # rank candidate points from osm.py buildings / poi.py
+</code></pre>
+<ul>
+<li>Presets: track (running tracks), stadium, factory, silo, dam, bridge, quarry, solar, greenhouse, port; custom <code>--query</code>. In tests: across 300-odd cells of an urban area, more than half of the OSM-mapped running tracks made the top 30; in an old town in China where OSM is blank, a school's sports field still ranked first. <strong>It ranks, it doesn't decide</strong>: look at the thumbnails of the top 20–30 cells, then check them against the bearing and shape in the photo.</li>
+<li>Translate the image description into top-down features before looking: curved buildings, octagonal pavilion roofs, sports courts, parking spaces perpendicular to a railway; for tall buildings look at the base; imagery has a date.</li>
+<li>With many candidates, make a candidate table: one row per point, one column per criterion directly visible in the photo.</li>
+<li>Nothing in the top 30 matches: first go back to the "candidates down-weighted by inference" listed by <code>board.py check</code> and to the falsification conditions, then switch preset or go to z18, and only then widen the area.</li>
+</ul>
+<h5>Step 5: confirmation — street view is ranked first too</h5>
+<pre><code>uv run ${CLAUDE_SKILL_DIR}/scripts/baidu_pano.py scan &lt;lat,lon&gt; --radius 300 --out panos.json                     # the street-view script the region card names (CN: baidu_pano.py); otherwise gsv.py
+uv run ${CLAUDE_SKILL_DIR}/scripts/match.py rank --query photo.jpg --panos panos.json --toward &lt;landmark lat,lon&gt; --spread 15 --refine sift --top 10 --out m.json --sheet m.jpg
+uv run ${CLAUDE_SKILL_DIR}/scripts/match.py rank --query photo.jpg --items around.index.json --render gsv --spread-headings -30,0,30 --out m.json --sheet m.jpg
+</code></pre>
+<ul>
+<li><code>match.py</code> coarse-ranks by DINOv2 global similarity and fine-ranks by SIFT inliers; in tests, ground-truth street views of the same place from different years all made the top 4. Open only the top 10 and compare <strong>invariant features</strong> (building outline, window positions, balconies, pole positions, curbs, ridgelines), not vehicles, signs or foliage. ≥2 features for road level, ≥3 for building level. Not a single image with ≥15 inliers <strong>doesn't mean it's wrong</strong>: with a change of season, an old capture, or the photo taken from the sidewalk while street view was shot from the middle of the road, the ground truth had only 5 and 0–8 inliers in tests (two cases); first open the top 10 and compare invariant features, and only if none fit change <code>--spread-headings</code> or widen <code>--within</code>. The global score gets dominated by season (a blossom-season capture ranks high wherever it is), so compare against a historical capture from the same season as the photo when you can (<code>gsv.py sheet --date</code>).</li>
+<li>With many panorama points, group by date and road; <code>sheet --road &lt;road name&gt; --spread 60</code> shows one road only; older captures have a more open view.</li>
+<li>No street view doesn't mean you can't confirm: compare ridgelines with <code>terrain.py view --photo</code>; find a name for the candidate facility (OSM name, nearby place name + the facility-type word in the local language) and search news, encyclopedias and official-site photos to compare facade details.</li>
+<li>When street view is many years older than the photo, go by old buildings and permanent structures.</li>
+</ul>
+<h5>Step 6: fix the camera position and write the output</h5>
+<ul>
+<li>Look back: at the matching street-view point, turn 180° and see what's on the photographer's side.</li>
+<li>A camera position needs two independent constraints (<code>geo.py intersect</code> sight-line intersection, <code>geo.py line</code> alignment line, <code>pose.py</code> multi-point solve, camera height, reverse street view); with only one, building-level confidence is at most "medium".</li>
+<li>When there's no measurable shadow, use lit faces for the heading: <code>sun.py facing --lit left --shaded camera</code>. For photos taken from a car, boat or train, state the direction of travel.</li>
+</ul>
+<pre><code>uv run ${CLAUDE_SKILL_DIR}/scripts/board.py check                      # before concluding: do exclusions have files, does the main answer have verified evidence, which clues went unused
+uv run ${CLAUDE_SKILL_DIR}/scripts/board.py report --merge result.json # main answer = top-ranked; alternatives, exclusions and unused clues are written into result.json automatically
+uv run ${CLAUDE_SKILL_DIR}/scripts/evidence.py spec.json --out evidence.jpg
+</code></pre>
+<p>Show <code>evidence.jpg</code> to the user together with the answer, without waiting to be asked. A road-level claim from satellite imagery needs a ≥z18 crop, not a z17 glance.</p>
+<p>Output:</p>
+<ol>
+<li>One-sentence conclusion: place + camera position + heading (+ direction of travel and capture time, where applicable)</li>
+<li>Coordinates: WGS84, plus the local datum when the region card names one (<code>geo.py convert</code>), <strong>with error radius</strong></li>
+<li>Evidence image (satellite image marking the camera position and heading wedge + comparison images)</li>
+<li>Reasoning chain: clue → inference → <strong>commands actually run and files produced</strong> → extent</li>
+<li>Tiered confidence (table below). <strong>Rate each level separately; the tier you report is the finest level rated "medium" or above</strong>: a low building level doesn't drag down a high area level</li>
+<li>Excluded candidates and reasons, alternatives and discriminating tests, clues not used or not resolved (generated by <code>board.py report</code>)</li>
+<li>When you can't pin a point: which level is settled + what information is still needed</li>
+</ol>
+<p>Use English for tool messages, report headings and generated labels. Preserve source text (OCR, place names, service responses) verbatim as evidence; explain or translate it for the reader. Write the agent's final report in the user's language. In Chinese, use 高/中/低 for high/medium/low and 城市/片区/路/楼/楼层 for city/area/road/building/floor.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>High</th>
+<th>Medium</th>
+<th>Low</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>City</td>
+<td>Text, plates, area codes or a confirmed anchor</td>
+<td>Several independent weak clues agree</td>
+<td>A single weak clue, or only the hint</td>
+</tr>
+<tr>
+<td>Area</td>
+<td>A unique facility or landmark matches ≥3 top-down features in satellite imagery (whole candidate area checked, no second match)</td>
+<td>The most similar spot in the candidate area, with candidates still unchecked</td>
+<td>Inferred</td>
+</tr>
+<tr>
+<td>Road</td>
+<td>Ground-level match on ≥2 unique features</td>
+<td>Layout consistent, 1 unique feature; <strong>when there is no ground-level imagery at all</strong>: area level high + bearing self-check passed</td>
+<td>Satellite layout only</td>
+</tr>
+<tr>
+<td>Building</td>
+<td>Two independent constraints + ground-level match on ≥3 features</td>
+<td>One of the two</td>
+<td>Inferred</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>Two kinds of reference agree</td>
+<td>A single reference</td>
+<td>Don't give</td>
+</tr>
+</tbody>
+</table>
+<h4>Budget and stopping conditions</h4>
+<ul>
+<li><code>intake.py</code> counts as one call; if reverse image search with 3 different keyword sets finds nothing, stop and go back to the checklist for other clues.</li>
+<li><strong>While candidates still can't be separated, don't scan any point one by one</strong> (when <code>board.py next</code> says "can't separate", do the discriminating tests first); if they still can't be separated after the cheap tests, scan in the order it gives, the first 3 pages of each candidate's built-up area first.</li>
+<li>Scanning and confirmation always rank first: look at the top 30 cells from <code>sat_scan.py</code> and the top 10 images from <code>match.py</code>; widen only when all of the top ones are wrong, instead of paging through.</li>
+<li>Run <code>osm.py coverage</code> before enumerating candidates with OSM: districts with sparse data get silently excluded; switch to <code>sat_scan.py grid</code> and say so in the conclusion.</li>
+<li>Scan panoramas in batches of at most 500 points per area. When a batch or several areas yield no match, review candidate generation, search coverage and down-weighted candidates; then change the approach or widen the justified search scope. A fixed number of unmatched areas is not a reason to end the investigation.</li>
+<li>A failed or unavailable service blocks that route, not the whole investigation. Consider other feasible sources or methods; do not repeat unchanged failing requests.</li>
+<li>Before stopping, <code>board.py check</code>: go back through the top 20 candidates, in ranking order, that were down-weighted by inference but not excluded.</li>
+<li>Conclude when evidence supports the requested location level, the user asks to stop or a user-set budget is reached, or no remaining feasible action is likely to distinguish the candidates. If unresolved, use <code>board.py report</code> to state the supported level, actual search coverage, attempted routes, blockers and missing evidence; do not invent a coordinate or precision to finish.</li>
+</ul>
+<h4>Runtime environment</h4>
+<ul>
+<li>Python 3.10+, <code>uv</code>, and <code>curl</code>. Always use <code>uv run ${CLAUDE_SKILL_DIR}/scripts/xxx.py</code>; each script declares its dependencies. <code>scripts/</code> in references is relative to this skill directory.</li>
+<li>On first setup or after a runtime failure, run <code>uv run ${CLAUDE_SKILL_DIR}/scripts/doctor.py</code>; add <code>--network</code> to check service reachability. Read the English checks and fixes before starting an expensive scan. It uploads no photos and does not load ML models.</li>
+<li>Reverse image search uses local Google Chrome, with automatic fallback to Playwright Chromium (<code>uvx playwright install chromium</code>). If neither starts, use <code>intake.py --no-rev</code> and report the skipped search. OCR prefers Apple Vision on macOS and uses RapidOCR elsewhere or as a fallback.</li>
+<li><code>match.py</code> and <code>sat_scan.py</code> install ML dependencies and download model weights on first use. Allow extra time and disk space.</li>
+<li>Cache goes to <code>.geo-cache/</code> in the current directory; the candidate board is <code>board.json</code> in the current directory. Script list and data sources: <code>references/data-sources.md</code>.</li>
+<li>macOS has no <code>timeout</code> command; in zsh <code>$var</code> doesn't word-split, so use <code>bash -c</code> or <code>${=var}</code> in loops. A province-wide Overpass query can take several minutes; run it in the background.</li>
+</ul>

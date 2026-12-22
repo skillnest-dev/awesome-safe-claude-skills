@@ -1,0 +1,5 @@
+<h3>Build PDF</h3>
+<p><strong>Goal:</strong> a PDF that compiles cleanly and fits on exactly one page.</p>
+<p><code>scripts/build.sh &lt;file.tex&gt;</code> compiles it with whichever engine is installed (<code>tectonic</code>, <code>latexmk</code> or <code>pdflatex</code>), cleans auxiliary files and prints the page count.</p>
+<p>If it spills onto a second page, tighten the content before shrinking margins. Weak bullets and lines that wrap by one or two words are the usual culprits. Compile errors are almost always unescaped <code>&amp; % $ # _</code> in the text or a brace missing in a <code>\cventry</code>. Portuguese also needs the <code>texlive-lang-portuguese</code> package.</p>
+<p>If no LaTeX engine is installed, offer to install one and wait for the user's OK. Tectonic is the lightest option and fetches packages on its own: <code>brew install tectonic</code> on macOS, or the <a href="https://tectonic-typesetting.github.io/en-US/install.html" rel="nofollow noopener">install guide</a> for Windows and Linux. On Debian/Ubuntu, <code>sudo apt-get install texlive-latex-extra texlive-fonts-extra texlive-lang-portuguese</code> also works.</p>

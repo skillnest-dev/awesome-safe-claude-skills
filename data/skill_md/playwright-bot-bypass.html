@@ -1,0 +1,362 @@
+<h3>Playwright Bot Bypass</h3>
+<p>Reduce bot detection using patchright + real headed Chrome, or connect to a Moli CDP server. Passes fingerprint checkers (bot.sannysoft.com, areyouheadless) and avoids triggering CAPTCHAs on Google. <strong>Not</strong> a guaranteed bypass for CDP/runtime-aware enterprise bot managers — see "Detection Coverage" for measured results.</p>
+<blockquote>
+<p><strong>Authorized use only.</strong> This is for QA, accessibility testing, and research on sites you own or are permitted to test. Respect each site's Terms of Service, <code>robots.txt</code>, and applicable law. Do not use it to bypass paywalls, abuse rate limits, or scrape against a site's stated wishes.</p>
+</blockquote>
+<h4>How Detection Is Defeated (and by which layer)</h4>
+<p>Evasion comes from <strong>three</strong> layers, not one — most of it is the real browser, not hand-written JS:</p>
+<table>
+<thead>
+<tr>
+<th>Detection Point</th>
+<th>Standard Playwright (headless)</th>
+<th>Defeated by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDP / <code>Runtime.enable</code> leak</td>
+<td>Present (headless tell)</td>
+<td><strong>patchright</strong> (baked into the driver)</td>
+</tr>
+<tr>
+<td><code>window.__pwInitScripts</code> (<code>isPlaywright</code>)</td>
+<td>Present</td>
+<td><strong>artifact strip</strong> (init script deletes it every nav)</td>
+</tr>
+<tr>
+<td><code>navigator.webdriver</code></td>
+<td><code>true</code></td>
+<td><strong>patchright</strong> (reports <code>false</code>; we do NOT delete it — <code>undefined</code> is itself a tell)</td>
+</tr>
+<tr>
+<td>WebGL Renderer</td>
+<td>SwiftShader (software)</td>
+<td><strong><code>channel:'chrome'</code> + headed mode</strong> (real GPU)</td>
+</tr>
+<tr>
+<td>User Agent</td>
+<td>Contains "HeadlessChrome"</td>
+<td><strong><code>channel:'chrome'</code></strong> (real Chrome UA) — no JS override</td>
+</tr>
+<tr>
+<td>Canvas fingerprint</td>
+<td>Software-rendered tell</td>
+<td><strong>headed real Chrome</strong> (genuine GPU canvas) — no JS noise</td>
+</tr>
+<tr>
+<td><code>navigator.plugins</code></td>
+<td>Empty array</td>
+<td><strong>headed real Chrome</strong> (genuine PluginArray) — no JS fake</td>
+</tr>
+<tr>
+<td><code>navigator.languages</code></td>
+<td><code>['en-US']</code> only</td>
+<td><strong><code>locale</code> option</strong> (native, worker-consistent — no JS getter)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Why so little hand-written JS?</strong> Across v2.1/v2.2 the old fake-PluginArray, canvas-noise, hardcoded-<code>hardwareConcurrency</code>, permissions-override, <code>webdriver</code> delete, and <code>navigator.languages</code> getter were all removed — every one created a <em>detectable inconsistency</em> (own-property tells, worker mismatches, <code>undefined</code> webdriver, an <code>Illegal invocation</code> crash). v2.3 keeps exactly <strong>two</strong> active measures on the Chrome engine: strip Playwright's <code>__pwInitScripts</code> artifact, and rely on patchright's baked-in Runtime-fix. Everything else is the genuine, self-consistent real browser. Less faking = more consistent = harder to detect.</p>
+</blockquote>
+<h4>Prerequisites</h4>
+<ul>
+<li><strong>Node.js 18+</strong> with ESM support (<code>.mjs</code> files)</li>
+<li><strong>Google Chrome</strong> installed (not just Chromium)</li>
+<li><strong>Headed mode</strong> required (<code>headless: false</code>) — no display = no stealth</li>
+</ul>
+<p>Verify Chrome is installed:</p>
+<pre><code>### macOS
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version
+### Windows
+&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot; --version
+### Linux
+google-chrome --version
+</code></pre>
+<h4>Quick Start</h4>
+<h5>1. Install</h5>
+<pre><code>npm init -y &amp;&amp; npm install patchright
+</code></pre>
+<h5>2. Create <code>stealth-test.mjs</code></h5>
+<pre><code>import os from 'node:os';
+import path from 'node:path';
+
+// patchright patches are baked in — no env setup needed.
+const { chromium } = await import('patchright');
+
+const browser = await chromium.launch({
+  headless: false,                                  // headed = real GPU/canvas
+  channel: 'chrome',                                // real Chrome = real UA/WebGL/plugins
+  args: ['--disable-blink-features=AutomationControlled']
+});
+
+// `locale` sets navigator.languages + Accept-Language natively &amp; consistently.
+const context = await browser.newContext({ locale: 'ko-KR' });
+
+// The ONLY init script: strip Playwright's main-world signature. Touch NOTHING
+// on navigator — the real browser's values are already genuine &amp; consistent.
+await context.addInitScript(() =&gt; {
+  for (const k of Object.getOwnPropertyNames(window)) {
+    if (/^__pw|pwInitScripts|playwright/i.test(k)) {
+      try { delete window[k]; } catch {}
+    }
+  }
+  if (!window.chrome) window.chrome = {};
+});
+
+const page = await context.newPage();
+
+try {
+  await page.goto('https://bot.sannysoft.com', { waitUntil: 'networkidle' });
+  const out = path.join(os.tmpdir(), 'stealth-test.png');
+  await page.screenshot({ path: out });
+  console.log(`Screenshot saved: ${out}`);
+} finally {
+  await browser.close();
+}
+</code></pre>
+<h5>3. Run</h5>
+<pre><code>node stealth-test.mjs
+</code></pre>
+<h4>Using the Template (Recommended)</h4>
+<p>The <code>scripts/stealth-template.mjs</code> provides a reusable factory with all patches pre-applied:</p>
+<pre><code>import { createStealthBrowser, humanDelay, humanType, simulateMouseMovement } from './scripts/stealth-template.mjs';
+
+const { browser, page } = await createStealthBrowser();
+
+try {
+  await page.goto('https://example.com');
+
+  // Human-like mouse movement (avoids Cloudflare Turnstile)
+  await simulateMouseMovement(page);
+
+  // Human-like typing instead of instant fill
+  await humanType(page, 'input[name=&quot;q&quot;]', 'search query');
+  await humanDelay(300, 800);
+} finally {
+  await browser.close();
+}
+</code></pre>
+<h5>Template Options</h5>
+<pre><code>const { browser, context, page } = await createStealthBrowser({
+  headless: false,             // Required for stealth (default)
+  viewport: { width: 1280, height: 800 },  // Default
+  locale: 'ko-KR',            // Browser locale (default)
+  userAgent: null,             // Custom UA (optional; default = real Chrome UA)
+  storageState: './session.json',  // Cookie persistence (optional)
+  proxy: { server: 'http://proxy:8080' },  // Proxy (optional)
+  noSandbox: false             // Opt-in --no-sandbox (Linux root/CI only; it's a bot signal)
+});
+
+// Save session for reuse
+import { saveSession } from './scripts/stealth-template.mjs';
+await saveSession(context, './session.json');
+</code></pre>
+<h4>What the Template Actually Does</h4>
+<p>The template (v2.2) keeps the active surface to exactly <strong>two</strong> measures:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strip <code>window.__pwInitScripts</code> / <code>__playwright*</code> (init script, every nav)</td>
+<td>Removes the deterministic <code>isPlaywright</code> signature detectors key on</td>
+</tr>
+<tr>
+<td>patchright's baked-in Runtime-fix (no env var, no init script)</td>
+<td>Hides the CDP <code>Runtime.enable</code> headless leak</td>
+</tr>
+</tbody>
+</table>
+<p>It touches <strong>nothing</strong> on <code>navigator</code>. Everything else is delegated to the <strong>real browser</strong> (<code>channel:'chrome'</code> + headed): genuine User-Agent, WebGL/GPU renderer, canvas fingerprint, <code>PluginArray</code>, self-consistent permission/hardware values, and (via the <code>locale</code> option) native worker-consistent <code>navigator.languages</code> + Accept-Language.</p>
+<p><strong>Removed across v2.1/v2.2</strong> (each was net-negative — faked values inconsistently with the real environment): fake <code>navigator.plugins</code>, canvas <code>getImageData</code> noise, hardcoded <code>hardwareConcurrency</code>/<code>deviceMemory</code>, <code>outerWidth/Height</code> offset, the permissions override (crashed with <code>Illegal invocation</code>), the <code>navigator.webdriver</code> delete (made it <code>undefined</code> — a tell), and the <code>navigator.languages</code> getter (own-property + worker-mismatch tells).</p>
+<p>Launch arg: <code>--disable-blink-features=AutomationControlled</code>. <code>--no-sandbox</code> is <strong>opt-in</strong> (<code>{ noSandbox: true }</code>) — it is both a security risk and an automation signal, so it is off by default.</p>
+<blockquote>
+<p>patchright may print non-fatal world-access warnings on heavy SPAs — the page still loads.</p>
+</blockquote>
+<h4>Scripts</h4>
+<ul>
+<li><strong><code>scripts/stealth-template.mjs</code></strong> — Reusable stealth browser factory (all examples import this)</li>
+<li><strong><code>scripts/bot-detection-test.mjs</code></strong> — Verify bypass at bot.sannysoft.com</li>
+</ul>
+<h4>Examples</h4>
+<ul>
+<li><strong><code>examples/stealth-google-search.mjs</code></strong> — Google search without CAPTCHA</li>
+<li><strong><code>examples/ab-test.mjs</code></strong> — Side-by-side detected vs stealth comparison</li>
+<li><strong><code>examples/stealth-twitter-scrape.mjs</code></strong> — Twitter/X profile scraping</li>
+</ul>
+<blockquote>
+<p><strong>Note</strong>: <code>ab-test.mjs</code> requires both <code>patchright</code> AND <code>playwright</code>:
+<code>bash
+npm install patchright playwright &amp;&amp; npx playwright install chromium</code></p>
+</blockquote>
+<p>All screenshots are saved to the OS temp directory (<code>os.tmpdir()</code>) — <code>/tmp</code> on macOS/Linux, <code>%TEMP%</code> on Windows.</p>
+<h4>Detection Coverage</h4>
+<p>Honest, tested results.</p>
+<p><strong>Measured 2026-11-30</strong> on the default Chrome engine (macOS, Apple M2; patchright 1.64.3 + Chrome 158). sannysoft via <code>scripts/bot-detection-test.mjs</code>, the rest by visiting each detector in a stealth page and reading its verdict.</p>
+<table>
+<thead>
+<tr>
+<th>Detector</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>bot.sannysoft.com</strong></td>
+<td>✅ all 6 colored rows pass; <code>navigator.webdriver false</code>; real Apple M2 WebGL</td>
+</tr>
+<tr>
+<td><strong>hmaker.github.io/selenium-detector</strong></td>
+<td>✅ "Passing"</td>
+</tr>
+<tr>
+<td><strong>deviceandbrowserinfo.com/are_you_a_bot</strong></td>
+<td>✅ "You are human!" (<code>isBot:false</code>, <code>isPlaywright:false</code>, <code>isAutomatedWithCDP:false</code>)</td>
+</tr>
+<tr>
+<td><strong>browserscan.net/bot-detection</strong></td>
+<td>✅ "Normal"</td>
+</tr>
+<tr>
+<td><strong>creepjs</strong></td>
+<td>✅ 0% headless / 0% stealth (fuzzy "38% like headless" is not a detection)</td>
+</tr>
+<tr>
+<td><strong>iphey.com</strong></td>
+<td>✅ "Trustworthy"</td>
+</tr>
+<tr>
+<td><strong>bot-detector.rebrowser.net</strong></td>
+<td>⚠️ <strong>2 red: <code>documentInterception</code>, <code>storagePartitioning</code></strong> — see note below</td>
+</tr>
+<tr>
+<td><strong>arh.antoinevastel.com/bots/areyouheadless</strong></td>
+<td>⚠️ site returned <strong>HTTP 502</strong> today (could not verify)</td>
+</tr>
+<tr>
+<td><strong>nowsecure.nl</strong> (Cloudflare Turnstile)</td>
+<td>⚠️ interactive Turnstile challenge shown — behavioral/IP gate, not a fingerprint check; not auto-passed</td>
+</tr>
+</tbody>
+</table>
+<p>So <strong>6 fingerprint detectors pass</strong> today; rebrowser.net trips 2 red, Turnstile is a behavioral gate (not auto-passed), and areyouheadless was unreachable.</p>
+<blockquote>
+<p><strong>Regression introduced by the patchright swap:</strong> <code>bot-detector.rebrowser.net</code> now flags <code>documentInterception</code> ("This page arrived with no network protocol although data was transferred … Patchright does this on every <code>exposeFunction</code>") and <code>storagePartitioning</code>. The earlier rebrowser-playwright build was reported as 0 red. These two reds are real today; the "0 red" claim no longer holds.</p>
+</blockquote>
+<h5>How v2.2 achieves this (and the one thing it can't fix)</h5>
+<p>Two levers:</p>
+<ol>
+<li><strong>Artifact strip</strong> — an init script in <code>createStealthBrowser()</code> deletes <code>window.__pwInitScripts</code> / <code>__playwright*</code> (the deterministic <code>isPlaywright</code> signature) on every navigation.</li>
+<li><strong>patchright's baked-in Runtime-fix</strong> — hides the CDP <code>Runtime.enable</code> leak at the driver level, no env var needed.</li>
+</ol>
+<p><strong>The residual leak:</strong> <code>window.__playwright_builtins__</code> is a separate, <strong>non-configurable</strong> Playwright global that cannot be deleted or redefined. None of the detectors above key on it today, but a future detector could. patchright (1.64.3) does not remove it either — tracked upstream in <a href="https://github.com/rebrowser/rebrowser-patches/issues/110" rel="nofollow noopener">rebrowser-patches#110</a>, open with no fix.</p>
+<blockquote>
+<p><strong>Takeaway:</strong> passes the fingerprint suites (sannysoft, deviceandbrowserinfo, browserscan, creepjs), but <strong>not every automation-framework probe</strong> — patchright trips <code>documentInterception</code> and <code>storagePartitioning</code> on rebrowser.net. Still <strong>not</strong> a guaranteed bypass for behavioral/IP systems (Cloudflare Turnstile, DataDome, Kasada) or login walls. For those, add residential IPs + real interaction, or switch to <strong>nodriver</strong> (structurally avoids the whole CDP/automation-protocol class).</p>
+</blockquote>
+<h5>Real community sites (single logged-out load, residential IP, measured 2026-11-30, Chrome engine)</h5>
+<p>One load each on a residential IP. 🟢 content loaded, 🟡 content behind the standard logged-out login modal (not a bot block), 🔴 bot/CAPTCHA wall.</p>
+<table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X / Twitter (profile)</td>
+<td>🟢 profile + tweets loaded</td>
+</tr>
+<tr>
+<td>YouTube</td>
+<td>🟢 loaded</td>
+</tr>
+<tr>
+<td>TikTok (profile)</td>
+<td>🟢 loaded</td>
+</tr>
+<tr>
+<td>Google search</td>
+<td>🟢 results, no CAPTCHA</td>
+</tr>
+<tr>
+<td>Reddit</td>
+<td>🔴 "Prove your humanity" reCAPTCHA this run</td>
+</tr>
+<tr>
+<td>Instagram / Facebook / LinkedIn</td>
+<td>🟡 content behind the standard logged-out login modal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key result:</strong> most public pages loaded; the examples <code>stealth-google-search.mjs</code> reported "no CAPTCHA" and <code>stealth-twitter-scrape.mjs</code> loaded the <code>@github</code> profile with tweets. CAPTCHA-prone sites (Google, Reddit) are IP/behavioral gates that vary run to run — Reddit showed a humanity challenge on this run. <strong>Caveat:</strong> one load each; at volume IG/FB/LinkedIn enforce <code>datr</code>-cookie aging, HTTP 999 and rate limits, which this skill does not address.</p>
+<h4>Limitations</h4>
+<ul>
+<li>Requires <code>headless: false</code> (headed mode with display)</li>
+<li>Needs real Google Chrome installed (<code>channel: 'chrome'</code>)</li>
+<li>Some sites may still detect based on behavior patterns — use <code>humanDelay</code>, <code>humanType</code>, <code>simulateMouseMovement</code></li>
+<li>Does not bypass CAPTCHAs, only prevents triggering them</li>
+<li>TLS/JA3 fingerprint is handled by <code>channel: 'chrome'</code> (uses real Chrome binary)</li>
+<li><code>__playwright_builtins__</code> leak (see Detection Coverage) is unfixable at the skill level — it's inherent to patchright 1.64.3</li>
+</ul>
+<h4>Python Support</h4>
+<h5>undetected-chromedriver (Recommended)</h5>
+<pre><code>pip install undetected-chromedriver
+</code></pre>
+<pre><code>import undetected_chromedriver as uc
+
+### Match your Chrome version: check chrome://version
+driver = uc.Chrome()  # auto-detects version
+
+driver.get(&quot;https://www.google.com&quot;)
+search_box = driver.find_element(&quot;name&quot;, &quot;q&quot;)
+search_box.send_keys(&quot;your search query&quot;)
+search_box.submit()
+</code></pre>
+<blockquote>
+<p>Python <code>playwright-stealth</code> only patches at JS level — WebGL still shows SwiftShader. Use <code>undetected-chromedriver</code> instead.</p>
+</blockquote>
+<h5>Alternative: Call Node.js from Python</h5>
+<pre><code>import subprocess
+result = subprocess.run(['node', 'stealth-script.mjs', query], capture_output=True)
+</code></pre>
+<h4>Troubleshooting</h4>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ERR_MODULE_NOT_FOUND</code></td>
+<td>Run <code>npm install patchright</code> in the same directory as your script</td>
+</tr>
+<tr>
+<td>Browser not opening</td>
+<td>Verify Chrome is installed (see Prerequisites)</td>
+</tr>
+<tr>
+<td>WebGL shows SwiftShader</td>
+<td>You're effectively headless / GPU-less. Run <strong>headed</strong> (<code>headless: false</code>) with <code>channel: 'chrome'</code> on a machine with a real GPU; SwiftShader is the software fallback, not an import issue</td>
+</tr>
+<tr>
+<td>Still getting detected</td>
+<td>Add <code>simulateMouseMovement()</code> and <code>humanDelay()</code> between actions</td>
+</tr>
+<tr>
+<td>Process hangs</td>
+<td>Ensure <code>browser.close()</code> is in a <code>finally</code> block</td>
+</tr>
+<tr>
+<td><code>SyntaxError: await</code></td>
+<td>File must be <code>.mjs</code> or have <code>"type": "module"</code> in package.json</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,154 @@
+<h3>Playwright Browser Automation</h3>
+<p>Write and execute focused Playwright scripts for the user's request. Prefer the
+skill's executor and helpers, but use the full Playwright API when needed.</p>
+<h4>Path resolution</h4>
+<p>This skill can be installed in several locations, so resolve its directory
+first. Set <code>SKILL_DIR</code> to the directory containing this SKILL.md file, then run
+the commands below as written:</p>
+<pre><code>export SKILL_DIR=&lt;absolute path of the directory containing this SKILL.md&gt;
+export TMP_DIR=&quot;$(node -p 'require(&quot;node:os&quot;).tmpdir()')&quot;
+</code></pre>
+<p>If shell state does not persist between commands, substitute the literal paths
+for <code>$SKILL_DIR</code> and <code>$TMP_DIR</code> in each command instead.</p>
+<p>Common installation paths:</p>
+<ul>
+<li>Plugin system: <code>~/.claude/plugins/marketplaces/playwright-skill/skills/playwright-skill</code></li>
+<li>Manual global: <code>~/.claude/skills/playwright-skill</code></li>
+<li>Project-specific: <code>&lt;project&gt;/.claude/skills/playwright-skill</code></li>
+</ul>
+<h4>Workflow</h4>
+<ol>
+<li>For localhost work, detect running servers before writing a URL:</li>
+</ol>
+<p><code>bash
+   node -e "require('$SKILL_DIR/lib/helpers').detectDevServers().then(s =&gt; console.log(JSON.stringify(s)))"</code></p>
+<p>Use the only result automatically. Ask which URL to use when there are
+   multiple results. Ask for a URL or offer to start a server when none exist.
+2. Write reusable scripts to <code>$TMP_DIR/playwright-test-*.js</code> unless the user
+   asks to save them in the project. Use <code>PW_SCRIPT_DIR</code> to preserve scripts.
+3. Use a visible browser by default. Use <code>headless: true</code> only when requested
+   or when the environment has no display.
+4. Put the target URL in a constant or environment variable.
+5. Run scripts with <code>node "$SKILL_DIR/run.js" &lt;script.js&gt;</code>.
+6. Report actions, failures, and artifact paths. Do not claim success without
+   checking the resulting page.</p>
+<h4>Setup</h4>
+<p>Run once:</p>
+<pre><code>cd &quot;$SKILL_DIR&quot; &amp;&amp; npm run setup
+</code></pre>
+<p>This installs Playwright and Chromium. Use <code>cd "$SKILL_DIR" &amp;&amp; npm run
+install-all-browsers</code> when Firefox or WebKit is required.</p>
+<h4>Minimal example</h4>
+<pre><code>const os = require('node:os');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const targetUrl = process.env.TARGET_URL || 'http://localhost:3000';
+const artifactDir = process.env.PW_ARTIFACT_DIR || os.tmpdir();
+
+(async () =&gt; {
+  const browser = await chromium.launch({ headless: false });
+  try {
+    const page = await browser.newPage();
+    await page.goto(targetUrl);
+    console.log('Page loaded:', await page.title());
+    await page.screenshot({ path: path.join(artifactDir, 'page.png'), fullPage: true });
+  } finally {
+    await browser.close();
+  }
+})();
+</code></pre>
+<p>Run it:</p>
+<pre><code>node &quot;$SKILL_DIR/run.js&quot; &quot;$TMP_DIR/playwright-test-page.js&quot;
+</code></pre>
+<p>For short one-off tasks, use inline execution:</p>
+<pre><code>node &quot;$SKILL_DIR/run.js&quot; -e &quot;const browser = await chromium.launch({headless: false}); try { const page = await browser.newPage(); await page.goto('https://example.com'); console.log(await page.title()); } finally { await browser.close(); }&quot;
+</code></pre>
+<p>The <code>-e</code> process exits as soon as the snippet settles, so close the browser
+inside the snippet.</p>
+<h4>Current Playwright patterns</h4>
+<p>Prefer locators that describe what a user sees, in this order:</p>
+<ol>
+<li><code>page.getByRole()</code> with an accessible name</li>
+<li><code>page.getByLabel()</code> for form controls</li>
+<li><code>page.getByText()</code> for visible content</li>
+<li><code>page.getByTestId()</code> when the application provides a test contract</li>
+</ol>
+<p>Actions auto-wait for actionability. Use web-first assertions or a locator's
+<code>waitFor()</code> instead of <code>waitForSelector()</code>, fixed sleeps, or <code>networkidle</code>.</p>
+<pre><code>await page.getByLabel('Email').fill('test@example.com');
+await page.getByRole('button', { name: 'Sign in' }).click();
+await page.waitForURL('**/dashboard');
+await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
+</code></pre>
+<h4>Common tasks</h4>
+<h5>Responsive checks</h5>
+<pre><code>{
+  const os = require('node:os');
+  const path = require('node:path');
+
+  const artifactDir = process.env.PW_ARTIFACT_DIR || os.tmpdir();
+  const viewports = [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'mobile', width: 390, height: 844 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto(targetUrl);
+    await page.screenshot({ path: path.join(artifactDir, `${viewport.name}.png`), fullPage: true });
+  }
+}
+</code></pre>
+<h5>Login flow</h5>
+<p>Use test credentials supplied by the user. Never invent or expose real
+credentials. Verify both the navigation and a post-login element.</p>
+<pre><code>await page.goto(`${targetUrl}/login`);
+await page.getByLabel('Email').fill(process.env.TEST_EMAIL);
+await page.getByLabel('Password').fill(process.env.TEST_PASSWORD);
+await page.getByRole('button', { name: /sign in|log in/i }).click();
+await page.waitForURL('**/dashboard');
+await page.getByRole('heading', { name: /dashboard/i }).waitFor();
+</code></pre>
+<h5>Save scripts and artifacts</h5>
+<pre><code>PW_SCRIPT_DIR=./playwright-tests node &quot;$SKILL_DIR/run.js&quot; &quot;$TMP_DIR/playwright-test-login.js&quot;
+PW_ARTIFACT_DIR=./playwright-artifacts node &quot;$SKILL_DIR/run.js&quot; &quot;$TMP_DIR/playwright-test-page.js&quot;
+</code></pre>
+<p><code>PW_SCRIPT_DIR</code> copies file-based scripts before execution and adds a timestamp
+when a filename already exists. <code>PW_ARTIFACT_DIR</code> controls helper screenshot
+output; the default is the operating system temporary directory.</p>
+<h5>Connect to an existing Chrome session</h5>
+<p>Start Chrome with remote debugging enabled, then connect with Playwright:</p>
+<pre><code>const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+const page = browser.contexts()[0].pages()[0];
+</code></pre>
+<p>This reuses cookies and extensions in that session. Do not use it for secrets
+unless the user explicitly asks; a connected browser has the user's access.</p>
+<h4>Helpers</h4>
+<pre><code>const helpers = require(`${process.env.PW_SKILL_DIR}/lib/helpers`);
+
+const servers = await helpers.detectDevServers();
+const browser = await helpers.launchBrowser('chromium');
+const context = await helpers.createContext(browser);
+const page = await context.newPage();
+await helpers.handleCookieBanner(page);
+await helpers.takeScreenshot(page, 'result');
+</code></pre>
+<p>Available helpers are <code>detectDevServers</code>, <code>getExtraHeadersFromEnv</code>,
+<code>launchBrowser</code>, <code>createContext</code>, <code>handleCookieBanner</code>, and <code>takeScreenshot</code>.
+Use Playwright locators and assertions directly for actions, waits, extraction,
+authentication, tables, and retries.</p>
+<h4>Configuration</h4>
+<ul>
+<li><code>PW_BROWSER</code>: <code>chromium</code>, <code>firefox</code>, or <code>webkit</code> for <code>launchBrowser()</code>.</li>
+<li><code>PW_CHANNEL</code>: installed browser channel such as <code>chrome</code> or <code>msedge</code>.</li>
+<li><code>PW_EXECUTABLE_PATH</code>: explicit browser executable path.</li>
+<li><code>PW_HEADLESS</code>: <code>true</code> or <code>false</code>; visible mode is the default.</li>
+<li><code>SLOW_MO</code>: action delay in milliseconds.</li>
+<li><code>PW_HEADER_NAME</code> and <code>PW_HEADER_VALUE</code>: one extra HTTP header.</li>
+<li><code>PW_EXTRA_HEADERS</code>: JSON object of extra HTTP headers.</li>
+<li><code>PW_SCRIPT_DIR</code>: directory for preserving file-based scripts.</li>
+<li><code>PW_ARTIFACT_DIR</code>: directory for helper-generated screenshots.</li>
+</ul>
+<p>See <a href="https://github.com/lackeyjb/playwright-skill/blob/HEAD/skills/playwright-skill/API_REFERENCE.md" rel="nofollow noopener">API_REFERENCE.md</a> for network interception, API mocking,
+authentication state, video, visual checks, device emulation, and CI patterns.</p>

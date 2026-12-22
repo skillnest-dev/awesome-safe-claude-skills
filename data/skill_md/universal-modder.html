@@ -1,0 +1,143 @@
+<h3>Asset pipeline: from art to engine-ready files</h3>
+<p>The fal-assets skill makes pictures. This skill makes <strong>files the game accepts</strong>: the right size, frame
+layout, orientation, alpha, palette and format. All commands are <code>um sprite ...</code> and <code>um render3d ...</code>; each
+has <code>--help</code> with examples.</p>
+<h4>1. Learn the target format from the game itself</h4>
+<p>Before converting anything, open two or three of the game's own assets and write down in MODLOG.md:</p>
+<ul>
+<li><strong>Dimensions:</strong> frame size, frames per sheet, and the layout (vertical strip / grid / one file per frame).</li>
+<li><strong>Orientation:</strong> which way the art faces (Terraria: items point right, NPCs face left, the engine flips
+  them), and where the pivot or hotspot sits (AoE2: the unit's ground point at the canvas centre).</li>
+<li><strong>Alpha:</strong> hard 1-bit edges (BC1 punch-through, pixel art) or soft.</li>
+<li><strong>Style:</strong> palette size and outline (dark 1-2 px outline in most pixel-art games).</li>
+<li><strong>Format:</strong> PNG, DDS BC1/BC3/BC7, XNB, SLD, atlas + JSON...</li>
+</ul>
+<p>The draw code is the final authority. In Terraria, NPC frame height = texture height / <code>Main.npcFrameCount</code>,
+so any consistent frame size works.</p>
+<h4>2. 2D pipeline</h4>
+<pre><code>um sprite info raw.png                                    # size, alpha coverage, corner colour
+um sprite cutout raw.png cut.png                          # flat bg → transparent (border flood fill keeps interior whites)
+um sprite cutout raw.png cut.png --grey 150 --keep-top 0.8   # also remove a soft grey shadow / the floor under it
+um sprite fit cut.png item.png --size 64x26 --hard-alpha  # trim + ONE nearest-neighbour scale into the frame
+um sprite fit cut.png npc.png --size 38x34 --anchor bottom   # standing sprites sit on the frame's bottom edge
+um sprite pixelate cut.png px.png --size 32x32 --colors 16 --outline   # true pixel art from painterly art
+um sprite palette px.png px2.png --from stock_sprite.png  # snap to the game's own colours
+um sprite frames npc.png frames/ --n 3 --kind bob          # cheap idle animation (bob/squash/wobble/flash)
+um sprite sheet sheet.png frames/*.png --vertical         # Terraria-style strip (or --cols N grid)
+um sprite slice sheet.png out/ --frame 32x32              # the other direction
+um sprite team-mask unit.png unit_grey.png --hue blue     # player-colour mask (+ desaturated sprite)
+um sprite preview item.png look.png --scale 6             # checkerboard + zoom: LOOK at it before shipping
+</code></pre>
+<ul>
+<li><strong>Pixel art:</strong> scale once, with nearest neighbour, to the final size. Never scale pixel art twice.</li>
+<li><strong>Painted / HD art:</strong> use <code>fit --smooth</code>.</li>
+<li><strong>Real frames:</strong> for animation frames beyond bob/squash, generate each frame with the fal edit endpoint
+  using the base sprite as reference ("same drone, rotors tilted, frame 2 of 4"), then cut out and fit each
+  frame the same way. Or go 3D (below).</li>
+</ul>
+<h4>3. 3D → sprites (consistent angles and animations)</h4>
+<pre><code>um fal model3d concept.png --name unit                   # textured GLB (Trellis 2 by default)
+um render3d assets/gen/unit.glb frames/ --preset aoe2 --length 80 --forward-yaw -90 \
+  --anims idle:10:bob,walk:12:walk,attack:16:lunge,death:20:die --shadows --samples 40
+um render3d assets/gen/unit.glb side/ --preset side --canvas 128 --length 110 --engine eevee   # platformer facing R + L
+</code></pre>
+<p>Presets:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Projection</th>
+<th>Camera</th>
+<th>Facings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aoe2</code></td>
+<td>ortho</td>
+<td>30°</td>
+<td>16 clockwise from east</td>
+</tr>
+<tr>
+<td><code>iso8</code></td>
+<td>ortho</td>
+<td>30°</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>trueiso</code></td>
+<td>ortho</td>
+<td>35.264°</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>topdown</code></td>
+<td>ortho</td>
+<td>—</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>side</code></td>
+<td>ortho</td>
+<td>—</td>
+<td>2 (right, left)</td>
+</tr>
+<tr>
+<td><code>turntable</code></td>
+<td>persp</td>
+<td>—</td>
+<td>24 (promo/icon spins)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>--length</code> sets the model's longest horizontal side in pixels at 1x, so match stock units.</li>
+<li><code>--forward-yaw</code> turns the model so its nose faces +X; check the first frame.</li>
+<li><code>--shadows</code> adds a shadow-only pass (<code>*_s.png</code>) for engines that keep shadows in their own layer.</li>
+<li>Motions: bob, walk, lunge, die, wreck, spin.</li>
+<li>Then pack with <code>um sprite sheet</code>, or with an engine writer (e.g. <code>examples/aoe2-de-civ/sld.py</code>).</li>
+<li>Needs Blender (<code>blender</code> on PATH or <code>BLENDER=...</code>). Cycles uses the GPU when available.</li>
+<li>Dark generated textures: raise <code>--sun</code> / <code>--ambient</code>, or brighten in post.</li>
+<li>For game-ready 3D (not sprites), remesh with <code>um fal run tripo3d/tripo/remesh mesh_url=@unit.glb face_limit:=8000</code>, then convert in Blender
+  (GLB → FBX/OBJ) with the engine's scale and axis convention: Unity Y-up metres, Unreal Z-up
+  centimetres, Bethesda NIF via PyNifly.</li>
+</ul>
+<h4>4. Textures and materials</h4>
+<ul>
+<li><strong>Tiling:</strong> <code>um fal texture</code> generates it tiled. Check with <code>um sprite tile-preview t.png t3.png</code>. Fix
+  seams on other images with <code>um sprite seamless</code>.</li>
+<li><strong>PBR sets:</strong> <code>um fal pbr</code>. Convert to the engine's packing: Unreal ORM (occlusion/roughness/metal in RGB),
+  Unity metallic-smoothness (smoothness = 1 - roughness in alpha).</li>
+<li><strong>DDS:</strong> texconv (DirectXTex) or <code>magick</code> with DXT settings. BC7 for quality, BC1 for cutout sprites, BC3
+  when alpha is soft.</li>
+</ul>
+<h4>5. Verify in the game</h4>
+<p>Put one converted asset into the game and screenshot it next to stock art (<code>um win shot</code>). Check the scale,
+facing, pivot, outline and palette. Fix the recipe, then batch-convert the rest with the same commands (a
+small script or Makefile, so the pipeline is reproducible from <code>assets/gen/</code>).</p>
+<h4>6. Converting a guest game's Unity assets (mashups)</h4>
+<p>Read the user's own install with UnityPy and write a <strong>local, private</strong> resource pack. Never put the
+output in the mod, its repo or a release; each user runs the converter on their own copy.</p>
+<ul>
+<li><strong>Memory:</strong> <code>UnityPy.load()</code> decompresses a whole bundle (a 865 MB bundle became 8.7 GB of RAM).
+  Decompress only the serialized files and read <code>.resS</code> / <code>.resource</code> lazily, block by block; run each
+  converter module in its own process.</li>
+<li><strong>Environment:</strong> <code>UnityPy.Environment(path="")</code>, and load cross-referenced bundles together; otherwise
+  UnityPy searches the working directory for missing dependencies.</li>
+<li><strong>Finding assets:</strong> Addressables bundle names are hashed per update (find them by prefix); Addressables
+  2.x has a binary <code>catalog.bin</code>. Map game objects to prefabs through their GUID keys, not by guessing
+  names. Prefer the low-quality variant if one exists (same meshes, smaller textures).</li>
+<li><strong>Skinned meshes are stored in bind pose (often a T-pose).</strong> For the in-game look, evaluate the idle
+  clip at t = 0 yourself (UnityPy reads AnimationClip objects but does not sample them; Generic clips
+  bind Transforms by CRC32 of the path), rebuild world matrices, then skin.</li>
+<li><strong>Walk the hierarchy from the container root</strong>, skip inactive GameObjects and their children, and drop
+  helper meshes (eyelids, ground shadows, stencil/outline materials).</li>
+<li><strong>Axes:</strong> Unity is left-handed, Minecraft right-handed: flip one axis for positions and normals and
+  reverse the winding; flip V; clamp UVs. Verify with a named bone (the right hand ends on the right).</li>
+<li><strong>Shared atlases:</strong> crop each part's texture to its UV bounding box and remap UVs.</li>
+<li><strong>Audio:</strong> <code>AudioClip.samples</code> needs FMOD (<code>fmod_toolkit</code>); encode with ffmpeg to mono OGG.</li>
+<li><strong>Minecraft side:</strong> a pack needs <code>pack.mcmeta</code> (<code>pack_format</code> 15 for 1.20.1); <code>ResourceLocation</code>s
+  accept only <code>[a-z0-9_./-]</code>. For posed meshes, a custom mesh file drawn with
+  <code>RenderType.entityCutoutNoCull</code> is more robust than <code>forge:obj</code> (block-atlas textures, <code>usemtl</code>).</li>
+<li><strong>Oracle:</strong> render preview sheets by re-reading the files you wrote, and look at them.</li>
+</ul>

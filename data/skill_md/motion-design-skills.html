@@ -1,0 +1,79 @@
+<h3>After Effects</h3>
+<p>After Effects is GUI software, so this skill delivers knowledge and ready-to-paste assets — expressions, rig setups, export checklists, diagnostic flows, naming schemes, and ExtendScript — rather than a rendered file. It is a hub covering four domains; route to the matching reference for depth and complete recipes.</p>
+<h4>Routing</h4>
+<table>
+<thead>
+<tr>
+<th>If the user wants to…</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write/debug an expression, rig sliders &amp; nulls, build a MOGRT, export to Lottie</td>
+<td><code>references/expressions.md</code> (deep cookbook in <code>references/expression-library.md</code>)</td>
+</tr>
+<tr>
+<td>Choose a codec/container, export with alpha, fix a black background, set bitrate, recover H.264</td>
+<td><code>references/export-recipes.md</code></td>
+</tr>
+<tr>
+<td>Fix slow/laggy previews, slow renders, crashes, freezes, out-of-memory</td>
+<td><code>references/performance-triage.md</code></td>
+</tr>
+<tr>
+<td>Organize the project, relink missing footage, set naming/folders, batch-automate with .jsx</td>
+<td><code>references/project-hygiene.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>.jsx</code> automation scripts live in <code>scripts/</code>.</p>
+<h4>Expressions &amp; rigging</h4>
+<p>Expressions are JavaScript evaluated on the property they are pasted on; <code>value</code> is that property's value, <code>time</code> is comp time in seconds, and <code>index</code>, <code>thisLayer</code>, <code>thisComp</code> are in scope. An expression overrides keyframes unless it incorporates <code>value</code>.</p>
+<pre><code>wiggle(2, 30);            // 2 wiggles/sec, amplitude 30 (property units)
+loopOut(&quot;cycle&quot;);         // repeat keyframed range forever; &quot;pingpong&quot; / &quot;offset&quot; / &quot;continue&quot;
+seedRandom(index, true);  // stable-but-unique per layer (timeless) before random()/wiggle()
+thisComp.layer(&quot;Lead&quot;).transform.position.valueAtTime(time - 0.2 * index);  // staggered echo
+</code></pre>
+<p>Inertial bounce (overshoot/settle after the last keyframe) and the full loop/wiggle/rigging set are in <code>references/expressions.md</code>.</p>
+<p>Rig controllable motion: add a null with <strong>Slider / Checkbox / Color / Angle / Point</strong> control effects, then reference them and parent transforms to drive many layers from one.</p>
+<pre><code>ctrl = thisComp.layer(&quot;Controls&quot;);
+amt  = ctrl.effect(&quot;Intensity&quot;)(&quot;Slider&quot;);   // Checkbox → 1/0, Color → [r,g,b,a]
+value * amt;
+</code></pre>
+<p>Expose those controls via <strong>Window → Essential Graphics</strong> and <strong>Export Motion Graphics Template</strong> (.mogrt) for Premiere/AE editors.</p>
+<h4>Export recipes</h4>
+<p>Two engines, and choosing wrong is the root of most export confusion:</p>
+<ul>
+<li><strong>Render Queue (RQ)</strong> — masters/intermediates: ProRes, image sequences, lossless, alpha.</li>
+<li><strong>Adobe Media Encoder (AME)</strong> — delivery: H.264 MP4, H.265, social presets.</li>
+</ul>
+<p>Since AE CC 2014/2015 the native <strong>H.264 output module was removed from the RQ</strong> — make MP4s in AME, not the RQ. <strong>H.264/MP4 cannot store alpha</strong>, so a transparent comp exported to H.264 always fills with black; that is the classic "black background" complaint and not a bug. For transparency use <strong>ProRes 4444</strong>, a <strong>PNG/TIFF sequence</strong>, or <strong>HEVC-alpha (Safari) + VP9/WebM-alpha (Chrome)</strong>, with Output Module <strong>Channels: RGB + Alpha</strong>.</p>
+<p>Quick targets: editor handoff → <strong>ProRes 422 HQ</strong>; master/grade or alpha → <strong>ProRes 4444</strong>; web/social/client → <strong>H.264 via AME</strong>, VBR 2-pass (~10–16 Mbps 1080p, ~35–45 Mbps 4K). Full matrix, social specs, and step-by-step alpha exports in <code>references/export-recipes.md</code>.</p>
+<h4>Performance triage</h4>
+<p>Work top-down by symptom, cheapest fix first, and stop when it clears. Most settings are in <code>Edit &gt; Preferences</code> (Win) / <code>After Effects &gt; Settings</code> (Mac).</p>
+<ul>
+<li><strong>Slow previews:</strong> Half/Third resolution → enable <strong>Multi-Frame Rendering</strong> → raise RAM allocation (leave ~6 GB for OS) → Adaptive fast previews → purge cache → Disk Cache on SSD/NVMe → solo heavy layers/effects → HW-accelerated decode → proxy heavy comps.</li>
+<li><strong>Slow renders:</strong> confirm MFR on → RQ for masters / AME for delivery → HW decode H.264 → pre-render slow precomps → cheaper effects → transcode long-GOP to ProRes.</li>
+<li><strong>Crashes/freezes:</strong> purge + empty disk cache → update <strong>NVIDIA Studio</strong> (not Game-Ready) drivers → reset prefs (<code>Ctrl/Cmd+Alt+Shift</code> on launch) → pull third-party plugins → free disk space → disable MFR if MFR-specific → roll back AE after a bad update.</li>
+</ul>
+<p>MFR needs several GB RAM per active core. Ordered flows, exact preference paths, and the proxy workflow are in <code>references/performance-triage.md</code>.</p>
+<h4>Project hygiene</h4>
+<p>Keep projects organized, portable, and automatable.</p>
+<ul>
+<li><strong>Folders:</strong> numeric-prefixed bins (<code>01_Comps</code>, <code>02_Precomps</code>, <code>03_Footage</code>, …, <code>99_Old</code>) for stable sort order.</li>
+<li><strong>Naming:</strong> <code>PROJECT_section_descriptor_v01</code>; precomps <code>PRE_</code>; rename solids/nulls to their role (<code>CTRL_master</code>); no spaces/special chars for farm/cross-OS safety.</li>
+<li><strong>Broken links:</strong> AE references footage by path, so moving files breaks links. Double-click a missing item → <strong>Replace Footage &gt; File</strong> and AE relinks the whole folder at once; enumerate with <code>File &gt; Dependencies &gt; Find Missing Footage</code>. <strong>Always hand off projects via <code>File &gt; Dependencies &gt; Collect Files</code></strong>, never a bare <code>.aep</code>.</li>
+<li><strong>ExtendScript (.jsx):</strong> wrap batches in <code>app.beginUndoGroup(...) / app.endUndoGroup()</code>; apply effects by <strong>matchName</strong> (e.g. <code>"ADBE Gaussian Blur 2"</code>), not the display name. Ready scripts: <code>scripts/batch-rename.jsx</code>, <code>scripts/sequential-offset.jsx</code>, <code>scripts/apply-effect-to-layers.jsx</code>.</li>
+</ul>
+<p>Full naming scheme, label-color system, relink/Collect-Files/Reduce workflows, and scripting setup in <code>references/project-hygiene.md</code>.</p>
+<h4>Reference files</h4>
+<ul>
+<li><code>references/expressions.md</code> — expressions, rigging, MOGRT, Lottie/Media Encoder basics.</li>
+<li><code>references/expression-library.md</code> — deeper expression cookbook: tuned inertial bounce, all loop variants, advanced wiggle, valueAtTime echoes, seedRandom grids, full rigging + coordinate spaces, MOGRT and Lottie/Bodymovin steps, Media Encoder presets.</li>
+<li><code>references/export-recipes.md</code> — full codec/alpha/bitrate matrix, per-platform social specs, step-by-step transparency exports, AME preset cautions.</li>
+<li><code>references/performance-triage.md</code> — ordered preview/render/crash flows, preference paths and values, MFR/GPU/disk-cache tuning, pre-render &amp; proxy workflow.</li>
+<li><code>references/project-hygiene.md</code> — folder template, naming and label systems, relink/Collect Files/Reduce details, scripting setup.</li>
+<li><code>scripts/batch-rename.jsx</code>, <code>scripts/sequential-offset.jsx</code>, <code>scripts/apply-effect-to-layers.jsx</code> — ExtendScript automations.
+&lt;/content&gt;</li>
+</ul>

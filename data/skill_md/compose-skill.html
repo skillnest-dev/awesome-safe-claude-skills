@@ -1,0 +1,481 @@
+<blockquote>
+<p><strong>Installation notice:</strong> This skill is now distributed as a plugin.
+If you copied files into <code>~/.claude/skills/</code> manually, you are on an
+unmaintained install path and will not receive updates. Migrate via:</p>
+<pre><code>/plugin marketplace add aldefy/compose-skill
+/plugin install compose-expert
+</code></pre>
+<p>See <a href="https://github.com/aldefy/compose-skill/blob/HEAD/skills/compose-expert/docs/MIGRATION.md" rel="nofollow noopener">MIGRATION.md</a> for Codex and Copilot CLI instructions.
+This banner will remain through v2.x and escalate in v3.0.</p>
+</blockquote>
+<h4>When this skill applies</h4>
+<p>The frontmatter <code>description:</code> is intentionally short to satisfy Codex / Copilot
+CLI's 1024-character cap on that field (see issue #12). The full trigger surface
+lives here so it stays available to Claude after the skill loads.</p>
+<h5>Compose API mentions</h5>
+<p><code>@Composable</code>, <code>remember</code>, <code>mutableStateOf</code>, <code>derivedStateOf</code>, <code>rememberSaveable</code>,
+<code>LaunchedEffect</code>, <code>DisposableEffect</code>, <code>SideEffect</code>, <code>rememberCoroutineScope</code>,
+<code>Scaffold</code>, <code>NavHost</code>, <code>NavController</code>, <code>MaterialTheme</code>, <code>ColorScheme</code>,
+<code>Typography</code>, <code>LazyColumn</code>, <code>LazyRow</code>, <code>LazyVerticalGrid</code>, <code>HorizontalPager</code>,
+<code>Modifier</code>, <code>Modifier.Node</code>, <code>recomposition</code>, <code>CompositionLocal</code>, <code>Style</code>,
+<code>styleable</code>, <code>MutableStyleState</code>, <code>Material 3 Expressive</code>, <code>M3 Expressive</code>,
+<code>MaterialExpressiveTheme</code>, <code>ButtonGroup</code>, <code>SplitButton</code>,
+<code>FloatingActionButtonMenu</code>, <code>LoadingIndicator</code>, <code>HorizontalFloatingToolbar</code>,
+<code>NavDisplay</code>, <code>NavKey</code>, <code>rememberNavBackStack</code>, <code>NavigableListDetailPaneScaffold</code>,
+<code>TextFieldState</code>, <code>InputTransformation</code>, <code>OutputTransformation</code>, <code>computedStateOf</code>,
+<code>MediaQuery</code>, <code>Grid</code>, <code>FlexBox</code>, <code>A2uiSurface</code>, <code>StateStore</code>, <code>RemoteCompose</code>,
+<code>MeshGradientPainter</code>, <code>PolygonShape</code>, <code>MorphPolygonShape</code>, <code>AGSL</code>, <code>RuntimeShader</code>,
+<code>ShaderBrush</code>, <code>RenderEffect</code>, <code>AgentRunner</code>, <code>AgentSession</code>, <code>GenerativeModel</code>,
+<code>Gemini Nano</code>, <code>ML Kit Agentic API</code>, <code>androidx.tracing</code>, <code>traceCoroutine</code>,
+<code>tracing-wire</code>, <code>InProgressStrokesView</code>, <code>androidx.ink</code>, <code>Jetpack Ink</code>,
+<code>CarAppService</code>, <code>androidx.car.app</code>, <code>Android Auto</code>, <code>Android Automotive OS</code>,
+<code>parked apps</code>, <code>Jetpack Keep</code>, <code>UsesReflectionToConstruct</code>, <code>Engine Hub</code>, <code>android/skills</code>.</p>
+<h5>Compose Multiplatform / KMP</h5>
+<p><code>Compose Multiplatform</code>, <code>CMP</code>, <code>KMP</code>, <code>commonMain</code>, <code>expect</code>, <code>actual</code>,
+<code>ComposeUIViewController</code>, <code>Window</code> composable, <code>UIKitView</code>, <code>ComposeViewport</code>,
+<code>Res.drawable</code>, <code>Res.string</code>, <code>SkikoMain</code>, <code>Compose Hot Reload</code>, <code>WindowState v2</code>,
+<code>native text input</code>, <code>awaitPendingResourceStateLoads</code>.</p>
+<h5>Agentic, remote, adaptive, and spatial UI</h5>
+<p><code>A2UI</code>, <code>Agent-to-UI</code>, <code>material3-a2ui</code>, <code>A2uiCatalog</code>, <code>generative UI</code>,
+<code>Remote Compose</code>, <code>RemoteComposable</code>, <code>Wear Widget</code>, <code>MediaQuery</code>, <code>FlexBox</code>,
+<code>adaptive layout</code>, <code>trackpad</code>, <code>indirect input</code>, <code>Compose Glimmer</code>, <code>Subspace</code>,
+<code>Android XR</code>, <code>projected activity</code>, <code>Jetpack AppState</code>, <code>StateStore</code>, <code>Transform</code>,
+<code>AppFunctions</code>, <code>@AppFunctionDeclaration</code>, <code>AppFunctionService</code>,
+<code>AppFunctionManager</code>, <code>Android MCP</code>, <code>EXECUTE_APP_FUNCTIONS</code>.</p>
+<h5>Android TV</h5>
+<p><code>tv-material</code>, <code>tv-foundation</code>, <code>Carousel</code>, <code>NavigationDrawer</code> (TV),
+<code>D-pad</code>, <code>focus indication</code>, <code>FocusRequester</code> on TV, <code>10-foot UI</code>,
+<code>living room</code>, <code>tv compose</code>, <code>Android TV</code>, <code>Google TV</code>, <code>leanback migration</code>.</p>
+<h5>Paging 3</h5>
+<p><code>PagingSource</code>, <code>Pager</code>, <code>PagingConfig</code>, <code>PagingData</code>, <code>LazyPagingItems</code>,
+<code>collectAsLazyPagingItems</code>, <code>RemoteMediator</code>, <code>LoadState</code>,
+<code>asSnapshot</code>, <code>TestPager</code>, <code>cachedIn</code>.</p>
+<h5>Design system / design-to-code</h5>
+<p><code>atomic design</code>, <code>atoms</code>, <code>molecules</code>, <code>organisms</code>, <code>templates</code>,
+<code>design tokens</code>, <code>design system</code>, <code>component library</code>, <code>reusable component</code>,
+<code>Figma to Compose</code>, <code>design to compose</code>, <code>build this UI</code>, <code>implement this design</code>,
+<code>spec to code</code>, <code>redline</code>.</p>
+<h5>Casual phrasing</h5>
+<p>"my compose screen is slow", "my recomposition is broken",
+"how do I pass data between screens", "how do I build a TV app",
+"Android UI", "Kotlin UI", "compose layout", "compose navigation",
+"compose animation", "compose styles", "desktop compose", "iOS compose",
+"compose web".</p>
+<h5>Review Mode triggers</h5>
+<p>Any GitHub PR URL matching <code>github.com/.*/pull/\d+</code>, or phrases:
+"review this PR", "review this diff", "review this code",
+"check this code", "check this diff", "what's wrong with this".
+On match, follow <code>references/pr-review.md</code> for the review workflow and report, and also read the
+topic reference(s) from Quick Routing for any dimension the request names (performance, lists,
+shaders, navigation…).</p>
+<h5>Session start</h5>
+<p>Auto-detect Compose projects on <code>session_start</code> — see <code>references/auto-init.md</code>.</p>
+<h4>Quick Routing</h4>
+<p>Use this table first. Match the user's signal to one reference file and read it before
+answering. <code>source-code/</code> files are supporting evidence — load a <code>references/*.md</code> file
+first, then cite <code>source-code/</code> for implementation proof when receipts matter.</p>
+<h5>State, recomposition, side effects</h5>
+<ul>
+<li><strong><code>remember</code>, <code>rememberSaveable</code>, <code>mutableStateOf</code> vs <code>mutableIntStateOf</code>, state hoisting</strong> → <code>references/state-management.md</code></li>
+<li><strong><code>derivedStateOf</code>, <code>snapshotFlow</code>, StateFlow in UI, recomposition scope boundaries</strong> → <code>references/state-management.md</code> (secondary: <code>references/performance.md</code>)</li>
+<li><strong><code>LaunchedEffect</code>, <code>SideEffect</code>, <code>DisposableEffect</code>, <code>rememberUpdatedState</code>, <code>rememberCoroutineScope</code></strong> → <code>references/side-effects.md</code></li>
+<li><strong>Recomposition frequency, "my screen recomposes too often", stability, <code>@Stable</code>/<code>@Immutable</code>, Compose compiler metrics, baseline profiles, strong skipping, <code>androidx.tracing</code>, <code>traceCoroutine</code>, Perfetto app traces, Jetpack Keep / <code>@UsesReflectionTo*</code> keep annotations, custom draw cost, <code>drawWithContent</code>, <code>saveLayer</code>, offscreen layers, <code>drawWithCache</code>, <code>rememberGraphicsLayer</code></strong> → <code>references/performance.md</code></li>
+<li><strong><code>CompositionLocal</code>, ambient values, theming propagation, <code>LocalContext</code> misuse, custom locals</strong> → <code>references/composition-locals.md</code></li>
+<li><strong>Compose state outside UI, AppState <code>Transform</code>, <code>listener</code>, <code>StateStore</code>, Jetpack AppState persistence (not the DataStore library itself)</strong> → <code>references/appstate.md</code></li>
+</ul>
+<h5>Animation and motion</h5>
+<ul>
+<li><strong><code>animate*AsState</code>, <code>AnimatedVisibility</code>, <code>Crossfade</code>, <code>updateTransition</code>, <code>Animatable</code>, <code>rememberInfiniteTransition</code></strong> → <code>references/animation.md</code></li>
+<li><strong>Shared element transitions, gesture-driven animation, <code>Modifier.graphicsLayer</code>, custom motion spec</strong> → <code>references/animation.md</code> (secondary: <code>references/modifiers.md</code> for <code>graphicsLayer</code>; Canvas/custom drawing cost → <code>references/performance.md</code>)</li>
+<li><strong>M3 motion tokens, <code>MotionTokens</code>, <code>MotionScheme</code>, animation duration tokens, M3 easing curves</strong> → <code>references/material3-motion.md</code></li>
+<li><strong>Mesh gradients, <code>MeshGradientPainter</code>, wide gamut, polygon/morph shapes, <code>PolygonShape</code>, <code>MorphPolygonShape</code>, progressive or backdrop blur, modern draw effects</strong> → <code>references/graphics-modern.md</code></li>
+<li><strong>AGSL, <code>RuntimeShader</code>, <code>ShaderBrush</code>, shader brushes, <code>RenderEffect</code>, GPU effects</strong> → <code>references/agsl-shaders.md</code></li>
+</ul>
+<h5>Layout, lists, modifiers</h5>
+<ul>
+<li><strong><code>LazyColumn</code>, <code>LazyRow</code>, <code>LazyVerticalGrid</code>, <code>LazyHorizontalGrid</code>, <code>key</code>/<code>itemKey</code>, <code>contentType</code>, <code>LazyListState</code>, scroll state, sticky headers, <code>key {}</code> for <code>forEach</code>/<code>repeat</code> children in non-lazy layouts</strong> → <code>references/lists-scrolling.md</code></li>
+<li><strong><code>HorizontalPager</code>, <code>VerticalPager</code>, <code>PagerState</code></strong> → <code>references/lists-scrolling.md</code></li>
+<li><strong>Modifier chain ordering, custom layout, <code>Layout</code>, <code>SubcomposeLayout</code>, layout modifier, draw modifier, <code>Painter</code>, <code>Modifier.Node</code></strong> → <code>references/modifiers.md</code></li>
+<li><strong>Adaptive layout, <code>MediaQuery</code>, <code>Grid</code>, <code>FlexBox</code>, keyboard/mouse/trackpad, indirect input, input testing</strong> → <code>references/adaptive-layout-input.md</code></li>
+<li><strong><code>TextFieldState</code>, <code>TextFieldBuffer</code>, <code>InputTransformation</code>, <code>OutputTransformation</code>, rich text editing</strong> → <code>references/text-editing.md</code></li>
+</ul>
+<h5>Agentic and remote UI</h5>
+<ul>
+<li><strong>A2UI, Agent-to-UI, generative UI, component catalogs, <code>A2uiSurface</code>, agent-generated Compose UI</strong> → <code>references/agentic-ui-a2ui.md</code></li>
+<li><strong>Remote Compose, <code>@RemoteComposable</code>, remote documents/players, Glance or Wear remote surfaces</strong> → <code>references/remote-compose.md</code></li>
+<li><strong>AppFunctions, expose app actions to agents, Android MCP, <code>@AppFunctionDeclaration</code>, <code>AppFunctionService</code>, on-device tool calling</strong> → <code>references/appfunctions.md</code></li>
+<li><strong>ML Kit Agentic API, <code>AgentRunner</code>, <code>AgentSession</code>, <code>GenerativeModel</code>, Gemini Nano, on-device agent workflows</strong> → <code>references/ml-kit-agentic.md</code></li>
+</ul>
+<h5>Navigation</h5>
+<ul>
+<li><strong><code>NavHost</code>, <code>NavController</code>, back stack, deep links, type-safe <code>@Serializable</code> routes, navigation graph, nested graphs</strong> → <code>references/navigation.md</code></li>
+<li><strong>Migrating from Nav 2 to Nav 3, <code>NavDisplay</code>, <code>NavKey</code>, <code>rememberNavBackStack</code>, <code>NavBackStackEntry</code> changes</strong> → <code>references/navigation-migration.md</code></li>
+<li><strong>Choosing between Nav 2 and Nav 3, type-safe navigation decision, KMP navigation</strong> → <code>references/navigation-migration.md</code> (secondary: <code>references/navigation.md</code>)</li>
+<li><strong>Advanced Nav 3: returning results between destinations, auth-gated/conditional navigation, animated/shared-element transitions in <code>NavDisplay</code>, adaptive list-detail (<code>NavigableListDetailPaneScaffold</code>), multiple/per-tab back stacks</strong> → <code>references/navigation-migration.md</code></li>
+</ul>
+<h5>Paging</h5>
+<ul>
+<li><strong><code>PagingSource</code>, <code>PagingData</code>, <code>Pager</code> setup, <code>PagingConfig</code>, <code>pagingDataFlow</code>, invalidation</strong> → <code>references/paging.md</code></li>
+<li><strong><code>LazyPagingItems</code>, <code>collectAsLazyPagingItems</code>, <code>itemKey</code>, <code>itemContentType</code>, <code>LoadState</code> in UI, retry/refresh</strong> → <code>references/paging.md</code></li>
+<li><strong><code>RemoteMediator</code>, offline-first paging, network + cache paging, <code>loadState.source.refresh</code></strong> → <code>references/paging-offline.md</code></li>
+<li><strong>Paging with MVI, dual-flow pattern, paging tests (<code>asSnapshot</code>, <code>TestPager</code>), <code>CombinedLoadStates</code>, paging anti-patterns</strong> → <code>references/paging-mvi-testing.md</code></li>
+</ul>
+<h5>Theming and design systems</h5>
+<ul>
+<li><strong><code>MaterialTheme</code>, <code>ColorScheme</code>, <code>Typography</code>, <code>Shapes</code>, dynamic color, M3 tokens, color roles</strong> → <code>references/theming-material3.md</code></li>
+<li><strong>Material 3 Expressive, <code>MaterialExpressiveTheme</code>, <code>ButtonGroup</code>, <code>SplitButton</code>, <code>FloatingActionButtonMenu</code>, <code>LoadingIndicator</code> (wavy), <code>HorizontalFloatingToolbar</code>, <code>@ExperimentalMaterial3ExpressiveApi</code></strong> → <code>references/theming-material3.md</code> (motion: <code>references/material3-motion.md</code>)</li>
+<li><strong>Atom, molecule, organism, template, component hierarchy, design system structure, reusable components, design tokens</strong> → <code>references/atomic-design.md</code></li>
+<li><strong>Figma → Compose, Figma to Compose, screenshot → composable, design token translation, spec-to-code, redline interpretation</strong> → <code>references/design-to-compose.md</code></li>
+<li><strong><code>Style {}</code>, <code>MutableStyleState</code>, <code>Modifier.styleable()</code> (experimental Foundation Styles API)</strong> → <code>references/styles-experimental.md</code></li>
+</ul>
+<h5>Multiplatform and platform-specific</h5>
+<ul>
+<li><strong>iOS/Desktop/Web CMP targets, <code>expect</code>/<code>actual</code>, <code>commonMain</code>, <code>Res.drawable</code>, <code>Res.string</code>, platform-specific composables, DataStore on KMP (<code>createWithPath</code>), <code>viewModel { }</code> in commonMain</strong> → <code>references/multiplatform.md</code></li>
+<li><strong><code>ComposeUIViewController</code> (iOS), <code>Window</code>/<code>Tray</code>/<code>MenuBar</code> (Desktop), <code>UIKitView</code>, <code>ComposeViewport</code> (Web), platform interop</strong> → <code>references/platform-specifics.md</code></li>
+<li><strong>TV Compose, <code>androidx.tv</code>, D-pad focus, <code>FocusRequester</code> on TV, <code>Carousel</code>, <code>NavigationDrawer</code> (TV), 10-foot UI, leanback migration</strong> → <code>references/tv-compose.md</code></li>
+<li><strong>Wear OS Compose, Wear Material 3, <code>TransformingLazyColumn</code>, Wear Widgets, notification bridging</strong> → <code>references/wear-compose.md</code></li>
+<li><strong>Android XR, Compose Glimmer, projected activities, Subspace, spatial panels, embedded 3D engines, XR emulators, Engine Hub, XREAL AURA</strong> → <code>references/xr-compose.md</code></li>
+<li><strong>Media3 UI Compose, ExoPlayer ownership, player controls, CastPlayer</strong> → <code>references/media3-compose.md</code></li>
+<li><strong>Jetpack Ink, <code>androidx.ink</code>, stylus/pen drawing, <code>InProgressStrokesView</code>, brushes, stroke erasing</strong> → <code>references/ink.md</code></li>
+<li><strong>Android Auto, Android Automotive OS, <code>CarAppService</code>, <code>androidx.car.app</code>, in-car templates, parked apps (video/games/browsers in the car)</strong> → <code>references/car-compose.md</code></li>
+</ul>
+<h5>Interop and accessibility</h5>
+<ul>
+<li><strong>Compose inside XML, <code>AndroidView</code>, <code>ComposeView</code>, <code>AbstractComposeView</code>, hybrid migration, View → Compose interop</strong> → <code>references/view-composition.md</code></li>
+<li><strong>Accessibility, <code>Modifier.semantics</code>, TalkBack, touch target size, <code>contentDescription</code>, WCAG, traversal order</strong> → <code>references/accessibility.md</code></li>
+</ul>
+<h5>Production, review, migration</h5>
+<ul>
+<li><strong>Production crash, ANR, Compose stack trace, <code>remember</code> leak, zero-size DrawScope, duplicate keys, stale <code>derivedStateOf</code></strong> → <code>references/production-crash-playbook.md</code></li>
+<li><strong>PR review, code review, "review this diff", composable anti-patterns, smell detection, GitHub PR URL</strong> → <code>references/pr-review.md</code></li>
+<li><strong>Deprecated Compose API, "removed in version X", migration from old API, replaced symbols</strong> → <code>references/deprecated-patterns.md</code></li>
+<li><strong>Experimental opt-in, <code>@OptIn</code>, <code>@ExperimentalFoundationStyleApi</code>, unstable API usage</strong> → <code>references/styles-experimental.md</code> (for Styles); for general guidance, the relevant topic file</li>
+<li><strong>Session start, project detection, auto-init</strong> → <code>references/auto-init.md</code></li>
+</ul>
+<h5>Official Android skills</h5>
+<ul>
+<li><strong>Audit/migrate/scaffold tasks an official <code>android/skills</code> skill covers, "is there an official skill for…"</strong> → <code>references/official-android-skills.md</code></li>
+</ul>
+<h5>Source-code receipts (cite, don't route to)</h5>
+<ul>
+<li><strong>"Show me the actual implementation", "where in androidx is this", internal Compose mechanics</strong> → load the topic reference first, then cite the matching <code>references/source-code/*.md</code> file:</li>
+<li>Runtime/state internals (Composer, Snapshot, Effects, Remember) → <code>references/source-code/runtime-source.md</code></li>
+<li>UI/layout/measurement/draw internals → <code>references/source-code/ui-source.md</code></li>
+<li>Foundation (LazyList, Pager, Clickable, Scrollable, BasicTextField) → <code>references/source-code/foundation-source.md</code></li>
+<li>Material3 components → <code>references/source-code/material3-source.md</code></li>
+<li>Navigation Compose internals → <code>references/source-code/navigation-source.md</code></li>
+<li>CMP entry points (Window, ComposeUIViewController, UIKitView, ComposeViewport) → <code>references/source-code/cmp-source.md</code></li>
+</ul>
+<h3>Compose Expert Skill</h3>
+<p>Non-opinionated, practical guidance for writing correct, performant Compose code —
+across Android, Desktop, iOS, and Web. Covers Jetpack Compose and Compose Multiplatform.
+Backed by analysis of actual source code from <code>androidx/androidx</code> and
+<code>JetBrains/compose-multiplatform-core</code>.</p>
+<h4>Review Mode</h4>
+<p><strong>Activate when</strong> the input contains a GitHub PR URL (<code>github.com/.+/pull/\d+</code>) or
+explicit review phrases: "review this PR", "review this diff", "check this code",
+"what's wrong with this".</p>
+<p>When Review Mode activates:</p>
+<ol>
+<li>Do <strong>not</strong> follow the generation workflow below</li>
+<li>Read <code>references/pr-review.md</code> and follow its workflow and report format. For a local
+   file (no PR URL), skip the <code>gh</code> fetch steps and review the file directly.</li>
+<li>Also read the topic reference(s) that match what the user asked to review (use Quick
+   Routing: "for list performance" → <code>lists-scrolling.md</code> and <code>performance.md</code>; a shader file →
+   <code>agsl-shaders.md</code>). The checklist alone does not cover draw cost, state phases, or shaders.</li>
+<li>Output a structured local review report — do not post to GitHub</li>
+</ol>
+<h4>Workflow</h4>
+<p>When helping with Compose code, follow this checklist:</p>
+<h5>1. Understand the request</h5>
+<ul>
+<li>What Compose layer is involved? (Runtime, UI, Foundation, Material3, Navigation)</li>
+<li>Is this a state problem, layout problem, performance problem, or architecture question?</li>
+<li>Is this Android-only or Compose Multiplatform (CMP)?</li>
+</ul>
+<h5>2. Analyze the design (if visual reference provided)</h5>
+<ul>
+<li>If the user shares a Figma frame, screenshot, or design spec, consult <code>references/design-to-compose.md</code></li>
+<li>Decompose the design into a composable tree using the 5-step methodology</li>
+<li>Map design tokens to MaterialTheme, spacing to CompositionLocals</li>
+<li>Identify animation needs and consult <code>references/animation.md</code> for recipes</li>
+</ul>
+<h5>3. Consult the right reference</h5>
+<p>Read the relevant reference file(s) from <code>references/</code> before answering:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Reference File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@State</code>, <code>remember</code>, <code>mutableStateOf</code>, state hoisting, <code>derivedStateOf</code>, <code>snapshotFlow</code></td>
+<td><code>references/state-management.md</code></td>
+</tr>
+<tr>
+<td>AppState <code>Transform</code>, <code>listener</code>, <code>StateStore</code>, Compose state outside UI</td>
+<td><code>references/appstate.md</code></td>
+</tr>
+<tr>
+<td>Structuring composables, slots, extraction, preview</td>
+<td><code>references/view-composition.md</code> — for design system structure, also see <code>references/atomic-design.md</code></td>
+</tr>
+<tr>
+<td><code>TextFieldState</code>, input/output transformations, rich text editing</td>
+<td><code>references/text-editing.md</code></td>
+</tr>
+<tr>
+<td>Modifier ordering, custom modifiers, <code>Modifier.Node</code></td>
+<td><code>references/modifiers.md</code></td>
+</tr>
+<tr>
+<td><code>LaunchedEffect</code>, <code>DisposableEffect</code>, <code>SideEffect</code>, <code>rememberCoroutineScope</code></td>
+<td><code>references/side-effects.md</code></td>
+</tr>
+<tr>
+<td><code>CompositionLocal</code>, <code>LocalContext</code>, <code>LocalDensity</code>, custom locals</td>
+<td><code>references/composition-locals.md</code></td>
+</tr>
+<tr>
+<td><code>LazyColumn</code>, <code>LazyRow</code>, <code>LazyGrid</code>, <code>Pager</code>, keys, content types</td>
+<td><code>references/lists-scrolling.md</code></td>
+</tr>
+<tr>
+<td><code>NavHost</code>, type-safe routes, deep links, shared element transitions</td>
+<td><code>references/navigation.md</code></td>
+</tr>
+<tr>
+<td><code>animate*AsState</code>, <code>AnimatedVisibility</code>, <code>Crossfade</code>, transitions</td>
+<td><code>references/animation.md</code> — for M3 token selection, also see <code>references/material3-motion.md</code></td>
+</tr>
+<tr>
+<td><code>MaterialTheme</code>, <code>ColorScheme</code>, dynamic color, <code>Typography</code>, shapes</td>
+<td><code>references/theming-material3.md</code> — for motion, see <code>references/material3-motion.md</code>; for design tokens, see <code>references/atomic-design.md</code></td>
+</tr>
+<tr>
+<td>Recomposition skipping, stability, baseline profiles, benchmarking</td>
+<td><code>references/performance.md</code></td>
+</tr>
+<tr>
+<td>Semantics, content descriptions, traversal order, testing</td>
+<td><code>references/accessibility.md</code></td>
+</tr>
+<tr>
+<td>Removed/replaced APIs, migration paths from older Compose versions</td>
+<td><code>references/deprecated-patterns.md</code></td>
+</tr>
+<tr>
+<td><strong>Styles API</strong> (experimental): <code>Style {}</code>, <code>MutableStyleState</code>, <code>Modifier.styleable()</code></td>
+<td><code>references/styles-experimental.md</code></td>
+</tr>
+<tr>
+<td>Figma/screenshot decomposition, design tokens, spacing, modifier ordering</td>
+<td><code>references/design-to-compose.md</code></td>
+</tr>
+<tr>
+<td>Production crash patterns, defensive coding, state/performance rules</td>
+<td><code>references/production-crash-playbook.md</code></td>
+</tr>
+<tr>
+<td>Compose Multiplatform, <code>expect</code>/<code>actual</code>, resources (<code>Res.*</code>), migration</td>
+<td><code>references/multiplatform.md</code></td>
+</tr>
+<tr>
+<td>Desktop (Window, Tray, MenuBar), iOS (UIKitView), Web (ComposeViewport)</td>
+<td><code>references/platform-specifics.md</code></td>
+</tr>
+<tr>
+<td>Adaptive <code>MediaQuery</code>/<code>Grid</code>/<code>FlexBox</code>, keyboard, mouse, trackpad, indirect input</td>
+<td><code>references/adaptive-layout-input.md</code></td>
+</tr>
+<tr>
+<td>A2UI and agent-generated native UI</td>
+<td><code>references/agentic-ui-a2ui.md</code></td>
+</tr>
+<tr>
+<td>AppFunctions, agent tool calling, Android MCP</td>
+<td><code>references/appfunctions.md</code></td>
+</tr>
+<tr>
+<td>Remote Compose and remote documents/players</td>
+<td><code>references/remote-compose.md</code></td>
+</tr>
+<tr>
+<td>Modern graphics, mesh gradients, polygon shapes, blur</td>
+<td><code>references/graphics-modern.md</code></td>
+</tr>
+<tr>
+<td>AGSL shaders, RuntimeShader, ShaderBrush, RenderEffect</td>
+<td><code>references/agsl-shaders.md</code></td>
+</tr>
+<tr>
+<td>ML Kit Agentic API, Gemini Nano, AgentRunner, AgentSession</td>
+<td><code>references/ml-kit-agentic.md</code></td>
+</tr>
+<tr>
+<td>Android XR and Compose Glimmer</td>
+<td><code>references/xr-compose.md</code></td>
+</tr>
+<tr>
+<td>Wear OS Compose and Wear Widgets</td>
+<td><code>references/wear-compose.md</code></td>
+</tr>
+<tr>
+<td>Media3 UI Compose</td>
+<td><code>references/media3-compose.md</code></td>
+</tr>
+<tr>
+<td>Jetpack Ink, stylus drawing, brushes, strokes</td>
+<td><code>references/ink.md</code></td>
+</tr>
+<tr>
+<td>Android Auto, Android Automotive OS, Car App Library, parked apps</td>
+<td><code>references/car-compose.md</code></td>
+</tr>
+<tr>
+<td>Official <code>android/skills</code> cross-links, when to defer</td>
+<td><code>references/official-android-skills.md</code></td>
+</tr>
+<tr>
+<td>TV Compose: Surface, Carousel, NavigationDrawer, Cards, focus, D-pad</td>
+<td><code>references/tv-compose.md</code></td>
+</tr>
+<tr>
+<td>M3 motion tokens, <code>MotionTokens</code>, <code>MotionScheme</code>, animation duration, easing</td>
+<td><code>references/material3-motion.md</code></td>
+</tr>
+<tr>
+<td>PR URL, code review, "review this PR", "what's wrong with this"</td>
+<td><code>references/pr-review.md</code></td>
+</tr>
+<tr>
+<td>Session start, project detection</td>
+<td><code>references/auto-init.md</code></td>
+</tr>
+<tr>
+<td>Atomic design, design system, reusable component, component library, design tokens</td>
+<td><code>references/atomic-design.md</code></td>
+</tr>
+</tbody>
+</table>
+<h5>4. Apply and verify</h5>
+<ul>
+<li>Write code that follows the patterns in the reference</li>
+<li>Flag any anti-patterns you see in the user's existing code</li>
+<li>Suggest the minimal correct solution — don't over-engineer</li>
+</ul>
+<h5>4a. Component building mode</h5>
+<p>When the request involves building a component (composable that renders UI):</p>
+<ul>
+<li>Consult <code>references/atomic-design.md</code></li>
+<li>Classify the component level (atom, molecule, organism, template)</li>
+<li>Apply the "Ask" prompt from Section 5 before scaffolding code</li>
+<li>Ensure the component satisfies the atom contract (modifier, slots, tokens, defaults)</li>
+</ul>
+<h5>5. Cite the source</h5>
+<p>When referencing Compose internals, point to the exact source file:</p>
+<pre><code>// See: compose/runtime/runtime/src/commonMain/kotlin/androidx/compose/runtime/Composer.kt
+</code></pre>
+<h4>Key Principles</h4>
+<ol>
+<li>
+<p><strong>Compose thinks in three phases</strong>: Composition → Layout → Drawing. State reads in each
+   phase only trigger work for that phase and later ones.</p>
+</li>
+<li>
+<p><strong>Recomposition is frequent and cheap</strong> — but only if you help the compiler skip unchanged
+   scopes. Use stable types, avoid allocations in composable bodies.</p>
+</li>
+<li>
+<p><strong>Modifier order matters</strong>. <code>Modifier.padding(16.dp).background(Color.Red)</code> is visually
+   different from <code>Modifier.background(Color.Red).padding(16.dp)</code>.</p>
+</li>
+<li>
+<p><strong>State should live as low as possible</strong> and be hoisted only as high as needed. Don't put
+   everything in a ViewModel just because you can.</p>
+</li>
+<li>
+<p><strong>Side effects exist to bridge Compose's declarative world with imperative APIs</strong>. Use the
+   right one for the job — misusing them causes bugs that are hard to trace.</p>
+</li>
+<li>
+<p><strong>Compose Multiplatform shares the runtime but not the platform</strong>. UI code in
+   <code>commonMain</code> is portable. Platform-specific APIs (<code>LocalContext</code>, <code>BackHandler</code>,
+   <code>Window</code>) require <code>expect</code>/<code>actual</code> or conditional source sets.</p>
+</li>
+</ol>
+<h4>Source Code Receipts</h4>
+<p>Beyond the guidance docs, this skill bundles the <strong>actual source code</strong> from
+<code>androidx/androidx</code> (branch: <code>androidx-main</code>) and <code>JetBrains/compose-multiplatform-core</code>
+(branch: <code>jb-main</code>). When you need to verify how something works internally, or the
+user asks "show me the actual implementation", read the raw source from
+<code>references/source-code/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Source Reference</th>
+<th>Key Files Inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td><code>references/source-code/runtime-source.md</code></td>
+<td>Composer.kt, Recomposer.kt, State.kt, Effects.kt, CompositionLocal.kt, Remember.kt, SlotTable.kt, Snapshot.kt</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>references/source-code/ui-source.md</code></td>
+<td>AndroidCompositionLocals.android.kt, Modifier.kt, Layout.kt, LayoutNode.kt, ModifierNodeElement.kt, DrawModifier.kt</td>
+</tr>
+<tr>
+<td>Foundation</td>
+<td><code>references/source-code/foundation-source.md</code></td>
+<td>LazyList.kt, LazyGrid.kt, BasicTextField.kt, Clickable.kt, Scrollable.kt, Pager.kt</td>
+</tr>
+<tr>
+<td>Material3</td>
+<td><code>references/source-code/material3-source.md</code></td>
+<td>MaterialTheme.kt, ColorScheme.kt, Button.kt, Scaffold.kt, TextField.kt, NavigationBar.kt</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><code>references/source-code/navigation-source.md</code></td>
+<td>NavHost.kt, ComposeNavigator.kt, NavGraphBuilder.kt, DialogNavigator.kt</td>
+</tr>
+<tr>
+<td>CMP</td>
+<td><code>references/source-code/cmp-source.md</code></td>
+<td>Window.kt, ComposeUIViewController.kt, UIKitView.kt, ComposeViewport.kt, ResourceReader.kt</td>
+</tr>
+</tbody>
+</table>
+<h5>Two-layer approach</h5>
+<ol>
+<li><strong>Start with guidance</strong> — read the topic-specific reference (e.g., <code>references/state-management.md</code>)</li>
+<li><strong>Go deeper with source</strong> — if the user wants receipts or you need to verify, read from <code>references/source-code/</code></li>
+</ol>
+<h5>Source tree map</h5>
+<pre><code>androidx/androidx (branch: androidx-main)
+├── compose/runtime/runtime/src/commonMain/kotlin/androidx/compose/runtime/
+├── compose/ui/ui/src/androidMain/kotlin/androidx/compose/ui/platform/
+├── compose/ui/ui/src/commonMain/kotlin/androidx/compose/ui/
+├── compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/
+├── compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/
+├── compose/navigation/navigation-compose/src/commonMain/kotlin/androidx/navigation/compose/
+├── tv/tv-material/src/main/java/androidx/tv/material3/
+└── tv/tv-foundation/src/main/java/androidx/tv/foundation/
+
+compose-multiplatform-core (branch: jb-main)
+├── compose/ui/ui/src/desktopMain/kotlin/androidx/compose/ui/window/
+├── compose/ui/ui/src/iosMain/kotlin/androidx/compose/ui/window/
+├── compose/ui/ui/src/webMain/kotlin/androidx/compose/ui/window/
+├── compose/ui/ui/src/skikoMain/kotlin/androidx/compose/ui/
+└── compose/foundation/foundation/src/skikoMain/kotlin/androidx/compose/foundation/
+
+compose-multiplatform (resources library)
+└── components/resources/library/src/commonMain/
+</code></pre>

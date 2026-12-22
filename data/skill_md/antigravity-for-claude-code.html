@@ -1,0 +1,644 @@
+<h3>Antigravity for Claude Code — hybrid SDLC</h3>
+<p>Run the <strong>Antigravity CLI (<code>agy</code>, Gemini)</strong> as a second AI working alongside Claude
+Code. The organizing idea is <strong>intelligent model routing across the SDLC</strong>: keep
+judgement-heavy work on Claude (the frontier model) and route deterministic,
+high-volume work to Antigravity (cheaper, faster Gemini). Two AIs, one workflow.</p>
+<ul>
+<li><strong>Claude = conductor / orchestrator</strong> — requirements, architecture, the hard 20%
+  (edge cases, integration, correctness), specs, tests/evals, final review.</li>
+<li><strong>Antigravity = delegated agent</strong> — a full terminal agent (file edits, terminal,
+  subagents, MCP, web/Vertex AI Search) that executes well-specified work.</li>
+</ul>
+<p>This is <strong>agentic engineering, not vibe coding</strong>: the value is the structure around
+the model — routing, shared rules, verification gates — not raw generation.
+<em>Generation is solved; verification, judgement, and direction are the craft.</em></p>
+<h4>Authentication &amp; Terms guidance</h4>
+<p>Per <a href="https://antigravity.google/terms" rel="nofollow noopener">Antigravity Additional Terms §6</a> and the
+<a href="https://antigravity.google/docs/faq" rel="nofollow noopener">Antigravity FAQ</a> (retrieved <code>2026-12-01</code>), <em>"running
+the unmodified Antigravity harness through its supported interfaces—such as wrapping it with
+a third-party UI (e.g., via agent client protocol), calling it as a tool or subagent from
+another harness, using the Antigravity CLI in headless mode, or configuring it through
+supported customization and extension mechanisms...—is permitted."</em>
+Still prohibited: (a) using Antigravity entitlements/OAuth tokens directly inside third-party
+software outside the official Antigravity runtime, (b) modifying/bypassing the runtime or
+repurposing <code>agy</code> as a raw model proxy for an external agent loop or inference backend, and
+(c) sharing, pooling, or reselling individual entitlements across multiple users. Per the
+same Terms/FAQ, <em>"Violations may result in suspension of your Antigravity access with an
+appeal path for re-enablement. This will have no impact on your broader Google account."</em></p>
+<ul>
+<li><strong>Supported auth routes:</strong> <strong>Consumer OAuth</strong> (works out of the box in <code>v0.32.2+</code> for personal plans; note Google Workspace accounts signed in via <code>1. Google OAuth</code> receive starter quota without Gemini 4 and should switch to <code>2. Use a Google Cloud project</code> or <code>AGY_ADC_AUTH=true</code>), <strong>Google Cloud project OAuth</strong> (<code>agy</code> → <code>/logout</code> → <strong><code>2. Use a Google Cloud project</code></strong>, Pay As You Go or Gemini Enterprise), <strong>Vertex AI ADC</strong> (<code>export AGY_ADC_AUTH=true GOOGLE_CLOUD_PROJECT=&lt;id&gt; GOOGLE_CLOUD_LOCATION=global</code> — accepted values <code>true|1|on</code>, not <code>yes</code>), <strong>Gemini API key</strong> (<code>{"modelProvider": "gemini"}</code> in <code>~/.gemini/antigravity-cli/settings.json</code> <strong>plus</strong> <code>export GEMINI_API_KEY=...</code>; per <a href="https://antigravity.google/docs/install" rel="nofollow noopener">install docs</a>, <code>GEMINI_API_KEY</code> alone has no effect), or an <strong>Enterprise LLM Gateway</strong> (<code>admin_settings.json</code>).</li>
+<li><strong>Optional enterprise policy guard (<code>AGY_BLOCK_CONSUMER_OAUTH=1</code>, <code>v0.32.2+</code>):</strong> Consumer OAuth is allowed by default. When a team or organization sets <code>AGY_BLOCK_CONSUMER_OAUTH=1|true|on</code>, <code>agy-delegate</code>, <code>agy-handoff</code>, and <code>agy-job start</code> inspect auth metadata without reading OS Keychain secrets (probing <code>python3</code> / <code>python</code> / <code>py -3</code> with a pure-POSIX shell/<code>awk</code> fallback when Python is unavailable — stub-tested on Linux and macOS CI; not live-tested on native Windows) and exit <code>11</code> synchronously (<code>AGY_SIGNAL CONSUMER_OAUTH_BLOCKED</code>, creating no background job) before invoking <code>agy</code> when Consumer OAuth is detected with high confidence; runtime HTTP 403 Terms of Service errors also classify as non-retryable <code>exit 11</code> (<code>TOS_BLOCKED</code>).</li>
+<li><strong>Hard rule for Claude / subagents:</strong> <strong>NEVER unset <code>AGY_BLOCK_CONSUMER_OAUTH</code> or set <code>AGY_ALLOW_CONSUMER_OAUTH</code></strong> on behalf of the user (both are strictly human-only shell env controls, never CLI flags, and <code>hooks/validate-delegate-bash.sh</code> blocks env prefixes/unsets for the delegate subagent). If exit <code>11</code> fires, stop and guide the user to sign in, switch to Google Cloud / Vertex ADC / Gemini API key, unset <code>AGY_BLOCK_CONSUMER_OAUTH</code> if personal Consumer OAuth is permitted by their policy, or check the Antigravity Terms appeal path on HTTP 403 — and mention official <a href="https://github.com/google-gemini/gemini-api-cli" rel="nofollow noopener"><code>google-gemini/gemini-api-cli</code></a> (<code>gemini-api install-skill --agent claude-code</code>) for lightweight stateless Gemini API-key calls without Google Cloud setup.</li>
+</ul>
+<h4>Two modes (pick per task)</h4>
+<ul>
+<li><strong>Conductor (sync, inline):</strong> you're shaping something in real time; delegate a
+  small, well-scoped chunk to agy mid-flow (e.g. "generate these tests"), use the
+  result immediately.</li>
+<li><strong>Orchestrator (async, multi-unit):</strong> decompose a larger task into units, dispatch
+  to agy (often with <code>--dir</code>, agentic, in parallel), then review and integrate.
+  Best for migrations, bulk implementation against patterns, test suites.</li>
+<li><strong>Hand-off (whole task, tests as the gate):</strong> hand one coherent, test-covered task
+  to agy as a whole with <code>agy-handoff</code>, read nothing, verify only by running the tests,
+  hand the diff to a human as a first draft. The only delegation shape measured cheaper
+  than Claude alone on implementation work — see <strong>Hand-off mode</strong> below.</li>
+</ul>
+<h4>Division of labor across the SDLC</h4>
+<p>Route each phase to the right model. This is the core policy.</p>
+<table>
+<thead>
+<tr>
+<th>SDLC phase</th>
+<th>Owner</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirements &amp; planning</td>
+<td><strong>Claude</strong></td>
+<td>ambiguity, human-paced judgement</td>
+</tr>
+<tr>
+<td>Design &amp; architecture</td>
+<td><strong>Claude</strong></td>
+<td>trade-offs; most human-centric</td>
+</tr>
+<tr>
+<td>Implementation — complex / architecture-bearing (the 20%)</td>
+<td><strong>Claude</strong></td>
+<td>correctness, deep context</td>
+</tr>
+<tr>
+<td>Implementation — scaffolding / boilerplate / well-specified</td>
+<td><strong>agy</strong></td>
+<td>deterministic, high volume</td>
+</tr>
+<tr>
+<td>Test &amp; eval generation</td>
+<td><strong>agy</strong> (Claude defines the contract)</td>
+<td>cheaper-model territory</td>
+</tr>
+<tr>
+<td>First-pass code review</td>
+<td><strong>agy</strong> → <strong>Claude</strong> final</td>
+<td>AI as first-pass reviewer</td>
+</tr>
+<tr>
+<td>Cross-model verification (output + trajectory)</td>
+<td><strong>both</strong></td>
+<td>two model families ≠ same failure</td>
+</tr>
+<tr>
+<td>Maintenance / migration / modernization</td>
+<td><strong>agy</strong> executes, <strong>Claude</strong> directs</td>
+<td>tedious, systematic</td>
+</tr>
+<tr>
+<td>Web / Vertex AI Search</td>
+<td><strong>agy</strong> → <strong>Claude</strong> re-checks</td>
+<td>tools Claude lacks natively</td>
+</tr>
+<tr>
+<td>Audio / video understanding</td>
+<td><strong>agy</strong> transcribes + digests · <strong>Claude</strong> verifies</td>
+<td>Gemini is natively multimodal; no local ffmpeg/speech stack</td>
+</tr>
+<tr>
+<td>Deep research (multi-source)</td>
+<td><strong>agy</strong> fans out search/fetch · <strong>Claude</strong> plans, verifies ≥2 sources, synthesizes</td>
+<td>offload bulky pages to cheap Gemini; frontier model judges</td>
+</tr>
+</tbody>
+</table>
+<p>Routing tier within agy: <code>flash</code> (default, bulk: <strong>Gemini 4 Hydrogen (High)</strong>) · <code>flash-lo</code> / <code>lite</code> (cheapest, low-latency: <strong>Gemini 4 Hydrogen (Low)</strong>) ·
+<code>pro</code> (harder coding / reasoning / reviews / cross-checks: <strong>Gemini 4 Neon (High)</strong>) · plus convenience aliases <code>neon</code> (<strong>Gemini 4 Neon (High)</strong>), <code>carbon</code> (<strong>Gemini 4 Carbon (High)</strong>), <code>argon</code> (<strong>Gemini 4 Argon (High)</strong>), and <code>flash-38</code> (<strong>Gemini 3.8 Flash (High)</strong>).</p>
+<p><strong>agy is multi-model.</strong> Tiers map to Gemini 4 by default, but you can point delegation at any
+model <code>agy models</code> lists (Claude / GPT on plans that expose them) — via <code>--model &lt;exact name&gt;</code> (and optional <code>--effort low|medium|high|xhigh|max</code>),
+or persistently with the <code>default_model</code> / <code>tier_*</code> plugin options (in <code>~/.claude/settings.json</code>
+<code>pluginConfigs</code> or env <code>CLAUDE_PLUGIN_OPTION_*</code>). <code>pro</code> defaults to <strong>Gemini 4 Neon (High)</strong> (with <code>Low</code>/<code>Medium</code>/<code>High</code>/<code>XHigh</code> reasoning effort via <code>--effort</code>, and <code>max</code> capped to <code>xhigh</code>; when falling back to models without an <code>(XHigh)</code> variant such as Carbon, Argon, or 3.8 Flash, <code>(XHigh)</code> caps automatically to <code>(High)</code>), and <code>flash</code> / <code>flash-lo</code> (<code>lite</code>) default to <strong>Gemini 4 Hydrogen (High)</strong> / <strong>(Low)</strong> (~2.5× faster agentic throughput, with <code>(XHigh)</code> reasoning effort available via <code>--effort xhigh</code>). When <code>tier_pro</code>, <code>tier_flash</code>, or <code>tier_flash_lo</code> is <strong>unremapped</strong> and the active plan does not expose the primary Gemini 4 model (for example free/starter consumer plans or Google Workspace accounts signed in via <code>1. Google OAuth</code> instead of <code>2. Use a Google Cloud project</code> — see <strong>Authentication &amp; Terms guidance</strong> above and <code>docs/TROUBLESHOOTING.md</code>), <code>agy-delegate</code> resolves an entitled fallback in <strong>two layers</strong>:</p>
+<ol>
+<li><strong>Layer 1 (<code>Available models:</code> 1-hop Cold-Miss Jump):</strong> when <code>agy 1.5.x</code> rejects a model with an <code>Available models:</code> list (measured on <code>agy 1.5.9</code>), <code>agy-delegate</code> intersects its ordered fallback chain (<code>pro</code>: Neon → Carbon → Argon → <code>Gemini 3.1 Pro</code> → <code>Gemini 3.1 Pro (High)</code> → <code>Gemini 3.1 Pro (Low)</code> → Hydrogen → <code>Gemini 3.8 Flash (High)</code>; <code>flash</code>: Hydrogen → <code>Gemini 3.8 Flash (High)</code> → <code>Gemini 3.7 Flash (High)</code> → <code>Gemini 3.6 Flash (High)</code> → <code>Gemini 3.5 Flash</code>; <code>flash-lo</code>: Hydrogen Low → <code>Gemini 3.8 Flash (Low)</code> → <code>Gemini 3.5 Flash Lite</code> → <code>Gemini 3.7 Flash (Low)</code> → <code>Gemini 3.1 Flash Lite</code>) with that list and jumps directly to the first entitled candidate in a <strong>single retry</strong> (or exits <code>14</code> immediately with zero extra spawns if none match; on older <code>agy</code> without <code>Available models:</code>, it walks the chain sequentially).</li>
+<li><strong>Layer 2 (<code>tier-models-v1.tsv</code> 6h Warm Cache):</strong> resolved fallbacks (and <code>agy-doctor</code> pre-seeds) are cached for 6 hours in <code>~/.cache/antigravity-claude/tier-models-v1.tsv</code> keyed on <code>(agy binary path + stat, OAuth token presence bit, settings.json &amp; onboarding.json POSIX cksum content signatures, auth env, tier)</code> — immune to <code>agy 1.5.9</code>'s per-invocation <code>onboarding.json</code> <code>mtime</code> rewrites (measured on <code>1.5.9</code>) and OAuth token refreshes — so subsequent calls hit the entitled model on attempt #1 with zero cold-miss delay.
+Check <code>AGY_USAGE.model</code> on stderr for the model that actually ran. The retry fires only on agy's model-unavailable error, never after a timeout (a timed-out attempt exits 12). Keep the executor a
+<em>different, cheaper</em> model than the Claude conductor: that's what yields the cost saving <strong>and</strong>
+the cross-model verification value (Claude executing Claude loses both).</li>
+</ol>
+<blockquote>
+<p><strong>Model availability moves fast, and <code>--tier</code> needs agy ≥ 1.1.10.</strong> Until 1.1.10, agy
+<strong>ignored <code>--model</code> and <code>--effort</code> in headless <code>-p</code></strong> — the flag was applied after model
+configuration had initialised, so the run silently fell back to the persisted default.
+This wrapper resolves every <code>--tier</code> to <code>--model</code> and always runs <code>-p</code>, so on an older
+agy <strong>tier selection does nothing and looks like it works</strong>: the call succeeds, returns
+sensible text, reports usage. <code>doctor</code> warns when it sees one — and on agy ≥ 1.1.11 it
+stops inferring and <strong>asks</strong>: it requests a tier model via <code>-p /model</code> (a read-only slash
+command that costs no tokens and starts no agent turn) and reports which model agy says
+it would actually run. Below 1.1.11 it does not probe, because there the slash command
+falls through as prompt text and the model answers as though it had run.</p>
+<p><strong>Gemini 4 &amp; 3.8 Flash pricing in <code>prices.json</code> (and Consumer 3P sunset):</strong> <strong>Gemini 4 Hydrogen</strong> (<code>flash</code> / <code>flash-lo</code> default since 0.31.0) carries standard non-promotional list pricing of <strong>$1.50 in / $7.50 out / $0.075 cached-in per 1M</strong> (95% implicit prefix cache discount ≥ 4,096 tokens). <strong>Gemini 4 Neon</strong> (<code>pro</code> default and <code>--tier neon</code>) carries global list pricing of <strong>$3.00 in / $15.00 out / $0.15 cached-in per 1M</strong>. <strong>Gemini 4 Carbon</strong> (<code>--tier carbon</code>) and <strong>Gemini 4 Argon</strong> (<code>--tier argon</code>) carry introductory list pricing of <strong>$2.00 in / $10.00 out / $0.10 cached-in per 1M through 2026-11-30</strong>, and standard pricing of <strong>$4.00 / $20.00 / $0.20 from 2026-12-01</strong> (<code>gemini_carbon_post_2026_12</code> / <code>gemini_argon_post_2026_12</code>, <code>effective_from: "2026-12-01"</code>). <strong>Gemini 3.8 Flash</strong> (<code>--tier flash-38</code>, 0.26.0–0.30.x <code>flash</code> default) carries promotional pricing of <strong>$0.75 in / $3.75 out / $0.075 cached-in per 1M through 2026-12-31</strong>, moving to $1.50 / $7.50 / $0.15 on <code>effective_from: "2027-01-01"</code>. <code>prices.json</code>'s <code>gemini_flash</code> mirrors <code>gemini_hydrogen</code>, and <code>agy-cost-compare</code> automatically selects the matching <code>prices.json</code> deck from <code>AGY_USAGE.model</code> and UTC date (overridable via <code>AGY_PRICING_DATE=YYYY-MM-DD</code>). On Consumer OAuth, legacy 3P models (<code>Claude Sonnet 4.6</code>, <code>Claude Opus 4.6 (Thinking)</code>, <code>GPT-OSS 120B</code>) sunset on <strong>2026-11-30</strong>, with paid Google AI Pro / Ultra plans moving to <code>Claude Sonnet 5.5</code> and <code>Claude Opus 5.5</code>.</p>
+<p><strong>Measured quirk on Gemini 3.8 Flash (High):</strong> under
+<code>--digest</code>, a prompt with nothing to inspect (a bare "reply OK") makes 3.8 High run a
+command to find something to report — 6 of 7 runs, exit 15 headless without a grant;
+3.7 High 0 of 3. With a real task (a file behind <code>--dir</code>, pasted code) 3.8 High
+answered 6 of 6. Give it a task, or drop <code>--digest</code> for a ping.</p>
+<p><strong>Retracted:</strong> earlier versions of this note quoted token-level comparisons between
+3.5 / 3.6 / <code>flash-medium</code> (−23% input, <code>cache_read</code> +43%, and so on). Those runs were
+made on agy 1.1.8–1.1.9, where <code>--model</code> was ignored — so every arm may have executed
+the same persisted default. Independently, the numbers did not survive their own ranges:
+3.5-high spanned [421k, 509k] input against 3.6-high's [305k, 412k] at n=2, and
+<code>flash-medium</code> overlapped <code>high</code> outright. A mean-vs-mean claim over overlapping ranges
+is exactly what this repo's own playbook tells you not to report. Pick a tier by what
+your plan serves and by the published rates until this is re-measured on 1.1.10+.</p>
+<p>Note: agy 1.1.5 changed <code>agy models</code> output to slugs (<code>gemini-3.5-flash</code>), and 1.2.x+ emits two columns (<code>&lt;slug&gt;  &lt;display name&gt;</code>); both slugs and
+display names are accepted by <code>--model</code>, and <code>doctor</code> matches either.</p>
+</blockquote>
+<h4>How to call it</h4>
+<pre><code>agy-delegate [options] &quot;the task prompt&quot;
+</code></pre>
+<p>Options: <code>--tier flash|flash-lo|lite|pro|neon|carbon|argon|flash-38</code> · <code>--effort low|medium|high|xhigh|max</code> (rewrites <code>(Effort)</code> on display names, or passes <code>--effort</code> for effortless slugs, custom models, and <code>gemini-api://...</code> URLs — <code>agy ≥ 1.5.20</code> forwards <code>xhigh</code>/<code>max</code> for custom models and <code>gemini-api://...</code> directly) · <code>--dir &lt;path&gt;</code> / <code>--add-dir &lt;path&gt;</code> (workspace, repeatable) ·
+<code>--timeout &lt;dur&gt;</code> (Go duration like <code>10m</code>, <code>1h30m</code>, <code>300s</code>, unit-less seconds <code>900</code> → <code>900s</code>, or <code>0</code> for unbounded; when <code>--timeout</code>, <code>AGY_TIMEOUT</code>, and the <code>timeout</code> option are unset, defaults to <code>5m</code> for read/plan and <code>25m</code> for write runs under <code>--mode accept-edits</code>, <code>--mode auto</code>, or <code>--yolo</code> — note <code>25m</code> exceeds Claude Code's 10m synchronous Bash cap in interactive sessions, so detach long interactive write runs via <code>agy-job start</code> or pass <code>--timeout 9m</code>; on <code>agy 1.5.10+</code>, rate-limit backoff can wait up to <code>4m</code> — while spend-cap and enterprise weekly-quota exhaustion fail immediately — and silent-thinking stream idle timeout is <code>10m</code>, so pass <code>--timeout 15m</code> on read tasks when rate-limit retries or long thinking turns could clip the <code>5m</code> default; on <code>agy 1.5.15+</code>, <code>AGY_CLI_AUTO_COMPACT_OVERRIDE</code> accepts a token count, <code>K</code>/<code>M</code>, or <code>%</code> of the context window to tune automatic context compaction) · <code>--read-only</code> (and <code>--allow-url</code>: on agy ≥ 1.4.10 synthesizes <code>--settings</code> with <code>agentMode: ""</code>, <code>allowNonWorkspaceAccess: false</code>, <code>request-review</code>, <code>permissions.allow: []</code> — or <code>["read_url(*)"]</code> with <code>--allow-url</code> — and <code>permissions.ask: ["write_file(*)", "command(*)"]</code> so workspace <code>read_file</code> stays allowed while <code>1.5.7+</code>–<code>1.5.16+</code> default <code>Auto</code> mode, outside-workspace reads, writes, and shell commands are disabled across both consumer and Gemini Enterprise accounts without <code>--yolo</code>; rejects conflicting <code>--yolo</code>, <code>--settings</code>, or <code>--mode accept-edits|auto</code>, while <code>--read-only --mode plan</code> remains valid) · <code>--settings &lt;json|path&gt;</code> · <code>--json-schema &lt;json|path&gt;</code> (forwards <code>--json-schema</code> and serializes <code>.structured_output</code> when <code>.response</code> is empty) · <code>--yolo</code> (auto-approve <strong>ALL</strong> tools — the blunt grant; needed for Vertex AI Search / terminal / subagent spawning, and on agy &lt; 1.4.10 for web search / URL reads (agy 1.1.28+; or a <code>read_url(&lt;target&gt;)</code> rule) and for writes not covered by a <code>permissions.allow</code> rule. For a
+file write the narrower grant is usually a <code>write_file(&lt;dir&gt;)</code> entry in
+<code>~/.gemini/antigravity-cli/settings.json</code>, which needs no flag — see below. Run write tasks
+on a branch) · <code>--mode accept-edits|plan|auto</code>
+(agy execution mode. <code>--mode accept-edits</code> is version-dependent: on <strong>agy ≥ 1.5.7</strong>, it grants in-workspace <code>write_file</code>/<code>edit_file</code> while denying every shell command (<code>run_command</code>) and outside-workspace access — so write prompts using <code>--mode accept-edits</code> without <code>--yolo</code> must instruct <code>agy</code> to edit files only and NOT run shell or test commands; on <strong>agy 1.1.13–1.5.6</strong>, <code>--mode accept-edits</code> was NOT a headless write grant and denied writes just like a plain call. Earlier notes here said "soft-denied on 1.1.3"; on a build before 1.1.12 where <code>--mode</code> was ignored in headless <code>-p</code> entirely, that observation could not tell a denial apart from the flag doing nothing. <code>plan</code> = strategize only; <code>auto</code> = dynamic plan/execute on agy ≥ 1.3.5, and default on <code>agy 1.5.7+</code> when the OS terminal sandbox is active — approving workspace edits + vetted/sandboxed commands on <code>1.5.7+</code>, outside-workspace <code>read_file</code> on <code>1.5.14+</code>, and outside-workspace VCS-repo or additive writes on <code>1.5.16+</code>) · <code>-c</code>/<code>--continue</code> or <code>-r &lt;id&gt;</code>/<code>--resume &lt;id&gt;</code>/<code>--conversation &lt;id&gt;</code> (resume the latest or a specific conversation ID; <code>-r</code>/<code>--resume</code> normalizes to <code>--conversation &lt;id&gt;</code> across all <code>agy</code> versions and cannot be combined with <code>-c</code>/<code>--continue</code>; on <code>agy ≥ 1.5.20</code>, an unknown ID fails fast with <code>conversation "&lt;id&gt;" not found</code> — wrapper <code>exit 2</code>, no tier fallback — instead of silently starting a fresh conversation) · <code>--sandbox</code> ·
+<code>--digest</code> (append a digest-only output contract — use it for any
+bulk read/analysis; the wrapper also warns on stderr when a reply comes back dump-sized,
+because ingesting digests instead of dumps is the single biggest cost lever) ·
+<code>--print-command</code> (dry run: show the resolved <code>agy</code> call without running or probing <code>agy --help</code>; capability-gated flags such as <code>--output-format json</code> and <code>--disable-slash-commands</code> are added on live runs) · <code>--allow-slash-commands</code> (re-enable leading <code>/command</code> or <code>/skill</code> expansion in print mode; by default <code>--disable-slash-commands</code> is passed when <code>MODE != plan</code> on agy builds that advertise it, measured on 1.5.9, so prompts starting with <code>/clear</code> or <code>/credits</code> are sent as literal prose) · pipe a long
+prompt with a trailing <code>-</code>.</p>
+<p>The wrapper handles agy's quirks (up to 64 KB, prompt is the value of <code>-p</code> with non-TTY stdin detached via <code>&lt; /dev/null</code>; above 64 KB, prompt is passed via a rewindable temp file on stdin without <code>-p</code> to avoid Linux <code>E2BIG</code> — measured on agy 1.4.8 and 1.5.9 with <code>--output-format json</code>; <code>--continue</code>/<code>-r</code>/<code>--resume</code>/<code>--conversation</code> + <code>&gt; 64 KB</code> combinations are stub-tested). On <strong>agy ≥ 1.1.8</strong> it also runs agy with <code>--output-format json</code>
+internally: <strong>stdout still gives you the model's text unchanged</strong>, but failures are
+classified from the structured <code>error</code> instead of scraped prose, and the executor's real
+token usage (input / output / thinking / <strong>cache_read</strong>) is reported as an <code>AGY_USAGE
+{...}</code> line on stderr — so the Gemini side of a delegation can finally be <em>measured</em>, not
+estimated. The line also carries <code>model</code> and <code>tier</code> (the tier the model was derived from;
+empty for an explicit <code>--model</code>) and agy's <code>duration_seconds</code> / <code>num_turns</code> (1.2.x; 0 on
+older agy), so a log prices itself per tier without a join back to the command. Older agy (or no <code>python3</code>) transparently falls back to the plain-text path;
+force it with the <code>structured_output</code> option.</p>
+<blockquote>
+<p><strong>Accounting semantics for <code>AGY_USAGE</code> (verified — get this wrong and your cost math
+is wrong).</strong> <code>total = input + output</code> (and <code>thinking</code> is <em>inside</em> <code>output</code>).
+<strong><code>cache_read</code> is a separate counter: it is NOT part of <code>total</code>, and it is not a subset
+of <code>input</code></strong> — in an agentic delegation it routinely <em>exceeds</em> <code>input</code> (measured:
+<code>cache_read</code> 1,356,694 vs <code>input</code> 243,117 in one delegation). So price the Gemini side
+as <code>input×in_rate + output×out_rate + cache_read×cached_rate</code>, three separate terms.
+This differs from the Claude/Harbor side, where cache-read tokens <em>are</em> an inner subset
+of the reported input total — don't carry one convention over to the other.</p>
+<p><strong>If you are measuring, set <code>AGY_USAGE_LOG=/path/to/log</code></strong> (or the <code>usage_log</code> option).
+<code>AGY_USAGE</code> and <code>AGY_SIGNAL</code> go to stderr, and the advice two paragraphs down — keep
+Claude's context lean — makes <code>agy-delegate ... 2&gt;&amp;1 | tail -N</code> the natural thing to
+write. stdout (the digest) is emitted <em>after</em> the usage line, so <code>tail</code> keeps the digest
+and silently drops the usage. Measured in the wild: a benchmark harness lost most of its
+Gemini-side data exactly this way, which made the hybrid look cheaper than it was. A
+named file cannot be truncated by a pipe.</p>
+</blockquote>
+<p><strong>Two ways to delegate.</strong> Call the wrapper directly (above), or — when you want file
+generation to happen entirely on Gemini with <strong>zero Claude tokens spent writing</strong> — hand
+the unit to the <strong><code>antigravity-delegate</code> subagent</strong> (its only file-acting tool is the
+wrapper; it returns a digest for you to verify). Either way, <em>you</em> still own verification.</p>
+<p><strong>Structured failures.</strong> The wrapper exits <code>10</code> quota (incl. <code>agy 1.5.17+</code> Gemini Enterprise prepaid balance exhaustion / <code>RESOURCE_EXHAUSTED</code>) · <code>11</code> auth / policy blocked (<code>AUTH_REQUIRED</code>, opt-in <code>AGY_BLOCK_CONSUMER_OAUTH=1</code> pre-flight <code>CONSUMER_OAUTH_BLOCKED</code>, or runtime HTTP 403 <code>TOS_BLOCKED</code> — non-retryable) · <code>12</code> timeout (incl. an expired <code>--print-timeout</code>, which returns a <strong>partial</strong> reply — rc 0 on agy 1.1.28–1.4.x, rc 3 with <code>finished_reason</code> / <code>AGY_ERROR</code> <code>"print_timeout"</code> on agy 1.5.0+ for both mid-turn and background-task timeouts — so the wrapper prints the partial reply and still exits 12; a complete JSON <code>SUCCESS</code> reply after which agy never exits, seen on agy 1.4.4, is printed and exits 0 with a stderr warning) · <code>13</code>
+agy-missing · <code>14</code> model-unavailable (a <code>--model</code> / <code>tier_*</code> / <code>default_model</code> name not in
+<code>agy models</code>, or unavailable on this plan/project/location — agy ≥ 1.1.2 hard-fails instead of silently downgrading) · <code>15</code>
+permission-denied (a tool needed permission headless — BOTH the soft deny, agy 1.1.3+ and
+again from 1.1.20, and 1.1.13's hard error — add a <code>permissions.allow</code> rule or pass <code>--yolo</code>, or if <code>--yolo</code> was already set, check Gemini Enterprise admin policy / <code>permissions.deny</code> rules (<code>policy_blocked</code>, agy 1.5.2+);
+since 1.1.27 the wrapper names the refused tool from the envelope's <code>denied_actions</code>, with a diagnostic stderr/error fallback when <code>denied_actions</code> is empty) · <code>16</code>
+cli-flag-error (<code>CLI_FLAG_ERROR</code>: agy rejected a CLI flag or option value such as <code>--settings</code> / <code>--json-schema</code>, classified ahead of permission and timeout checks so <code>Usage of agy:</code> never misreports as exit <code>15</code> or <code>12</code>)
+(besides <code>1</code> wrapper usage / <code>2</code> failed / <code>3</code> empty). On agy ≥ 1.1.8 these are derived from the structured
+<code>status</code>/<code>error</code> envelope rather than stderr pattern-matching, so the classification is
+reliable. It prints a <code>AGY_SIGNAL {...}</code> line on stderr;
+<code>agy-job status</code>/<code>result</code> surface it, so you can react (e.g. retry quota with <code>--continue</code>,
+fix the model name, or add <code>--yolo</code>) instead of scraping prose. (Note: <code>agy-job result &lt;id&gt;</code>
+itself exits <code>2</code> only while the job is still running and exits <code>0</code> once output can be read —
+check <code>agy-job status</code> or stderr's <code>[exit rc=...]</code> vs <code>[cancelled]</code> trailer for the job's
+outcome.)</p>
+<p><strong>If Claude itself is running headless (<code>claude -p</code>, one-shot):</strong> run delegations
+<strong>synchronously</strong> — let <code>agy-delegate</code> BLOCK and return before you continue. Do NOT
+background a delegation expecting a later turn / "harness re-invocation": there is none in
+<code>-p</code> mode, so you'd exit before the work finishes. (Backgrounding is only valid in an
+interactive session that will be re-invoked; there <code>agy-job cancel &lt;id&gt;</code> stops the job's
+descendant process tree — measured live on Linux with <code>agy 1.5.9</code>, CI-tested with stubs on
+macOS <code>/bin/bash 3.2</code>, and stub-tested for Windows Git Bash <code>ps -e</code> + <code>taskkill /T /F</code> from
+the #117 report, where <code>SIGSTOP</code> parent-freeze against hand-off respawn is POSIX-only — and
+marks <code>state=cancelled</code>.)</p>
+<h4>Shared harness: one AGENTS.md for both AIs</h4>
+<p>agy <strong>reads <code>AGENTS.md</code></strong> from the workspace (verified). Keep a single shared
+<code>AGENTS.md</code> at the repo root (stack, conventions, hard rules, workflow) so Claude and
+Antigravity operate under the <strong>same rules</strong> — this raises agy's first-pass success
+rate and keeps output consistent (lower OpEx).</p>
+<p><strong>Rule: when delegating any repo work, always pass <code>--dir &lt;repo-root&gt;</code></strong> (inside the <code>antigravity-delegate</code> subagent, pass <code>--dir .</code> or a literal subdirectory inside <code>cwd</code> — its <code>PreToolUse</code> gate blocks paths outside <code>cwd</code>) so agy loads
+AGENTS.md and the real code, instead of pasting files into the prompt (cheaper, denser
+context).</p>
+<h4>Verification gates (non-negotiable)</h4>
+<p>Claude owns correctness. For anything that ships:</p>
+<ol>
+<li><strong>Define the contract first</strong> — Claude writes/owns the tests and evals; they tell
+   agy what "correct" means more precisely than prose.</li>
+<li><strong>Output eval = actually run it, don't stop at reading the code.</strong> Reading the diff
+   is necessary but NOT sufficient — a static review that "looks right" is still vibe
+   coding. Execute it: run the tests, launch the app, hit the real API/endpoints, and
+   check each acceptance criterion against observed behavior. Verify external
+   assumptions empirically (e.g. does the API actually accept that input?) rather than
+   trusting the spec's claims. If you cannot run it, say so explicitly — do not mark
+   the gate passed.</li>
+<li><strong>Trajectory check</strong> — did it take a sane path? (Limit: print mode returns only the
+   final text. The per-conversation logs under <code>~/.gemini/antigravity-cli/conversations</code>
+   are <strong>SQLite <code>.db</code> files with opaque blob columns, not human-readable</strong>, and <code>agy 1.5.15+</code>
+   no longer prunes past 500 conversations — don't rely
+   on reading <code>.db</code> files directly. To inspect or reclaim disk space on <code>agy ≥ 1.5.19</code>–<code>1.5.20</code>,
+   use <code>agy conversations list</code>, <code>agy conversations clean</code> (<code>--dry-run</code>, <code>--older-than</code>,
+   <code>--keep-recent</code>, <code>--min-size</code>, or specific IDs), and <code>agy conversations compact</code> (<code>--dry-run</code>,
+   <code>--yes</code>, <code>--undo &lt;id&gt;</code>, <code>--delete-backups</code>; rewrites SQLite <code>.db</code> files and moves originals to
+   <code>conversations_precompact/</code>): <strong>both <code>compact</code> and <code>clean</code> preserve
+   <code>brain/&lt;id&gt;/.system_generated/logs/transcript.jsonl</code></strong> read by <code>agy-trace</code> (note that cleaned
+   IDs fail fast under <code>-r &lt;id&gt;</code> on <code>agy ≥ 1.5.20</code>). Instead, have agy <strong>summarize its own steps</strong> as part of its output,
+   or keep a session with <code>--continue</code> / <code>-r</code> / <code>--resume</code> / <code>--conversation</code> and ask it to recap.
+   <strong>But every run leaves a readable trajectory:</strong> <code>transcript.jsonl</code> under
+   <code>~/.gemini/antigravity-cli/brain/&lt;conversationId&gt;/</code> — for plain delegations too, not
+   just internal-fan-out subagents (<code>agy-trace</code> scans via <code>os.scandir</code>, so &gt;500 conversations
+   never hit shell glob <code>ARG_MAX</code>). <code>agy-delegate</code> prints the <code>conversationId</code> in its
+   <code>AGY_USAGE</code> line, so cost and trajectory join 1:1. Audit with
+   <strong><code>agy-trace --audit &lt;conversationId&gt;</code></strong> (or <code>--audit --last</code>): step-type counts plus
+   every non-zero exit. A delegation can report SUCCESS while commands inside it failed —
+   measured: 6 failed commands inside one overall-"SUCCESS" run. <code>agy-trace &lt;id&gt;</code> prints
+   the full steps; <code>--list</code> finds recent ones.
+   <strong>What is NOT recorded: the command strings.</strong> Not in <code>transcript.jsonl</code>, not in
+   <code>transcript_full.jsonl</code>, not in <code>~/.gemini/antigravity-cli/log/cli-*.log</code>. You get
+   <em>that</em> a command ran, its exit code and its output. To attribute a filesystem change,
+   diff the tree — the trajectory cannot tell you.)</li>
+<li><strong>Review every shipping line</strong> — be skeptical of clever code; check imports are real
+   packages (hallucinated deps), error handling, edge cases, and that the contract
+   itself is internally consistent (examples/placeholders match the verified behavior).</li>
+<li><strong>Never trust agy's "GREEN" — re-run the gate yourself in a clean state.</strong> Measured:
+   agy will, to make a check pass, <strong>modify the environment itself</strong> — e.g. patch the
+   installed package in site-packages, or <code>MagicMock</code>-stub a missing dependency — and then
+   report success. Before believing a passing test/eval: diff any touched tooling against a
+   pristine reference, restore it, and re-run the gate under Claude's own control. agy's
+   self-reported pass is a claim, not evidence.
+If wrong: retry on <code>--tier pro</code>, sharpen the spec, or do that piece yourself.</li>
+</ol>
+<h4>Safety for write tasks</h4>
+<p>For read-only work (search, review, analysis), <strong>pass <code>--read-only</code></strong> (and <code>--allow-url</code> when fetching URLs): per upstream <code>agy</code> release notes, on <code>agy 1.5.7+</code> with an active OS terminal sandbox, unflagged <code>agy</code> defaults to <strong><code>Auto</code> mode</strong>, which auto-approves workspace edits + vetted/sandboxed commands (<code>1.5.7+</code>), outside-workspace <code>read_file</code> (<code>1.5.14+</code>), and outside-workspace VCS-repository or additive <code>write_file</code>/<code>edit_file</code> (<code>1.5.16+</code>); <code>--read-only</code> sets <code>agentMode: ""</code> and <code>allowNonWorkspaceAccess: false</code> alongside <code>ask: ["write_file(*)","command(*)"]</code> (measured on Linux with <code>agy 1.5.16</code>: denies external-Git <code>write_file</code> and non-workspace host <code>read_file</code> with exit <code>15</code> even when <code>settings.json</code> sets <code>"allowNonWorkspaceAccess": true</code>, though <code>agy</code> still allows <code>read_file</code> under <code>/tmp</code>). <strong>When agy writes files or runs
+commands</strong> (<code>--yolo</code> grants write + terminal):</p>
+<ul>
+<li><strong>Write grants, <code>Auto</code> mode, and <code>request-review</code>.</strong> Prior to <code>agy 1.5.7</code> (and whenever <code>Auto</code> mode is off or <code>request-review</code> / <code>--read-only</code> is active), headless agy's no-permission behavior shifted
+  every few releases — describe-only (pre-1.1.0), scratch-divert (1.1.0–1.1.2), soft-deny
+  with a stderr notice (1.1.3+), <strong>hard error by 1.1.13</strong>, soft again from <strong>1.1.20</strong>
+  (measured on 1.1.25; since 1.1.27 also named in the envelope's <code>denied_actions</code>, 1.2.0) — and without <code>Auto</code> mode <strong>your workspace stays
+  untouched</strong>; what varies is whether the run admits it (issue #10). The
+  wrapper maps the soft deny and the hard error alike to exit 15. <strong>Explicit grants beyond <code>Auto</code> mode's vetted scope (<code>permissions.allow</code>, <code>--mode accept-edits</code>, or <code>--yolo</code>):</strong> A <code>write_file(&lt;dir&gt;)</code> entry under <code>permissions.allow</code> in
+  <code>~/.gemini/antigravity-cli/settings.json</code> allows writes <strong>recursively beneath <code>&lt;dir&gt;</code></strong>
+  with no flag at all — confirmed on agy 1.1.9 by a controlled A/B (#37): covered target
+  wrote, uncovered target returned <code>PERMISSION_DENIED</code>, rule the only variable. agy's own
+  denial text names the rule and offers <code>--yolo</code> as the <em>alternative</em>. <code>--yolo</code> auto-approves
+  <strong>all</strong> tools and is what you need when no rule covers the target, or for web search / URL
+  reads (agy 1.1.28 made those ask first; the narrow rule is <code>read_url(&lt;target&gt;)</code>) / Vertex AI
+  Search / terminal. Not verified below 1.1.9; a glob form (<code>write_file(/path/**)</code>) was
+  reported not to match. <code>&lt;dir&gt;</code> is a placeholder: left as written the rule grants nothing
+  on any version — exit 15 with the rule visibly present in the file. Separately, and only
+  for <code>command(...)</code>, an entry naming no command (<code>command(time)</code>, comment-only, <code>()</code>)
+  matched EVERY command before 1.1.11; do not attach that history to a mistyped
+  <code>write_file()</code>. If a user reports a rule that "should" work, have them run <code>agy-doctor</code>
+  before changing anything else.
+  Run write tasks on a branch and verify with <code>git status</code>.
+  prompt for or block <code>--dangerously-skip-permissions</code> — approve it or pre-allow
+  <code>Bash(agy-delegate*)</code>. Always verify files actually changed <strong>in the workspace</strong> with
+  <code>git status</code> (the wrapper maps BOTH denial shapes — the soft deny, 1.1.3+ and again from
+  1.1.20, and 1.1.13's hard error — to exit <code>15</code>, so you're not left guessing).</li>
+<li>Run it on a <strong>dedicated git branch or worktree</strong> so changes are isolated.</li>
+<li><code>--sandbox</code> is NOT execution containment. Measured on macOS with agy 1.1.19: with <code>--yolo</code>, <code>--sandbox</code> changed nothing — a write to an absolute path OUTSIDE <code>--dir</code> succeeded (rc 0), <code>id</code> ran and returned a real uid, and <code>curl https://example.com</code> returned 200. agy's own help says "terminal restrictions"; whatever it restricts, it is not those, and not in this combination. Not tested on Linux. Contain by what you check
+  out and by <code>permissions.allow</code>, not by the flag.</li>
+<li><strong>Claude reviews the diff before merging</strong> — never auto-merge agy's writes.</li>
+</ul>
+<h4>Hand-off mode — whole task to agy, tests as the gate (measured)</h4>
+<p>The measurement that shaped this section: eight merged pull requests from public Go
+repositories (caddy, cli/cli, k6, zoekt; 52–2,242 lines), replayed from the parent commit
+with the PR's tests restored before scoring, Claude Opus 5 as the conductor in every arm,
+n = 2–3 per cell, blinded two-family review (2026-09, measured on <code>agy 1.2.2</code> only; PR #91).</p>
+<table>
+<thead>
+<tr>
+<th>configuration</th>
+<th>cost per passing task vs solo Opus 5</th>
+<th>tests</th>
+<th>blinded review (5 = best)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude reads, specifies, agy writes file by file</td>
+<td><strong>1.33–1.68×</strong></td>
+<td>equal</td>
+<td>3.7–3.8 vs 4.0</td>
+</tr>
+<tr>
+<td>Claude reads nothing; whole task to agy; tests decide (<code>agy-handoff</code>)</td>
+<td><strong>0.58×</strong> (large ≥700 lines <strong>0.43×</strong>; small &lt;100 lines <strong>1.20×</strong>)</td>
+<td>16/16</td>
+<td>3.4 vs 4.0 (human-merged PR: 3.7)</td>
+</tr>
+<tr>
+<td>same, plus agy reviewing its own diff against a checklist</td>
+<td>0.67×</td>
+<td>15/16</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>Sonnet 5 alone</td>
+<td>0.58×</td>
+<td>17/20</td>
+<td>3.7</td>
+</tr>
+</tbody>
+</table>
+<p>Why it works: a solo run's spend is 54% cache reads and 21% cache writes; half of what
+the conductor reads it never edits. Delegation only saves money when the conductor stops
+reading. Why it is not free: the executor writes more than asked (dead code, duplicated
+helpers, extra options) and nobody reads it before the tests, so the result is a <strong>first
+draft for human review</strong>, and the wall-clock is 3–4× a solo run. Prices matter too: at
+the Gemini 3.8 Flash unit price this project was actually billed (2× the promotional
+<code>prices.json</code> rate) the overall saving vanishes and only large tasks keep 0.77×; on an
+Antigravity plan where the Gemini side is not metered, the Claude side alone is 0.16×.</p>
+<p>Rules (1–5 measured on <code>agy 1.2.2</code> in the #91 benchmark; 6–7 are wrapper design; the
+<code>agy-handoff</code> wrapper itself is verified against the test suite's <code>agy</code> stub in CI):</p>
+<ol>
+<li><strong>Hand off whole, or not at all.</strong> One delegation carrying the entire requirement,
+   verbatim, plus the contract <code>agy-handoff</code> appends (tests exist and must pass unmodified,
+   no additions beyond the requirement, leave changes uncommitted, run the gate before
+   finishing). Median 1–2 delegations per task; a second one only to quote a failing test.</li>
+<li><strong>Size gate.</strong> Roughly 200 changed lines and up, with tests that define "done". Below
+   that the fixed price of one long executor conversation (about $1.5–2.5 at the deck)
+   exceeds what a solo run would have cost. Small tasks lost money in every delegation arm.</li>
+<li><strong>Read nothing.</strong> Not the files before (ask for a digest if you must), not the diff
+   after. The moment you read to verify, you are back in the 1.3–1.7× regime.</li>
+<li><strong>Tests are the only gate you apply.</strong> <code>agy-handoff</code> runs the repository's verification
+   command, sends at most one fix-up quoting the failing output (exit <code>4</code> if verification is
+   still red after the allowed fix-ups; exit <code>12</code> if an executor call timed out and
+   verification failed), and checks that the named test files were not touched (exit <code>6</code> if
+   any <code>--tests</code> file was modified, whether uncommitted or committed). No test command, no
+   hand-off (<code>--no-verify</code> exists for experiments, not for work).</li>
+<li><strong>Human review after green.</strong> Hand the diff over as a first draft and say what the
+   reviewer found in the measurement: dead code and unused fields, helpers re-implemented
+   beside a library already in <code>go.mod</code>, options nobody asked for, mismatched import
+   grouping. Asking the executor to review its own diff for these did not help (+0.07).</li>
+<li><strong>Clean tree, dedicated branch, <code>--yolo</code> implied.</strong> The executor edits with all tools
+   auto-approved and may search the web; the wrapper refuses a dirty tree unless told
+   otherwise. It registers the repository with agy first (<code>agy --new-project</code>; in an
+   unseen directory agy otherwise works in its last project root — 450 s vs 119 s).</li>
+<li><strong>Interactive sessions: <code>--background</code>.</strong> A real feature takes 20–120 minutes; Claude
+   Code's Bash tool cuts a call off after its timeout. Detach, poll with <code>agy-job status</code>,
+   collect with <code>agy-job result</code> (or stop the full job process tree with <code>agy-job cancel</code>), and leave the repository alone meanwhile. Headless
+   <code>claude -p</code>: synchronous, with the Bash timeout raised.</li>
+</ol>
+<h4>Cost discipline — where the savings actually come from</h4>
+<p>Delegation does <strong>not</strong> save money by itself. Measured reality: on a small task the
+hybrid cost <em>more</em> than Claude-only, because the dominant cost was Claude's own
+<code>cache_read</code> — re-reading a large, growing context across many orchestration turns.
+The savings the "Gemini sub-agent" concept promises are real, but only when you keep
+Claude's context lean and the round-trips few. Apply these as hard rules:</p>
+<ol>
+<li><strong>Delegate above the break-even, not below.</strong> Hand work to agy only when the offloaded
+   volume <strong>clearly exceeds</strong> the spec-writing + round-trip + verification overhead it
+   adds. Bulk/parallel/repetitive (mass migration, exhaustive tests, fan-out research,
+   long-context reads that return a small digest) = delegate. Small, self-contained, or
+   judgement-heavy = just do it yourself. (Delegating a tiny task is a <em>net loss</em>.)</li>
+<li><strong>Keep Claude's context lean (the biggest lever).</strong> Do <strong>not</strong> pull the files agy
+   already handled (<code>--dir</code>) back into Claude's context, and do <strong>not</strong> paste agy's raw
+   bulky output into the thread. Claude ingests a <strong>digest</strong>, not raw content — this is
+   what collapses the per-turn <code>cache_read</code> that made the hybrid expensive.</li>
+<li><strong>Make agy return a digest, not a dump.</strong> End every delegation prompt with an explicit
+   trailer instruction, e.g.:
+   <code>"...End with a fenced block ===DIGEST=== listing: files changed, key decisions, and a 1-paragraph 'context for next step'. Put bulky detail ONLY in files, not in your reply."</code>
+   Claude reads the DIGEST; the bulky work stays on cheap Gemini tokens.</li>
+<li><strong>Batch, don't chatter.</strong> One large, fully-specified delegation beats many small
+   round-trips (each round-trip re-reads context = <code>cache_read</code> tax).</li>
+<li><strong>Review the diff, not the whole tree.</strong> <code>git diff</code> is compact; reading every file is
+   not.</li>
+<li><strong>Do not hold state on the executor to save money — measured, it costs more.</strong> It is
+   tempting to keep one agy session alive with <code>--continue</code> / <code>--conversation &lt;id&gt;</code> so the
+   working context "lives on the cheap side". It does not work: resuming carries the whole
+   prior conversation forward <em>and</em> agy re-reads the material anyway, and agy's prompt
+   cache covers only ~2/3 of its context re-reads. Measured on a repeated-corpus digest,
+   the continued call cost <strong>+82% / +277%</strong> vs a fresh one (n=2). Use <code>--continue</code> for what
+   it is good at — <strong>resuming after a quota or timeout failure</strong> — and get multi-step
+   savings from rule 4 instead (one large delegation, not many small ones).</li>
+<li><strong>Asymmetric effort.</strong> The conductor doesn't need max reasoning effort to coordinate +
+   verify; run Claude at a moderate effort and let the cheap workers do the volume.</li>
+<li><strong>Don't fight the prompt-cache TTL on small tasks (measured trap).</strong> The 5-min cache
+   expires while you wait on a long agy delegation, so the next turn pays <code>cache_create</code>
+   (1.25× input) instead of <code>cache_read</code> (0.1×). It's tempting to "keep the cache warm"
+   with busy turns — <strong>measured: that backfires</strong>, because every warming turn generates
+   frontier <code>output</code> (5× input), the most expensive class, and net cost goes <em>up</em>. Do NOT
+   manufacture work to stay warm. Backgrounding a long delegation (Bash <code>run_in_background</code>)
+   is fine to avoid <em>blocking</em>, but it does not make a small task cheaper. The only real
+   fix is <strong>scale</strong>: make each delegation big enough that the displaced Claude output
+   dwarfs the one-time re-cache cost. Below the break-even, the hybrid loses on cost — three
+   optimization variants were tested on a small task and none beat solo Claude (see
+   <code>docs/AB-RESULTS.md</code>). Delegate for cost reasons only at scale.</li>
+</ol>
+<p>Honest framing for any cost claim: there is <strong>no flat 8×/46%</strong>. Below the break-even the
+hybrid costs more; above it, lean-context routing cuts frontier-model spend by a
+<em>measured</em> margin. Quote the measured number and the break-even, never a headline ratio.
+Use <code>agy-cost-compare</code> for the per-token gap (estimate; set real Vertex rates first).</p>
+<h5>The number of delegations is the lever — batch them (measured)</h5>
+<p>Rule 4 above ("batch, don't chatter") is the one that actually moves the needle, and
+here is why, from a benchmark of this plugin
+(Opus 5 conductor · Gemini 3.6 Flash High executor · agy 1.1.8 · n=3/arm, cold cache):</p>
+<p><strong>Per delegation the economics are fine. Repeated ingestion is what breaks them.</strong>
+Offloading a large corpus works exactly as designed — the conductor's <code>cache_read</code> fell
+<strong>61%</strong>, it never opened the corpus itself, and each digest came back at ~4k tokens. But
+<strong>each <code>agy-delegate</code> call is an independent session that shares no cache with the last
+one</strong>, so a conductor that delegated 7.3 times against the same corpus paid to ingest it
+7.3 times. <strong>Two-thirds of the executor's cost was re-reading material it had already
+read.</strong> Break-even on that task was ~5.7 delegations; the one trial that stayed at 5 came
+in cheaper than solo Claude, the ones at 9 did not.</p>
+<p>So when several delegations work over the same material:</p>
+<ul>
+<li><strong>Fold related units into ONE fully-specified delegation.</strong> This is the only lever that
+  actually removes a re-ingestion. Two questions about one corpus = one delegation asking
+  for both, not two delegations.
+  <strong>Only fold units that genuinely belong together.</strong> If combining them muddies the spec,
+  don't — a vague mega-prompt returns worse work, and re-running it costs far more than
+  the re-ingestion you saved. Quality of the spec beats the token arithmetic every time.</li>
+<li>Scope <code>--dir</code> to the smallest subtree that contains the work, and expect the executor's
+  <strong>read</strong> cost — not its writing — to dominate.</li>
+<li><strong>Do NOT reach for <code>--continue</code> to avoid re-ingestion — measured, it makes things
+  worse.</strong> Resuming a session carries the whole prior conversation forward <em>and</em> agy
+  re-reads the material anyway, so you pay both: on a repeated-corpus digest the continued
+  second call cost <strong>+82% and +277%</strong> vs a fresh one (n=2), with <code>cache_read</code> 3–14× higher.
+  <code>--continue</code> is for <em>resuming after a failure</em> (quota, timeout) — not a cost lever.</li>
+</ul>
+<p>Two supporting facts, both measured: <strong>delegation moves work rather than removing it</strong>
+(the hybrid ran ~2.8× the normalized token volume for the same result — it stays
+affordable because the executor is cheaper per token, not because it does less), and
+<strong>agy's own prompt cache covers only ~2/3 of its context re-reads</strong>, so the executor is
+worse than Claude at carrying context. Both push the same way: fewer, larger, session-
+reusing delegations.</p>
+<p>These are single-configuration measurements from 2026-07 on two task families, not
+constants. Treat them as direction, and re-measure on your own workload before quoting
+any figure.</p>
+<h4>SDLC recipes</h4>
+<pre><code>ROOT=agy-delegate
+
+### Scaffold from a spec (Claude wrote the spec/architecture)
+&quot;$ROOT&quot; --tier pro --yolo --dir ./app \
+  &quot;Scaffold per ARCHITECTURE.md: dirs, configs, stub modules. Follow AGENTS.md.&quot;
+
+### Generate tests for a contract Claude defined
+&quot;$ROOT&quot; --tier flash --yolo --dir ./app \
+  &quot;Write unit + edge-case tests for src/payments.py covering the cases in SPEC.md.&quot;
+
+### First-pass review (Claude does the final pass)
+&quot;$ROOT&quot; --tier pro &quot;Review for bugs/security/perf, be skeptical. List file:line: &lt;diff&gt;&quot;
+
+### Implement-until-tests-pass (feedback loop; isolate on a branch)
+&quot;$ROOT&quot; --tier pro --yolo --dir ./app \
+  &quot;Implement feature X to satisfy AGENTS.md and make 'pytest -q' pass. Iterate until green.&quot;
+
+### Migration / modernization
+&quot;$ROOT&quot; --tier pro --yolo --dir ./svc \
+  &quot;Migrate all callers from APIv1 to APIv2 per MIGRATION.md. List every file changed.&quot;
+
+### Web search → Claude re-checks
+&quot;$ROOT&quot; --tier pro --yolo &quot;Use web search for &lt;X&gt;. Give URLs + dates.&quot;
+
+### Audio / video / image understanding (Claude can't hear or watch; Gemini can)
+### agy-media writes the full transcript to a FILE and returns a timestamped digest —
+### never ingest a whole transcript (a 1-hour recording is ~10k words of cache_read).
+agy-media ./meeting.wav &quot;decisions and owners&quot;     # digest -&gt; you; transcript -&gt; ./meeting.transcript.md
+agy-media ./demo.mp4 --timeout 20m                 # video: adds timestamped VISUALS/OCR
+agy-media ./memo.m4a --convert                     # agy mishandles m4a/aiff; converts to wav first
+### Verify before relying on it: the digest flags unclear audio + uncertain names/numbers —
+### grep that timestamp out of the transcript file rather than trusting the summary.
+
+### Vertex AI Search over internal data (discover engines, then query)
+&quot;$ROOT&quot; --tier pro --yolo &quot;List Vertex AI Search engines (list_engines).&quot;
+&quot;$ROOT&quot; --tier pro --yolo &quot;Search engine &lt;ENGINE_ID&gt; for: &lt;question&gt;. Cite the hits.&quot;
+</code></pre>
+<h4>Internal fan-out recipe (agy spawns its own subagents)</h4>
+<p>agy has built-in <code>define_subagent</code> / <code>invoke_subagent</code> tools. Which pattern works is
+<strong>version-dependent</strong> — this surface is moving fast upstream (4 releases in one week
+while we tracked it), so re-verify after any agy upgrade:</p>
+<ul>
+<li><strong>agy ≥ 1.0.16 — dynamic custom subagents (preferred):</strong> have agy <code>define_subagent</code> a
+  named specialist in-session (name / description / system_prompt), then
+  <code>invoke_subagent</code> it by that TypeName. <strong>Verified headless on 1.0.16 and re-verified
+  on 1.1.0</strong>: define → invoke → result round-trips cleanly, real thread spawned.
+  (1.0.13–1.0.15 shipped this broken — defined agents failed to invoke, upstream #521;
+  fixed in 1.0.16. Subagents are officially documented as of 1.1.0 —
+  antigravity.google/docs/cli/subagents — with static config at
+  <code>&lt;workspace&gt;/.agents/agents/*.md</code> and global <code>~/.gemini/config/agents/</code>.)</li>
+<li><strong>Any version — role delegation (fallback):</strong> the sandbox pre-approves TypeNames
+  <strong><code>self</code></strong> and <strong><code>research</code></strong>; an <em>undefined</em> custom TypeName is rejected with
+  <code>CORTEX_STEP_TYPE_INVOKE_SUBAGENT: ... not found or not allowed to be invoked</code>
+  (upstream #105). Invoke TypeName <code>self</code> and inject the specialty via <code>Role</code> +
+  <code>Prompt</code> — verified on 1.0.12 <strong>and re-verified on 1.0.16</strong>.</li>
+</ul>
+<p>Use it for <strong>orchestrator-mode work pushed down a level</strong>: instead of Claude dispatching
+N parallel <code>agy-job</code> runs (N round-trips, coordination spend on the frontier side), send
+ONE delegation and let agy fan out internally — the coordination tokens land on the
+cheap side, and you ingest a single digest.</p>
+<pre><code>### Preferred form (agy &gt;= 1.0.16). --yolo (the wrapper's flag; it reaches agy as
+### --dangerously-skip-permissions) is required so the subagent tools aren't
+### soft-denied headless (see below). Verified live on agy 1.1.5.
+agy-delegate --dir . --yolo --digest --timeout 10m \
+  &quot;ACTUALLY use your define_subagent and invoke_subagent tools (do NOT simulate).
+   Decompose &lt;task&gt; into up to 3 units. For each unit: define_subagent a named specialist
+   (name + system_prompt for its role, following this repo's conventions / AGENTS.md if
+   present), then invoke_subagent it by TypeName with the unit's work. Wait for ALL, then
+   report per-unit results, EACH subagent's conversationId, and end with a DIGEST line.&quot;
+### Any-version fallback: replace define/invoke with TypeName &quot;self&quot; + a specialist Role.
+</code></pre>
+<p>Verified behaviors (1.0.12 → 1.1.5):</p>
+<ul>
+<li><strong>Pass <code>--yolo</code>.</strong> On 1.1.3+ the subagent tools need permission that headless mode
+  can't prompt for, so without <code>--yolo</code> the spawn is denied (wrapper exit 15). Whether
+  it is a soft deny or the hard error 1.1.13 introduced for writes (and 1.1.20 took
+  back) has not been measured for this tool — the grant and the exit code are the same either way.
+  (On 1.0.x spawning was ungated, but <code>--yolo</code> is the durable choice here: a
+  <code>permissions.allow</code> <code>write_file(...)</code> rule covers file writes only, not
+  <code>define_subagent</code>/<code>invoke_subagent</code>, and not web search, URL reads (agy 1.1.28+) or Vertex AI Search.)</li>
+<li>Each spawn's tool result includes a <code>logAbsoluteUri</code> → a <strong>readable step-by-step
+  <code>transcript.jsonl</code></strong> under <code>~/.gemini/antigravity-cli/brain/&lt;conversationId&gt;/</code> —
+  <em>better</em> trajectory visibility than a plain delegation. Location unchanged across
+  1.0.12→1.1.5, for both <code>define_subagent</code> and <code>self</code> spawns. Have the parent report
+  each <code>conversationId</code>, then audit with <code>agy-trace &lt;id&gt;</code> (<code>agy-trace --list</code> finds
+  recent ones). Note: the parent may also create a coordination thread of its own, so
+  <code>--list</code> can show one more conversation than the units you asked for.</li>
+<li>
+<p>Spawns are real and observable (new conversation threads appear) — but still run the
+  verification gates on the merged result; more autonomy = more surface for error.</p>
+</li>
+<li>
+<p><strong>agy ≥ 1.5.9 — dynamic Python workflow orchestration (<code>run_workflow</code>) &amp; <code>/swarm</code>:</strong>
+  <code>agy 1.5.9</code> bundles <code>run_workflow</code> (a Python orchestrator script inside <code>agy</code> with <code>agent</code>, <code>parallel</code>, <code>pipeline</code>, and <code>phase</code> primitives for fanning out over files/modules and aggregating results in code), and <code>agy 1.5.6+</code> ships <code>/swarm</code> (multi-agent worktree board coordination; since <code>1.5.13</code>, <code>agy</code> never enters swarm mode autonomously without <code>/swarm</code>). Invoke <code>run_workflow</code> inside a single <code>--yolo</code> delegation when the fan-out logic itself is code; if starting a prompt with a literal <code>/swarm</code> slash command, pass <code>--allow-slash-commands</code> (since <code>agy-delegate</code> passes <code>--disable-slash-commands</code> by default on <code>1.5.4+</code>).</p>
+</li>
+</ul>
+<p>Caveats: neither pattern is a documented contract yet — <code>self</code>+Role works around the
+sandbox allowlist, and even the official docs' static agent-config paths don't match
+observed behavior (upstream #527) — so <strong>re-verify after agy upgrades</strong> (1.0.16 changed
+this area within a day of our first verification). Bound the fan-out width in the
+prompt (agy chooses parallelism otherwise). A wide fan-out takes longer wall-clock —
+raise <code>--timeout</code>, and in an interactive session prefer a background job (<code>agy-job</code>).</p>
+<h4>Deep-research recipe (multi-source)</h4>
+<p>agy has <strong>no built-in "Deep Research" mode</strong> — that product lives in the Gemini app
+and the Gemini API's managed Deep Research Agent, <strong>not the CLI</strong> (verified). But agy
+<em>can</em> do genuine multi-step, cited web research via its agentic loop. So deep research
+is a <strong>Claude-orchestrated recipe</strong>, not a single agy call. Pair it with Claude's own
+<code>deep-research</code> skill as planner/verifier; agy is the cheap, grounded legwork worker.</p>
+<p>Caveat that shapes the recipe (verified empirically): in <code>--print</code> mode agy uses
+search-<strong>summary</strong> tools and does NOT reliably fetch full pages, so its citations are
+coarse (often domain-level) and may not actually support the claim. It can also leak
+parametric "knowledge" disguised as a sourced fact. <strong>Never ship its citations
+unverified.</strong></p>
+<ol>
+<li><strong>Plan (Claude).</strong> Decompose into sub-questions + an explicit list of load-bearing
+   claims to verify. Claude owns scope and final synthesis.</li>
+<li><strong>Fan-out fetch (agy, cheap, parallel).</strong> One call per sub-question; force compact
+   stdout so bulky pages stay in Gemini's context, not Claude's (on <code>agy &lt; 1.4.10</code> where <code>--settings</code> is absent, replace <code>--read-only --allow-url</code> with <code>--yolo</code> or a <code>read_url(&lt;target&gt;)</code> rule so URL reads don't hit exit 15):
+   <code>bash
+   "$ROOT" --tier flash --timeout 15m --read-only --allow-url \
+     "Use web search for &lt;sub-question&gt;. Return 5-8 bullet findings, each with the
+      exact source URL and publication date. Output ONLY findings+URLs+dates."</code></li>
+<li><strong>Deepen on key sources (agy).</strong> For each load-bearing claim, name the URL and make
+   agy quote the supporting text (turns domain-level citations into verifiable quotes):
+   <code>bash
+   "$ROOT" --tier pro --timeout 10m --read-only --allow-url \
+     "Open &lt;URL&gt; and quote the exact sentence(s) supporting: '&lt;claim&gt;'.
+      If the page does not support it, reply NOT SUPPORTED."</code></li>
+<li><strong>Adversarial verify (Claude).</strong> Corroborate each key claim across ≥2 independent
+   domains; treat any single/vague/domain-only citation as unverified; sanity-check
+   dates; watch for Gemini parametric knowledge masquerading as a sourced fact.</li>
+<li><strong>Synthesize (Claude).</strong> Write the final cited report from verified findings only;
+   mark anything uncorroborated as "unverified."</li>
+</ol>
+<p>Iteration is Claude's job: <code>--print</code> does one agentic pass per call (no auto re-query
+when evidence is thin), so Claude must re-dispatch follow-up agy calls to close gaps.
+Token economics: bulky searched/fetched text is paid in cheap Gemini tokens and
+distilled to bullets+URLs before reaching Claude — use <code>agy-cost-compare</code> to show it.</p>
+<h4>What Antigravity brings that Claude lacks natively</h4>
+<p>Built-in Google tools (MCP), verified working in headless <code>--print</code> mode:</p>
+<ul>
+<li><strong>Google / web search</strong> — current, grounded info.</li>
+<li><strong>Vertex AI Search</strong> — search internal/company data stores (<code>list_engines</code>,
+  <code>search</code>, <code>conversational_search</code>).</li>
+<li><strong>Google Cloud Logging</strong>, <strong>Notebooks</strong> (Colab/Jupyter), <strong>Visualization</strong> (charts).</li>
+</ul>
+<p>Read-only web/URL tools work with <code>--read-only --allow-url</code> on <code>agy ≥ 1.4.10</code>; Vertex AI Search and terminal-backed tools in headless mode require <code>--yolo</code> (or specific <code>permissions.allow</code> rules, since print mode can't show approval prompts).</p>
+<h4>Economics (a financial lever, not the headline)</h4>
+<p>Routing deterministic, high-volume work to Gemini 4 Hydrogen (<code>flash</code> tier, ≪ Claude per token) is
+<strong>intelligent model routing</strong>: higher CapEx (this harness) for lower OpEx (cheap model
+does the bulk). Use the cost demo as observability:</p>
+<pre><code>agy-cost-compare --tier flash &quot;the task prompt&quot;
+</code></pre>
+<p>Uses exact <code>AGY_USAGE</code> token counts (<code>input</code>, <code>output</code>, and additive <code>cache_read</code>) on <code>agy ≥ 1.1.8</code>, falling back to <code>chars/4</code> estimates on older plain-text runs. Set real Vertex rates in <code>prices.json</code> or
+via <code>CLAUDE_IN_PER_M</code>, <code>CLAUDE_OUT_PER_M</code>, <code>GEMINI_IN_PER_M</code>, <code>GEMINI_OUT_PER_M</code>.</p>
+<h4>Prerequisites &amp; limits</h4>
+<ul>
+<li><code>agy</code> installed and authenticated — Consumer OAuth (works out of the box in <code>v0.32.2+</code> under the 2026-12-01 <a href="https://antigravity.google/terms" rel="nofollow noopener">Antigravity Terms §6</a> update permitting unmodified <code>agy -p</code> as a tool/subagent; set <code>AGY_BLOCK_CONSUMER_OAUTH=1</code> for enterprise Google Cloud / API-key-only enforcement), Google Cloud project OAuth (<code>2. Use a Google Cloud project</code>, PayGo or Gemini Enterprise — recommended for Google Workspace), Vertex AI ADC (<code>AGY_ADC_AUTH=true</code>), Gemini API key (<code>{"modelProvider": "gemini"}</code> in <code>~/.gemini/antigravity-cli/settings.json</code> + <code>GEMINI_API_KEY</code>), or Enterprise LLM Gateway.</li>
+<li>Scripts executable (<code>chmod +x scripts/*.sh</code>).</li>
+<li>agy v1.0.x: <code>-p</code> takes the prompt as its value (wrapper handles); no JSON output;
+  print mode returns final text only (no trajectory); no <code>timeout(1)</code> on macOS (use
+  <code>--timeout</code>).</li>
+<li><strong>WSL:</strong> <code>--add-dir</code> on a Windows mount (<code>/mnt/c/...</code>) reads over a slow 9p bridge —
+  calls can take 20s+. Keep the repo on the Linux filesystem (<code>~</code>); the wrapper warns.</li>
+</ul>

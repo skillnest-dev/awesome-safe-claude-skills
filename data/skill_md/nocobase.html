@@ -1,0 +1,134 @@
+<h3>Install and run NocoBase 3 with app-installer</h3>
+<p>This Skill installs NocoBase that is already built — nothing on the machine is developed, only run. <code>@nocobase/app-installer</code> puts each release under <code>releases/&lt;version&gt;_&lt;build time&gt;/app</code> and runs it under pm2; <code>config.yml</code>, <code>app.env</code>, <code>storage/</code>, <code>backups/</code> and <code>logs/</code> sit beside the releases and survive every upgrade. It installs from <code>--archive</code>, a deployment archive built in an application project. This Skill decides when to use it and how to act on what it reports; <code>--help</code> is the reference for every flag.</p>
+<h4>Run it</h4>
+<p>Run the installer on the machine where the Agent works, with the registry named and <code>--json</code>. For SSH deployment this is the local machine, not the server:</p>
+<pre><code>npx --yes --registry=&quot;${NOCOBASE_REGISTRY:-https://registry.npmjs.org}&quot; @nocobase/app-installer@beta &lt;command&gt; … --json
+</code></pre>
+<p>Use <code>@beta</code> for the published installer; do not fall back to an untagged invocation or <code>@latest</code>. Preserve an explicit version required for an existing installation or requested by the user, and use the snapshot tag when testing an unreleased local registry.</p>
+<p>NocoBase 3 publishes to the public npm registry. <code>NOCOBASE_REGISTRY</code> is set only when someone points the shell at another registry, such as an unreleased snapshot; the installer records the registry in <code>installer.json</code> and suggests commands from it. The <code>--yes</code> before the package is npx's own: it downloads the installer without asking. The installer's <code>--yes</code>, after the command, is a separate answer that only the user gives.</p>
+<p>Use the published <code>beta</code> channel unless the user specifies an exact version. An unreleased snapshot registry tags its packages <code>latest</code>; use that tag only when testing such a registry. Check <code>--help</code> before deploying to confirm the selected version supports <code>deploy</code> and <code>--ssh</code>.</p>
+<p><code>--json</code> prints one document on stdout and progress on stderr, in the same envelope as <code>pnpm nocobase … --json</code>. Read the document, not the exit code alone: <code>ok</code>, <code>status</code> (<code>success</code>, <code>success-noop</code> or <code>failure</code>), <code>result</code>, and on failure <code>error.code</code>, <code>error.message</code>, <code>error.suggestions</code> and <code>error.details</code>. Each suggestion has a <code>message</code> and, where there is one, a <code>run</code> of <code>{ command, args }</code>: an executable and its arguments, run as given without a shell. app-installer 0.1.0-beta.1 and earlier, which a suggested command pinned to that version still runs, print <code>status</code> <code>error</code> and <code>run</code> as one shell line that runs as printed, so tell success from failure by <code>ok</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Exit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Done, or nothing to do (<code>success-noop</code>).</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Failed; an application that was already running was not touched.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Invalid usage, a failed precheck, or a confirmation still needed; nothing was written.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>An upgrade failed after switching and was rolled back; the previous release is running.</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Rolling back failed too; the application is down.</td>
+</tr>
+</tbody>
+</table>
+<h4>Choose the route</h4>
+<p>A project is source code someone changes, created by <code>nocobase-create-app</code> and developed locally; an installation is a built NocoBase that only runs, made by this Skill, usually in production. Settle the route before installing anything:</p>
+<table>
+<thead>
+<tr>
+<th>The user asks to</th>
+<th>Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install, create or try NocoBase, to develop with</td>
+<td>The <code>nocobase-create-app</code> Skill</td>
+</tr>
+<tr>
+<td>Deploy an application to production or a server</td>
+<td>This Skill, <code>--archive</code>, from the application's deployment archive</td>
+</tr>
+<tr>
+<td>Run it with Docker</td>
+<td>The application's <code>nocobase-deployment</code> Skill and Docker configuration</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>"Install NocoBase on this server" with no project and no archive is not settled yet. Running the user's own application means creating it locally with <code>nocobase-create-app</code>, building its archive, and installing that here with <code>--archive</code>. Do not create a project on the server and run it with <code>pnpm dev</code>: that is development mode, not a deployment.</li>
+<li>An <code>installer.json</code> whose <code>source.kind</code> is <code>template</code> was installed from the published Hub template by an earlier app-installer. The current one refuses it with <code>STATE_UNSUPPORTED</code>; leave it to the app-installer version that installed it.</li>
+<li>When the working directory already holds <code>installer.json</code>, the installation exists: start with <code>status</code>.</li>
+</ul>
+<h4>Choose where the installer runs</h4>
+<p>When the user supplies an SSH server, keep the Agent, this Skill and the installer on the local machine. Read <a href="https://github.com/nocobase/nocobase/blob/HEAD/skills/nocobase-app-installer/references/remote-deployment.md" rel="nofollow noopener">Remote deployment</a> before proceeding: it covers local orchestration, offline execution and recovery. The server needs no Agent, Skill or npm access. The <code>install</code>, <code>status</code>, <code>upgrade</code> and <code>rollback</code> guidance below still defines the lifecycle; run remote operations with the same SSH options and absolute remote <code>--dir</code>.</p>
+<p>When the Agent is already on the application server, use the local commands below. An archive is built where the sources are, not in the production installation. If the source project is available locally, follow its <code>AGENTS.md</code> and <code>nocobase-deployment</code> Skill to build; otherwise obtain the archive from the user or CI. Do not build or run a development project on the production server.</p>
+<h4>Build the archive</h4>
+<p>In the application project, whose own <code>AGENTS.md</code> and <code>nocobase-deployment</code> Skill are the authority on building:</p>
+<pre><code>APP_BASE_PATH=/crm pnpm build --target linux-x64 --node-version 24 --tar
+</code></pre>
+<ul>
+<li><code>--target</code> and <code>--node-version</code> describe the machine that will run it, not the one building it: <code>node -p "process.platform + '-' + process.arch"</code> and <code>node --version</code> there; Alpine takes a <code>-musl</code> target. The installer refuses an archive built for another machine and names the command that fits.</li>
+<li><code>APP_BASE_PATH</code> is compiled into the client, <code>/main</code> when unset. The application is served there, and every later archive must be built for the same one.</li>
+<li>A database other than SQLite needs its driver in the project before the build, such as <code>pnpm add @nocobase/db-postgres@beta</code>: an archive carries only the drivers it was built with.</li>
+</ul>
+<p>The archive is <code>storage/exports/dist.tar.gz</code>; the user copies it to the machine that runs NocoBase, for example <code>scp storage/exports/dist.tar.gz user@server:/tmp/crm.tar.gz</code>. <code>ARCHIVE_TOO_OLD</code> or <code>STORAGE_IN_RELEASE</code> means the project's NocoBase packages are older than the installer needs: upgrade them, build again, then retry.</p>
+<h4>Install</h4>
+<h5>Every installation</h5>
+<ol>
+<li>Check the machine: <code>node --version</code> (24 or later) and <code>command -v pm2</code>, which finds pm2 without starting its daemon. pm2 4.3 or later has to be installed globally, <code>npm install -g pm2</code>; a copy fetched through <code>npx</code> breaks <code>pm2 startup</code>. Report what is missing with the command that installs it, and install nothing globally unless the user asks. On Windows, work in WSL.</li>
+<li>Settle with the user: the target directory, new or empty, such as <code>/srv/nocobase/crm</code>; the public origin without the base path, such as <code>https://apps.example.com</code>, which may be left out for a machine reached only at <code>http://127.0.0.1:&lt;port&gt;</code>; whether a reverse proxy sits in front; the port, 13000 by default and different for every installation on the machine; and the database, SQLite by default.</li>
+<li>It listens on <code>127.0.0.1</code>, which suits a reverse proxy on the same machine; when people reach it directly at <code>http://&lt;address&gt;:&lt;port&gt;</code>, add <code>--host 0.0.0.0</code> and use that address as the origin. For another database add <code>--dialect &lt;dialect&gt;</code>, the connection as <code>--set database.connections.main.host=…</code> and friends, and the password as <code>--set-from-env database.connections.main.password=&lt;VARIABLE&gt;</code> after the user has exported it; never put a password on the command line.</li>
+<li><code>PORT_IN_USE</code> names a free port in <code>error.details.freePort</code>; offer it rather than picking one silently.</li>
+</ol>
+<h5>Run it</h5>
+<p><code>install &lt;dir&gt; --archive &lt;file&gt; --origin &lt;origin&gt; --json</code>. It needs no pnpm, and finishes in a minute or two. The archive must carry the driver for <code>--dialect</code>, or the install stops with <code>DRIVER_MISSING</code> and the build command that fixes it.</p>
+<h5>When it succeeds</h5>
+<p>When <code>result.started</code> is true, the installation answered its health check. Tell the user:</p>
+<ul>
+<li><code>result.url</code>, and the first sign-in: <code>result.initialAdmin.username</code> or its <code>email</code>, with the password under <code>users.initialAdmin</code> in <code>config.yml</code>. When <code>result.initialAdmin.defaultPassword</code> is true, that password is still the <code>admin123</code> from <code>config.example.yml</code> and has to be changed after signing in; otherwise it is the one they set. The result never carries the password, and <code>config.yml</code> stays unread;</li>
+<li>each command in <code>result.nextCommands</code>: <code>pm2 startup</code> prints a command they run once with sudo, after which pm2 restores the process list the installer saved, so the installation comes back after a reboot;</li>
+<li>with a reverse proxy: it forwards to the installation's port with the WebSocket upgrade headers. Several installations behind one origin are routed by their base paths;</li>
+<li>anything in <code>warnings</code>.</li>
+</ul>
+<p>A failed install before the switch leaves the target as it found it. What the failing step said is in <code>error.details</code>: <code>output</code> for unpacking the release, <code>stderr</code> and <code>stdout</code> when the release's own CLI printed no result; a failure that CLI reports itself keeps the CLI's own code, such as <code>CONFIG_INVALID</code>, and its <code>error.message</code> and <code>error.suggestions</code> say what was wrong. <code>START_FAILED</code> means installed but not running: show <code>error.details.log</code>.</p>
+<h4>Several installations on one machine</h4>
+<p>Each application is installed once, in a directory of its own, with its own <code>--port</code>. The pm2 process name defaults to <code>nocobase-&lt;directory name&gt;</code>, so directories with different names never collide; two directories with the same name report <code>PM2_NAME_IN_USE</code> before anything is written, and <code>--name</code> gives the second its own.</p>
+<h4>Status</h4>
+<p><code>status --dir &lt;root&gt; --json</code> changes nothing. Report the application and <code>version</code>, <code>current</code> (the release id), <code>endpoints.url</code>, <code>health.ok</code>, <code>process</code>, and anything in <code>warnings</code>. <code>node.matches: false</code> means the machine's Node major changed since the release was built, and it will not load its native modules until a release built for this machine replaces it: the warning names the steps — a rebuilt archive and <code>upgrade --archive</code> — which go through the same stop, backup and confirmation as any upgrade. A non-null <code>pending</code> means an operation was interrupted; see below.</p>
+<h4>Upgrade and roll back</h4>
+<p>Before upgrading an existing database, read the target application's and registered plugins' release-specific upgrade notes. Include documented checksum changes, data prerequisites, and irreversible migrations in the recovery plan. Before the installer stops the application, inspect the target application's <code>db repair --dry-run --json</code> output using its supported CLI and deployment configuration, even when no historical correction is documented. This is a read-only checksum check: the installer's own <code>db apply --dry-run</code> discovers pending tasks but does not validate checksums, even under a strict checksum policy. If the selected installer cannot perform the required check or preparation, establish the supported maintenance procedure before proceeding with the upgrade.</p>
+<p>When the checksum preview proposes changes, explain every migration or seed checksum difference before any actual repair; when it proposes none, skip repair. The installer applies migrations but does not automatically acknowledge changed historical checksums. Repair only updates history checksums; it does not change schema, fix partial tables, or replace a forward migration. Do not suppress drift by changing migration policy or repeatedly retrying the same archive.</p>
+<p>Do not run actual repair before an ordinary installer upgrade. Its SQLite backup is taken after stopping the application and would already contain the new checksums, which the previous runtime can reject under <code>onChecksumMismatch: error</code> if the upgrade rolls back. A repair procedure must stop writers, back up the original history, perform the reviewed repair and migrations, and restore that same pre-repair backup before restarting the old runtime on failure. An extra manual backup alone does not change which backup automatic rollback restores. When the selected installer cannot coordinate that sequence, finish only the read-only checks and establish the supported maintenance procedure first.</p>
+<p>Both stop the application, so the user decides:</p>
+<ol>
+<li>An upgrade takes a new archive: <code>upgrade --dir &lt;root&gt; --archive &lt;file&gt; --json</code>. It must be the same application built for the same base path, and not an older version; the same version built again is a new release and deploys normally.</li>
+<li>Run it without <code>--yes</code>. It answers <code>CONFIRMATION_REQUIRED</code> with <code>error.details.notes</code>: what will stop, what is backed up, and any Node major change. Relay those notes and wait for a clear yes before running it again with <code>--yes</code>. <code>success-noop</code> means that release is already running.</li>
+<li>The installer backs up every SQLite database <code>config.yml</code> declares, plus <code>config.yml</code> and <code>app.env</code>, but not any other database: <code>BACKUP_REQUIRED</code> names those connections; have the user back them up first, then add <code>--backup-done</code>.</li>
+<li>An upgrade keeps three releases, always including the new one and the one it came from, and prunes older ones once it succeeds; pass <code>--keep &lt;n&gt;</code> when the user wants more of them to stay available for rollback.</li>
+<li>Read the outcome:
+   - Exit 0: the new release passed its health check. Report <code>result.fromVersion</code>, <code>result.toVersion</code>, the release id <code>result.to</code>, <code>result.migrations</code> and <code>result.backup</code>, and name any release in <code>result.pruned</code>, which can no longer be rolled back to.
+   - Exit 3: the previous release runs again. Report <code>error.message</code>, <code>error.details.log</code>, and whether the database was restored; an external database may still contain changes from the failed upgrade. Leave the next attempt to the user once the cause is known.
+   - Exit 4: the application is down. Work through <code>error.suggestions</code> with the user, step by step.</li>
+</ol>
+<p><code>rollback --dir &lt;root&gt; --json</code> returns to the release the last upgrade came from, or to <code>--to &lt;release id or version&gt;</code>. When that upgrade migrated SQLite databases and the installer holds their backup, rolling back restores it and loses whatever was stored since; the confirmation notes say so, and the same relay-and-confirm step applies. External databases require a separate restore procedure: <code>--backup-done</code> does not make the installer restore them. If an irreversible migration made the schema incompatible with the previous runtime, returning to that runtime requires a compatible database backup too. <code>--no-restore</code> keeps the current databases; use it only when compatibility with the selected runtime is established.</p>
+<h4>Recover an interrupted operation</h4>
+<p><code>OPERATION_INTERRUPTED</code> from <code>upgrade</code>, or <code>pending</code> in <code>status</code>, means an earlier run stopped while the application was down. Plain <code>rollback</code> recovers, through the same confirmation: it undoes an interrupted upgrade, restoring the databases, and finishes an interrupted rollback.</p>
+<h4>Change the origin or port</h4>
+<p>app-installer has no command for it. The origin, address and port live in <code>app.env</code> as <code>APP_PUBLIC_ORIGIN</code>, <code>APP_SERVER_HOST</code> and <code>APP_SERVER_PORT</code>. Before changing them, tell the user:</p>
+<ul>
+<li>the application will be at the new origin plus its base path;</li>
+<li>the application stops briefly while it restarts;</li>
+<li>a new port has to be free, or the application restarts into a crash loop that only <code>logs/app.err.log</code> explains, and a reverse proxy in front has to forward to it;</li>
+<li><code>APP_BASE_PATH</code> cannot change this way: it is compiled into the client.</li>
+</ul>
+<p>With their agreement, edit those three lines and nothing else, then run <code>pm2 restart &lt;name&gt;</code>, <code>&lt;name&gt;</code> being <code>name</code> in <code>status</code>. pm2 starts the application through <code>launcher.mjs</code>, which reads <code>app.env</code> on every start, so nothing has to be registered again. <code>status</code> afterwards reports the new <code>endpoints</code> and checks health at the address in <code>app.env</code>; for a new origin, have the user open <code>endpoints.url</code>.</p>
+<h4>Keep the data intact</h4>
+<p>The root holds the only copy of the application's configuration, secrets and data. Change everything in it through app-installer, apart from the three <code>app.env</code> lines above, and leave the choice of deleting anything to the user. Keep the contents of <code>config.yml</code>, which holds the secrets, out of the conversation.</p>

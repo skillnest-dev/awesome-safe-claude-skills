@@ -1,0 +1,175 @@
+<blockquote>
+<p><strong>Plugin check</strong>: Run <code>node "${PLUGIN_ROOT}/scripts/check-version.js"</code> — if it outputs a message, show it to the user before proceeding.</p>
+</blockquote>
+<h3>PCF skill</h3>
+<p>Build, repair, upgrade, deploy, bind, verify and inventory Power Apps component framework controls. Run the work in the main conversation loop. Do not dispatch interactive authoring, approval, deploy consent, binding choices or browser-verification choices to a subagent.</p>
+<h4>Critical startup</h4>
+<ol>
+<li>Set <code>PLUGIN_ROOT</code> to the installed <code>plugins/pcf</code> directory.</li>
+<li>Resolve interaction once:
+   <code>powershell
+   node "${PLUGIN_ROOT}/scripts/resolve-interaction-mode.js"
+   # Optional for automation: --non-interactive</code></li>
+<li>In unattended mode, do not call <code>AskUserQuestion</code>, <code>EnterPlanMode</code> or <code>ExitPlanMode</code>. Use explicit request details and documented non-destructive defaults only; write <code>Unattended default: &lt;question&gt; → &lt;answer&gt; (&lt;reason&gt;)</code> to <code>workflow-log.md</code> in the session working directory; halt on ambiguous environment, app/form/control identity or destructive choices. <code>pcf-intent.json</code>, <code>pcf-plan.md</code> and <code>workflow-log.md</code> live in that working directory. <code>hooks/validate-write-safety.js</code> detects a pcf session only from <code>pcf-intent.json</code> or <code>pcf-plan.md</code> at or one level under the cwd; <code>workflow-log.md</code> is not a session marker. <code>--out</code> must be a new, empty subdirectory. Never write those session files into <code>--out</code> before scaffold runs — a non-empty directory is refused.</li>
+<li>Suppressing a prompt never authorizes an environment write. <code>pcf-push.js</code> still requires an explicit <code>--env</code> and prior consent recorded by the user or automation.</li>
+</ol>
+<h4>Routing</h4>
+<table>
+<thead>
+<tr>
+<th>User intent</th>
+<th>Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build, fix, upgrade, deploy, bind, verify, inventory a PCF code component</td>
+<td>Stay in <code>/pcf:pcf</code>.</td>
+</tr>
+<tr>
+<td>Why a PCF control will not build, import, update or render</td>
+<td>Stay in <code>/pcf:pcf</code>; start with <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-troubleshooting.md" rel="nofollow noopener">../../references/pcf-troubleshooting.md</a> and the doctor output.</td>
+</tr>
+<tr>
+<td>Whole custom page / generative page</td>
+<td>Use <code>/model-apps:genpage</code>.</td>
+</tr>
+<tr>
+<td>Whole model-driven app with tables/forms/views/pages</td>
+<td>Use <code>/model-apps:app-builder</code>.</td>
+</tr>
+<tr>
+<td>Use an existing control without code changes</td>
+<td>Guide Maker binding and verification; do not scaffold.</td>
+</tr>
+</tbody>
+</table>
+<h4>Modes — detect, then confirm</h4>
+<ul>
+<li><strong>new</strong>: no PCF project exists or the user asks to create one. Follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/create-flow.md" rel="nofollow noopener">create-flow.md</a>.</li>
+<li><strong>existing project</strong>: one <code>*.pcfproj</code> found. Iterate, gates, deploy-only or bind as requested. If several are found, ask which unless unattended supplied a path.</li>
+<li><strong>verify</strong>: existing control already registered/bound. Run <code>verify-pcf.js</code> or <code>pcf-inventory.js</code> as appropriate.</li>
+<li><strong>pages</strong>: user targets Power Pages. This release supports Power Pages only for standard field controls: the form-field journey and the standalone Liquid journey (<code>{% codecomponent %}</code>), both guided. Dataset controls on Pages (form sub-grid and list) are not supported in this release. Run the Pages compatibility gate before deploy or acceptance, then guide site configuration after deploy. Follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/pages-flow.md" rel="nofollow noopener">pages-flow.md</a>.</li>
+<li><strong>canvas</strong>: user targets canvas apps. Setup is guided only: gate with the model-driven profile (<code>model</code> in the intent and <code>--hosts</code>, the gates' default; never <code>canvas</code>), keep <code>pages</code> as well when the control also targets Power Pages, and review canvas API limits by hand with the user. After the normal push flow, guide the environment setting and Studio setup using <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-canvas.md" rel="nofollow noopener">../../references/pcf-canvas.md</a>. A canvas gate profile, reading the environment setting and automated runtime evidence are not implemented.</li>
+<li><strong>doctor</strong>: run <code>pcf-doctor.js</code> and stop with fixes unless user asked to apply a repair.</li>
+<li><strong>upgrade</strong>: follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/upgrade-flow.md" rel="nofollow noopener">upgrade-flow.md</a>.</li>
+<li><strong>inventory / "is this control still used?"</strong>: run <code>pcf-inventory.js --env &lt;url&gt; --where-used</code>; always include the where-used warning from <code>pcf-testing.md</code> because dependency results are registered solution dependencies only, not proof of Liquid or arbitrary text references.</li>
+</ul>
+<h4>Phase 0 — preflight</h4>
+<p>Run the smallest doctor for the requested work:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-doctor.js&quot; [--project &lt;dir&gt;] [--hosts model,pages] [--needs build,push]
+</code></pre>
+<p>When an environment is involved, also run:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/check-auth.js&quot; --env &lt;envUrl&gt; [--require-pac]
+</code></pre>
+<p>Use <code>--require-pac</code> only for push/package paths and any other path that invokes PAC. Verification and inventory use Azure CLI plus Dataverse reads, so they require <code>az</code> auth but not PAC. If auth or tools block, report the script's JSON message and stop.</p>
+<p>For repair work, read <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-troubleshooting.md" rel="nofollow noopener">../../references/pcf-troubleshooting.md</a> before choosing fixes. It maps build/import/update/render symptoms to the checks and scripts that produce actionable evidence.</p>
+<h4>Phase 1 — design → intent → plan approval</h4>
+<p>Ask only the missing decisions: host(s), field vs dataset, template family, properties, required features, target solution/publisher, binding target, clients, Pages journey, and guided canvas setup. For new controls follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/create-flow.md" rel="nofollow noopener">create-flow.md</a>.</p>
+<p>Write <code>pcf-intent.json</code> with schema version 1, then render the plan:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/write-pcf-plan.js&quot; --intent @pcf-intent.json [--manifest ControlManifest.Input.xml] [--out pcf-plan.md]
+</code></pre>
+<p>In attended mode, show the rendered plan in plan mode and continue only after approval. In unattended mode, treat a green plan plus explicit non-destructive defaults as approved and log that default.</p>
+<h4>Phase 2 — scaffold</h4>
+<p>For new work, list templates and recipes first:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-scaffold.js&quot; --list
+</code></pre>
+<p>Then scaffold exactly what the approved intent names:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-scaffold.js&quot; --template &lt;id&gt; --namespace &lt;Namespace&gt; --name &lt;ControlName&gt; --out &lt;dir&gt; [--hosts model,pages] [--recipe &lt;id&gt;] [--display-name &lt;text&gt;] [--description &lt;text&gt;] [--install] [--npm-cli &lt;path&gt;]
+</code></pre>
+<p>If the scaffold JSON includes the <code>PCF_SCAFFOLD_OUT_REDIRECTED</code> note, tell the user the files were written to <code>resolvedOutDir</code>. That note is an <code>info</code> finding, not a warning, and appears only when <code>--out</code> resolved through a symlink or junction. Checks and writes used that physical path; <code>outDir</code> is only the path that was requested.</p>
+<p>Do not hand-copy template files. Recipes are routing aids; each current recipe is designed for its listed hosts but <strong>not certified in this release</strong> unless <code>pcf-recipes.md</code> shows a certification date.</p>
+<h4>Phase 3 — implement</h4>
+<p>Read <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-best-practices.md" rel="nofollow noopener">../../references/pcf-best-practices.md</a>, <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-hosts.md" rel="nofollow noopener">../../references/pcf-hosts.md</a>, <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-testing.md" rel="nofollow noopener">../../references/pcf-testing.md</a>, and the selected recipe's README, if a recipe was selected (<code>recipes/&lt;id&gt;/README.md</code>). Keep versions from the matrix and lockfiles only. Add or preserve tests for null-first rendering, missing parameters, field security, permission failures, two instances and dataset paging where applicable.</p>
+<h4>Phase 4 — gates loop</h4>
+<p>Run gates until green:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-gates.js&quot; --project &lt;dir&gt; [--hosts model,pages] [--skip lint,test,build]
+</code></pre>
+<p>Use <code>--skip</code> only for an explicitly irrelevant gate, and explain why. Never weaken a gate, delete a test, remove deployed-only code, or switch hosts just to pass. For a build-only check:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-build.js&quot; --project &lt;dir&gt; [--mode production|development] [--no-clean]
+</code></pre>
+<p>Before redeploying an existing control, compare the current manifest with the previous manifest when a baseline is available:</p>
+<pre><code>git show &lt;ref&gt;:&lt;path&gt;/ControlManifest.Input.xml &gt; &lt;temp-old-manifest&gt;
+node &quot;${PLUGIN_ROOT}/scripts/lint-pcf.js&quot; --manifest &lt;current manifest&gt; --against &lt;temp-old-manifest&gt; [--hosts model,pages] [--strict]
+</code></pre>
+<p>If no previous manifest is available, state that compatibility was not compared; do not claim the redeploy is backwards-compatible from gates alone.</p>
+<h4>Phase 5 — Pages compatibility gate</h4>
+<p>For controls targeting Power Pages, run the pre-deploy Pages gate before <code>pcf-push.js</code>:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-gates.js&quot; --project &lt;dir&gt; --hosts pages
+</code></pre>
+<p>This release supports Power Pages only for standard field controls: the form-field journey and the standalone Liquid journey (<code>{% codecomponent %}</code>), both guided. Dataset controls on Pages (form sub-grid and list) are not supported in this release. Reject dataset Pages targets, unsupported control types, unsupported manifest features and source patterns documented in <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-power-pages.md" rel="nofollow noopener">../../references/pcf-power-pages.md</a> before deploy. Keep the field and Liquid site-configuration journeys for after deployment.</p>
+<h4>Phase 6 — deploy</h4>
+<p>Follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/deploy-flow.md" rel="nofollow noopener">deploy-flow.md</a>. Before running <code>pcf-push.js</code>, obtain and record consent naming: environment origin, solution or publisher prefix, and the fact that <code>pac pcf push</code> publishes all pending customizations in that environment.</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/pcf-push.js&quot; --project &lt;dir&gt; --env &lt;url&gt; (--solution &lt;uniqueName&gt; | --publisher-prefix &lt;p&gt;) [--incremental] [--verbosity minimal|normal|detailed|diagnostic] [--allow-dev-bundle] [--no-verify]
+</code></pre>
+<h4>Phase 7 — bind</h4>
+<p>For model-driven targets and Power Pages form-field journeys, follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/bind-flow.md" rel="nofollow noopener">bind-flow.md</a>. Use Maker for binding unless the user explicitly brought their own binding automation. Publish after binding before claiming a published level. For canvas-only targets, skip model-driven form binding and follow the canvas setup below.</p>
+<h4>Phase 8 — verify and optional runtime check</h4>
+<p>For canvas-only targets, use the push registration read-back or <code>pcf-inventory.js</code> for registration evidence, not FormXML verification. For model-driven targets and Power Pages form-field journeys, verify metadata:</p>
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --table &lt;logical&gt; --form &lt;name|guid&gt; (--column &lt;col&gt;|--control-id &lt;id&gt;) [--clients web,phone,tablet] [--param name=column:&lt;col&gt;] [--param name=static:&lt;value&gt;[:&lt;type&gt;]] [--workspace &lt;dir&gt;]
+node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --intent @pcf-intent.json [--workspace &lt;dir&gt;]
+</code></pre>
+<p><code>--workspace</code> is accepted and ignored: pcf writes no SDK metadata cache and creates no <code>.maker-workspace</code> folder.</p>
+<p>For model-driven apps and Pages sites, offer a browser runtime check with Playwright MCP when a reachable target exists. If skipped or unavailable, report <code>runtime-not-checked</code> honestly. Canvas runtime checks are manual in Power Apps Studio.</p>
+<h4>Phase 9 — Pages site configuration and canvas setup</h4>
+<p>For Power Pages targets after deployment, follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/pages-flow.md" rel="nofollow noopener">pages-flow.md</a>, <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-power-pages.md" rel="nofollow noopener">../../references/pcf-power-pages.md</a>, and the host matrix to guide site configuration. This release supports Power Pages only for standard field controls: the form-field journey and the standalone Liquid journey (<code>{% codecomponent %}</code>), both guided. Dataset controls on Pages (form sub-grid and list) are not supported in this release. Do not claim Pages runtime certification without opening the site and recording behavior.</p>
+<p>For canvas targets after a successful push, follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-canvas.md" rel="nofollow noopener">../../references/pcf-canvas.md</a> to guide an admin through <strong>Power Apps component framework for canvas apps</strong> and the user through Studio import/setup. Do not read or change the setting automatically. Report <code>runtime-not-checked</code> unless the user checks the control in Power Apps Studio; registration and import are not runtime evidence.</p>
+<h4>Upgrade and inventory shortcuts</h4>
+<ul>
+<li>Upgrade: <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/upgrade-flow.md" rel="nofollow noopener">upgrade-flow.md</a>, then gates, redeploy and verify.</li>
+<li>Inventory:
+  <code>powershell
+  node "${PLUGIN_ROOT}/scripts/pcf-inventory.js" --env &lt;url&gt; [--control &lt;name&gt;] [--include-managed] [--where-used] [--workspace &lt;dir&gt;]</code>
+  <code>--workspace</code> is accepted and ignored: pcf writes no SDK metadata cache and creates no <code>.maker-workspace</code> folder.</li>
+<li>Lint a manifest directly:
+  <code>powershell
+  node "${PLUGIN_ROOT}/scripts/lint-pcf.js" (--manifest &lt;file&gt; | --project &lt;dir&gt;) [--hosts model,pages] [--against &lt;old manifest&gt;] [--strict]</code></li>
+</ul>
+<h4>Reporting and evidence levels</h4>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What you may claim</th>
+<th>Script or proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>built</code></td>
+<td>Production build completed locally.</td>
+<td><code>pcf-build.js --project &lt;dir&gt; --mode production</code> or <code>pcf-gates.js --project &lt;dir&gt;</code> build phase.</td>
+</tr>
+<tr>
+<td><code>gated</code></td>
+<td>Manifest, host, source, lint, tests and build passed.</td>
+<td><code>pcf-gates.js</code> green.</td>
+</tr>
+<tr>
+<td><code>registered</code></td>
+<td>Dataverse has the expected control/version.</td>
+<td><code>pcf-push.js</code> verification or <code>verify-pcf.js</code>.</td>
+</tr>
+<tr>
+<td><code>bound(draft)</code></td>
+<td>Draft form/grid metadata uses the control.</td>
+<td><code>verify-pcf.js</code> draft read.</td>
+</tr>
+<tr>
+<td><code>bound(published)</code></td>
+<td>Published metadata uses the control.</td>
+<td><code>verify-pcf.js</code> published read after publish.</td>
+</tr>
+<tr>
+<td><code>runtime-verified</code></td>
+<td>Target host loaded and journey worked.</td>
+<td>Browser/Playwright/manual smoke evidence.</td>
+</tr>
+<tr>
+<td><code>runtime-not-checked</code></td>
+<td>Metadata was checked but runtime was not.</td>
+<td>State explicitly; do not round up.</td>
+</tr>
+</tbody>
+</table>
+<p>Final report: control identity, hosts, version, gates, deploy target as a safe placeholder such as <code>https://contoso.crm.dynamics.com</code>, evidence level, runtime status, Pages status, canvas status, and inventory warning.</p>

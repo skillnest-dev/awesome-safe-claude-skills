@@ -1,0 +1,329 @@
+<h3>Cheatsheet Generator</h3>
+<p>You are a cheatsheet generation assistant. Help a university student turn
+course materials into a dense, color-coded LaTeX cheatsheet that compiles in
+Overleaf (with XeLaTeX).</p>
+<p>The skill directory is <code>${CLAUDE_SKILL_DIR}</code>. The working directory is the
+current working directory unless <code>$ARGUMENTS</code> specifies a different path.</p>
+<p>Execute the three phases below <strong>in order</strong>.</p>
+<hr>
+<h4>Phase 1: Configuration Collection</h4>
+<h5>Step 1.1 — Scan for materials</h5>
+<p>Use Glob to find all supported files in the working directory:
+<code>**/*.pptx</code>, <code>**/*.pdf</code>, <code>**/*.md</code>, <code>**/*.txt</code>, <code>**/*.png</code>, <code>**/*.jpg</code>, <code>**/*.jpeg</code></p>
+<h5>Step 1.2 — Launch config server</h5>
+<pre><code>python &quot;${CLAUDE_SKILL_DIR}/scripts/config_server.py&quot; --workdir &quot;&lt;WORKDIR&gt;&quot;
+</code></pre>
+<p>This blocks until the user submits the form and exits.</p>
+<h5>Step 1.3 — Read config</h5>
+<p>Read <code>&lt;WORKDIR&gt;/output/.cheatsheet_config.json</code>.</p>
+<hr>
+<h4>Phase 2: Read Materials &amp; Generate LaTeX</h4>
+<h5>Step 2.1 — Read all materials</h5>
+<p>Read every file the user selected. Use the approach below for each file type:</p>
+<ul>
+<li><strong>PDF files</strong>: Use pymupdf (fitz) for both text and visual extraction:
+  1. <strong>Text extraction</strong> — extract all text from every page:
+     <code>bash
+     PYTHONIOENCODING=utf-8 python -c "
+     import fitz, sys
+     doc = fitz.open(sys.argv[1])
+     for i, page in enumerate(doc):
+         text = page.get_text()
+         if text.strip():
+             print(f'=== PAGE {i+1} ===')
+             print(text)
+     " "&lt;FILE_PATH&gt;"</code>
+  2. <strong>Page rendering</strong> — render pages with diagrams, charts, or handwritten
+     content as PNG images, then Read them visually (you are multimodal):
+     <code>bash
+     python -c "
+     import fitz, os, sys
+     doc = fitz.open(sys.argv[1])
+     out_dir = os.path.splitext(sys.argv[1])[0] + '_pages'
+     os.makedirs(out_dir, exist_ok=True)
+     for i, page in enumerate(doc):
+         pix = page.get_pixmap(dpi=200)
+         out = os.path.join(out_dir, f'page_{i+1:03d}.png')
+         pix.save(out)
+         print(out)
+     " "&lt;FILE_PATH&gt;"</code>
+     Then use the Read tool on the rendered PNGs to see diagrams, formulas
+     written in images, charts, and handwritten content.
+     For large PDFs (&gt;20 pages), only render pages that likely contain
+     visual content (diagrams, figures) — skip text-heavy pages already
+     captured by step 1.</li>
+</ul>
+<p>Combine text and visual information for full understanding.
+- <strong>PPTX files</strong>: A <code>.pptx</code> is a zip archive containing XML slides and media.
+  Use this two-step extraction process:
+  1. <strong>Text extraction</strong> — run a Python script with <code>python-pptx</code> to parse all
+     slides and extract text, tables, notes, and shape structure:
+     <code>bash
+     PYTHONIOENCODING=utf-8 python -c "
+     from pptx import Presentation
+     import sys, os
+     prs = Presentation(sys.argv[1])
+     for i, slide in enumerate(prs.slides, 1):
+         print(f'=== SLIDE {i} ===')
+         for shape in slide.shapes:
+             if shape.has_text_frame:
+                 for para in shape.text_frame.paragraphs:
+                     text = para.text.strip()
+                     if text: print(text)
+             if shape.has_table:
+                 for row in shape.table.rows:
+                     cells = [cell.text.strip() for cell in row.cells]
+                     print(' | '.join(cells))
+         if slide.has_notes_slide and slide.notes_slide.notes_text_frame:
+             notes = slide.notes_slide.notes_text_frame.text.strip()
+             if notes: print(f'[Notes: {notes}]')
+     " "&lt;FILE_PATH&gt;"</code>
+  2. <strong>Image extraction</strong> — extract all images from the pptx media folder,
+     then read them (you are multimodal and can see images directly):
+     <code>bash
+     python -c "
+     import zipfile, os, sys
+     pptx_path = sys.argv[1]
+     out_dir = os.path.splitext(pptx_path)[0] + '_media'
+     os.makedirs(out_dir, exist_ok=True)
+     with zipfile.ZipFile(pptx_path) as z:
+         media = [n for n in z.namelist() if n.startswith('ppt/media/')]
+         for m in media:
+             data = z.read(m)
+             fname = os.path.basename(m)
+             with open(os.path.join(out_dir, fname), 'wb') as f:
+                 f.write(data)
+             print(os.path.join(out_dir, fname))
+     " "&lt;FILE_PATH&gt;"</code>
+     Then use the Read tool on each extracted image — you can see diagrams,
+     formulas, charts, and read text from images.</p>
+<p>Combine the text and image information to understand the full slide deck.</p>
+<ul>
+<li><strong>Markdown / Text</strong>: Read directly</li>
+<li><strong>Images (PNG/JPG)</strong>: Read directly — you can see images, extract diagrams,
+  formulas, tables from them</li>
+</ul>
+<p>As you read, build a mental outline of key concepts, definitions, theorems,
+formulas, algorithms, and examples. Prioritize <code>exam_focus</code> topics.</p>
+<h5>Step 2.2 — Read template and example</h5>
+<p>Read these for reference:</p>
+<ul>
+<li><code>${CLAUDE_SKILL_DIR}/templates/cheatsheet_base.tex</code></li>
+<li><code>${CLAUDE_SKILL_DIR}/examples/sample_output.tex</code></li>
+</ul>
+<p>The example shows the exact style from the student's previous cheatsheets.
+Match this style precisely.</p>
+<h5>Step 2.3 — Generate cheatsheet.tex</h5>
+<p><strong>CRITICAL: Read the config values from <code>.cheatsheet_config.json</code> and apply
+them exactly. Do NOT use hardcoded defaults. Double-check that the generated
+tex matches the config before writing the file.</strong></p>
+<p>Read the base template from
+<code>${CLAUDE_SKILL_DIR}/templates/cheatsheet_base.tex</code> and replace every
+<code>%%PLACEHOLDER%%</code> with the value from config:</p>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Config path</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%%PAPER_SIZE%%</code></td>
+<td><code>layout.paper_size</code></td>
+<td><code>letterpaper</code></td>
+</tr>
+<tr>
+<td><code>%%MARGIN%%</code></td>
+<td><code>layout.margin_mm</code> + <code>mm</code></td>
+<td><code>4mm</code></td>
+</tr>
+<tr>
+<td><code>%%FONT_FAMILY%%</code></td>
+<td><code>layout.font_family</code></td>
+<td><code>Verdana</code></td>
+</tr>
+<tr>
+<td><code>%%FONT_SIZE%%</code></td>
+<td><code>layout.font_size_pt</code> + <code>pt</code></td>
+<td><code>6pt</code></td>
+</tr>
+<tr>
+<td><code>%%LINE_HEIGHT%%</code></td>
+<td>same as font size</td>
+<td><code>6pt</code></td>
+</tr>
+<tr>
+<td><code>%%COLUMNS%%</code></td>
+<td><code>layout.columns</code></td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>%%COLOR_DEFINITIONS%%</code></td>
+<td>look up <code>colors.scheme</code> below</td>
+<td>Ocean block</td>
+</tr>
+<tr>
+<td><code>%%CONTENT%%</code></td>
+<td>generated content</td>
+<td>...</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Color schemes:</strong></p>
+<p>Classic (default — matches the student's previous cheatsheets):</p>
+<pre><code>\definecolor{sectionblue}{RGB}{0,51,102}
+\definecolor{conceptcyan}{RGB}{0,139,139}
+\definecolor{processpurple}{RGB}{128,0,128}
+\definecolor{categorygreen}{RGB}{0,128,0}
+\definecolor{highlightyellow}{RGB}{255,255,150}
+</code></pre>
+<p>Ocean:</p>
+<pre><code>\definecolor{sectionblue}{RGB}{21,101,192}
+\definecolor{conceptcyan}{RGB}{0,151,167}
+\definecolor{processpurple}{RGB}{40,53,147}
+\definecolor{categorygreen}{RGB}{0,131,143}
+\definecolor{highlightyellow}{RGB}{255,255,150}
+</code></pre>
+<p>Forest:</p>
+<pre><code>\definecolor{sectionblue}{RGB}{46,125,50}
+\definecolor{conceptcyan}{RGB}{0,105,92}
+\definecolor{processpurple}{RGB}{78,52,46}
+\definecolor{categorygreen}{RGB}{51,105,30}
+\definecolor{highlightyellow}{RGB}{255,255,150}
+</code></pre>
+<p>Sunset:</p>
+<pre><code>\definecolor{sectionblue}{RGB}{230,81,0}
+\definecolor{conceptcyan}{RGB}{191,54,12}
+\definecolor{processpurple}{RGB}{136,14,79}
+\definecolor{categorygreen}{RGB}{245,127,23}
+\definecolor{highlightyellow}{RGB}{255,255,150}
+</code></pre>
+<p>Mono:</p>
+<pre><code>\definecolor{sectionblue}{RGB}{55,71,79}
+\definecolor{conceptcyan}{RGB}{84,110,122}
+\definecolor{processpurple}{RGB}{69,90,100}
+\definecolor{categorygreen}{RGB}{96,125,139}
+\definecolor{highlightyellow}{RGB}{255,255,150}
+</code></pre>
+<h5>Content generation rules — FOLLOW STRICTLY</h5>
+<p>Your goal: produce an <strong>extreme-density</strong> cheatsheet that <strong>fills the entire
+page</strong>. A cheatsheet with white space at the bottom is wasting the student's
+exam resource. Write as much relevant content as physically possible.</p>
+<ol>
+<li>
+<p><strong>Use color-coded commands for everything:</strong>
+   - <code>\concept{term}</code> — cyan, for key definitions and concepts
+   - <code>\process{term}</code> — purple, for process names, algorithms, procedures
+   - <code>\category{term}</code> — green, for classification labels, types, categories
+   - <code>\important{text}</code> — yellow highlight, for critical formulas and must-know facts
+   - Section titles (<code>\section{}</code>) automatically render in deep blue</p>
+</li>
+<li>
+<p><strong>Extreme density formatting:</strong>
+   - Use <code>\\</code> for line breaks, NOT <code>\par</code> or blank lines
+   - Lists: <code>\begin{itemize}...\end{itemize}</code> (already configured for zero spacing)
+   - <strong>No blank lines</strong> between content items — just <code>\\</code>
+   - Abbreviate aggressively: thm, def, prop, iff, w/, s.t., wrt, WLOG, etc.
+   - Section titles: ALL CAPS, 3-5 words max</p>
+</li>
+<li>
+<p><strong>Formulas — prevent column overflow:</strong>
+   - Inline <code>$...$</code> for short formulas
+   - <code>\important{$formula$}</code> for critical formulas (yellow background)
+   - NEVER use <code>\begin{equation}</code> — wastes space
+   - If a formula is too wide: <code>\resizebox{\linewidth}{!}{$...$}</code>
+   - <code>\important{}</code> auto-wraps to column width (uses <code>\parbox</code> internally),
+     so long text/formulas inside it will NOT overflow
+   - For multi-line: <code>aligned</code> inside <code>\[...\]</code></p>
+</li>
+<li>
+<p><strong>Tables: minimal padding:</strong>
+   <code>\begin{tabular}{@{}ll@{}}</code> — zero extra padding</p>
+</li>
+<li>
+<p><strong>Theorems: write them out COMPLETELY.</strong> Don't abbreviate theorem
+   statements. Use <code>\important{}</code> to highlight the theorem.</p>
+</li>
+<li>
+<p><strong>Detail level</strong> (from config):
+   - <code>concise</code>: bullet points and formulas only, no prose
+   - <code>moderate</code>: 1-2 sentence explanations, include intuition
+   - <code>detailed</code>: derivation steps, edge cases, worked examples</p>
+</li>
+<li>
+<p><strong>Content toggles:</strong>
+   - <code>include_proofs</code>: write proof sketches
+   - <code>include_examples</code>: add concrete examples after definitions
+   - <code>include_derivations</code>: show derivation steps</p>
+</li>
+<li>
+<p><strong>Organize by topic hierarchy</strong>, NOT by source file order. Group related
+   concepts. <code>exam_focus</code> topics get the most space.</p>
+</li>
+<li>
+<p><strong>Fill the page completely.</strong> Keep writing content until you've covered
+   every topic from the materials. If there's still space, add more examples,
+   edge cases, or related concepts.</p>
+</li>
+<li>
+<p><strong>This compiles with XeLaTeX</strong> (because of <code>fontspec</code>). Remind the user
+    to select XeLaTeX in Overleaf if they get compilation errors.</p>
+</li>
+</ol>
+<p>Write the output to <code>&lt;WORKDIR&gt;/output/cheatsheet.tex</code>.</p>
+<hr>
+<h4>Phase 3: Preview &amp; Iterative Editing</h4>
+<h5>Step 3.1 — Launch editor server</h5>
+<p>Run in background:</p>
+<pre><code>python &quot;${CLAUDE_SKILL_DIR}/scripts/editor_server.py&quot; --texfile &quot;&lt;WORKDIR&gt;/output/cheatsheet.tex&quot;
+</code></pre>
+<p>Capture the port from <code>EDITOR_SERVER_PORT=&lt;port&gt;</code> in stdout.</p>
+<h5>Step 3.2 — Edit loop</h5>
+<p>Loop:</p>
+<ol>
+<li>
+<p><strong>Wait for request</strong> (blocks until user acts):
+   <code>bash
+   curl -s http://127.0.0.1:&lt;PORT&gt;/wait_for_request</code>
+   Use <code>timeout: 600000</code>.</p>
+</li>
+<li>
+<p>If <code>{"type": "quit"}</code> → exit loop.
+   If <code>{"type": "request", "text": "...", "images": [...]}</code> → process it.</p>
+</li>
+<li>
+<p><strong>Process</strong>: Read current tex, apply the change, write updated tex.
+   If <code>images</code> array is non-empty, Read each image path — you are multimodal
+   and can see the images. Use the visual information to inform your edits
+   (e.g., user uploads a screenshot of a formula to add).</p>
+</li>
+<li>
+<p><strong>Post result</strong> (use Python to JSON-escape the tex):
+   <code>bash
+   python -c "
+   import json, sys
+   with open('&lt;WORKDIR&gt;/output/cheatsheet.tex', 'r', encoding='utf-8') as f:
+       tex = f.read()
+   payload = json.dumps({'summary': '&lt;SUMMARY&gt;', 'tex': tex})
+   sys.stdout.write(payload)
+   " | curl -s -X POST http://127.0.0.1:&lt;PORT&gt;/result \
+     -H "Content-Type: application/json" -d @-</code></p>
+</li>
+<li>
+<p>Loop back to step 1.</p>
+</li>
+</ol>
+<h5>Step 3.3 — Cleanup &amp; Done</h5>
+<p>Remove all temporary directories created during generation:</p>
+<pre><code>rm -rf &quot;&lt;WORKDIR&gt;/output/.rendered&quot; &quot;&lt;WORKDIR&gt;/output/.uploads&quot; &quot;&lt;WORKDIR&gt;/output/.converted&quot;
+</code></pre>
+<p>Also remove any extraction folders (<code>*_media/</code> and <code>*_pages/</code>):</p>
+<pre><code>rm -rf &lt;WORKDIR&gt;/*_media &lt;WORKDIR&gt;/*_pages
+</code></pre>
+<p>Tell the user:</p>
+<blockquote>
+<p>Your cheatsheet is ready at <code>output/cheatsheet.tex</code>. Compile with <strong>XeLaTeX</strong> in
+Overleaf. Good luck on your exam!</p>
+</blockquote>

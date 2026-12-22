@@ -1,0 +1,473 @@
+<h3>n8n Agents</h3>
+<p>The n8n AI Agent node (<code>@n8n/n8n-nodes-langchain.agent</code>) is a multi-turn LLM driver with sub-nodes for the model, memory, tools, and an optional output parser. This skill is the <strong>deep</strong> guide to designing agents and the LangChain family around them. For the high-level "where an agent fits in a workflow" picture, see <strong>n8n-workflow-patterns</strong> <code>ai_agent_workflow.md</code> — this skill goes one level down into <em>how to build it well</em>.</p>
+<p>For node-type formats: in workflow JSON the LangChain nodes use the long <code>@n8n/n8n-nodes-langchain.*</code> form (<code>.agent</code>, <code>.lmChatOpenAi</code>, <code>.memoryBufferWindow</code>, <code>.outputParserStructured</code>, <code>.toolWorkflow</code>, <code>.toolCode</code>); tool variants of regular nodes keep their package prefix (<code>n8n-nodes-base.httpRequestTool</code>, <code>n8n-nodes-base.slackTool</code>). When you call <code>get_node</code> / <code>validate_node</code>, use the <strong>short</strong> form (<code>nodes-langchain.agent</code>). See <strong>n8n-mcp-tools-expert</strong> for the format rules.</p>
+<hr>
+<h4>Pick the right node first</h4>
+<p>Reaching for an Agent when the task is one-shot classification or extraction is the most common over-build. Decide before you wire anything:</p>
+<table>
+<thead>
+<tr>
+<th>You need to…</th>
+<th>Use</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call tools, reason over multiple turns, or hold memory</td>
+<td><strong>AI Agent</strong> (<code>.agent</code>)</td>
+<td>The full loop: model + tools + memory + optional parser. Also a fine default when you'd rather standardize.</td>
+</tr>
+<tr>
+<td>One-shot text in → text out, no tools</td>
+<td><strong>Basic LLM Chain</strong> (<code>.chainLlm</code>)</td>
+<td>No agent loop, easier to debug. Still accepts an <code>outputParserStructured</code> sub-node.</td>
+</tr>
+<tr>
+<td>Route a natural-language input to one of <strong>N branches</strong></td>
+<td><strong>Text Classifier</strong> (<code>.textClassifier</code>)</td>
+<td>ONE node, N output handles, downstream wires directly into each. Not Agent + Switch.</td>
+</tr>
+<tr>
+<td>Pull structured fields out of free text</td>
+<td><strong>Information Extractor</strong> (<code>.informationExtractor</code>)</td>
+<td>Purpose-built field extraction with a schema.</td>
+</tr>
+<tr>
+<td>3-way positive/neutral/negative split</td>
+<td><strong>Sentiment Analysis</strong> (<code>.sentimentAnalysis</code>)</td>
+<td>Built-in branch outputs.</td>
+</tr>
+<tr>
+<td>Condense a long document</td>
+<td><strong>Summarization Chain</strong> (<code>.chainSummarization</code>)</td>
+<td>Map-reduce summarization built in.</td>
+</tr>
+<tr>
+<td>Generate an image / audio / video</td>
+<td><strong>The provider's native single-call node</strong> (OpenAI, Gemini, ElevenLabs…)</td>
+<td>NEVER wrap media generation in an Agent — see "Binary and the agent boundary".</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Text Classifier detail (the Agent + Switch anti-pattern):</strong> every category needs both a <strong>name AND a description</strong>. The model routes against the <em>description</em>, not the name — a category with no description gets picked by coin-flip. Set <code>options.enableAutoFixing: true</code> for robustness on edge inputs. One node, N branches, done. Reaching for an Agent that "decides" then a Switch that "routes" is two nodes plus prompt boilerplate for what Text Classifier does natively.</p>
+<p>Chat-model nodes (<code>.lmChatOpenAi</code>, <code>.lmChatAnthropic</code>, <code>.lmChatOpenRouter</code>, …) are <strong>sub-nodes</strong> — they don't run standalone. They wire into a chain, agent, classifier, or extractor via the <code>ai_languageModel</code> connection.</p>
+<hr>
+<h4>The sub-node pattern</h4>
+<p>The Agent has a <strong>main input</strong> (the prompt / user message) and up to four <strong>sub-node slots</strong>, each wired by its own <code>ai_*</code> connection type:</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Connection type</th>
+<th>Required?</th>
+<th>Node example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>model</strong></td>
+<td><code>ai_languageModel</code></td>
+<td>Yes</td>
+<td><code>.lmChatOpenAi</code>, <code>.lmChatAnthropic</code>, <code>.lmChatOpenRouter</code></td>
+</tr>
+<tr>
+<td><strong>memory</strong></td>
+<td><code>ai_memory</code></td>
+<td>Optional</td>
+<td><code>.memoryBufferWindow</code>, <code>.memoryPostgresChat</code></td>
+</tr>
+<tr>
+<td><strong>tools</strong></td>
+<td><code>ai_tool</code></td>
+<td>Optional (but the point of an agent)</td>
+<td><code>slackTool</code>, <code>httpRequestTool</code>, <code>.toolWorkflow</code>, <code>.toolCode</code></td>
+</tr>
+<tr>
+<td><strong>outputParser</strong></td>
+<td><code>ai_outputParser</code></td>
+<td>Optional</td>
+<td><code>.outputParserStructured</code></td>
+</tr>
+</tbody>
+</table>
+<p>A sub-node connects FROM itself TO the agent. In workflow JSON the connection lives on the <strong>sub-node</strong>, keyed by the <code>ai_*</code> type:</p>
+<pre><code>&quot;Main LLM&quot;: {
+  &quot;ai_languageModel&quot;: [[{ &quot;node&quot;: &quot;AI Agent&quot;, &quot;type&quot;: &quot;ai_languageModel&quot;, &quot;index&quot;: 0 }]]
+},
+&quot;Simple Memory&quot;: {
+  &quot;ai_memory&quot;: [[{ &quot;node&quot;: &quot;AI Agent&quot;, &quot;type&quot;: &quot;ai_memory&quot;, &quot;index&quot;: 0 }]]
+},
+&quot;Search customer DB&quot;: {
+  &quot;ai_tool&quot;: [[{ &quot;node&quot;: &quot;AI Agent&quot;, &quot;type&quot;: &quot;ai_tool&quot;, &quot;index&quot;: 0 }]]
+}
+</code></pre>
+<p>Multiple tools all connect into the same <code>ai_tool</code> index 0 — they stack, they don't fan into separate indices. With <code>n8n_update_partial_workflow</code> you wire each with an <code>addConnection</code> op using <code>sourceOutput: "ai_tool"</code>. The agent puts its final answer in <strong><code>$json.output</code></strong> (not <code>.text</code>, not <code>.response</code>) — downstream nodes read <code>{{ $json.output }}</code>.</p>
+<p>See <strong>EXAMPLES.md</strong> for a complete stateless agent-core node-object snippet.</p>
+<hr>
+<h4>Two non-negotiables</h4>
+<ol>
+<li><strong>Tool names and descriptions ARE part of the prompt.</strong> The model picks a tool by reading its name and description — nothing else. A tool named <code>tool1</code> with an empty description is invisible to the model: it skips it, mis-selects it, or hallucinates parameters. There's usually no error — just an agent that "won't use my tool". Treat both like API design. → <strong>TOOLS.md</strong></li>
+<li><strong>Structured output must parse AND autoFix.</strong> An <code>outputParserStructured</code> with <code>autoFix: true</code> and a <strong>coding-capable fixer model</strong> is the production pattern. Without autoFix, one malformed JSON response halts the whole workflow. → <strong>STRUCTURED_OUTPUT.md</strong></li>
+</ol>
+<hr>
+<h4>Strong defaults</h4>
+<ul>
+<li><strong>Per-tool usage goes in the tool description, not the system prompt.</strong> Anything about <em>how to call this specific tool</em> belongs with the tool, so it travels across agents and keeps the system prompt focused. → <strong>SYSTEM_PROMPT.md</strong></li>
+<li><strong>Sub-workflow tools (<code>.toolWorkflow</code>) for anything multi-step.</strong> Any workflow becomes a tool with typed <code>$fromAI()</code> inputs, and composes with branching, error handling, and reuse. Default here when in doubt. → <strong>SUBWORKFLOW_AS_TOOL.md</strong> and <strong>n8n-subworkflows</strong>.</li>
+<li><strong>Wrap tools with user-visible side effects in human review.</strong> Sends, payments, refunds, account changes get gated behind an approval node so a human signs off before the tool fires. → <strong>HUMAN_REVIEW.md</strong></li>
+<li><strong>Raise <code>maxIterations</code>.</strong> The default tool-call cap is <strong>low</strong> (single digits on most versions) — fine for a one-tool agent, far too low for a multi-tool agent that chains several calls per turn. It surfaces as "max iterations reached" or empty output. Set <code>options.maxIterations</code> to a realistic ceiling (15 for a focused sub-agent, 50-200 for a broad orchestrator).</li>
+<li><strong>Put the current date in the system prompt</strong> via <code>{{ $now }}</code> (or <code>{{ $now.format('DDDD') }}</code>). A hardcoded date is stale immediately.</li>
+</ul>
+<hr>
+<h4>The four tool types</h4>
+<p>Pick the lightest option that covers the job:</p>
+<table>
+<thead>
+<tr>
+<th>Tool type</th>
+<th>Node</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Native tool node</strong></td>
+<td><code>slackTool</code>, <code>gmailTool</code>, <code>toolCalculator</code>, …</td>
+<td>The capability maps to one existing node + one operation. Lowest overhead.</td>
+</tr>
+<tr>
+<td><strong>Sub-workflow as tool</strong></td>
+<td><code>.toolWorkflow</code></td>
+<td>More than one node, reusable logic, or you want independent testability. The canonical n8n way — <strong>default when in doubt</strong>.</td>
+</tr>
+<tr>
+<td><strong>HTTP Request Tool</strong></td>
+<td><code>n8n-nodes-base.httpRequestTool</code></td>
+<td>A single external HTTP API the agent should orchestrate directly. Reuse the service's predefined credential to cover operations a native node doesn't expose. (The old LangChain <code>@n8n/n8n-nodes-langchain.toolHttpRequest</code> was removed in n8n 3.0; workflows still using it fail and need this replacement.)</td>
+</tr>
+<tr>
+<td><strong>MCP Client Tool</strong></td>
+<td><code>.mcpClientTool</code></td>
+<td>A maintained MCP server already covers it, or you want one published workflow to serve many agents.</td>
+</tr>
+</tbody>
+</table>
+<p>There is also a <strong>Custom Code Tool</strong> (<code>.toolCode</code>) for pure inline computation — but its runtime contract (string in / string out, no <code>$fromAI</code>, no <code>$helpers</code>) is owned by the <strong>n8n-code-tool</strong> skill. Read that before writing one. Rule of thumb: if you find yourself reaching for <code>$fromAI()</code> inside the code, you want <code>.toolWorkflow</code> instead.</p>
+<h5><code>$fromAI()</code>: how the agent fills tool parameters</h5>
+<p>Tool parameters the agent should decide are wrapped in <code>$fromAI()</code>. It is a <strong>real n8n expression helper</strong>, used inside a tool node's parameter expressions:</p>
+<pre><code>={{ $fromAI('paramName', 'what to put here — be specific: format, range, example', 'string') }}
+</code></pre>
+<ul>
+<li><strong>paramName</strong> — the name the model uses internally (snake_case or camelCase, be consistent).</li>
+<li><strong>description</strong> — tells the model what value to produce. <strong>It is part of the prompt</strong> — write it like JSDoc.</li>
+<li><strong>type</strong> (optional) — <code>'string'</code> (default), <code>'number'</code>, <code>'boolean'</code>, <code>'json'</code>. A wrong-typed value fails the call.</li>
+<li><strong>defaultValue</strong> (optional) — used when the model omits it.</li>
+</ul>
+<p><code>$fromAI()</code> carries JSON only — it <strong>cannot carry binary</strong> (no base64, no file bytes). And not every parameter has to be <code>$fromAI</code>: plumb identity, authority limits, and correlation IDs (<code>userId</code>, refund caps, <code>sessionId</code>) deterministically from workflow context so the agent can't get them wrong or even see them. → <strong>TOOLS.md</strong> for the full anatomy and the "give the agent a button, not a steering wheel" pattern.</p>
+<hr>
+<h4>System prompt vs tool description</h4>
+<table>
+<thead>
+<tr>
+<th>Belongs in the <strong>system prompt</strong></th>
+<th>Belongs in the <strong>tool's description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Persona, role, voice</td>
+<td>What this specific tool does</td>
+</tr>
+<tr>
+<td>Global output/format rules ("respond in markdown")</td>
+<td>When to use it vs other tools</td>
+</tr>
+<tr>
+<td>Refusal / safety behavior</td>
+<td>What each parameter means and its shape</td>
+</tr>
+<tr>
+<td>Display protocols (<code>![]()</code> for images)</td>
+<td>Examples of good vs bad invocations</td>
+</tr>
+<tr>
+<td>Universal context (current date via <code>$now</code>, user role)</td>
+<td>Tool-specific gotchas (rate limits, edge cases)</td>
+</tr>
+<tr>
+<td>Inter-tool flow ("after generating, always display")</td>
+<td>Tool-specific input transformations</td>
+</tr>
+</tbody>
+</table>
+<p>Why split it: a well-described tool works in <strong>any</strong> agent that drops it in, tool details only "load" when the model considers that tool (token efficiency), and you update one tool description instead of a paragraph buried in a 5000-token prompt. → <strong>SYSTEM_PROMPT.md</strong></p>
+<hr>
+<h4>Structured output: when and how</h4>
+<p>Add an <code>outputParserStructured</code> sub-node (wired <code>ai_outputParser</code>) when downstream needs strict JSON, not free-form text. Two rules:</p>
+<ol>
+<li><strong>Use <code>schemaType: 'manual'</code> with a real JSON Schema, not <code>jsonSchemaExample</code>.</strong> An example can't express required-vs-optional, enums, numeric ranges, or array constraints — you outgrow it the first time the shape gets non-trivial. Reach for <code>fromJson</code> + an example only for throwaway shapes.</li>
+<li><strong><code>autoFix: true</code> with a coding-capable fixer model.</strong> Wire a <em>second</em> model into the parser's <code>ai_languageModel</code> slot. Reconciling broken JSON against a schema is a coding task — a weak fixer just produces another malformed retry and burns tokens.</li>
+</ol>
+<p>→ <strong>STRUCTURED_OUTPUT.md</strong> for the schema patterns, the load-bearing "DO NOT wrap in markdown" retry line, and the parse-failure cookbook.</p>
+<hr>
+<h4>Memory: brief mental model</h4>
+<p>Memory is a sub-node (<code>ai_memory</code>). Without it, every call is stateless — correct for one-shot tasks (classify, summarize). With it, the agent holds a conversation, keyed by whatever expression you bind to <code>sessionKey</code>.</p>
+<ul>
+<li><strong><code>memoryBufferWindow</code></strong> — keeps the last N exchanges per key and persists across executions via n8n's store. The default for chat. <strong><code>contextWindowLength</code> defaults to 5, which is very low</strong> — 50 is a saner starting point. Messages past the window are gone entirely.</li>
+<li><strong><code>memoryPostgresChat</code> / <code>memoryRedisChat</code></strong> — only when memory must be read <em>outside</em> the agent (your own UI, analytics, cross-system). Not needed just to survive restarts; BufferWindow already does that.</li>
+</ul>
+<p><strong>Plumb a stable key from the trigger to memory consistently.</strong> Chat triggers fill <code>sessionId</code> automatically; for other surfaces derive one (Slack <code>thread_ts</code>, a webhook conversation ID). Never hardcode <code>sessionId: 'default'</code> and never put <code>sessionId</code> behind <code>$fromAI</code> (the model will fabricate a UUID). → <strong>MEMORY.md</strong></p>
+<hr>
+<h4>Binary and the agent boundary</h4>
+<p>This is the seam that trips people up:</p>
+<ul>
+<li><strong>The model CAN see uploaded images</strong> (vision) via <code>options.passthroughBinaryImages: true</code> on the agent.</li>
+<li><strong>Tools CANNOT receive binary.</strong> <code>$fromAI()</code> is JSON-only — no base64, no bytes, even through non-AI bindings.</li>
+<li><strong>The agent's output is text-shaped</strong> (or structured-text with a parser). When a model returns image/audio/video bytes, the Agent doesn't surface them at all — there's nothing to recover downstream.</li>
+</ul>
+<p><strong>Workaround:</strong> pre-stage uploads to storage before the agent runs, inject the storage keys into the system prompt, and let tools accept the key as a string parameter and re-fetch internally. For one-shot media generation, skip the agent and call the provider's native single-call node directly.</p>
+<p>The binary mechanics (which storage, how to stage, how to re-fetch) are owned by <strong>n8n-binary-and-data</strong> — see its agent-tool binary reference. This skill only marks the boundary; don't re-derive the mechanics here.</p>
+<hr>
+<h4>Human review (gate destructive tools)</h4>
+<p>When a tool's effect needs human sign-off before execution (sends, payments, refunds, account changes), wrap it with a review tool node — <code>slackHitlTool</code>, <code>discordHitlTool</code>, <code>telegramHitlTool</code>, <code>gmailHitlTool</code>, etc. (n8n names these "Hitl" / human-in-the-loop). The review node sits <strong>between</strong> the wrapped tool and the agent on the <code>ai_tool</code> connection: wrapped tool → review node → Agent.</p>
+<p>Whether sign-off is needed is a product/policy call — <strong>surface the question to the user</strong>, recommend based on blast radius, and let them decide.</p>
+<p><strong>The critical rule: show the actual parameters the wrapped tool will receive.</strong> Use the literal <code>{{ $tool.parameters.&lt;name&gt; }}</code> in the approval message, never a <code>$fromAI()</code> paraphrase — otherwise the human approves text the model made up, not the call about to fire. → <strong>HUMAN_REVIEW.md</strong></p>
+<hr>
+<h4>Chat agents (Slack, Discord, Teams, Telegram)</h4>
+<p><strong>The one non-negotiable, regardless of complexity:</strong> any chat-triggered workflow that posts a reply MUST <strong>filter out the bot's own user ID</strong>, or its own replies re-trigger it in an infinite loop that burns runs and tokens. Prefer trigger-level filtering when available (Slack Trigger's <code>options.userIds</code> is an <strong>exclusion list</strong> — put the bot ID there); otherwise filter <code>$json.user !== '&lt;BOT_USER_ID&gt;'</code> in the first node after the trigger.</p>
+<p>Beyond the filter, a simple bot (trigger → agent → reply) lives fine in one workflow. Split into <strong>shell + core + sub-agents</strong> only once you need loading UX, sub-agents, multi-surface reuse, or robust error handling:</p>
+<ul>
+<li><strong>Shell</strong> — trigger, anti-loop filter, event-type Switch, loading/error UX, renders the reply. No LLM.</li>
+<li><strong>Core</strong> — stateless agent, <code>chatInput</code> + <code>threadId</code> inputs, memory keyed on <code>threadId</code>, tools and sub-agents.</li>
+<li><strong>Sub-agents</strong> — one narrow domain each, called via <code>.toolWorkflow</code>, <strong>stateless</strong> (full context in <code>chatInput</code>).</li>
+</ul>
+<p>→ <strong>CHAT_AGENT_PATTERNS.md</strong> for per-surface semantics, threading-as-session, and the full topology.</p>
+<hr>
+<h4>Persisted n8n Agents (n8n_manage_agents)</h4>
+<p>A <strong>persisted n8n Agent</strong> is a different artifact from the AI Agent node covered above: a standalone assistant record — model, instructions, tools, skills, tasks, memory, channels — stored and versioned by n8n itself, managed through <code>n8n_manage_agents</code> (n8n's instance-level MCP server), not a node inside a workflow's JSON.</p>
+<table>
+<thead>
+<tr>
+<th>You need to…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A reasoning step inside a workflow, wired with <code>ai_*</code> sub-nodes</td>
+<td><strong>AI Agent node</strong> (this skill, above)</td>
+</tr>
+<tr>
+<td>A standalone assistant with its own lifecycle — draft, validate, publish, versions, channels — independent of any one workflow</td>
+<td><strong>Persisted Agent</strong> (<code>n8n_manage_agents</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> <code>N8N_MCP_ACCESS_TOKEN</code> configured (separate from the Public API key) and n8n <strong>2.34+</strong> with the agents module enabled. The token is required for <strong>every</strong> action, including <code>reference</code>/<code>search</code> — without it, nothing works. Separately, <code>reference</code> and <code>search</code> work for <strong>any</strong> agent regardless of MCP exposure; every other action needs the target agent exposed to MCP (agents created through this tool are exposed automatically — the exposure gate only matters for agents that already existed before this tool touched them).</p>
+<p><strong>Build sequence:</strong></p>
+<ol>
+<li><code>action: "reference"</code> — read the config schema and the exact mutate operations before anything else.</li>
+<li><code>action: "discover_assets"</code> — list what the agent can actually be wired to. Takes <code>projectId</code> (from <code>n8n_list_catalog({kind: "projects"})</code>) and <code>kind</code>: <code>models</code> (with a <code>provider</code>), <code>integrations</code>, <code>workflows</code>, <code>subagents</code> or <code>mcpServers</code>. One call per kind.</li>
+<li><code>action: "create"</code> — <code>projectId</code>, <code>name</code>, <code>config</code>.</li>
+<li><code>action: "mutate"</code> — one resource per call (<code>config.patch</code>, <code>skill.upsert</code>/<code>delete</code>, <code>task.upsert</code>/<code>delete</code>, <code>customTool.upsert</code>/<code>delete</code>), always carrying the <strong>latest</strong> hash forward. Mind the two names: n8n returns it as <code>configHash</code> and expects it back as <code>args.baseConfigHash</code>. <code>args</code> are forwarded to n8n verbatim, so a near-miss on any field name comes back as <code>INVALID_ARGS</code>, not a helpful correction — which is why step 1 reads the schema first. A stale hash comes back as <code>STALE_CONFIG</code> — re-<code>get</code> and retry with the fresh one.</li>
+<li><code>action: "validate"</code> — before offering to <code>call</code> or <code>publish</code>.</li>
+<li><code>action: "publish"</code> — <strong>only on the user's explicit request</strong>, never proactively.</li>
+</ol>
+<p><code>action: "call"</code> runs the agent with real credentials and real tools — a live execution, not a dry run. A result can carry <code>approvals[]</code> for tool calls that need a human decision; <strong>never approve on the user's behalf</strong> — surface them and resume only after the user decides.</p>
+<p><strong>Custom tools are a third code runtime — don't reuse either of the others.</strong> A <code>customTool.upsert</code> body is <strong>TypeScript</strong>, and the only imports it may use are <code>@n8n/agents</code> and <code>zod</code>. This is not the Code node (JavaScript/Python, returns <code>[{json: …}]</code>) and not the AI-agent Custom Code Tool covered by <strong>n8n-code-tool</strong> (<code>@n8n/n8n-nodes-langchain.toolCode</code>, returns a string, no <code>$fromAI()</code>). Reaching for the wrong contract is the easy mistake here, because all three are "write code the agent calls". Read the shape from <code>action: "reference"</code> before writing one; a compile failure or an unknown <code>agentId</code> surfaces as <code>AGENT_TOOL_ERROR</code>.</p>
+<p><strong>Credential caveat:</strong> on n8n 2.36.x the agents runtime rejects <code>azureOpenAiApi</code> and <code>aws</code> credentials (reported as <code>missing: ["credential"]</code>); the response's <code>hint</code> names the accepted types instead.</p>
+<p><strong>Testing without leaving debris:</strong> name throwaway agents <code>[TEST] …</code> and <code>delete</code> them when you're done — a persisted Agent outlives the conversation that made it, unlike a workflow you can leave inactive.</p>
+<p>→ <strong>n8n-mcp-tools-expert</strong> <code>## Agents</code> for the tool's full action list and error codes.</p>
+<hr>
+<h4>RAG (retrieval augmented generation)</h4>
+<p>n8n ships the LangChain RAG primitives (document loaders, splitters, embeddings, vector stores, retrievers). Two opinions worth stating up front:</p>
+<ol>
+<li><strong>Rule out cheaper lookups first.</strong> Exact lookups → a database or Data Table query, not RAG. Freshness → a live search tool. A small/structured doc set → give the agent list/fetch tools. Reach for a vector store only when there are too many docs to list and queries are semantic.</li>
+<li><strong>Wire the vector store as a retrieval tool</strong> (<code>mode: 'retrieve-as-tool'</code>, <code>ai_tool</code>) so the agent decides when retrieval is relevant and can phrase the query itself. Embed query and documents with the <strong>same</strong> model.</li>
+</ol>
+<p>→ <strong>RAG.md</strong> (intentionally thin — defaults depend on data shape and scale).</p>
+<hr>
+<h4>Reference files</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Read when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TOOLS.md</strong></td>
+<td>Adding tools, choosing among the four types, writing names/descriptions, <code>$fromAI</code> anatomy</td>
+</tr>
+<tr>
+<td><strong>SUBWORKFLOW_AS_TOOL.md</strong></td>
+<td>Wiring a sub-workflow as a tool via <code>.toolWorkflow</code>, mapping agent-filled vs plumbed params</td>
+</tr>
+<tr>
+<td><strong>SYSTEM_PROMPT.md</strong></td>
+<td>Writing/refactoring a system prompt, the system-prompt-vs-tool-description split</td>
+</tr>
+<tr>
+<td><strong>STRUCTURED_OUTPUT.md</strong></td>
+<td>Forcing JSON output, configuring autoFix, the fixer model, parse-failure fixes</td>
+</tr>
+<tr>
+<td><strong>MEMORY.md</strong></td>
+<td>Choosing a memory type, persistence, sessionId handling</td>
+</tr>
+<tr>
+<td><strong>HUMAN_REVIEW.md</strong></td>
+<td>Adding human approval, approval-message content, multi-channel approver</td>
+</tr>
+<tr>
+<td><strong>CHAT_AGENT_PATTERNS.md</strong></td>
+<td>Building a Slack/Discord/Teams/Telegram bot, shell + core + sub-agents topology</td>
+</tr>
+<tr>
+<td><strong>RAG.md</strong></td>
+<td>Retrieval-augmented agents (thin by design)</td>
+</tr>
+<tr>
+<td><strong>EXAMPLES.md</strong></td>
+<td>Concrete node-object snippets: stateless agent core, Slack router shell, domain sub-agent</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>Anti-patterns</h4>
+<table>
+<thead>
+<tr>
+<th>Anti-pattern</th>
+<th>What goes wrong</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generic tool names (<code>tool1</code>, <code>doStuff</code>, <code>runQuery</code>)</td>
+<td>Model can't tell which tool to pick — skips them or hallucinates params</td>
+<td>Verb-first specific names: <code>Search customer database</code>, <code>Generate image with Veo</code></td>
+</tr>
+<tr>
+<td>Empty or one-line tool descriptions</td>
+<td>Model has no idea when to invoke; bad selection, no error</td>
+<td>Write a real description: what it does, when to use, what each param means</td>
+</tr>
+<tr>
+<td>Cramming per-tool instructions into the system prompt</td>
+<td>Bloated prompt, no reuse, per-tool guidance buried</td>
+<td>Move tool-specific instructions into tool descriptions</td>
+</tr>
+<tr>
+<td>Agent + Switch to route on natural language</td>
+<td>Two nodes + prompt boilerplate where Text Classifier is one node</td>
+<td>Use Text Classifier — each category gets its own output handle (name <strong>and</strong> description)</td>
+</tr>
+<tr>
+<td>Wrapping image/audio/video generation in an Agent</td>
+<td>Binary doesn't flow through tools or out of the agent output</td>
+<td>Use the provider's native single-call node directly</td>
+</tr>
+<tr>
+<td><code>outputParserStructured</code> without <code>autoFix</code></td>
+<td>One malformed response halts the workflow</td>
+<td><code>autoFix: true</code> + a coding-capable fixer model</td>
+</tr>
+<tr>
+<td>Passing binary directly to a tool</td>
+<td>Doesn't work — binary can't cross the tool boundary</td>
+<td>Pre-stage to storage, pass keys; see <strong>n8n-binary-and-data</strong></td>
+</tr>
+<tr>
+<td>Hardcoded <code>sessionId</code> / no sessionId / <code>sessionId</code> behind <code>$fromAI</code></td>
+<td>Conversations cross, or the model fabricates a UUID</td>
+<td>Plumb a stable key from the trigger to memory and tools</td>
+</tr>
+<tr>
+<td>Two near-identical tools</td>
+<td>Selection is non-deterministic, model gets confused</td>
+<td>One tool with internal branching driven by a parameter</td>
+</tr>
+<tr>
+<td>Chat bot with no bot-user filter</td>
+<td>Its own replies re-trigger it → infinite loop</td>
+<td>Exclude the bot user ID at the trigger or first node</td>
+</tr>
+<tr>
+<td><code>maxIterations</code> left at the low default on a multi-tool agent</td>
+<td>"Max iterations reached" / empty output</td>
+<td>Raise <code>options.maxIterations</code></td>
+</tr>
+<tr>
+<td>Filling the human-review message via <code>$fromAI()</code></td>
+<td>Approver signs off on a paraphrase, not the real call</td>
+<td>Use literal <code>{{ $tool.parameters.&lt;name&gt; }}</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>What's NOT available via the community MCP</h4>
+<table>
+<thead>
+<tr>
+<th>Want to do</th>
+<th>Reality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat-test a workflow's AI Agent node end-to-end interactively</td>
+<td><code>n8n_test_workflow</code> runs the workflow, but a true multi-turn chat session against the node is a UI activity (canvas chat tester). A persisted Agent, by contrast, can be run live via <code>n8n_manage_agents</code> <code>call</code> — see "Persisted n8n Agents" above.</td>
+</tr>
+<tr>
+<td>Set credentials' actual secret values</td>
+<td><code>n8n_manage_credentials</code> creates/updates credential records, but the agent provider keys themselves are entered/verified in the UI.</td>
+</tr>
+<tr>
+<td>Assign a workflow's Error Workflow</td>
+<td>UI only — see <strong>n8n-error-handling</strong>. Build the catch-all, then hand the user the UI step.</td>
+</tr>
+<tr>
+<td>Pin the exact model availability per instance</td>
+<td>Model lists shift between versions — <code>search_nodes</code>/<code>get_node</code> reflect what's installed. Verify on the target instance.</td>
+</tr>
+</tbody>
+</table>
+<p>What the MCP <strong>can</strong> do: search and inspect every LangChain node (<code>search_nodes</code>, <code>get_node</code>), validate node config and the whole graph (<code>validate_node</code>, <code>validate_workflow</code>), build and patch the agent and its sub-nodes (<code>n8n_update_partial_workflow</code> with <code>addConnection</code> on <code>ai_*</code> outputs), test (<code>n8n_test_workflow</code>), and pull the saved JSON to verify wiring (<code>n8n_get_workflow</code>). The deep AI-agent guide also lives in <code>tools_documentation({topic: "ai_agents_guide", depth: "full"})</code>.</p>
+<hr>
+<h4>Integration with other skills</h4>
+<ul>
+<li><strong>n8n-workflow-patterns</strong> (<code>ai_agent_workflow.md</code>) — the high-level "agent in a workflow" shape. This skill is the deep dive; start there for architecture.</li>
+<li><strong>n8n-mcp-tools-expert</strong> — node-type formats (short form for <code>get_node</code>, long form in JSON) and tool-selection guidance. Consult before any MCP call.</li>
+<li><strong>n8n-node-configuration</strong> — <code>displayOptions</code>-driven fields on the agent and sub-nodes; Slack/Block Kit message shapes (<code>NODE_FAMILY_GOTCHAS.md</code>, Slack section).</li>
+<li><strong>n8n-expression-syntax</strong> — <code>{{ }}</code>, <code>$json.output</code>, <code>$now</code>, and <code>$fromAI</code>/<code>$tool.parameters</code> all rely on correct expression syntax.</li>
+<li><strong>n8n-code-tool</strong> — the Custom Code Tool's runtime contract (string in/out, no <code>$fromAI</code>). Read it before writing a <code>.toolCode</code>.</li>
+<li><strong>n8n-subworkflows</strong> — the sub-workflow primitive that <code>.toolWorkflow</code> builds on (Execute Workflow Trigger inputs/outputs, naming, search-before-build).</li>
+<li><strong>n8n-binary-and-data</strong> — owns the agent-tool binary boundary mechanics (staging uploads, returning generated files).</li>
+<li><strong>n8n-validation-expert</strong> — interpreting <code>validate_workflow</code> results, including AI-connection issues (a tool wired into <code>main</code> instead of <code>ai_tool</code> flags as disconnected).</li>
+<li><strong>n8n-error-handling</strong> — <code>onError: 'continueErrorOutput'</code> on tool sub-workflows and the agent-core call; error UX on chat shells.</li>
+<li><strong>n8n-code-javascript / n8n-code-python</strong> — for Code-node logic <em>inside</em> a tool sub-workflow (different sandbox from the Code Tool).</li>
+</ul>
+<hr>
+<h4>Quick reference checklist</h4>
+<p>Before shipping an agent:</p>
+<ul>
+<li>[ ] <strong>Right node</strong>: Agent for tools/memory/multi-turn; Text Classifier for routing; Information Extractor for fields; native node for media</li>
+<li>[ ] <strong>Model</strong> wired via <code>ai_languageModel</code></li>
+<li>[ ] <strong>Every tool</strong> has a verb-first specific name AND a real description</li>
+<li>[ ] <strong><code>$fromAI()</code> descriptions</strong> are specific (format, range, example); identity/limits/sessionId plumbed deterministically, not via <code>$fromAI</code></li>
+<li>[ ] <strong>Per-tool guidance</strong> lives in tool descriptions, not the system prompt</li>
+<li>[ ] <strong><code>$now</code></strong> in the system prompt (no hardcoded date)</li>
+<li>[ ] <strong><code>maxIterations</code></strong> raised for multi-tool agents</li>
+<li>[ ] <strong>Memory</strong> keyed on a stable <code>sessionKey</code> from the trigger (not <code>'default'</code>, not <code>$fromAI</code>); <code>contextWindowLength</code> raised from 5</li>
+<li>[ ] <strong>Structured output</strong>: <code>schemaType: 'manual'</code> + <code>autoFix: true</code> + a coding-capable fixer model</li>
+<li>[ ] <strong>Destructive tools</strong> wrapped in human review; approval message uses <code>$tool.parameters</code>, not <code>$fromAI</code></li>
+<li>[ ] <strong>Chat bots</strong> filter the bot's own user ID (trigger-level or first node)</li>
+<li>[ ] <strong>Binary</strong>: model vision via <code>passthroughBinaryImages</code>; tools get storage keys, never bytes</li>
+<li>[ ] <strong>Validated</strong> with <code>validate_workflow</code> and verified with <code>n8n_get_workflow</code> (sub-nodes on <code>ai_*</code>, not <code>main</code>)</li>
+</ul>
+<hr>
+<p><strong>Remember</strong>: an agent is only as good as its tool names, descriptions, and system-prompt discipline. The model can't see your wiring — it sees a system prompt and a list of named, described tools. Design those like an API and most "the agent won't behave" problems disappear.</p>

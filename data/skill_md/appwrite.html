@@ -1,0 +1,166 @@
+<h4>Repository layout (apps/console)</h4>
+<p>This skill targets the Console app at <code>apps/console</code> in <code>appwrite/appwrite</code>; paths are relative to it. Path mapping from the upstream <code>appwrite/website</code> skills:</p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blog post</td>
+<td><code>src/content/blog/posts/&lt;slug&gt;.markdoc</code></td>
+</tr>
+<tr>
+<td>Docs page</td>
+<td><code>src/content/docs/{path}/index.markdoc</code></td>
+</tr>
+<tr>
+<td>Changelog entry</td>
+<td><code>src/content/changelog/entries/&lt;YYYY-MM-DD&gt;.markdoc</code></td>
+</tr>
+<tr>
+<td>Cover image</td>
+<td><code>public/images/blog/&lt;slug&gt;/cover.avif</code> (min 1200px wide; run <code>bun run generate:cover-manifest</code> after adding)</td>
+</tr>
+</tbody>
+</table>
+<p>Also apply the <code>unslop</code> skill to all user-facing prose.</p>
+<h3>SEO Audit</h3>
+<h4>How to run an audit</h4>
+<p>When asked to audit a blog post, read <code>src/content/blog/posts/&lt;slug&gt;.markdoc</code> and evaluate every item below. Identify the primary keyword from the title, slug, headings, and content. If the target keyword remains ambiguous, state the keyword you inferred and ask the user to confirm it.</p>
+<p>Before scoring:</p>
+<ol>
+<li>Count title and <code>description</code> characters, including spaces.</li>
+<li>Count body words, excluding frontmatter.</li>
+<li>Read the relevant local files under <code>src/content/docs/</code> to verify Appwrite claims and internal doc links.</li>
+<li>Check that internal and external links resolve when tools and network access allow it. Clearly mark any link you could not verify.</li>
+</ol>
+<p>Do not rewrite the post unless the user asks. Report specific problems and exact fixes instead.</p>
+<h4>SEO audit checklist</h4>
+<h5>Content essentials</h5>
+<ul>
+<li>[ ] The title clearly describes the topic.</li>
+<li>[ ] The introduction is strong, establishes the problem, and uses the primary keyword naturally.</li>
+<li>[ ] An early direct answer section addresses the primary search query for AEO.</li>
+<li>[ ] Useful H2 and H3 headings organize the content.</li>
+<li>[ ] Concrete examples make the guidance actionable.</li>
+<li>[ ] A relevant Appwrite use case connects the topic to a real developer workflow.</li>
+<li>[ ] Contextual internal links point to relevant Appwrite docs, product pages, and related blogs.</li>
+<li>[ ] The <code>faqs</code> frontmatter contains 4-7 direct, standalone answers to real search questions.</li>
+<li>[ ] The <code>description</code> frontmatter provides a focused meta description.</li>
+</ul>
+<h5>Heading optimization</h5>
+<ul>
+<li>[ ] Every H2 and H3 includes the primary keyword, a natural variation, or a relevant secondary keyword. </li>
+<li>[ ] Headings reflect queries and subtopics developers actually search for.</li>
+<li>[ ] Question-based headings are followed by a concise, direct answer. </li>
+<li>[ ] Keywords fit naturally and are not forced or repeated unnecessarily.</li>
+</ul>
+<h5>Title and meta description</h5>
+<ul>
+<li>[ ] The title is 50-60 characters.</li>
+<li>[ ] The title includes the primary keyword naturally, front-loaded where possible.</li>
+<li>[ ] The meta description is 150-160 characters.</li>
+<li>[ ] The meta description includes the primary keyword and accurately states what the reader will learn.</li>
+</ul>
+<h5>Content length and keyword placement</h5>
+<ul>
+<li>[ ] The body is 1,500-2,000 words.</li>
+<li>[ ] The primary keyword appears naturally in the title, introduction, headings, and body.</li>
+<li>[ ] Related terms appear where useful without forced repetition.</li>
+<li>[ ] The content avoids keyword stuffing.</li>
+</ul>
+<h5>Search intent, AEO, and structure</h5>
+<ul>
+<li>[ ] The post format matches search intent, such as tutorial, comparison, or conceptual guide.</li>
+<li>[ ] The post satisfies that intent with actionable guidance.</li>
+<li>[ ] Direct answer sections give concise, self-contained answers that answer engines can extract.</li>
+<li>[ ] Clear headings, bullets, short paragraphs, and short sections make the post easy to scan.</li>
+<li>[ ] Headings describe their sections and reflect queries developers use.</li>
+</ul>
+<h5>Internal links</h5>
+<ul>
+<li>[ ] The body links contextually to relevant Appwrite docs.</li>
+<li>[ ] The body links contextually to relevant Appwrite product pages.</li>
+<li>[ ] The body links contextually to related Appwrite blog posts.</li>
+<li>[ ] Internal links are not confined to the closing resources section.</li>
+<li>[ ] Anchor text describes the destination rather than using phrases such as "click here."</li>
+<li>[ ] Internal links resolve to existing pages.</li>
+</ul>
+<h5>External links and E-E-A-T</h5>
+<ul>
+<li>[ ] Credible external links support factual claims where relevant.</li>
+<li>[ ] Sources are authoritative, current, and directly related to the claim they support.</li>
+<li>[ ] External citations strengthen accuracy, trust, and E-E-A-T rather than acting as filler.</li>
+<li>[ ] External links resolve.</li>
+</ul>
+<h5>Frontmatter and presentation</h5>
+<ul>
+<li>[ ] <code>layout</code>, <code>title</code>, <code>description</code>, <code>date</code>, <code>cover</code>, <code>timeToRead</code>, <code>author</code>, <code>category</code>, <code>featured</code>, and <code>unlisted</code> are present.</li>
+<li>[ ] The folder slug is short, keyword-rich, hyphen-separated, and matches the cover path.</li>
+<li>[ ] <code>timeToRead</code> is plausible at roughly 200-250 words per minute.</li>
+<li>[ ] Code and configuration examples are accurate, relevant, and usable where the topic calls for them.</li>
+</ul>
+<h4>Scoring</h4>
+<p>Score each report section as:</p>
+<ul>
+<li><strong>Pass:</strong> Every applicable check passes.</li>
+<li><strong>Needs improvement:</strong> One or more checks fail but the section still serves its purpose.</li>
+<li><strong>Missing:</strong> A required content element is absent.</li>
+<li><strong>Not applicable:</strong> The check does not fit the topic. Explain why instead of penalizing it.</li>
+</ul>
+<p>Do not invent a numerical score. Character counts, word count, failed checks, and prioritized fixes provide a more reproducible audit.</p>
+<h4>SEO audit report format</h4>
+<pre><code>#### SEO Audit: &lt;title&gt;
+
+##### Summary
+&lt;Overall SEO health, inferred primary keyword, and highest-impact opportunity&gt;
+
+##### Measurements
+- Title: &lt;count&gt; characters (target: 50-60)
+- Meta description: &lt;count&gt; characters (target: 150-160)
+- Body: &lt;count&gt; words (target: 1,500-2,000)
+
+##### Content essentials
+&lt;Pass / Needs improvement / Missing, with evidence&gt;
+
+##### Title and meta description
+&lt;Status, with exact counts and suggested rewrites&gt;
+
+##### Content length and keyword placement
+&lt;Status, with keyword locations and any unnatural usage&gt;
+
+##### Search intent, AEO, and structure
+&lt;Status, with missing direct answers or scannability issues&gt;
+
+##### Internal links
+&lt;Status, grouped by docs, product pages, and related blogs&gt;
+
+##### External links and E-E-A-T
+&lt;Status, including unsupported claims and unverified links&gt;
+
+##### Frontmatter and presentation
+&lt;Status, including FAQ and Appwrite example coverage&gt;
+
+##### Priority fixes
+1. &lt;Highest-impact fix&gt;
+2. &lt;Second fix&gt;
+3. &lt;Third fix&gt;
+
+##### Suggested rewrites
+&lt;Quote each problem and provide an exact replacement where possible&gt;
+</code></pre>
+<p>Be specific. Distinguish required fixes from optional improvements, and do not claim a link or Appwrite detail is valid unless you verified it.</p>
+<h4>Common pitfalls</h4>
+<ul>
+<li>Treating a keyword mention count as more important than natural language.</li>
+<li>Counting frontmatter as part of the 1,500-2,000-word body.</li>
+<li>Hiding the direct answer after a long introduction.</li>
+<li>Linking only in the final resources section.</li>
+<li>Omitting docs, product, or related-blog links from the internal-link mix.</li>
+<li>Citing weak or irrelevant external sources merely to add links.</li>
+<li>Recommending examples or an Appwrite use case that do not fit the search intent.</li>
+<li>Reporting an inferred keyword as user-provided.</li>
+</ul>

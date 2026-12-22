@@ -1,0 +1,183 @@
+<h3>Skyll - Agent Skill Discovery</h3>
+<p>Skyll enables agents to dynamically discover and retrieve skills at runtime. Instead of having all skills pre-loaded, agents can search for relevant skills on-demand and inject them into context.</p>
+<h4>When to Use This Skill</h4>
+<p>Use Skyll when:</p>
+<ul>
+<li>The current task requires specialized knowledge or workflows not in context</li>
+<li>Looking for best practices for a specific framework, library, or domain</li>
+<li>Needing procedural knowledge for complex multi-step tasks</li>
+<li>Wanting to enhance capabilities with community-contributed skills</li>
+</ul>
+<h4>Quick Usage</h4>
+<h5>Option 1: Python Client (Recommended)</h5>
+<pre><code>from skyll import Skyll
+
+async with Skyll() as client:
+    # Search for relevant skills
+    skills = await client.search(&quot;react performance optimization&quot;, limit=3)
+
+    for skill in skills:
+        print(f&quot;Skill: {skill.title}&quot;)
+        print(f&quot;Score: {skill.relevance_score}&quot;)
+        print(skill.content)  # Full SKILL.md content
+</code></pre>
+<h5>Option 2: REST API</h5>
+<p>Search for skills:</p>
+<pre><code>curl &quot;https://api.skyll.app/search?q=react+performance&amp;limit=3&quot;
+</code></pre>
+<p>Get a specific skill:</p>
+<pre><code>curl &quot;https://api.skyll.app/skills/anthropics/skills/skill-creator&quot;
+</code></pre>
+<h4>Response Format</h4>
+<p>The API returns ranked skills with relevance scores (0-100):</p>
+<pre><code>{
+  &quot;query&quot;: &quot;react performance&quot;,
+  &quot;count&quot;: 3,
+  &quot;skills&quot;: [
+    {
+      &quot;id&quot;: &quot;react-best-practices&quot;,
+      &quot;title&quot;: &quot;React Best Practices&quot;,
+      &quot;description&quot;: &quot;Performance optimization for React and Next.js&quot;,
+      &quot;source&quot;: &quot;vercel-labs/agent-skills&quot;,
+      &quot;relevance_score&quot;: 85.5,
+      &quot;install_count&quot;: 82800,
+      &quot;content&quot;: &quot;# React Best Practices\n\n## Performance\n...&quot;
+    }
+  ]
+}
+</code></pre>
+<h4>Key Fields</h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Skill identifier</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Human-readable title</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>What the skill does</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>GitHub repository (owner/repo)</td>
+</tr>
+<tr>
+<td><code>relevance_score</code></td>
+<td>0-100 match score</td>
+</tr>
+<tr>
+<td><code>install_count</code></td>
+<td>Popularity from skills.sh</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>Full SKILL.md markdown content</td>
+</tr>
+<tr>
+<td><code>references</code></td>
+<td>Additional reference files (if requested)</td>
+</tr>
+</tbody>
+</table>
+<h4>Search Parameters</h4>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code> / <code>query</code></td>
+<td>required</td>
+<td>Search query</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>10</td>
+<td>Max results (1-50)</td>
+</tr>
+<tr>
+<td><code>include_content</code></td>
+<td>true</td>
+<td>Fetch full SKILL.md content</td>
+</tr>
+<tr>
+<td><code>include_references</code></td>
+<td>false</td>
+<td>Include reference files</td>
+</tr>
+</tbody>
+</table>
+<h4>Example Workflow</h4>
+<p>When an agent needs to build a React Native app but lacks mobile expertise:</p>
+<ol>
+<li>
+<p><strong>Search for relevant skills:</strong>
+   <code>python
+   skills = await client.search("react native best practices", limit=2)</code></p>
+</li>
+<li>
+<p><strong>Inject top skill into context:</strong>
+   <code>python
+   context = skills[0].content  # Full SKILL.md content</code></p>
+</li>
+<li>
+<p><strong>Use the skill's knowledge to complete the task</strong></p>
+</li>
+</ol>
+<h4>API Endpoints</h4>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /search?q={query}</code></td>
+<td>Search skills</td>
+</tr>
+<tr>
+<td><code>POST /search</code></td>
+<td>Search with JSON body</td>
+</tr>
+<tr>
+<td><code>GET /skills/{source}/{skill_id}</code></td>
+<td>Get specific skill</td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td>Health check</td>
+</tr>
+<tr>
+<td><code>GET /docs</code></td>
+<td>Interactive API documentation</td>
+</tr>
+</tbody>
+</table>
+<h4>Installation</h4>
+<p>For Python agents:</p>
+<pre><code>pip install skyll
+</code></pre>
+<p>For other languages, use the REST API directly at <code>https://api.skyll.app</code>.</p>
+<h4>Links</h4>
+<ul>
+<li>API: https://api.skyll.app</li>
+<li>Docs: https://api.skyll.app/docs</li>
+<li>Demo: https://skyll.app</li>
+<li>GitHub: https://github.com/assafelovic/skyll</li>
+</ul>

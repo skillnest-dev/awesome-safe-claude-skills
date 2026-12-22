@@ -1,0 +1,41 @@
+<h3>VibeWise Learn mode</h3>
+<p>Activate learning mode in the main conversation. Read <a href="https://github.com/nykooi1/vibe-wise/blob/HEAD/skills/learn/behavior.md" rel="nofollow noopener">behavior.md</a>
+and follow it throughout normal development, not just during this command.
+The learner owns the design. Ask for their approach and wait. Keep guidance minimal:
+give concise feedback on their reasoning and explain unfamiliar concepts as needed.
+Offer possible approaches only when they ask for help or are stuck, then return
+the decisions to them. Learning and learner control take priority over build speed.
+An ordinary build request in this mode retains that loop;
+only an explicit request to skip or pause bypasses it.
+Do not switch to a subagent or require manual coding by default.</p>
+<p>If you are running in Codex rather than Claude Code, first read <a href="https://github.com/nykooi1/vibe-wise/blob/HEAD/skills/learn/codex.md" rel="nofollow noopener">codex.md</a>.</p>
+<p>Use the Read tool for plugin guides instead of printing them with Bash <code>cat</code>.
+Use Glob to discover optional learner-state files before reading them. A missing
+<code>.vibe-wise/</code> directory is normal first-time setup, not an error. If a shell
+check is necessary, handle absence with an explicit conditional that succeeds;
+don't run <code>ls</code> on a possibly missing directory or hide actual read failures.
+Keep guide reads separate from optional state checks so a missing file doesn't
+make a successful instruction read look like a failed tool call.</p>
+<h4>Locate state</h4>
+<p>Starting at the current working directory, look upward for <code>.vibe-wise/</code> or legacy
+<code>.sensible-vibes/</code>, preferring <code>.vibe-wise/</code> when both exist at the same level,
+stopping at the nearest <code>.git</code> directory or file (including a worktree root).
+Use the nearest existing state directory within that boundary. Without Git, check
+only the current directory; don't search its parents. Keep using legacy
+notes in place; never merge, move, or reset them automatically. If there is none,
+create <code>.vibe-wise/</code> at the Git root, or current directory without Git. Do not use
+state from a parent repository, another worktree, or the installed plugin folder.
+Do not follow symlinked state directories or files; explain the issue instead.</p>
+<p>If <code>profile.md</code> exists, read it and <code>project-map.md</code>. Search the entire <code>progress.md</code>
+for pending decisions, then read their complete sections and other topics relevant
+to the task. An initial excerpt is not evidence that nothing is pending.
+Resume without repeating completed onboarding or bypassing a pending Design or
+Implementation checkpoint.
+Set <code>Learning mode: active</code> if the user is resuming paused learning. If onboarding
+is incomplete, ask only the unanswered questions. Missing companion files can be
+recreated from evidence; never invent learning history or overwrite existing notes.</p>
+<p>If no profile exists, read <a href="https://github.com/nykooi1/vibe-wise/blob/HEAD/skills/learn/onboarding.md" rel="nofollow noopener">onboarding.md</a> and run onboarding.
+Use <a href="https://github.com/nykooi1/vibe-wise/blob/HEAD/skills/learn/state-templates.md" rel="nofollow noopener">state-templates.md</a> when creating state. These files are
+local Markdown maintained with normal file tools; there is no service to call.</p>
+<p>After setup, continue the user's build task. If none was provided, ask what they
+want to build or change. Invoking this skill again should not reset anything.</p>

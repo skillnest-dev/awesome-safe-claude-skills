@@ -1,0 +1,89 @@
+<h3>Research Paper Writing</h3>
+<h4>Overview</h4>
+<p>Use this skill to rewrite a research paper into a reviewer-friendly, high-clarity draft.
+Prioritize first-impression quality (figures/tables/layout), logical flow, and evidence-backed claims.</p>
+<h4>Core Workflow</h4>
+<ol>
+<li>Clarify the paper story before sentence-level edits.</li>
+<li>Use section-specific guidance in <code>references/</code>.</li>
+<li>Rewrite paragraph-by-paragraph with one message per paragraph.</li>
+<li>Run reverse outlining after writing each section.</li>
+<li>Check every major claim in Abstract/Introduction against experimental evidence.</li>
+<li>Run final-paper adversarial review with <code>references/paper-review.md</code>.</li>
+</ol>
+<h4>Global Principles</h4>
+<ol>
+<li>Keep one paragraph for one message only.</li>
+<li>State the paragraph message in the first sentence.</li>
+<li>Make nouns self-contained; define new terms before reusing them.</li>
+<li>Maintain sentence-to-sentence flow (cause, contrast, consequence, or refinement).</li>
+<li>Iterate with adversarial self-review: read as a skeptical reviewer.</li>
+<li>Treat visual quality as core content, not decoration.</li>
+<li>Use a clean teaser and pipeline figure.</li>
+<li>Use readable, minimal-ink tables.</li>
+<li>Keep formatting consistent and tidy.</li>
+</ol>
+<h4>Paragraph Clarity Check (Important)</h4>
+<p>Use this quick test whenever the user asks whether a paragraph "flows" or is clear.</p>
+<ol>
+<li>Read as an external reader:
+   - Does this paragraph have one explicit message?
+   - Does the first sentence state what this paragraph will do?
+   - Are all key nouns/terms readable without hidden context?
+   - Does each sentence connect to the previous one with a clear relation (cause, contrast, consequence, refinement, example)?</li>
+<li>Run reverse outlining for the current section:
+   - Write down thesis/main claim.
+   - Write down each paragraph topic sentence.
+   - Write down the evidence/explanation points under each paragraph.
+   - Check mapping: topic sentence -&gt; thesis, and evidence -&gt; topic sentence.
+   - Revise or remove any paragraph that cannot be mapped cleanly.</li>
+<li>If flow is still weak, add temporary section headers and explicit transition phrases during revision, then remove unnecessary headers before finalizing.</li>
+</ol>
+<p>Source reference for this check:</p>
+<ul>
+<li><code>references/does-my-writing-flow-source.md</code></li>
+</ul>
+<h4>Section Guides</h4>
+<p>Load only the needed section file:</p>
+<ul>
+<li>Introduction: <code>references/introduction.md</code></li>
+<li>Abstract: <code>references/abstract.md</code></li>
+<li>Related Work: <code>references/related-work.md</code></li>
+<li>Method: <code>references/method.md</code></li>
+<li>Experiments: <code>references/experiments.md</code></li>
+<li>Conclusion: <code>references/conclusion.md</code></li>
+<li>Paper review (Paper Review): <code>references/paper-review.md</code></li>
+<li>Paragraph clarity source: <code>references/does-my-writing-flow-source.md</code></li>
+<li>Example bank index: <code>references/examples/index.md</code></li>
+</ul>
+<h4>Paper Review Core Points</h4>
+<p>Use <code>references/paper-review.md</code> for the full checklist and workflow.</p>
+<ol>
+<li>Add an end-of-draft self-review question list in five dimensions:
+   - contribution,
+   - writing clarity,
+   - experimental strength,
+   - evaluation completeness,
+   - method design soundness.</li>
+<li>Treat claim-evidence alignment as a hard constraint, especially for Abstract and Introduction.</li>
+<li>Perform adversarial writing: review as a skeptical reviewer and resolve every high-risk question.</li>
+<li>Revise until major rejection risks are explicitly addressed.</li>
+</ol>
+<h4>Execution Rules</h4>
+<ol>
+<li>Build a mini-outline before drafting prose.</li>
+<li>For each subsection, explicitly include motivation, design, and technical advantage when applicable.</li>
+<li>Avoid writing style that looks like incremental patching of a naive baseline.</li>
+<li>Keep terminology stable across the full paper.</li>
+<li>If a claim cannot be supported by results, weaken or remove the claim.</li>
+<li>Before finalizing, append and answer a five-dimension self-review question list, then revise the paper based on unresolved items.</li>
+<li>Do not load all section references (Introduction/Abstract/Related Work/Method/Experiments/Conclusion) at once; load only the specific section guide needed for the current edit target.</li>
+</ol>
+<h4>Output Contract</h4>
+<p>When asked to rewrite or draft sections, return:</p>
+<ol>
+<li>A compact section outline (3-7 bullets).</li>
+<li>Revised paragraphs with explicit paragraph roles (opening/challenge/method/advantage/evidence/limitation).</li>
+<li>A short self-review checklist covering clarity, flow, terminology consistency, unsupported claims, and missing evidence.</li>
+<li>A claim-evidence map for each major claim in the revised text using <code>Claim: ... | Evidence: ... | Status: supported/needs evidence</code>.</li>
+</ol>

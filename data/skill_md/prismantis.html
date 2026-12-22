@@ -1,0 +1,71 @@
+<h3>Add a theme</h3>
+<ol>
+<li><strong>License first.</strong> Open the theme's original repo (not a port) and confirm MIT in its LICENSE file or README. Not MIT, or no license at all: stop and say so.</li>
+<li><strong>Take colors from the official palette file</strong> (the theme's palette repo or JSON/YAML spec), not from screenshots or a port.</li>
+<li><strong>Map the palette onto all 22 tokens</strong> in <code>PRESETS</code> in <code>plugin/hooks/presets.ts</code>. Every preset defines every token:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Pick</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heading</code>, <code>tableHeader</code></td>
+<td>the theme's warm accent (yellow/orange)</td>
+</tr>
+<tr>
+<td><code>number</code>, <code>codeString</code></td>
+<td>green</td>
+</tr>
+<tr>
+<td><code>codeCommand</code>, <code>link</code>, <code>diagram</code></td>
+<td>blue</td>
+</tr>
+<tr>
+<td><code>codeFlag</code></td>
+<td>red/pink</td>
+</tr>
+<tr>
+<td><code>inlineCode</code>, <code>path</code></td>
+<td>cyan/teal</td>
+</tr>
+<tr>
+<td><code>accent</code>, <code>bullet</code></td>
+<td>the signature color (purple for Catppuccin and Dracula)</td>
+</tr>
+<tr>
+<td><code>emphasis</code></td>
+<td>pink/magenta</td>
+</tr>
+<tr>
+<td><code>strong</code></td>
+<td>brightest foreground</td>
+</tr>
+<tr>
+<td><code>codeText</code>, <code>diagramText</code></td>
+<td>normal foreground</td>
+</tr>
+<tr>
+<td><code>codeComment</code>, <code>quote</code></td>
+<td>a muted foreground</td>
+</tr>
+<tr>
+<td><code>rule</code>, <code>tableRule</code></td>
+<td>a subtle border/surface color</td>
+</tr>
+<tr>
+<td><code>diffAdded</code>, <code>diffRemoved</code></td>
+<td>the theme's own green and red, its git or diff colors when it names them; the test wants code text at 4.5:1 on their tints and the two at least ΔE 13 apart</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Name it after the source</strong>, lowercase-hyphenated with the variant (<code>catppuccin-mocha</code>, <code>github-light</code>). Add it to <code>options</code> on the <code>theme</code> field in <code>plugin/.claude-plugin/plugin.json</code>.</li>
+<li><strong>Credit it</strong> in <code>plugin/THIRD_PARTY_NOTICES.md</code> with the repo URL, the copyright line and the license name.</li>
+<li><strong>Document it</strong> in the README theme list (dark or light).</li>
+<li><strong>Test</strong> that <code>resolveStyle({ theme: '&lt;name&gt;' })</code> returns its <code>tableHeader</code>, then run the AGENTS.md Verify steps.</li>
+<li><strong>Look at it</strong> with <code>live-check</code> on a dark and a light terminal background.</li>
+</ol>

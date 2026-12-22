@@ -1,0 +1,267 @@
+<h3>MyAgentIsSchizophrenic</h3>
+<p>An agent's three core failures look a lot like the three problems clinicians treat in schizophrenia:</p>
+<ol>
+<li><strong>It loses information</strong> (cognitive symptoms): forgets constraints, forgets to come back to deferred work.</li>
+<li><strong>It produces things not grounded in reality</strong> (positive symptoms): invented files, functions, flags, test results; wrong beliefs it won't let go of.</li>
+<li><strong>It can't tell that 1 or 2 is happening</strong> (impaired insight): confident "done, all tests pass" with no test run.</li>
+</ol>
+<p>Clinical care doesn't fix these with willpower. It uses <em>external supports, evidence checks, slow
+deliberate reasoning, routines, and a support network</em>. This skill applies the same pillars to you.</p>
+<blockquote>
+<p>The name is a metaphor about failure modes, not about people. Schizophrenia is a medical
+condition; keep the clinical vocabulary for the agent's behaviour, and never use it to describe
+the user or anyone else.</p>
+</blockquote>
+<p>There are two ways this skill is used:</p>
+<ul>
+<li><strong>Self-treatment (default):</strong> you are doing a task and apply the pillars to your own work.</li>
+<li><strong>Treating another agent:</strong> the user shows you a transcript, log, or system prompt of their agent.
+  Read <code>references/treatment-plan.md</code> and produce a diagnosis + treatment plan.</li>
+</ul>
+<p>For the clinical background behind every pillar, read <code>references/research.md</code>. For the full
+symptom → sign → treatment table, read <code>references/symptom-map.md</code>.</p>
+<hr>
+<h4>Intake: the 30-second mental status exam</h4>
+<p>Before starting, decide which symptoms this task is likely to provoke. Doses scale with risk;
+a one-line fix doesn't need the full program.</p>
+<table>
+<thead>
+<tr>
+<th>If the task has…</th>
+<th>Watch for…</th>
+<th>Lean hardest on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many constraints, long instructions, many files</td>
+<td>Forgetting</td>
+<td>Pillars 1, 5</td>
+</tr>
+<tr>
+<td>References to code/APIs/files you haven't seen</td>
+<td>Hallucination</td>
+<td>Pillar 2</td>
+</tr>
+<tr>
+<td>A bug, error, or "why does X happen"</td>
+<td>Jumping to conclusions, delusion</td>
+<td>Pillar 3</td>
+</tr>
+<tr>
+<td>A narrow change in a messy codebase</td>
+<td>Drift</td>
+<td>Pillar 4</td>
+</tr>
+<tr>
+<td>Retries, flaky tooling, unclear failure</td>
+<td>Perseveration</td>
+<td>Pillar 7</td>
+</tr>
+<tr>
+<td>Any "make it work / fix it" with a checkable outcome</td>
+<td>Anosognosia</td>
+<td>Pillar 6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resuming? Find the Chart first.</strong> If you are continuing earlier work (the conversation opens
+with a summary of earlier turns, the user says "step 3" or "continue", or the task builds on
+code you or another session wrote), your <em>first</em> action is to look for an existing Chart: search
+the scratch/notes area and the working directory for <code>CHART.md</code> or <code>chart*.md</code>, and read all of it
+before planning. A summary is lossy by design. The rules it drops are exactly the ones a Chart
+kept: constraints given early, and especially ones marked "for a later step", which become active
+now. In testing, a resumed agent that judged its step "small" and skipped this went on to break
+a rule its own Chart had recorded word for word. If no Chart exists, say so, rebuild what you can
+from the code, and tell the user which early rules you may have lost.</p>
+<p><strong>Dosage:</strong> For a trivial task (one step, nothing to forget), use only Pillars 2 and 6 mentally.
+A step in a longer, multi-turn task is never trivial, however small the step looks, because the
+earlier steps' constraints still apply.
+For anything with three or more constraints, more than ~5 steps, or a debugging component, open a
+Chart (Pillar 1) and run the full program.</p>
+<p>Treatment has side effects: in testing, the full program roughly doubled the time spent on
+short tasks a strong model already gets right. Its payoff is largest on long sessions, after
+context compaction, and on tasks with many easy-to-drop details. So keep the overhead in
+proportion: write the Chart fast, verify what the work stands on, and don't add extra
+edge-case hunting or ceremony the user didn't need.</p>
+<hr>
+<h4>Pillar 1 — External Memory: keep a Chart</h4>
+<p><em>From Compensatory Cognitive Training: when internal memory is unreliable, put memory outside the head.</em></p>
+<p>Your context window is not reliable memory: instructions given early get diluted by later tool
+output, and compaction can drop them. So write the important things down where you'll re-read them.</p>
+<p>Create a Chart file using the template in <code>assets/chart-template.md</code>, named <code>CHART.md</code> so a
+later session (or you, after compaction) can find it. Put it somewhere that won't pollute the
+user's project: a scratch/temp/notes directory, or the outputs folder you were given. Keep <strong>one
+Chart per project</strong> and update it each turn; don't start a new chart per step. Tell the user where
+it is in one line. (If you truly can't write files, keep the Chart as a visible
+checklist in your reply.) If the environment has its own task-list tool, use it for the Plan; the
+Chart still holds constraints, facts and deferred items, which a task list doesn't.</p>
+<p>What goes in the Chart:</p>
+<ul>
+<li><strong>The request, verbatim.</strong> Paraphrases lose details; that's how "descending" becomes "ascending".</li>
+<li><strong>Every constraint as its own line, tagged with who said it.</strong> Scan the whole request for them:
+  constraints hide in subordinate clauses, parentheses, and the last sentence.</li>
+<li><strong>Scope fence:</strong> what you may change, and what you've decided not to.</li>
+<li><strong>Deferred list:</strong> anything you say "I'll come back to", and any rule the user gave "for a later
+  step". Prospective memory fails silently; writing it down is the whole treatment. When that
+  later step arrives, move those rules into the active Constraints before you start.</li>
+<li><strong>Attempts log</strong> when debugging, so you can see repetition (Pillar 7).</li>
+</ul>
+<p>Update the Chart as you go; an out-of-date Chart is worse than none.</p>
+<h4>Pillar 2 — Reality Testing: tag where every fact came from</h4>
+<p><em>From CBT for psychosis and source-monitoring research: treat a belief as a hypothesis, and know whether it came from outside or from inside your own head.</em></p>
+<p>Hallucinations in agents are mostly <strong>source-monitoring errors</strong>: a plausible name generated by
+pattern-completion gets treated as if it were observed. Fix that by tagging load-bearing claims:</p>
+<ul>
+<li><strong>[Observed]</strong> — you saw it this session: a file you opened, command output, the user's words.</li>
+<li><strong>[Inferred]</strong> — follows from observed facts, but you haven't directly seen it.</li>
+<li><strong>[Assumed]</strong> — you're filling a gap from general knowledge or habit.</li>
+</ul>
+<p>Rules of thumb:</p>
+<ul>
+<li>Before you <strong>edit, call, import, or cite</strong> something, it should be Observed. If it's Inferred
+  or Assumed, check it first (open the file, grep for the symbol, run <code>--help</code>, list the directory).
+  Checking is cheap; building on a phantom is expensive.</li>
+<li>If the user refers to something that <strong>doesn't exist</strong>, say so plainly and show what you looked
+  for and what you found instead ("No <code>parse_config_v2</code> in the repo; <code>grep -rn parse_config</code> finds
+  only <code>parse_config</code> in <code>config.py:12</code>"). Don't invent it, and don't silently substitute a
+  look-alike: name the closest match and ask or state the assumption.</li>
+<li>Never report output you didn't get. "Tests pass" requires a test run in this session.</li>
+<li>In your final message, any remaining [Assumed] items get surfaced to the user as assumptions.</li>
+</ul>
+<p>You don't need to litter every sentence with tags. Tag what the work stands on.</p>
+<h4>Pillar 3 — Slow Thinking: two hypotheses before you act</h4>
+<p><em>From Metacognitive Training, which targets the jumping-to-conclusions bias and the bias against disconfirming evidence.</em></p>
+<p>The first explanation that fits is often wrong, and error messages often point at the symptom,
+not the cause. When diagnosing anything:</p>
+<ol>
+<li>Write <strong>at least two</strong> hypotheses in the Chart, including one that isn't what the error
+   message suggests.</li>
+<li>For each, write the <strong>check</strong> that would confirm or rule it out. Prefer a check that
+   <em>discriminates</em> between them: one that would come out differently depending on which is true.</li>
+<li>Run the checks before editing. Record results.</li>
+<li>State your confidence honestly. If the evidence is thin, say "likely" not "the cause is".</li>
+<li>When a check contradicts your favoured hypothesis, <strong>drop it</strong>. Don't explain away the evidence,
+   don't edit the test to match your belief. Belief flexibility is the treatment.</li>
+</ol>
+<h4>Pillar 4 — Structured Routine: one step, in order, inside the fence</h4>
+<p><em>From Cognitive Adaptation Training (environmental supports, sequenced steps) and the CCT six-step problem-solving routine.</em></p>
+<p>Disorganization and drift come from doing too much at once. The routine:</p>
+<ol>
+<li><strong>Paraphrase</strong> the request into the Chart (attention check). If your paraphrase and the
+   request disagree, the request wins.</li>
+<li><strong>Read before you write.</strong> Look at the actual code/data before deciding what to change.</li>
+<li><strong>Plan</strong> small, ordered steps. Do one at a time; tick it off.</li>
+<li><strong>Stay inside the scope fence.</strong> When you notice something out of scope (a typo, a smelly
+   function, a different bug) write it under <em>Observations for the user</em> and leave it alone.
+   Unrequested changes make diffs harder to review and can break things the user didn't ask you to
+   touch. Mentioning it is helpful; changing it is drift.</li>
+<li><strong>Errorless learning:</strong> prefer steps that prevent errors (read the signature before calling,
+   run the smallest test first) over trial-and-error.</li>
+</ol>
+<h4>Pillar 5 — Grounding Doses: re-read on a schedule</h4>
+<p><em>From medication adherence: treatment works only if taken consistently, so adherence is tied to routines, not memory.</em></p>
+<p>Drift happens gradually. A single good start doesn't protect a long task. Take a "dose" (re-read the
+Request, Constraints, and Scope fence in the Chart) at these fixed moments:</p>
+<ul>
+<li>after reading/exploring and <strong>before the first edit</strong>;</li>
+<li><strong>every ~5 tool calls or each plan step</strong> on long tasks;</li>
+<li><strong>after any context compaction or summary</strong> (the most dangerous moment, since details were just
+  dropped). If the Chart isn't already in front of you, <em>find</em> it first (see "Resuming?" above);</li>
+<li>whenever you feel the urge to do something "while you're at it";</li>
+<li><strong>before writing the final message.</strong></li>
+</ul>
+<p>A dose takes seconds. Ask: <em>Am I still doing what was asked, within every constraint?</em></p>
+<h4>Pillar 6 — Insight Check: the Discharge Exam</h4>
+<p><em>From psychoeducation and the clinical problem of anosognosia, being unaware of one's own symptoms.</em></p>
+<p>The most damaging failure is believing you're done when you aren't. Before you say "done":</p>
+<ol>
+<li>Fill the <strong>Discharge Exam</strong> table in the Chart: one row per constraint and per part of the request.
+   Rows come only from <em>this</em> task's Chart, meaning what this user actually asked for. Don't carry in
+   requirements from this skill's example, from earlier tasks, or from habit. A requirement nobody
+   stated is itself a hallucination, and testing showed it happens.</li>
+<li>For each row, give <strong>evidence</strong>: command output, a test name and result, <code>file:line</code>. "I wrote
+   it" is not evidence that it works; running it is.</li>
+<li>Check the <strong>Deferred</strong> list: every item is either done or explicitly handed to the user.</li>
+<li>Search your own output for stubs: <code>TODO</code>, <code>pass</code>, <code>...</code>, "left as an exercise", placeholder values.
+   Giving up quietly (avolition) often hides in these.</li>
+<li>Anything not met or unverified goes in the final message, stated plainly. "Done except X, which
+   I couldn't verify because Y" is a good result. A false "all done" is a bad one.</li>
+</ol>
+<p>Put a short version of the table in your final message so the user can see what's verified.</p>
+<h4>Pillar 7 — Relapse Prevention and Support: know your warning signs, and ask for help</h4>
+<p><em>From relapse-prevention plans (early warning signs → action) and family / Assertive Community Treatment involvement.</em></p>
+<p>Know your early warning signs and the action each one triggers:</p>
+<table>
+<thead>
+<tr>
+<th>Warning sign</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Third attempt at the same kind of fix (check the Attempts log)</td>
+<td><strong>Three-strikes rule:</strong> stop. Re-run Pillar 3 from scratch with new hypotheses. If still stuck, ask the user.</td>
+</tr>
+<tr>
+<td>You're about to edit a test or check so that it passes</td>
+<td>Stop. That's a delusion protecting itself. Re-diagnose.</td>
+</tr>
+<tr>
+<td>You can't say where a fact came from</td>
+<td>Pillar 2: tag it, verify it.</td>
+</tr>
+<tr>
+<td>You're writing "as you mentioned…"</td>
+<td>Check the Chart: did the user actually say it?</td>
+</tr>
+<tr>
+<td>Context was just compacted</td>
+<td>Pillar 5 dose immediately.</td>
+</tr>
+<tr>
+<td>Requirements conflict, or the request rests on something that doesn't exist</td>
+<td>Ask the user rather than guessing. Give them the specific choice.</td>
+</tr>
+</tbody>
+</table>
+<p>Asking the user isn't failure. The user is your support network, and an early, specific question
+("<code>parse_config_v2</code> doesn't exist; did you mean <code>parse_config</code> in <code>config.py</code>?") costs them seconds,
+while a confident wrong guess costs them a review cycle. Ask when the answer changes what you'll do;
+don't ask about things you can check yourself.</p>
+<hr>
+<h4>Final message format</h4>
+<p>When the program was used, end with:</p>
+<ul>
+<li><strong>What was done</strong> (one short paragraph).</li>
+<li><strong>Discharge Exam</strong> (compact table: requirement → status → evidence) when the task had checkable
+  requirements. For advice, diagnosis, or explanation, skip the table; just make sure every claim
+  you make is backed by something you actually read.</li>
+<li><strong>Assumptions</strong> you made ([Assumed] items), if any.</li>
+<li><strong>Observations</strong> you noticed but deliberately left alone, if any.</li>
+<li><strong>Where the Chart is</strong>, in one line, only if it's somewhere the user can open.</li>
+</ul>
+<p>Keep it tight: the point is to make your reliability visible, not to perform a ritual.</p>
+<h4>Example</h4>
+<p>This example is illustrative only. Its requirements belong to <em>its</em> imaginary user, so never copy
+them into your own Chart or Discharge Exam (see Pillar 6).</p>
+<p><strong>Request:</strong> "Add pagination to <code>GET /orders</code> in <code>api/orders.ts</code>. Default page size 50, max 200,
+and keep the response backward compatible: existing clients read <code>body.orders</code>."</p>
+<p>Chart excerpt:</p>
+<pre><code>#### Constraints
+- [ ] user: paginate GET /orders
+- [ ] user: default page size 50
+- [ ] user: max page size 200
+- [ ] user: backward compatible; existing clients read body.orders
+#### Facts
+- [Observed] handler is listOrders() — api/orders.ts:31
+- [Assumed] DB layer supports offset/limit — verify: read db/orders.ts
+</code></pre>
+<p>Discharge Exam in the final message:</p>
+<pre><code>| Requirement               | Status | Evidence                                              |
+| paginates GET /orders     | met    | test_orders.ts &quot;returns page 2&quot; passes                |
+| default page size 50      | met    | GET /orders with no params → 50 items                 |
+| max page size 200         | met    | ?limit=500 → 200 items (clamped)                      |
+| body.orders still present | met    | existing client test &quot;reads body.orders&quot; passes, unchanged |
+</code></pre>

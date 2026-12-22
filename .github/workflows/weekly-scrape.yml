@@ -60,6 +60,11 @@ jobs:
           GUMROAD_URL: ${{ vars.GUMROAD_URL || 'https://skillnestdev.gumroad.com' }}
         run: python site/build.py
 
+      - name: Fetch full SKILL.md for every skill page
+        run: |
+          pip install markdown
+          python scripts/fetch_skill_md.py || true
+
       - name: Refresh the curated list in README
         run: python scripts/readme_list.py
 
@@ -71,6 +76,7 @@ jobs:
           [ -f data/installs.json ] && git add data/installs.json
           [ -f data/mcp.json ] && git add data/mcp.json
           [ -f data/skill_meta.json ] && git add data/skill_meta.json
+          [ -d data/skill_md ] && git add -A data/skill_md
           [ -f data/badge-holders.json ] && git add data/badge-holders.json
           [ -f data/stars-history.json ] && git add data/stars-history.json
           if git diff --cached --quiet; then

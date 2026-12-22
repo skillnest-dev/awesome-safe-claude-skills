@@ -112,32 +112,88 @@ def trigger_desc(s: dict) -> str:
     return ((s.get("meta") or {}).get("skill_md") or {}).get("description", "")
 
 
+SMD_CSS = """<style>.smd{border:1px solid var(--border);border-radius:12px;margin:8px 0 6px;overflow:hidden}
+.smd>input{position:absolute;opacity:0;pointer-events:none}.smd .tabs{display:flex;gap:2px;background:var(--card);border-bottom:1px solid var(--border);padding:6px 8px 0}
+.smd .tabs label{padding:7px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;color:var(--muted)}
+.smd .pv,.smd .rw{display:none;padding:14px 18px;max-height:560px;overflow:hidden;position:relative}
+.smd .pv{font-size:15px;line-height:1.65}.smd .pv h3{font-size:18px;margin:18px 0 8px}.smd .pv h4{font-size:16px;margin:16px 0 6px}.smd .pv h5,.smd .pv h6{font-size:15px;margin:14px 0 6px}
+.smd .pv pre,.smd .rw pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.smd .pv table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}.smd .pv td,.smd .pv th{border:1px solid var(--border);padding:4px 8px}
+.smd .pv ul,.smd .pv ol{margin:6px 0 10px 20px}
+.smd>input.t1:checked~.pv,.smd>input.t2:checked~.rw{display:block}
+.smd>input.t1:checked~.tabs .l1,.smd>input.t2:checked~.tabs .l2{color:var(--fg);background:var(--bg,#0a0a0f);font-weight:600}
+.smd .more{display:block;text-align:center;padding:10px;border-top:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--accent,#a78bfa);background:var(--card)}
+.smd>input.t3:checked~.pv,.smd>input.t3:checked~.rw{max-height:none}.smd>input.t3:checked~.more{display:none}
+.smd .fade{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--bg,#0a0a0f))}.smd>input.t3:checked~.pv .fade,.smd>input.t3:checked~.rw .fade{display:none}
+.smd-flags{margin:6px 0 10px;padding:10px 14px;border-left:3px solid #fcd34d;background:rgba(252,211,77,.06);border-radius:6px;font-size:14px}.smd-flags li{margin:4px 0}</style>"""
+
+
+def _raw_marked(raw: str, flag_lines: dict) -> str:
+    """Raw SKILL.md with the lines our scan flagged highlighted (line numbers match the file on GitHub)."""
+    if not flag_lines:
+        return esc(raw)
+    out = []
+    for i, line in enumerate(raw.split("\n"), 1):
+        if i in flag_lines:
+            out.append(f'<mark title="Line {i}: {esc(flag_lines[i])}" style="background:rgba(252,211,77,.22);color:inherit">{esc(line)}</mark>')
+        else:
+            out.append(esc(line))
+    return "\n".join(out)
+
+
 def skillmd_html(s: dict) -> str:
-    md = (s.get("meta") or {}).get("skill_md")
-    if not md:
+    md = (s.get("meta") or {}).get("skill_md") or {}
+    full, raw = s.get("_smd_html"), s.get("_smd_raw")
+    if not md and not full:
         return ""
-    m = s["meta"]
-    rows = []
+    m = s.get("meta") or {}
+    url = skill_md_url(s)
+    facts = []
     if md.get("name"):
-        rows.append(f"<li><code>name</code>: {esc(md['name'])}</li>")
+        facts.append(f"<code>name: {esc(md['name'])}</code>")
     extra = [k for k in md.get("keys", []) if k not in ("name", "description")]
     if extra:
-        rows.append("<li>Other frontmatter fields: " + ", ".join(f"<code>{esc(k)}</code>" for k in extra) + "</li>")
-    rows.append(f"<li>Length: about {int(md.get('lines') or 0):,} lines"
-                + (" (over the 500-line guideline)" if (md.get("lines") or 0) > 500 else "") + "</li>")
+        facts.append("other frontmatter: " + ", ".join(f"<code>{esc(k)}</code>" for k in extra))
+    if md.get("lines"):
+        facts.append(f"about {int(md['lines']):,} lines" + (" (over the 500-line guideline)" if md["lines"] > 500 else ""))
     if m.get("skill_count", 0) > 1:
-        rows.append(f"<li>The repo holds {m['skill_count']} skill folders; the preview shows "
-                    f"<code>{esc(m.get('skill_md_path', ''))}</code>.</li>")
-    outline = ""
-    if md.get("outline"):
-        outline = ("<p style='margin-top:12px'><strong>Sections:</strong> "
-                   + " · ".join(esc(h) for h in md["outline"]) + "</p>")
-    excerpt = ""
-    if md.get("excerpt"):
+        facts.append(f"repo holds {m['skill_count']} skills; this is <code>{esc(m.get('skill_md_path', ''))}</code>")
+    head = f'<p style="font-size:14px;color:var(--muted);margin:0 0 6px">{" · ".join(facts)}</p>' if facts else ""
+    # Lines in SKILL.md that the safety scan flagged, linked to the exact line on GitHub.
+    flags, flag_lines = [], {}
+    owner, repo, _ = repo_parts(s)
+    shown = ((m.get("skill_md_path") or "").strip("/") + "/SKILL.md").lstrip("/")
+    for f in (s.get("safety") or {}).get("findings") or []:
+        if (f.get("file") or "").endswith("SKILL.md") and f.get("line"):
+            fpath = f["file"].lstrip("/")
+            same = fpath == shown or (not m.get("skill_md_path") and fpath.count("/") == 0) or fpath.endswith("/" + shown)
+            if same:
+                flag_lines[int(f["line"])] = f.get("label") or f.get("rule") or ""
+            furl = f"https://github.com/{owner}/{repo}/blob/HEAD/{fpath}#L{int(f['line'])}"
+            where = "Line" if same else f"<code>{esc(fpath)}</code> line"
+            flags.append(f'<li>{where} <a href="{esc(furl)}" rel="nofollow noopener">{int(f["line"])}</a>: '
+                         f'{esc(f.get("label") or f.get("rule"))}{" — <code>" + esc((f.get("snippet") or "")[:120]) + "</code>" if f.get("snippet") else ""}</li>')
+    flag_box = (f'<div class="smd-flags"><strong>Lines our safety scan flagged</strong> (highlighted in the Raw tab):<ul>{"".join(flags[:6])}</ul></div>'
+                if flags else "")
+    if full:
+        sid = re.sub(r"[^a-z0-9]", "", s["slug"].lower())[:40] or "x"
+        long_doc = len(full) > 2500
+        body = (f'<div class="smd"><input type="radio" class="t1" name="smd{sid}" id="smdp{sid}" checked>'
+                f'<input type="radio" class="t2" name="smd{sid}" id="smdr{sid}">'
+                + (f'<input type="checkbox" class="t3" id="smdm{sid}">' if long_doc else "")
+                + f'<div class="tabs"><label class="l1" for="smdp{sid}">Preview</label><label class="l2" for="smdr{sid}">Raw</label></div>'
+                f'<div class="pv">{full}{"<span class=fade></span>" if long_doc else ""}</div>'
+                f'<div class="rw"><pre><code>{_raw_marked(raw or "", flag_lines)}</code></pre>{"<span class=fade></span>" if long_doc else ""}</div>'
+                + (f'<label class="more" for="smdm{sid}">Show the whole SKILL.md</label>' if long_doc else "")
+                + "</div>")
+        title = f"{esc(s.get('name') or s['slug'])} SKILL.md"
+    else:
+        outline = ("<p style='margin-top:12px'><strong>Sections:</strong> " + " · ".join(esc(h) for h in md["outline"]) + "</p>") if md.get("outline") else ""
         excerpt = (f"<details style='margin-top:10px'><summary style='cursor:pointer'>Preview the start of SKILL.md</summary>"
-                   f"<pre style='white-space:pre-wrap'><code>{esc(md['excerpt'])}</code></pre></details>")
-    return (f'<div class="section-h">Inside SKILL.md</div>\n<ul>{"".join(rows)}</ul>{outline}{excerpt}'
-            f'<p style="margin-top:10px"><a href="{esc(skill_md_url(s))}" rel="noopener">Read the full SKILL.md on GitHub →</a></p>')
+                   f"<pre style='white-space:pre-wrap'><code>{esc(md['excerpt'])}</code></pre></details>") if md.get("excerpt") else ""
+        body = outline + excerpt
+        title = "Inside SKILL.md"
+    return (SMD_CSS + f'<div class="section-h" id="skill-md">{title}</div>\n{head}{flag_box}{body}'
+            f'<p style="margin-top:10px;font-size:14px"><a href="{esc(url)}" rel="noopener">View SKILL.md on GitHub →</a></p>')
 
 
 def triggers_html(s: dict, fallback: str) -> str:

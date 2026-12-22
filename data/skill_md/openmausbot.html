@@ -1,0 +1,10 @@
+<h3>Animated avatar</h3>
+<p>For an explicit animated-avatar request, call <code>generate_image</code> with a square GIF and an English prompt. Use the person's visual direction to design an original mascot. Keep the face centered and readable at sidebar size. Ask for a small looping motion, such as a blink or a wave, with stable framing, no flashing, and no text.</p>
+<pre><code>{
+  &quot;prompt&quot;: &quot;Square avatar of a friendly teal owl mascot. Simple background, clear silhouette, centered in a fixed frame with room for a circle crop. Make a seamless loop with a slow blink and a small head tilt. Keep the colors and shape stable throughout.&quot;,
+  &quot;aspect&quot;: &quot;1:1&quot;,
+  &quot;format&quot;: &quot;gif&quot;
+}
+</code></pre>
+<p>The GIF is attached to the reply when the turn ends. To use it as the bot's picture, tell the person to download the GIF and choose <strong>Upload image</strong> in the bot's <strong>Identity</strong> settings. A GIF uses its own loop across the bot's activity states.</p>
+<p>GIF generation requires an OpenAI GPT-Image-2.6 model (Sunburst or Flare). If the tool is missing or reports an unsupported model, explain that requirement. Offer a still image if the person wants one.</p>

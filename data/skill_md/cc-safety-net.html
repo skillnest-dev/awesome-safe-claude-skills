@@ -1,0 +1,276 @@
+<h3>CC Safety Net</h3>
+<p>CC Safety Net hooks into coding agent CLIs (Claude Code, Codex, Cursor, Gemini CLI, and others)
+and blocks destructive commands and secret access before they run. The <code>cc-safety-net</code> CLI
+inspects and controls that protection. Run it as <code>npx -y cc-safety-net</code>.</p>
+<h4>Learn the current CLI</h4>
+<p>The installed CLI is the authority for command syntax. Do not guess flags.</p>
+<pre><code>npx -y cc-safety-net --help
+npx -y cc-safety-net help &lt;command&gt;
+</code></pre>
+<p>Run <code>npx -y cc-safety-net rule doc</code> and treat that output as the complete source of truth for
+rulebook schema, paths, GitHub sources, matching behavior, and validation.</p>
+<p>These commands are read-only and safe to run for discovery: <code>--help</code>, <code>--version</code>, <code>status</code>,
+<code>doctor</code>, <code>logs</code> (without <code>--prune-legacy</code>), <code>explain</code>, <code>rule list</code>, <code>rule verify</code>, <code>rule doc</code>,
+<code>policy check</code>, <code>help</code>. Every other command mutates configuration or installed integrations; run
+those only as part of a workflow below.</p>
+<h4>Core model</h4>
+<ul>
+<li>Built-in guards always apply. Custom rules only add restrictions; nothing in rule config can
+  bypass built-in CC Safety Net protections.</li>
+<li>Config files (<code>rule.json</code>) list rulebook sources. Rule definitions live in <code>rulebook.json</code>,
+  not directly in <code>rule.json</code>.</li>
+<li>Three scopes: user (all projects), project (current project only), and shareable GitHub
+  rulebooks at <code>.cc-safety-net/rules/&lt;rulebook-name&gt;/rulebook.json</code> in a repository.</li>
+<li>Rulebooks are live files. The runtime reads each <code>rulebook.json</code> on every tool call, so a saved
+  edit applies to the next command with no sync step.</li>
+<li><code>policy.json</code> sets the safety level, per-feature toggles, per-rule overrides, and path lists. It
+  has two scopes: the project file <code>.cc-safety-net/policy.json</code>, committed and shared with the
+  team, layered on the user file that applies to every project.</li>
+<li>The session safety level is <code>standard</code>, <code>strict</code>, or <code>paranoid</code>, set per session with the
+  <code>CC_SAFETY_NET_LEVEL</code> environment variable.</li>
+</ul>
+<h4>Choose the workflow</h4>
+<ul>
+<li>The user asks why a command was blocked, or shows a <code>BLOCKED by CC Safety Net</code> message:
+  explain a decision.</li>
+<li>The user thinks a block was wrong: triage a false positive.</li>
+<li>The user wants to add, edit, disable, or migrate blocking rules: configure rules.</li>
+<li>The user wants to change the safety level, toggle a protection, or adjust path lists: configure
+  the policy.</li>
+<li>The user wants CC Safety Net installed into or removed from an agent CLI: manage integrations.</li>
+<li>A rule does not fire, or the user asks whether protection is working: diagnose.</li>
+<li>The user asks how or why the analyzer behaves a certain way, beyond what <code>explain</code> and
+  <code>rule doc</code> show: answer from the source.</li>
+</ul>
+<h4>Explain a decision</h4>
+<ol>
+<li>Get the exact blocked command. If the user does not have it, find it with
+   <code>npx -y cc-safety-net logs</code> (narrow with <code>--project .</code>, <code>--agent &lt;name&gt;</code>, or <code>--since &lt;days&gt;</code>).</li>
+<li>Pass the exact command to <code>npx -y cc-safety-net explain</code> as one literal argument. Prefer an
+   argv-capable tool; when invoking through a shell, shell-escape the whole command as one
+   argument. Never interpolate raw command text into double quotes: <code>$()</code>, backticks, and
+   variables would expand before <code>explain</code> receives it. <code>explain</code> judges the command from the
+   current directory; add <code>--cwd &lt;path&gt;</code> only when the blocked command ran somewhere else. Add
+   <code>--shell posix</code> or <code>--shell powershell</code> when the blocked call came from a host tool that runs
+   that shell, such as Claude Code's <code>Bash</code> or <code>PowerShell</code> tool; the default <code>auto</code> can read a
+   command differently. Once received, <code>explain</code> analyzes the string and never executes it.</li>
+<li>Read the trace: how the command was split, which rule matched, and the RESULT status and
+   reason. <code>explain</code> exits 0 for both allowed and blocked verdicts; read the verdict from the
+   output, not the exit status.</li>
+<li>Report the reason in plain language. For a genuine hazard, suggest the safer alternative the
+   reason names, such as <code>git stash</code> before <code>git reset --hard</code>.</li>
+</ol>
+<h4>Triage a false positive</h4>
+<ol>
+<li>List recent suspect denials with <code>npx -y cc-safety-net logs --suspect --since 7</code>, or fetch
+   one entry with <code>npx -y cc-safety-net logs --id &lt;id&gt;</code>.</li>
+<li>Reproduce the decision with <code>explain</code> and read which rule fired.</li>
+<li>If a custom rule fired, fix that rulebook: disable or reword it with an override, or edit the
+   rule (see configure rules), then re-run <code>explain</code> to confirm the new verdict.</li>
+<li>If a built-in rule fired, no rule edit can relax it. Check the reason for a documented escape
+   hatch, such as <code>CC_SAFETY_NET_WORKTREE=1</code> for local git discards in linked worktrees (git
+   discards in a temp-root repository outside the workspace are already allowed), or
+   <code>rule wrapper add</code> when a trusted transparent wrapper hid the real command from the analyzer.
+   Pass the wrapper name as a separate argv value, or shell-escape it as one argument. If the
+   user explicitly wants that built-in rule off, read its id from the <code>ruleId</code> field of
+   <code>explain --json</code> and propose a per-rule policy override (see configure the policy). Otherwise
+   explain the risk the rule guards against and suggest reporting the case at
+   https://github.com/kenryu42/cc-safety-net/issues.</li>
+</ol>
+<h4>Configure rules</h4>
+<p>Use information already provided in the user's prompt. Ask only when the scope, action, rule
+intent, merge behavior, or target command is unclear.</p>
+<ol>
+<li>Determine the requested scope from the prompt when possible:
+   - User: applies to all projects.
+   - Project: applies only to the current project.
+   - GitHub: edits or creates a shareable rulebook structure in the current repository.</li>
+<li>Determine whether to add a rule, edit a rule, disable a rule, override a reason, trust a
+   transparent wrapper, migrate legacy rules, or explain custom rules from the prompt when
+   possible.</li>
+<li>Inspect existing configs before modifying installed local rules:
+   - Run <code>npx -y cc-safety-net rule verify</code>
+   - Run <code>npx -y cc-safety-net rule list</code></li>
+<li>Inspect relevant project files only when the user asks for rule suggestions or the requested
+   rule depends on project context. Look at manifests, scripts, task runners, CI, infrastructure,
+   database, migration, and deployment files that explain risky commands.</li>
+<li>Convert the request into valid CC Safety Net JSON using <code>rule doc</code>.
+   - For User or Project scope, add or edit the selected local <code>rule.json</code> and
+     <code>&lt;rulebook-name&gt;/rulebook.json</code>.
+   - For GitHub scope, add or edit <code>.cc-safety-net/rules/&lt;rulebook-name&gt;/rulebook.json</code> in the
+     current repository.
+   - Do not offer to add a GitHub source with <code>owner/repo</code>; installing rules from a GitHub
+     source is outside this workflow.
+   - If the user explicitly asks to install existing GitHub rulebooks instead of authoring them,
+     use <code>npx -y cc-safety-net rule add owner/repo --only &lt;rulebook...&gt;</code>; omit <code>--only</code> only
+     when they want every rulebook, and add <code>--ref &lt;ref&gt;</code> only when they name a non-default ref.
+     <code>rule add --only &lt;rulebook...&gt;</code> with no source selects from the official
+     <code>cc-safety-net/rulebooks</code> repository, whose curated rulebooks block destructive Terraform,
+     AWS, gcloud, and Azure CLI operations; prefer installing one of those over authoring when it
+     already covers the request.
+   - For transparent wrappers, prefer <code>npx -y cc-safety-net rule wrapper add</code> with the trusted
+     wrapper name passed as a separate argv value, or shell-escaped as one argument, over editing
+     <code>rule.json</code> by hand.</li>
+<li>Preserve unrelated existing rulebook sources, overrides, and rulebooks. Preview proposed JSON
+   before writing when creating a new rulebook, merging with existing config, or resolving
+   ambiguity.</li>
+<li>For GitHub rules, ensure the repository layout is
+   <code>.cc-safety-net/rules/&lt;rulebook-name&gt;/rulebook.json</code>, and ensure the source name, directory
+   name, and rulebook <code>name</code> match exactly.</li>
+<li>Validate after edits:
+   - User or Project rules: run <code>npx -y cc-safety-net rule verify</code> and <code>npx -y cc-safety-net rule
+     list</code>. Both commands cover every scope, so neither takes <code>--global</code>.
+   - Shareable GitHub rulebook-only edits: run <code>npx -y cc-safety-net rule verify</code>. Run <code>list</code> only
+     if the rulebook is also installed in local <code>rule.json</code>.</li>
+<li>If validation fails, show the exact errors and make the smallest fix.</li>
+<li>Confirm the saved paths or GitHub rulebook path and summarize the added or updated rules.</li>
+</ol>
+<p>Rule invariants:</p>
+<ul>
+<li>Do not use legacy inline <code>.safety-net.json</code> or <code>~/.cc-safety-net/config.json</code> rules. Convert
+  existing legacy files with <code>npx -y cc-safety-net rule migrate</code>.</li>
+<li>Every rule command must be listed in <code>allowed_commands</code>. The <code>tests</code> fixtures are optional;
+  <code>rule verify</code> evaluates <code>rulebook_version</code> 2 fixtures against the rulebook's own rules, and
+  fixture commands are analyzer input that CC Safety Net never executes.</li>
+<li>A blocked fixture, when present, must specify the expected <code>rule</code>, and that rule must exist in
+  the rulebook.</li>
+<li>Local source names are bare names such as <code>project-rules</code>; do not put filesystem paths in
+  <code>rules</code>.</li>
+<li>A saved rulebook is live. There is no pending state and nothing to run afterwards, so verify the
+  edit rather than activating it.</li>
+<li>A missing or invalid rulebook file makes that source inactive, and an unreadable or invalid
+  <code>rule.json</code> makes every source in its scope inactive: those rules stop applying while other
+  custom rules and built-in protections stay active. Fix the file named in the diagnostic.</li>
+<li>A duplicate rulebook name keeps the first claim, user scope before project scope, and ignores
+  the later rulebook.</li>
+<li><code>npx -y cc-safety-net rule add owner/repo</code> fetches remote rulebooks, validates them, and vendors
+  each one into <code>&lt;rulebook-name&gt;/rulebook.json</code>; <code>npx -y cc-safety-net rule update [source]</code>
+  re-fetches and overwrites those copies and prints what changed. The runtime never fetches, and a
+  remote source with no vendored file reports that <code>rule update</code> has to vendor it first.</li>
+<li><code>rule sync</code> is deprecated: it only migrates lock and cache leftovers from an earlier version.
+  Never run it as a validation or activation step.</li>
+</ul>
+<h4>Configure the policy</h4>
+<p>Both <code>policy.json</code> files are protected: you propose the change, the user applies it. Reading them
+is allowed, writing them is not.</p>
+<p><code>policy.json</code> fields, all optional except <code>version: 1</code> (<code>policy check</code> reports every schema
+error, so validate against it rather than guessing further fields):</p>
+<ul>
+<li><code>safety.level</code>: <code>standard</code>, <code>strict</code>, or <code>paranoid</code>. <code>safety.overrides</code>: booleans for
+  <code>fail_closed</code>, <code>paranoid_rm</code>, and <code>paranoid_interpreters</code> that pin one capability apart from
+  the level.</li>
+<li><code>workflow.worktree_mode</code>: boolean, allows local git discards in linked worktrees; discards in a
+  temp-root repository outside the workspace need no toggle.</li>
+<li><code>destructive_command_protection</code> and <code>secret_protection</code>: an <code>enabled</code> boolean, and per-rule
+  <code>overrides</code> mapping a built-in rule id (<code>git.reset-hard</code>, <code>secret.basename.env</code>) to <code>"on"</code> or
+  <code>"off"</code>. Get the id for a blocked command from the <code>ruleId</code> field of <code>explain --json</code>.</li>
+<li><code>destructive_command_protection.messages</code> and <code>secret_protection.messages</code>, user scope only: map
+  a built-in rule id to <code>{ "reason": "...", "intent": "..." }</code> to replace what the agent is told
+  when that rule blocks, for example to name a safe alternative. The rule still blocks. <code>reason</code>
+  is required, at most 256 characters. <code>intent</code> is optional and picks the closing instruction:
+  <code>hard_stop</code>, <code>use_alternative</code>, <code>scope_down</code>, <code>manual_only</code>, or <code>stop_and_explain</code>. One message
+  covers every command its rule id blocks. Only ids in that section's rule set qualify; a
+  structural denial (<code>guard.*</code>, <code>analysis.*</code>, <code>cwd.*</code>, <code>tool-call.*</code>) and <code>secret.deny-path</code>
+  cannot carry a message.</li>
+<li><code>destructive_command_protection.allow_paths</code>: absolute or <code>~/</code> paths where recursive delete
+  targets are permitted. <code>secret_protection.allow_paths</code>: exact user-managed files or directories,
+  or a folder followed by <code>**/</code> and an exact file name (for example <code>~/code/**/.env.local</code>; the
+  folder cannot be home or above it), exempted from built-in secret patterns. Deny paths and
+  Coding CLI protections still win. Other glob forms are rejected.
+  <code>secret_protection.deny_paths</code>: extra paths protected like built-in secrets.</li>
+<li><code>audit.retention_days</code>: days of audit history to keep, user scope only.</li>
+</ul>
+<ol>
+<li>Inspect the current state: <code>npx -y cc-safety-net status</code> for the effective policy and the file
+   paths it loaded, <code>npx -y cc-safety-net rule list</code> for custom rules, plus whatever project
+   context the request depends on. Read an existing <code>policy.json</code> before proposing changes to it.</li>
+<li>Write the proposed policy JSON to an unprotected path such as <code>policy-proposal.json</code>. For
+   project scope, set only the fields the team intends to control; an unset field inherits
+   from the user policy, and <code>apply</code> writes only the fields the proposal sets.
+   Applying replaces the target file, so the proposal is the complete policy, not a patch. Audit
+   settings are user scope only; a project proposal cannot set them.</li>
+<li>Run <code>npx -y cc-safety-net policy check policy-proposal.json</code> and show the user the printed
+   diff. Add <code>--global</code> to target the user policy instead of the project one. Fix every reported
+   error and re-check until it passes.</li>
+<li>Ask the user to run the apply in their own terminal and quote the exact command:
+   <code>npx -y cc-safety-net policy apply policy-proposal.json</code> (with <code>--global</code> when that is the
+   scope). It confirms interactively, there is no <code>--yes</code> flag, and agent invocations of
+   <code>policy apply</code> are blocked by design, so never run it, wrap it, or write the file yourself.</li>
+<li>Once the user confirms they applied it, run <code>npx -y cc-safety-net status</code> and report the
+   effective policy, including any project scope deltas it prints.</li>
+</ol>
+<h4>Manage integrations</h4>
+<ol>
+<li>Run <code>npx -y cc-safety-net doctor</code> first. It reports each supported platform as detected,
+   configured, and verified, and names outdated installs with the exact repair command.</li>
+<li>Install with an explicit target flag, such as <code>npx -y cc-safety-net install --claude-code</code>.
+   Run <code>npx -y cc-safety-net help install</code> for the full target list. Bare <code>install</code> opens an
+   interactive picker; leave that for the user's own terminal.</li>
+<li>Run <code>npx -y cc-safety-net@latest update</code> to update every installed integration at once.</li>
+<li>Uninstall only when the user explicitly asks to remove protection, with the matching target
+   flag.</li>
+<li>After any install, update, or uninstall, run <code>doctor</code> again and confirm the affected platform
+   rows read as verified.</li>
+</ol>
+<h4>Diagnose</h4>
+<ol>
+<li><code>npx -y cc-safety-net status</code> shows what the runtime enforces right now, including a degraded
+   <code>policy.json</code> that <code>rule list</code> does not report.</li>
+<li><code>npx -y cc-safety-net doctor</code> verifies the installation: platform detection and hook config,
+   a synthetic guard self-test, and configuration scopes. Use <code>--json</code> when parsing the result.</li>
+<li>When a custom rule does not fire, run in order: <code>rule verify</code>, <code>rule list</code>, then re-test the
+   command with <code>explain</code>.</li>
+</ol>
+<h4>Answer from the source</h4>
+<p>For questions the CLI output cannot settle, such as why the analyzer treats a construct a
+certain way or whether a gap is a known limitation, read the source code of the installed
+version.</p>
+<ol>
+<li>Get <code>&lt;version&gt;</code> from <code>npx -y cc-safety-net --version</code>.</li>
+<li>Locate the repository. Plugin installs ship the full repository, and this skill file lives
+   at <code>&lt;repo&gt;/skills/cc-safety-net/SKILL.md</code> inside it, so the repository root is two
+   directories above the skill file. Use the candidate only if its <code>package.json</code> has
+   <code>"name": "cc-safety-net"</code> and version <code>&lt;version&gt;</code>, and a <code>src/</code> directory exists next to it.
+   If the package version differs, run <code>doctor</code> to report the outdated integration, then treat
+   the candidate as unavailable and continue to the next step.</li>
+<li>If no matching local root exists (skill-only installs, a mismatched plugin, or guidance
+   without a file path), resolve the immutable commit recorded with the published package using
+   <code>npm view "cc-safety-net@&lt;version&gt;" gitHead</code>. Require a 40-character lowercase hexadecimal
+   commit and fetch that exact commit into a fresh owner-only temporary directory:</li>
+</ol>
+<p><code>bash
+   set -euo pipefail
+   git_head=$(npm view "cc-safety-net@&lt;version&gt;" gitHead)
+   [[ $git_head =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid published gitHead" &gt;&amp;2; exit 1; }
+   source_dir=$(mktemp -d "${TMPDIR:-/tmp}/cc-safety-net-v&lt;version&gt;-XXXXXXXX")
+   trap 'rm -rf -- "$source_dir"' EXIT
+   chmod 700 "$source_dir"
+   git -c init.templateDir= init "$source_dir"
+   git -c core.hooksPath=/dev/null -C "$source_dir" fetch --depth 1 https://github.com/kenryu42/cc-safety-net "$git_head"
+   git -c core.hooksPath=/dev/null -C "$source_dir" checkout --detach "$git_head"
+   [[ $(git -C "$source_dir" rev-parse HEAD) == "$git_head" ]] || { echo "Source checkout mismatch" &gt;&amp;2; exit 1; }
+   printf 'Source checkout: %s\n' "$source_dir"
+   trap - EXIT</code></p>
+<p>Never answer from <code>main</code>; it can contain unreleased behavior the installed version does not
+   have.
+4. Read <code>docs/</code> first; <code>residual-risk.md</code> and <code>secret-protection-known-limitations.md</code> exist to
+   answer whether something is a known gap. For behavior questions, continue into
+   <code>src/gate/analyzer</code>, <code>src/gate/guards</code>, <code>src/gate/secret</code>, and <code>src/core/rules</code>.
+5. State in the answer which version the source came from. Treat the located source as
+   read-only reference; do not edit, build, or run it.
+6. Remove a temporary checkout after the source inspection: <code>rm -rf -- "&lt;source_dir&gt;"</code>.</p>
+<h4>Safety rules</h4>
+<ul>
+<li>Help the user operate CC Safety Net, never evade it. Do not change levels, uninstall, edit
+  config, or propose a policy that weakens protection to get a blocked command through unless the
+  user explicitly asks for that outcome and understands what the block guards against.</li>
+<li>Never run <code>hook</code>; it is the integration entry point that reads hook JSON from stdin, not a
+  user-facing command.</li>
+<li><code>logs --prune-legacy</code> permanently deletes legacy logs. Run it only on an explicit request, and
+  run it with <code>--dry-run</code> first.</li>
+<li><code>rule remove --delete-source</code> deletes the local source directory. Ask before using it.</li>
+<li>Prefer <code>gui --no-open</code> and give the user the URL instead of opening a browser from a session.</li>
+<li>If a command prints an <code>UPDATE_AVAILABLE:</code> line, ask the user once whether to run
+  <code>npx -y cc-safety-net@latest update</code>, continue the workflow without waiting either way, and do
+  not raise it again.</li>
+</ul>

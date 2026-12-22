@@ -1,0 +1,154 @@
+<h3>Machine Skill</h3>
+<p>You build a machine the way a product studio photographs one and an engineer explains one: the real thing at its real size, in real materials, on a clean studio set, running on real equations. One line in, one HTML file out, and a film in one command.</p>
+<p>The output is always:</p>
+<ol>
+<li><code>&lt;name&gt;.html</code>: a single self contained page (three.js 0.170 from jsDelivr, the kit inlined). It opens from disk, from any static host, or inside an iframe.</li>
+<li>A film: <code>node scripts/record.mjs &lt;name&gt;.html out/&lt;name&gt;.mp4 --music freepd:&lt;Category&gt;/&lt;Name&gt;</code>.</li>
+</ol>
+<p>Open <code>examples/</code> first. Every example was made from the one line at the top of its page. <code>examples/turbofan.html</code> is the reference: read it end to end before you write anything.</p>
+<h4>The bar</h4>
+<p>Before you start, picture the frame a viewer sees after three seconds. It must already look like a studio product photograph of the real machine: correct silhouette and proportions, metal that reads as metal, a soft shadow on a paper floor, nothing floating, nothing clipping, nothing placeholder. Then it moves, and every number on screen is computed.</p>
+<p>A result is not done while any of these is true:</p>
+<ul>
+<li>a part a mechanic would expect is missing (no fuel nozzles in a combustor, no escapement in a watch, no valves in an engine)</li>
+<li>something floats, intersects, or has a visible seam or gap at a joint</li>
+<li>a material looks like plastic when it should be metal, or everything is one grey</li>
+<li>a number on screen is typed in rather than computed by the solver</li>
+<li>the cutaway shows hollow shells instead of solid section faces</li>
+<li>the first frame of the film is not beautiful</li>
+</ul>
+<h4>Workflow</h4>
+<h5>1. Research the real machine (5 minutes, no code)</h5>
+<p>Write down, in a comment block at the top of the machine script, from what you know (and the web if you have it):</p>
+<ul>
+<li><strong>The real dimensions</strong> in metres of the 5 to 10 parts that define the silhouette (a turbofan: fan diameter 2.85 m, length 4.9 m, nacelle max diameter 3.44 m).</li>
+<li><strong>The parts list</strong> in assembly order, each with its material. Aim for 15 to 40 named parts; repeated parts (blades, teeth, bolts, coils) count individually.</li>
+<li><strong>The physics</strong> that makes it work, as 3 to 6 equations you will actually compute, with real constants and the operating point (a turbofan: Brayton cycle, take-off at N1 100 %, OPR 42, T4 1,750 K, about 330 kN).</li>
+<li><strong>The one number</strong> a viewer cares about: the hero (thrust, torque, beats per hour, flow, power). It gets a huge serif readout and a thin bar.</li>
+<li><strong>The input</strong> a viewer wants to drive: one slider (throttle, wind speed, rpm, pump speed, grind size).</li>
+<li><strong>The break</strong>: the failure an engineer worries about, and what the solver says happens (fan blade off and the imbalance load, valve float above the redline, a stalled pump, overpressure). This must be a computed consequence, not an animation.</li>
+</ul>
+<h5>2. Build the page from the template</h5>
+<p>Copy <code>kit/template.html</code> to <code>&lt;name&gt;.html</code>. It has the import map (pinned three@0.170.0), the fonts, a marked block where the kit goes, and the four sections you fill in:</p>
+<pre><code>const { THREE, Lab, MAT, GEO, heatGlow, clamp, lerp, approach, fmt } = window.LabKit
+const lab = new Lab({ prompt, no, title, sub, size, view, cut })   // 1. the lab
+// 2. the parts      lab.mesh(GEO..., MAT..., { name, pos, explode, xray, count })
+// 3. the solver     lab.hero(...); lab.slider(...); lab.onTick((dt, lab) =&gt; { ... lab.setHero(...) })
+// 4. break, explain, film      lab.breakIt(...); lab.how(...); lab.autoFilm(...); lab.start()
+</code></pre>
+<p>Right after copying, run <code>node &lt;skill dir&gt;/scripts/inline.mjs &lt;name&gt;.html</code>: it pastes the kit into the marked block so the page is one self contained file wherever it lives (the template's <code>src="../kit/lab-kit.js"</code> only resolves inside this repo). Then write your machine in the second script block.</p>
+<h5>3. Geometry: real solids at real size</h5>
+<p>Work in metres in the machine's own frame, Y up, the floor at y = 0 unless you set <code>ground</code>. Set <code>size</code> to the longest real dimension; the kit scales the display so every machine sits the same on the set, and the scale bar shows real size.</p>
+<ul>
+<li><strong>Round parts</strong> (shafts, discs, casings, nozzles, cones, spinners, pistons, bezels): <code>GEO.lathe([[r, y], ...])</code> with a CLOSED profile. Walls: <code>GEO.shell(profile, thickness)</code>, tubes: <code>GEO.tube(rOut, rIn, h)</code>, chamfered discs: <code>GEO.disc(r, h)</code>. Corners stay crisp and curves shade smooth automatically.</li>
+<li><strong>Blades and vanes</strong>: <code>GEO.rotor({ count, axis, r0, r1, chord, thick, camber, twist, pitch, sweep })</code> builds real cambered, twisted airfoils (NACA thickness) as closed solids and rings them. Use <code>[root, tip]</code> arrays for chord, thick and camber.</li>
+<li><strong>Gears</strong>: <code>GEO.gear({ teeth, module, width, bore, helix, spokes, rim })</code>. Mesh two gears at centre distance <code>(z1 + z2) * module / 2</code> and turn them at the inverse tooth ratio, offset by half a tooth.</li>
+<li><strong>Pipes, hoses, wires</strong>: <code>GEO.pipe(points, r)</code> (closed, capped). Route them along the structure from port to port, never through a part.</li>
+<li><strong>Fasteners</strong>: <code>GEO.bolts(n, R, size, h)</code> on every flange. Springs: <code>GEO.spring(R, wire, turns, len)</code>. Boxes: <code>GEO.rbox(w, h, d, r)</code> (always rounded, never sharp). Plates with holes: <code>GEO.extrude(shape, depth)</code>.</li>
+<li><strong>Masses and inertias</strong> come from the geometry: <code>GEO.volume(geo)</code> gives volume and centroid, multiply by the real density.</li>
+</ul>
+<p>Rules that keep it clean:</p>
+<ul>
+<li><strong>Every part is a closed solid</strong> (lathe profiles closed, shells with thickness, pipes capped). That is what lets the cutaway draw solid section faces. Open surfaces show as hollow when cut.</li>
+<li><strong>Nothing intersects visibly and nothing floats.</strong> Every part touches what holds it (a flange sits on a face, a shaft runs in a bearing, a post reaches the floor). Check joints in close ups.</li>
+<li><strong>Detail where the eye goes</strong>: bolt circles on flanges, chamfers, a lip, a label plate, fuel lines, a harness. Big flat areas get a seam, a panel line or a texture finish.</li>
+<li><strong>Give the machine a base</strong>: a stand, cradle, plinth, bench or mount with feet on the floor. Machines rarely float in real life.</li>
+<li><strong>Budget</strong>: up to about 700k triangles and 200 meshes. Merge repeated static parts with <code>GEO.merge</code> / <code>GEO.ring</code>; keep moving groups separate.</li>
+</ul>
+<h5>4. Materials: never one grey</h5>
+<p>Use <code>MAT.*</code> presets; they carry measured reflectances so steel, titanium, aluminium, brass and copper look different side by side. Every preset takes overrides (<code>color</code>, <code>roughness</code>, <code>clearcoat</code>, any MeshPhysicalMaterial field) and a <code>finish</code> (micro roughness texture: <code>turned</code> rings on lathe parts, <code>brushed</code> streaks, <code>cast</code> blotches, <code>smudge</code>, <code>knurl</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Preset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shafts, discs, machined parts</td>
+<td><code>MAT.steel</code>, <code>MAT.stainless</code>, <code>MAT.chrome</code></td>
+</tr>
+<tr>
+<td>housings, castings</td>
+<td><code>MAT.aluminium</code>, <code>MAT.castIron</code>, <code>MAT.steelDark</code></td>
+</tr>
+<tr>
+<td>blades, aerospace</td>
+<td><code>MAT.titanium</code>, <code>MAT.inconel</code> (+ <code>heatGlow</code>)</td>
+</tr>
+<tr>
+<td>fittings, wiring</td>
+<td><code>MAT.brass</code>, <code>MAT.copper</code>, <code>MAT.gold</code></td>
+</tr>
+<tr>
+<td>painted bodies</td>
+<td><code>MAT.paint({ color })</code>, <code>MAT.satin</code>, <code>MAT.anodised({ color })</code></td>
+</tr>
+<tr>
+<td>polymers</td>
+<td><code>MAT.plastic</code>, <code>MAT.rubber</code>, <code>MAT.carbon</code></td>
+</tr>
+<tr>
+<td>windows, crystals</td>
+<td><code>MAT.glass</code>, <code>MAT.sapphire</code>, <code>MAT.ruby</code>, <code>MAT.enamel</code></td>
+</tr>
+<tr>
+<td>light, flame, hot gas</td>
+<td><code>MAT.glow</code>, <code>heatGlow(material, kelvin)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pick a palette like an industrial designer: mostly metals and one or two painted colours, one accent at most. Hot parts glow from the solver's temperature (<code>material.userData.heat.value = T</code>).</p>
+<h5>5. The solver: real numbers or nothing</h5>
+<p>Write a small pure function from the input and state to every number you show, with real units and real constants. Integrate dynamics with <code>approach</code> (first order lag: spool up, thermal mass) or <code>rk4</code> (springs, escapements, pendulums). Then drive the motion from it: an rpm from the solver turns the shaft, a flow from the solver moves the particles, a temperature heats the metal.</p>
+<ul>
+<li>One hero: <code>lab.hero({ label, unit, max })</code> then <code>lab.setHero(value, { state, sub, bad })</code> each tick. <code>state</code> is two or three words (spooling up, take-off, choked flow). <code>sub</code> is one line with 2 or 3 more numbers.</li>
+<li>One slider: <code>lab.slider({ id, label, min, max, value, unit, ends })</code>. A second only if the machine truly needs it.</li>
+<li>Labels hang on static parts at points on the section planes: <code>lab.label(obj, 'HP turbine', { at: [x, y, z], value: () =&gt; '12,979 rpm' })</code>.</li>
+<li><code>lab.how(words, equations)</code> fills "How it is computed": the model in plain words and the equations as written in the code. Say what is simplified.</li>
+<li>If a motion is too fast to see (a 2,700 rpm fan), show it slowed and say so in <code>how</code> ("spin shown 1:60"). Never slow the numbers.</li>
+<li>Sanity check the operating point against the public figure you wrote down in step 1. If you are off by more than about 20 %, fix the model, not the number.</li>
+</ul>
+<h5>6. Flow, heat and effects</h5>
+<ul>
+<li><code>lab.flow({ paths, count, length, color, parent })</code>: streaks that ride along paths you build from the real flowpath (air through a duct, blood through a pump, water through a puck). Set <code>.speed</code> from the solver and <code>.opacity</code> from <code>lab.state.cut</code> so they show inside the cutaway. Colour by a computed quantity (temperature, pressure).</li>
+<li><code>lab.plume({ radius, length, dir, color: 'rocket' | 'jet', shocks })</code>: an exhaust with Mach diamonds; set <code>.power</code> from the solver.</li>
+<li><code>lab.sparks.emit(worldPos, n, speed)</code> and <code>lab.shed(mesh, v, w)</code> for breaks: sparks fall with gravity and bounce; a shed part becomes a rigid body that lands on the floor.</li>
+</ul>
+<h5>7. Modes (the kit does them; you set them up)</h5>
+<ul>
+<li><strong>Explode</strong>: each <code>lab.add</code>/<code>lab.mesh</code> takes <code>explode: [dx, dy, dz]</code> in the parent's frame (metres). Move parts along their assembly axis, outer shells furthest, and keep the core in place. Nothing should cross anything on the way out.</li>
+<li><strong>Cutaway</strong>: <code>cut: { a, b, center, reach }</code> on the Lab. <code>a</code> and <code>b</code> are the directions of the removed region: <code>a = [0,0,1], b = [0,1,0]</code> removes the quarter toward the viewer and up (best for things with an axis); <code>b = a</code> removes a half. Section faces are drawn automatically for every closed solid, with a faint hatch.</li>
+<li><strong>X-ray</strong>: <code>xray: 'shell'</code> on outer casings turns them to glass with fine edges, so the core shows while it runs.</li>
+<li><strong>Slow motion, labels, pause</strong> come for free (keys S, L, Space). The interactive parts are mouse orbit, the slider and the buttons.</li>
+<li><strong>Break it</strong>: <code>lab.breakIt({ label, run(lab), reset(lab) })</code>. <code>run</code> changes the solver state (a blade released, a valve stuck, a seal blown) and the solver computes the consequence. Show it in the hero (<code>bad: true</code>) and with sparks, debris or shake.</li>
+</ul>
+<h5>8. Look at it like a critic (required)</h5>
+<p>Render and READ every image you make. Use the scripts:</p>
+<pre><code>node scripts/shot.mjs &lt;name&gt;.html out/review.png                               # the first look
+node scripts/shot.mjs &lt;name&gt;.html out/cut.png --js &quot;lab.toggle('cut', true); lab.toggle('labels', true)&quot;
+node scripts/shot.mjs &lt;name&gt;.html out/near.png --js &quot;lab.setView({ az: 70, el: 8, dist: 0.8, target: [x, y, z] })&quot;
+node scripts/shot.mjs &lt;name&gt;.html out/film --film 1,4,8,12,17,22,26                 # film stills
+</code></pre>
+<p>Do at least four review rounds. In each: whole view, cutaway with labels, exploded, two close ups of joints, and the film stills. Compare against real product photography of the machine in your memory: proportions, part count, materials, how light falls on it. List what is wrong, fix it, render again. Stop only when the list is empty. The shot script prints fps, part count and triangles; keep interactive frame rates above 30.</p>
+<h5>9. The film</h5>
+<p><code>lab.autoFilm({ runBeat, runSub, breakBeat, breakSub, sliderTo })</code> writes the standard 28 second story from your machine, in numbered beats with the editorial captions:</p>
+<ol>
+<li>One sentence is the whole brief (the prompt bar types itself).</li>
+<li>Claude builds the machine (parts fly in by assembly order while the counter climbs: "84 of 3,597 parts").</li>
+<li>It runs (a cursor drags the slider; the hero number climbs from the solver).</li>
+<li>Cut it open (section caps, labels with live values).</li>
+<li>Take it apart (explode).</li>
+<li>Break it (the cursor clicks the break button; the solver decides what fails).</li>
+</ol>
+<p>It loops: the last camera key returns to the first. For a custom film use <code>lab.film('name', { len, assemble, shots, events })</code>: shots are camera keys <code>{ t, az, el, dist, target, fov }</code>, events are <code>{ t, beat: ['07', 'Bold sentence.', 'Grey sentence.'], set: { cut: 1 }, slider: { id, to, dur }, cursor: { to: 'slider:id:0.8' | 'button:break' | [x, y], click: true }, do(lab) {} }</code>.</p>
+<p>Record (needs Node 18+, Playwright with Chromium, ffmpeg):</p>
+<pre><code>node scripts/record.mjs &lt;name&gt;.html out/&lt;name&gt;.mp4 --music freepd:Classical/Easy_Lemon
+node scripts/record.mjs &lt;name&gt;.html out/&lt;name&gt;-portrait.mp4 --w 1080 --h 1350
+</code></pre>
+<p>The page runs in film mode (<code>?film=1</code>): its clock only moves when the recorder steps it, so every frame is complete and the film is identical every take. The recorder guards every screenshot against the magenta frames a stalled headless GPU can return, and scans the finished film; it exits non zero if any frame is pink. Music from FreePD is CC0; credit the track anyway.</p>
+<h4>Writing on screen</h4>
+<p>The page is editorial, not a dashboard: a prompt bar, a serif title with an italic subtitle, one huge number with italic units and a thin bar, one line of supporting numbers, one slider. Write like a good caption: short, concrete, no hype, real units with a space (<code>338 kN</code>, <code>1,750 K</code>, <code>4.2 L/min</code>), thousands separated. Beat captions are a bold sentence and a grey sentence.</p>
+<h4>What to say when you hand it over</h4>
+<p>Give the path of the HTML file, the film command, the operating point the solver reaches against the public figure, and anything you simplified. Offer the next machine.</p>

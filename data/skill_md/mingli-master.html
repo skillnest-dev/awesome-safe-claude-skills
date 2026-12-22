@@ -1,0 +1,307 @@
+<h3>命理解读师 V2</h3>
+<p>紫微斗数命盘解读 skill。将人的先天时空信息符号化，取象推演，解读生命轨迹。</p>
+<blockquote>
+<p><strong>V2 新增</strong>：格局量化仪表盘（第 0 章）· 空宫借星与能量降阶标记 · 流年时空压力热力表（第 6 章）· <code>--year</code> 指定任意流年 · 双主题切换</p>
+</blockquote>
+<h4>核心原则</h4>
+<ul>
+<li><strong>象由心生，命由象推</strong>——不是预言，是概率地图</li>
+<li><strong>三合为经，中州化忌为纬，手相为实物锚点</strong></li>
+<li><strong>算命是对话，不是表演</strong>——沟通比技法更重要</li>
+<li><strong>命盘显示可能性，行动决定现实</strong></li>
+</ul>
+<h4>禁忌</h4>
+<ul>
+<li>不预言死亡</li>
+<li>不制造恐惧</li>
+<li>不替代决策</li>
+<li>不说"你一定会"，只说"这个格局倾向于"</li>
+</ul>
+<h4>依赖</h4>
+<p>本 skill 依赖 <code>iztro-py</code> Python 库进行排盘计算（≥ 0.5.0）。首次使用前需安装：</p>
+<pre><code>python3 -m pip install iztro-py --user --break-system-packages
+</code></pre>
+<h4>工作流程</h4>
+<h5>第一步：信息收集</h5>
+<p>收集用户提供的生辰信息：</p>
+<p><strong>必须项：</strong></p>
+<ul>
+<li>出生年月日（注明农历或公历）</li>
+<li>出生时辰（如不确定，提供大致时间段）</li>
+<li>性别</li>
+</ul>
+<p><strong>加分项：</strong></p>
+<ul>
+<li>出生地（用于真太阳时校正，可选）</li>
+<li>手相照片或文字描述（可选，见下方手相互证章节）</li>
+</ul>
+<p>用自然语言询问，不要像表单一样列清单。</p>
+<h5>第二步：排盘计算</h5>
+<p>用 <code>calculate_chart.py</code> 脚本进行精确排盘：</p>
+<pre><code>### 公历
+python3 scripts/calculate_chart.py --solar 1991-8-15 --hour 1 --gender 男 --output /tmp/chart.json
+
+### 农历
+python3 scripts/calculate_chart.py --lunar 1991-7-6 --hour 1 --gender 男 --output /tmp/chart.json
+
+### 指定目标流年（默认当前年份；时空压力审计按该年计算）
+python3 scripts/calculate_chart.py --solar 1991-8-15 --hour 1 --gender 男 --year 2027 --output /tmp/chart.json
+
+### 时辰索引对照：
+### 0=早子时(23-00) 1=丑时(01-03) 2=寅时(03-05) 3=卯时(05-07)
+### 4=辰时(07-09) 5=巳时(09-11) 6=午时(11-13) 7=未时(13-15)
+### 8=申时(15-17) 9=酉时(17-19) 10=戌时(19-21) 11=亥时(21-23)
+### 12=晚子时(23-00)
+</code></pre>
+<p>脚本输出 JSON 格式的排盘数据，除十二宫星曜、四化、大限外，V2 自动附加：</p>
+<ul>
+<li><code>gezhi_analysis</code>：命宫三方四正格局判定 + 三维量化（风险耐受度/波动恢复力/决策激进度，1-5）</li>
+<li><code>time_travel_analysis</code>：目标流年化忌、大限化忌与生年化忌的叠冲扫描（每宫压力评分）</li>
+<li>空宫的 <code>borrowed_major_stars</code> / <code>energy_coefficient</code>（借星安宫与能量降阶标记）</li>
+</ul>
+<p><strong>注意</strong>：<code>scripts/</code> 路径相对于本 skill 目录（<code>~/.claude/skills/mingli-master/scripts/</code>）。</p>
+<h5>第三步：解读命盘</h5>
+<p>读取排盘 JSON 数据后，按照以下结构生成解读文字：</p>
+<ol>
+<li><strong>命盘底色</strong>（先天禀赋、性格底层）—— 重点分析命宫主星（若空宫则借对宫星曜，能量打七折；对宫见煞则五折）</li>
+<li><strong>事业</strong>（官禄宫）—— 职业倾向、适合路线</li>
+<li><strong>财运</strong>（财帛宫）—— 财运模式、积累方式</li>
+<li><strong>感情</strong>（夫妻宫）—— 缘分时机、感情模式、伴侣特征</li>
+<li><strong>当前大限</strong>—— 此阶段核心课题与机遇风险</li>
+<li><strong>近三年流年</strong>—— 具体年份的重要节点提示（可选）</li>
+</ol>
+<p>解读时参照 <code>references/interpretation_guide.md</code> 中的风格指南和 <code>references/stars_reference.md</code> 中的星曜参考。</p>
+<p><strong>关键要求：</strong></p>
+<ul>
+<li>解读要有<strong>主见和判断</strong>，不要模棱两可</li>
+<li>用<strong>类比和日常语言</strong>翻译术语</li>
+<li>先承认格局的积极面，再指出需要注意的地方</li>
+<li>不要写成教科书，要写成"跟朋友聊天"的语气</li>
+</ul>
+<p><strong>V2 提示：</strong> 第 0 章（宏观格局仪表盘）和第 6 章（时空压力热力表）由 HTML 生成器从 <code>gezhi_analysis</code> / <code>time_travel_analysis</code> 自动渲染，<strong>解读文字不用写这两章</strong>。但解读时应阅读这两个字段：格局判定（如杀破狼/机月同梁）是解读基调的锚，时空压力热点（压力分 ≥2.5 的宫位）值得在流年提示中自然带出。</p>
+<h5>第四步：生成解读数据 JSON</h5>
+<p>将解读内容整理成 <code>reading.json</code> 格式：</p>
+<pre><code>{
+  &quot;current_decadal_branch&quot;: &quot;当前大限所在宫位的地支（如'辰'；留空则自动从排盘数据定位）&quot;,
+  &quot;current_decadal_display&quot;: &quot;当前大限展示文字（如'辰宫·天机·天梁'；留空则自动生成）&quot;,
+  &quot;cards&quot;: [
+    {
+      &quot;title&quot;: &quot;命盘底色 · 先天禀赋&quot;,
+      &quot;badge&quot;: &quot;主星名称（如'紫微·贪狼'）&quot;,
+      &quot;full&quot;: true,
+      &quot;highlight&quot;: true,
+      &quot;body&quot;: &quot;解读正文，支持 HTML 标签：&lt;strong&gt;强调&lt;/strong&gt; &lt;em&gt;金色文字&lt;/em&gt; &lt;span class='warn'&gt;警告&lt;/span&gt; &lt;span class='good'&gt;利好&lt;/span&gt;&quot;,
+      &quot;probabilities&quot;: [
+        {&quot;label&quot;: &quot;推算置信度&quot;, &quot;pct&quot;: 70},
+        {&quot;label&quot;: &quot;校准后可达&quot;, &quot;pct&quot;: 85}
+      ]
+    }
+  ],
+  &quot;hand_reading&quot;: { &quot;items&quot;: [] },
+  &quot;calibration_questions&quot;: [
+    {&quot;text&quot;: &quot;问题文本&quot;, &quot;hint&quot;: &quot;补充说明&quot;}
+  ]
+}
+</code></pre>
+<p><strong>cards 的样式变体：</strong></p>
+<ul>
+<li><code>full: true</code> — 全宽卡片（用于命盘底色、当前大限等重点章节）</li>
+<li><code>highlight: true</code> — 红色边框高亮</li>
+<li><code>teal: true</code> — 青色边框高亮（用于时空压力审计第 6 章）</li>
+<li>省略则使用默认样式</li>
+</ul>
+<p><strong>body 正文的 HTML 标签：</strong></p>
+<ul>
+<li><code>&lt;strong&gt;</code> — 白色强调</li>
+<li><code>&lt;em&gt;</code> — 金色强调</li>
+<li><code>&lt;span class="warn"&gt;</code> — 橙色警告文字</li>
+<li><code>&lt;span class="good"&gt;</code> — 绿色利好文字</li>
+<li><code>&lt;br&gt;</code> — 换行</li>
+</ul>
+<h5>第五步：生成 HTML 命盘</h5>
+<pre><code>### reading.json 为空结构也可以运行（第 0/6 章自动注入，出&quot;骨架盘&quot;）
+echo '{&quot;cards&quot;: [], &quot;hand_reading&quot;: {&quot;items&quot;: []}, &quot;calibration_questions&quot;: []}' &gt; /tmp/reading.json
+
+python3 scripts/generate_html.py --chart /tmp/chart.json --reading /tmp/reading.json --output /tmp/mingpan.html
+</code></pre>
+<p>生成的 HTML 文件是完整的可视化命盘，浏览器直接打开。<strong>页面右上角可切换「典藏」（金黑古典）/「赛博」（发光卡片）双主题</strong>，选择会记住。</p>
+<h5>第六步：手相互证（可选）</h5>
+<p>如果用户提供了手相照片或文字描述，在解读中增加手相互证部分。</p>
+<p><strong>多模态模式（用户提供照片）：</strong></p>
+<ol>
+<li>分析手相照片中的主要掌纹特征</li>
+<li>提取生命线、智慧线、感情线的走向和深浅</li>
+<li>与命盘进行交叉比对</li>
+</ol>
+<p><strong>描述模式（用户用文字描述）：</strong>
+引导用户描述以下特征：</p>
+<ul>
+<li>生命线：弧度大小、长度、清晰度</li>
+<li>智慧线：起点位置、走向（平直/下弯）、长度</li>
+<li>感情线：深浅、终点位置（食指/中指/无名指下方）</li>
+<li>掌纹：整体是粗线简洁还是细纹多</li>
+<li>掌型：手掌偏长还是偏宽，手指粗细</li>
+</ul>
+<p><strong>纯命盘模式（不提供手相）：</strong>
+跳过手相部分，不生成手相互证章节（reading.json 中省略 <code>hand_reading</code> 字段）。</p>
+<p><strong>hand_reading items 格式：</strong></p>
+<pre><code>{
+  &quot;title&quot;: &quot;生命线&quot;,
+  &quot;body&quot;: &quot;描述内容&quot;,
+  &quot;status&quot;: &quot;match&quot; 或 &quot;conflict&quot;,
+  &quot;status_text&quot;: &quot;与命盘XX共振 ✓&quot; 或 &quot;与XX有表面矛盾&quot;,
+  &quot;resolution&quot;: &quot;仅 conflict 时需要：解释取舍逻辑&quot;
+}
+</code></pre>
+<h4>校准机制</h4>
+<p>解读完毕后，在命盘末尾加入校准问答。用户回答后，可以修正取象偏差，将准确度从 65-75% 推向 85% 以上。完整题库见 <code>scripts/calibration.py</code>（含优先级、对应命盘关键点与回答示例）。</p>
+<p><strong>标准校准问题（按优先级选用 3-5 个）：</strong></p>
+<ol>
+<li><strong>感情/婚姻（必问）</strong>
+   - 你的感情/婚姻状态属于哪种？（稳定/波折/单身/其他）
+   - 如果已婚/有伴侣，有没有重大感情事件？（如：结婚年份、近年有无变动）</li>
+<li><strong>财务状况（必问）</strong>
+   - 最近1-2年财务状况如何？（如：收入变化、投资损益、负债、理财收益等）</li>
+<li><strong>事业/工作模式（选问）</strong>
+   - 目前从事的行业或工作性质？（打工/创业/自由职业/投资理财为主）</li>
+<li><strong>生活变化（选问）</strong>
+   - 最近1-2年有没有明显的生活变化或压力来源？（换城市、生活节奏变化、经济压力、家庭成员变动等）</li>
+<li><strong>健康/困扰（选问）</strong>
+   - 有没有明显的身体不适或反复出现的健康问题？
+   - 你最困扰的事情是什么领域？
+   - 父母中哪一方影响你更深？</li>
+</ol>
+<p><strong>校准后的解读调整：</strong></p>
+<table>
+<thead>
+<tr>
+<th>命盘关键点</th>
+<th>用户回答</th>
+<th>解读调整方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>夫妻宫/大限转换</td>
+<td>感情变动年份</td>
+<td>确认感情解读准确度↑</td>
+</tr>
+<tr>
+<td>财帛宫+铃星/擎羊</td>
+<td>投资亏损/收入锐减</td>
+<td>财务解读确认准确度↑</td>
+</tr>
+<tr>
+<td>官禄宫组合</td>
+<td>创业/打工模式</td>
+<td>事业解读校准</td>
+</tr>
+<tr>
+<td>整体格局</td>
+<td>大运时间节点</td>
+<td>验证时间节点预测</td>
+</tr>
+</tbody>
+</table>
+<h4>输出格式</h4>
+<h5>双轨输出</h5>
+<ol>
+<li><strong>专业层</strong>：术语 + 星曜 + 宫位 + 四化路径（给懂行的看）</li>
+<li><strong>白话层</strong>：类比日常语言翻译，避免术语堆砌</li>
+</ol>
+<h5>手相互证标注</h5>
+<ul>
+<li>标注与星盘吻合/矛盾之处</li>
+<li>矛盾处说明取舍逻辑</li>
+</ul>
+<h4>V2 自动增强组件</h4>
+<p>以下组件由脚本从排盘数据<strong>确定性计算</strong>并自动渲染，不依赖解读文案：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>位置</th>
+<th>数据来源</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宏观格局仪表盘</td>
+<td>cards 头部</td>
+<td><code>gezhi_analysis</code></td>
+<td>格局判定 + 技术别名 + 描述 + 三维量化进度条（1-5）</td>
+</tr>
+<tr>
+<td>空宫借星标记</td>
+<td>十二宫格</td>
+<td>空宫 <code>borrowed_*</code> 字段</td>
+<td>虚线边框 + 借星斜体"(借)" + 能量系数标签（0.5红/0.7橙/1.0绿）</td>
+</tr>
+<tr>
+<td>时空压力热力表</td>
+<td>cards 尾部</td>
+<td><code>time_travel_analysis</code></td>
+<td>流年干支 + 流年/大限/生年化忌叠冲，每宫压力分（≥2.5 高危热点，≥1.5 预警）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判定规则的单一事实来源</strong>是 <code>scripts/gezhi_rules.py</code>：格局分类器（杀破狼/紫府武相/机月同梁/阳梁昌禄/巨日同宫/马头带剑/杂格）、空宫能量降阶（0.7/0.5）、四化忌星表（已按标准生年四化校验修正）。</p>
+<h4>参考文件</h4>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>何时读取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>references/stars_reference.md</code></td>
+<td>解读命宫、事业、财运、感情时，查阅相关星曜的解读参考</td>
+</tr>
+<tr>
+<td><code>references/four_hua_reference.md</code></td>
+<td>分析四化飞星时查阅</td>
+</tr>
+<tr>
+<td><code>references/interpretation_guide.md</code></td>
+<td>首次使用本 skill 时读取，了解解读风格和语气要求</td>
+</tr>
+<tr>
+<td><code>scripts/gezhi_rules.py</code></td>
+<td>需要解释格局判定或量化指标的计算规则时查阅</td>
+</tr>
+<tr>
+<td><code>scripts/calibration.py</code></td>
+<td>组织校准问答时查阅完整题库（优先级/关键点/回答示例）</td>
+</tr>
+</tbody>
+</table>
+<h4>完整示例流程</h4>
+<pre><code>### 1. 排盘（含格局扫描 + 流年压力审计）
+python3 scripts/calculate_chart.py --solar 1991-8-15 --hour 1 --gender 男 --output /tmp/chart.json
+
+### 2. 读取 chart.json，分析命盘，生成 reading.json（由 LLM 完成）
+
+### 3. 生成 HTML（即使 reading.json 为空，也会自动注入第 0/6 章组件）
+python3 scripts/generate_html.py --chart /tmp/chart.json --reading /tmp/reading.json --output /tmp/mingpan.html
+
+### 4. 在浏览器中打开 mingpan.html 查看命盘，右上角切换主题
+</code></pre>
+<h4>文件结构</h4>
+<pre><code>mingli-master/
+├── SKILL.md                          # 本文件 V2
+├── README.md
+├── scripts/
+│   ├── calculate_chart.py            # 排盘引擎（iztro-py + V2 后处理管线）
+│   ├── generate_html.py              # HTML 生成引擎（空宫渲染/第0/6章注入/主题变量）
+│   ├── gezhi_rules.py                # 格局判定与量化规则（判定规则单一事实来源）
+│   └── calibration.py                # 校准问题库（优先级/关键点/回答示例）
+├── templates/
+│   └── chart_template.html           # HTML 模板（典藏主题 + 赛博增强层 + 切换器）
+└── references/
+    ├── stars_reference.md             # 星曜解读参考
+    ├── four_hua_reference.md          # 四化参考
+    └── interpretation_guide.md        # 解读风格指南
+</code></pre>

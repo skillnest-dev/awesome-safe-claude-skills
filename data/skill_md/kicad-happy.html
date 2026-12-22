@@ -1,0 +1,406 @@
+<h3>BOM Management</h3>
+<p>BOM data lives in <strong>KiCad schematic symbol properties</strong> as the single source of truth. This skill orchestrates the full lifecycle: analyze the schematic, search distributors, validate parts, write properties back, export tracking CSVs, and generate order files.</p>
+<h4>Related Skills</h4>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kicad</code></td>
+<td>Read/analyze schematics, PCB, footprints</td>
+</tr>
+<tr>
+<td><code>digikey</code></td>
+<td>Search DigiKey, download datasheets (primary prototype source)</td>
+</tr>
+<tr>
+<td><code>mouser</code></td>
+<td>Search Mouser (secondary prototype source)</td>
+</tr>
+<tr>
+<td><code>lcsc</code></td>
+<td>Search LCSC (production/JLCPCB parts)</td>
+</tr>
+<tr>
+<td><code>element14</code></td>
+<td>Search Newark/Farnell/element14 (international)</td>
+</tr>
+<tr>
+<td><code>jlcpcb</code></td>
+<td>PCB fabrication &amp; assembly ordering</td>
+</tr>
+<tr>
+<td><code>pcbway</code></td>
+<td>Alternative PCB fab &amp; assembly</td>
+</tr>
+</tbody>
+</table>
+<h4>Scripts</h4>
+<p>Use <code>&lt;skill-path&gt;</code> to reference the BOM skill directory.</p>
+<pre><code>### Analyze schematic (JSON output, recursive sub-sheets)
+python3 &lt;skill-path&gt;/scripts/bom_manager.py analyze path/to/schematic.kicad_sch --json --recursive
+
+### Export BOM tracking CSV (creates new or merges with existing)
+python3 &lt;skill-path&gt;/scripts/bom_manager.py export path/to/schematic.kicad_sch -o bom/bom.csv --recursive
+
+### Generate per-distributor order files (5 boards + 2 spares/line)
+python3 &lt;skill-path&gt;/scripts/bom_manager.py order bom/bom.csv --boards 5 --spares 2
+
+### Quick single-distributor order (bypasses Chosen_Distributor column)
+python3 &lt;skill-path&gt;/scripts/bom_manager.py order bom/bom.csv --distributor digikey
+
+### Write properties to schematic (dry-run first, then apply)
+echo '{&quot;R1&quot;: {&quot;MPN&quot;: &quot;RC0805FR-0710KL&quot;, &quot;Manufacturer&quot;: &quot;Yageo&quot;}}' \
+  | python3 &lt;skill-path&gt;/scripts/edit_properties.py path/to/schematic.kicad_sch --dry-run
+
+### Sync datasheet URLs from manifest.json back into schematic Datasheet properties
+python3 &lt;skill-path&gt;/scripts/sync_datasheet_urls.py path/to/schematic.kicad_sch --recursive --dry-run
+
+### Translate KiCad/Altium BOM and CPL files into JLCPCB upload format
+### (`pnp --bom` filter drops orphan designators — see skills/jlcpcb/SKILL.md
+### for the 3-step PCBA upload workflow)
+python3 &lt;skill-path&gt;/scripts/translate_bom_pnp.py bom input_bom.csv -o jlc_bom.csv
+python3 &lt;skill-path&gt;/scripts/translate_bom_pnp.py pnp input_cpl.csv -o jlc_cpl.csv --units &lt;in|mm&gt; --bom jlc_bom.csv
+</code></pre>
+<h4>Workflow</h4>
+<p>Skip steps that don't apply. Common shortcuts:</p>
+<ul>
+<li><strong>"Add Mouser PNs"</strong> — search Mouser by MPN for each part → validate → write to schematic → update CSV</li>
+<li><strong>"Fill in the gaps"</strong> — run analyzer with <code>--gaps-only</code>, address each missing field</li>
+<li><strong>"Update datasheet URLs"</strong> — run <code>sync_datasheet_urls.py</code> to backfill empty Datasheet fields from the datasheets manifest</li>
+<li><strong>"Prepare for production"</strong> — ensure every part has an LCSC number, check stock, set Chosen_Distributor to LCSC</li>
+</ul>
+<h5>Step 1: Understand the Project</h5>
+<pre><code>python3 &lt;skill-path&gt;/scripts/bom_manager.py analyze path/to/schematic.kicad_sch --json --recursive
+</code></pre>
+<p>The output tells you the project's field naming convention, which distributors are populated, what's missing, and the preferred distributor. Also look for an existing BOM tracking CSV in the project directory or <code>bom/</code> folder.</p>
+<p>The script covers common patterns, but some projects use internal key systems or parametric fields. See <code>references/part-number-conventions.md</code> for the full catalog. Read the schematic if something seems off.</p>
+<h5>Step 2: Sync Datasheets</h5>
+<p><strong>Do this immediately.</strong> Datasheets are essential context for validation and part selection. Run the preferred distributor's sync first; if some fail, try others — they share the same <code>datasheets/</code> directory, skip already-downloaded parts, and still try parts another distributor could not find. Pass the root schematic; sub-sheets are followed automatically.</p>
+<pre><code>python3 &lt;digikey-skill-path&gt;/scripts/sync_datasheets_digikey.py path/to/schematic.kicad_sch
+python3 &lt;lcsc-skill-path&gt;/scripts/sync_datasheets_lcsc.py path/to/schematic.kicad_sch
+python3 &lt;element14-skill-path&gt;/scripts/sync_datasheets_element14.py path/to/schematic.kicad_sch
+</code></pre>
+<p>DigiKey is best (direct PDF URLs). element14 is reliable (no bot protection). LCSC works for LCSC-only parts. Mouser is a last resort (often blocks downloads).</p>
+<p><strong>Tell the user where datasheets are</strong> (e.g., <code>hardware/&lt;project&gt;/datasheets/</code>). They'll reference them often.</p>
+<p><strong>Cross-revision projects:</strong> Use a single shared datasheets directory at the project level rather than per-revision. The same MPN's datasheet doesn't change between revisions.</p>
+<p>Re-sync after writing new MPNs (Step 5) — the scripts are idempotent. Then backfill Datasheet URLs into the schematic:</p>
+<pre><code>python3 &lt;skill-path&gt;/scripts/sync_datasheet_urls.py path/to/schematic.kicad_sch --recursive
+</code></pre>
+<p>This reads <code>datasheets/manifest.json</code> (legacy name <code>index.json</code> still supported) and writes discovered datasheet URLs into empty schematic <code>Datasheet</code> properties. Opportunistic — only fills blanks. If a schematic already has a different URL, it warns about the mismatch without overwriting (use <code>--overwrite</code> to replace). Run with <code>--dry-run</code> first to preview.</p>
+<h5>Step 3: Gather Part Information</h5>
+<p><strong>Watch for comma-separated MPNs.</strong> Some symbols track multiple physical parts (e.g., battery holder + clip). Split on commas and search each MPN independently — searching the combined string matches the wrong product.</p>
+<p>Search strategy based on what's available:</p>
+<ul>
+<li>Has MPN → search distributors by MPN to get their PNs and stock</li>
+<li>Has distributor PN but no MPN → search that distributor, get MPN, then search others</li>
+<li>Has only Value + Footprint → search by description (e.g., "100nF 0402 X7R 16V")</li>
+</ul>
+<p>Use the project's preferred distributor first, then alternates. Prototype: DigiKey primary, Mouser secondary. Production: LCSC.</p>
+<h5>Step 4: Validate Matches</h5>
+<p><strong>Don't assume existing PNs are correct</strong> — distributor PNs go stale (discontinued, renumbered). Verify existing PNs resolve against the API. If a PN returns 404, flag it for replacement.</p>
+<p>For every match, verify:</p>
+<ol>
+<li><strong>Package</strong> matches the schematic footprint (see cross-reference table below)</li>
+<li><strong>Specs</strong> match (capacitance, resistance, voltage, tolerance)</li>
+<li><strong>Description</strong> makes sense (a resistor ref should get a resistor)</li>
+<li><strong>Lifecycle</strong> — not obsolete or EOL</li>
+<li><strong>Datasheet URL</strong> is a direct PDF link (not a product page)</li>
+</ol>
+<p>If ambiguous, ask the user. A wrong part is worse than a missing part.</p>
+<h5>Step 5: Update the Schematic</h5>
+<p><strong>KiCad coexistence.</strong> The script detects KiCad's lock file and warns but proceeds. KiCad doesn't auto-detect external changes — it keeps its in-memory copy. If KiCad is open, tell the user: <em>"Close and reopen the schematic (File → Open Recent) to see the changes. Don't save from KiCad first."</em></p>
+<p>If unsaved KiCad work exists, ask them to save first (Ctrl+S), then run the script, then reopen.</p>
+<pre><code>echo '{&quot;R1&quot;: {&quot;MPN&quot;: &quot;RC0805FR-0710KL&quot;, &quot;Manufacturer&quot;: &quot;Yageo&quot;, &quot;DigiKey&quot;: &quot;311-10.0KCRCT-ND&quot;}}' \
+  | python3 &lt;skill-path&gt;/scripts/edit_properties.py path/to/schematic.kicad_sch
+</code></pre>
+<p><strong>Backups:</strong> By default, no <code>.bak</code> file is created (git tracks changes). Pass <code>--backup</code> if the schematic is not in a git repo or has uncommitted changes the user wants to preserve.</p>
+<p><strong>Respect the project's convention.</strong> Write to <code>"Digi-Key_PN"</code> if that's what exists, not <code>"DigiKey"</code>. Use canonical names only for new projects.</p>
+<p><strong>Always write Manufacturer alongside MPN</strong> — every API returns it, it's free data.</p>
+<h5>Step 6: Update the BOM Tracking CSV</h5>
+<pre><code>python3 &lt;skill-path&gt;/scripts/bom_manager.py export path/to/schematic.kicad_sch -o bom/bom.csv --recursive
+</code></pre>
+<p>CSV columns are dynamic — only distributors the project uses get columns. Base columns: Reference, Qty, Value, Footprint, MPN, Manufacturer. Each active distributor gets a PN column + stock column. Tail columns: Chosen_Distributor, Datasheet, Validated, DNP, Notes.</p>
+<p>The <strong>Notes</strong> column is seeded from schematic <code>BOM Comments</code> properties (or aliases like <code>Notes</code>, <code>Remarks</code>, <code>Ordering Notes</code>, etc.) on first export. On re-export, user edits in the CSV take priority — existing Notes values are preserved and schematic-sourced comments won't overwrite them.</p>
+<p><strong>Merge behavior:</strong> Re-exporting updates schematic-derived columns and keeps user-managed ones. Stock, <code>Validated</code> and CSV-only distributor numbers carry over only when the row is the same part (MPN, or value and footprint without one); when a different part now holds those references, only <code>Notes</code> and <code>Chosen_Distributor</code> carry over. Manual rows with <code>Reference</code> = <code>--</code> are kept.</p>
+<h5>Step 7: Check Stock</h5>
+<p>For each part with a distributor PN, query current stock via the corresponding distributor skill. Update stock columns in the CSV. Stock data goes stale — note the date and re-check before ordering.</p>
+<p>If the chosen distributor is out of stock, flag it and suggest the alternate.</p>
+<h5>Step 8: Set Chosen Distributor</h5>
+<p>Factors: stock availability, price at order qty, minimum order/multiples, lead time, shipping consolidation (fewer distributors = fewer shipments).</p>
+<p>For prototypes, consolidate to 1-2 distributors (DigiKey + Mouser). For production, LCSC/JLCPCB is cheapest.</p>
+<h5>Step 9: Re-Sync Datasheets &amp; URLs</h5>
+<p>Re-run Step 2 (download + URL backfill) to pick up parts added in Steps 3-5. Fast — already-downloaded files are skipped.</p>
+<h5>Step 10: Validate Datasheets Against Design</h5>
+<p>Read downloaded datasheets and verify parts are functionally correct for the circuit. This catches wrong-part-number errors that Step 4 might miss.</p>
+<p><strong>What to check by type:</strong></p>
+<ul>
+<li><strong>Passives</strong> — voltage rating vs rail voltage, temperature coefficient, power dissipation</li>
+<li><strong>Regulators</strong> — Vin range, Vout, max current, quiescent current</li>
+<li><strong>MCUs/ICs</strong> — supply voltage, I/O levels, peripherals, pinout</li>
+<li><strong>Connectors</strong> — pin count, pitch, current/voltage rating</li>
+<li><strong>MOSFETs</strong> — Vds, Rds(on), gate threshold, thermal dissipation</li>
+<li><strong>Diodes</strong> — Vf, Vr, current rating, recovery time</li>
+</ul>
+<p>For large BOMs (50+ parts), focus on power components, critical signal paths, and anything the user flagged. Commodity passives usually don't need deep review.</p>
+<h5>Step 11: Generate Order Files</h5>
+<p><strong>Ask how many boards</strong> if not already known — this sets the <code>--boards</code> multiplier.</p>
+<p><strong>Pre-flight:</strong> verify no gaps, CSV is current, Chosen_Distributor is set (or use <code>--distributor</code> flag), stock is fresh.</p>
+<pre><code>### Using Chosen_Distributor column, 5 boards + 2 spares
+python3 &lt;skill-path&gt;/scripts/bom_manager.py order bom/bom.csv -o bom/orders/ --boards 5 --spares 2
+
+### Or quick single-distributor order
+python3 &lt;skill-path&gt;/scripts/bom_manager.py order bom/bom.csv --distributor digikey
+</code></pre>
+<p><code>--boards</code> multiplies all quantities. <code>--spares</code> adds a flat extra per line after multiplication. <code>--distributor</code> bypasses Chosen_Distributor — generates an order for all parts with that distributor's PN.</p>
+<p>Comma-separated PNs (accessories) are auto-split into separate order lines. DNP parts excluded. The script produces one file per distributor in the correct upload format (see <code>references/ordering-and-fabrication.md</code> for format details).</p>
+<p>Present the order summary and let the user review/edit before ordering.</p>
+<p><strong>Cost estimate:</strong> After generating order files, query pricing from distributor APIs at the order quantity and present a total per distributor. See <code>references/ordering-and-fabrication.md</code> for the cost summary template.</p>
+<h4>BOM Corner Cases &amp; Per-Component Notes</h4>
+<p>Real projects have BOM quirks that don't fit neatly into standard fields. These are the things that get lost between design and ordering — a connector that's only for prototyping, a cable shared between two boards, a part that needs to be ordered from a specific vendor lot. <strong>Actively look for these</strong> during BOM analysis; don't wait for the user to mention them.</p>
+<h5>BOM Comments Field</h5>
+<p>The <code>BOM Comments</code> symbol property (canonical name) captures per-component freeform notes. It flows into the <code>Notes</code> column in the exported CSV. The script recognizes many aliases: <code>BOM Notes</code>, <code>Ordering Notes</code>, <code>Assembly Notes</code>, <code>Notes</code>, <code>Remarks</code>, <code>Comment</code>, and underscore/space variants.</p>
+<p><strong>When to suggest adding BOM Comments:</strong></p>
+<ul>
+<li>Component is prototype-only (DNP in production, or vice versa)</li>
+<li>Component has ordering constraints (minimum order qty, long lead time, specific vendor lot)</li>
+<li>Component is shared with another board (ribbon cables, mating connectors, shared harnesses)</li>
+<li>Component has assembly notes (orientation matters, hand-solder only, apply after reflow)</li>
+<li>Component has substitution rules (acceptable alternates, pin-compatible swaps)</li>
+<li>Component has conditional population (different value for different product variants/SKUs)</li>
+</ul>
+<p><strong>Example values:</strong></p>
+<pre><code>&quot;Proto only — DNP in production&quot;
+&quot;Shares ribbon cable with power board — don't double-order&quot;
+&quot;Must be Murata GRM series, no substitution (validated for EMI)&quot;
+&quot;Hand-solder after reflow — temperature sensitive&quot;
+&quot;Order 10% extra — fragile QFN rework difficult&quot;
+&quot;Use 10K for rev A, 4.7K for rev B&quot;
+&quot;Mating connector: Molex 39-01-2040 on cable side&quot;
+</code></pre>
+<h5>Where Else to Look for BOM Quirks</h5>
+<p>The schematic symbol property is the best place for per-component notes, but projects scatter this information everywhere. Check all of these:</p>
+<ol>
+<li>
+<p><strong>Schematic text annotations</strong> — free text placed on the schematic sheet. The <code>kicad</code> skill's analyzer extracts these as <code>text_annotations</code>. Look for notes near components about ordering, assembly, or variants.</p>
+</li>
+<li>
+<p><strong>Title block comments</strong> — the title block has numbered comment fields. Sometimes used for board-level BOM notes ("All passives 0402 unless marked", "Order from DigiKey for proto").</p>
+</li>
+<li>
+<p><strong>Project README / docs</strong> — look for <code>README.md</code>, <code>docs/</code>, <code>bom/README.md</code>, or any text file mentioning parts, ordering, or assembly. These often contain the highest-level BOM decisions.</p>
+</li>
+<li>
+<p><strong>Existing BOM CSV Notes column</strong> — if a <code>bom.csv</code> already exists, read the Notes column. The user may have added notes there that aren't in the schematic.</p>
+</li>
+<li>
+<p><strong>Project-level config</strong> (<code>.kicad-happy.json</code>) — <code>preferred_suppliers</code> sets sourcing priority, <code>bom</code> section sets field naming and grouping conventions. See <code>skills/kicad/references/config-reference.md</code> for the full schema.</p>
+</li>
+<li>
+<p><strong>Schematic symbol Description field</strong> — sometimes used for assembly notes rather than part description (e.g., "100nF bypass - place close to U3 pin 4").</p>
+</li>
+<li>
+<p><strong>KiCad custom fields with non-standard names</strong> — fields like <code>Assembly</code>, <code>Order</code>, <code>Variant</code>, <code>Config</code>, <code>SKU</code> may contain BOM-relevant info. The analyzer flags these as <code>unrecognized_fields</code>.</p>
+</li>
+<li>
+<p><strong>DNP with context</strong> — a DNP component may need a note about <em>why</em> it's DNP and <em>when</em> to populate it. KiCad's DNP flag is boolean — the reason belongs in BOM Comments.</p>
+</li>
+</ol>
+<h5>Multi-Board / System-Level BOM Concerns</h5>
+<p>When a project has multiple boards (e.g., main board + daughter board, or sender + receiver):</p>
+<ul>
+<li><strong>Shared cables/connectors</strong> — document on both boards which connector mates with which, and note "don't double-order" on cables shared between boards</li>
+<li><strong>Shared power supplies</strong> — if boards share a PSU, document which board's BOM includes it</li>
+<li><strong>Common parts across boards</strong> — when ordering, consolidate quantities across boards. Note in each board's BOM which parts are shared</li>
+<li><strong>Board-specific variants</strong> — if the same PCB is used with different stuffing options (e.g., different resistor values for different output voltages), use BOM Comments to document the variant rules</li>
+</ul>
+<h5>Non-BOM Items</h5>
+<p>Some project-specific items aren't on the schematic but need ordering alongside the BOM. Commonly forgotten:</p>
+<ul>
+<li><strong>Mating connectors &amp; cables</strong> — if the schematic has a connector, the other half needs ordering too (board-to-board, ribbon cables, wire harnesses)</li>
+<li><strong>Stencil</strong> — order a framed stencil with the PCBs (~$7 from JLCPCB/PCBWay)</li>
+<li><strong>Programming/debug adapter</strong> — Tag-Connect cable, SWD ribbon, specific USB cable for the board's debug connector</li>
+<li><strong>Antenna cables</strong> — U.FL to SMA pigtails if the board has an RF connector</li>
+<li><strong>Mounting hardware</strong> — standoffs, screws, nuts specific to the enclosure</li>
+<li><strong>Thermal management</strong> — heat sinks, thermal pads for specific components</li>
+</ul>
+<p>Track these as rows in the BOM CSV with <code>Reference</code> = <code>--</code> (re-export keeps them), or in a separate <code>bom/non-bom-items.csv</code>. Mention them separately in cost estimates.</p>
+<h5>Presenting BOM Comments</h5>
+<p>When generating reports or order summaries, <strong>always surface BOM comments prominently</strong> — they're the designer's voice about exceptions and gotchas. Don't bury them. In the order summary, list any component with a BOM comment separately after the main table so the user sees them before clicking "order."</p>
+<h4>Package/Footprint Cross-Reference</h4>
+<table>
+<thead>
+<tr>
+<th>Imperial</th>
+<th>Metric</th>
+<th>KiCad Footprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0201</td>
+<td>0603</td>
+<td><code>R_0201_0603Metric</code></td>
+</tr>
+<tr>
+<td>0402</td>
+<td>1005</td>
+<td><code>R_0402_1005Metric</code></td>
+</tr>
+<tr>
+<td>0603</td>
+<td>1608</td>
+<td><code>R_0603_1608Metric</code></td>
+</tr>
+<tr>
+<td>0805</td>
+<td>2012</td>
+<td><code>R_0805_2012Metric</code></td>
+</tr>
+<tr>
+<td>1206</td>
+<td>3216</td>
+<td><code>R_1206_3216Metric</code></td>
+</tr>
+</tbody>
+</table>
+<p>Replace <code>R_</code> with <code>C_</code> or <code>L_</code> as appropriate. Prefix with <code>Resistor_SMD:</code>, <code>Capacitor_SMD:</code>, etc.</p>
+<h4>BOM Diffing</h4>
+<p>When the schematic changes between revisions, compare the old and new BOM to identify added, removed, and changed parts. Highlight which new parts need sourcing.</p>
+<h4>Interactive BOM (ibom)</h4>
+<p>Generates an HTML page showing component locations on the PCB — essential for hand-assembly.</p>
+<pre><code>pip install InteractiveHtmlBom
+generate_interactive_bom board.kicad_pcb \
+  --dest-dir bom/ --name-format &quot;%f_ibom_%r&quot; \
+  --extra-fields &quot;MPN,Manufacturer,DigiKey,Mouser,LCSC&quot; \
+  --group-fields &quot;Value,Footprint,MPN&quot; \
+  --checkboxes &quot;Sourced,Placed&quot; --dnp-field &quot;DNP&quot; --no-browser
+</code></pre>
+<h4>Reference Files</h4>
+<p>Read these when you need detailed lookup data:</p>
+<ul>
+<li><code>references/kicad-fields.md</code> — field definitions, aliases, S-expression format, part number patterns</li>
+<li><code>references/ordering-and-fabrication.md</code> — distributor paste formats, gerber export, CPL, cost templates</li>
+<li><code>references/part-number-conventions.md</code> — detailed analysis of naming patterns across 56+ real projects</li>
+</ul>
+<h4>Production Readiness Checklist</h4>
+<ul>
+<li>[ ] All parts have MPN and LCSC numbers (for JLCPCB) or MPN (for PCBWay)</li>
+<li>[ ] No obsolete or EOL parts</li>
+<li>[ ] Stock verified, basic vs extended parts identified</li>
+<li>[ ] BOM and CPL exported in correct format</li>
+<li>[ ] Gerbers exported and verified</li>
+<li>[ ] Design rules meet manufacturer minimums (see <code>jlcpcb</code> or <code>pcbway</code> skill)</li>
+<li>[ ] Prototype fully tested</li>
+</ul>
+<h4>Generated Files &amp; Cleanup</h4>
+<p>The BOM and distributor skills create files in the project tree. Know what they are so you can clean up or <code>.gitignore</code> them.</p>
+<h5>Files created in the project directory</h5>
+<table>
+<thead>
+<tr>
+<th>File/Dir</th>
+<th>Created By</th>
+<th>Purpose</th>
+<th>Keep in git?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>datasheets/</code></td>
+<td>DigiKey, LCSC, element14, Mouser sync scripts</td>
+<td>Downloaded PDF datasheets</td>
+<td>No — large binaries, re-downloadable</td>
+</tr>
+<tr>
+<td><code>datasheets/extracted/</code></td>
+<td><code>datasheets</code> skill</td>
+<td>Structured per-MPN extractions</td>
+<td>Optional — each costs a model run to rebuild, so keep it or commit it</td>
+</tr>
+<tr>
+<td><code>datasheets/manifest.json</code></td>
+<td>Datasheet sync scripts</td>
+<td>Tracks download status per MPN (legacy name: <code>index.json</code>)</td>
+<td>No — regenerated by sync</td>
+</tr>
+<tr>
+<td><code>bom/bom.csv</code></td>
+<td><code>bom_manager.py export</code></td>
+<td>BOM tracking spreadsheet</td>
+<td>Yes — user-curated data</td>
+</tr>
+<tr>
+<td><code>bom/orders/*.csv</code></td>
+<td><code>bom_manager.py order</code></td>
+<td>Per-distributor order upload files</td>
+<td>No — regenerated before each order</td>
+</tr>
+<tr>
+<td><code>*.YYYYMMDD_HHMMSS.bak</code></td>
+<td><code>edit_properties.py --backup</code></td>
+<td>Schematic backup before edits</td>
+<td>No — use git instead</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>kicad</code> skill also creates analyzer JSON and design review markdown reports with user-chosen filenames — see its "Generated Files" section for tracking and cleanup guidance.</p>
+<h5>Temporary files (outside project)</h5>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>digikey_token.json</code></td>
+<td><code>$XDG_CACHE_HOME/kicad-happy</code> or <code>~/.cache/kicad-happy</code> (<code>%LOCALAPPDATA%\kicad-happy</code>)</td>
+<td>OAuth token cache (9-min TTL, mode 0600)</td>
+</tr>
+<tr>
+<td><code>manifest.json.&lt;random&gt;.tmp</code></td>
+<td><code>datasheets/</code></td>
+<td>Atomic write staging — renamed to <code>manifest.json</code>, never persists</td>
+</tr>
+</tbody>
+</table>
+<h5>Cleanup commands</h5>
+<pre><code>### Remove downloaded datasheet PDFs (re-downloadable); on Windows, delete the PDFs in datasheets/
+### datasheets/extracted/ holds the structured extractions and is kept: rebuilding them needs a model run
+rm -f datasheets/*.pdf
+
+### Remove order files (regenerate before ordering)
+rm -rf bom/orders/
+
+### Remove schematic backups
+rm -f *.bak
+
+### Remove KiCad analyzer/report files (filenames vary — check project instructions file)
+</code></pre>
+<h5>Suggested .gitignore additions</h5>
+<pre><code>### BOM skill working files
+datasheets/*.pdf
+datasheets/manifest.json
+bom/orders/
+*.bak
+</code></pre>
+<p>Keep <code>bom/bom.csv</code> tracked — it contains user-curated data (Chosen_Distributor, Validated, Notes) that can't be regenerated from the schematic alone.</p>
+<h4>Tips</h4>
+<ul>
+<li><strong>MPN is the universal key</strong> — populate it first, enables cross-referencing everything</li>
+<li><strong>Schematic is source of truth</strong> — all BOM data in symbol properties, exported as needed</li>
+<li><strong>DigiKey first, Mouser second</strong> for prototyping; LCSC for production</li>
+<li><strong>CSV round-trip</strong> — Edit Symbol Fields &gt; Export/Import CSV for bulk updates</li>
+<li><strong>Field Name Templates</strong> (KiCad 9+) — pre-define MPN, Manufacturer, LCSC, DigiKey, Mouser</li>
+<li><strong>DigiKey token reuse</strong> — cached for 9 minutes in a private per-user folder (see Temporary files); no need to re-auth per call</li>
+<li><strong>Second source</strong> — use <code>AltMPN</code> field for critical parts</li>
+<li><strong>Price at target qty</strong> — prototype pricing != production pricing</li>
+<li><strong>BOM Comments</strong> — use the <code>BOM Comments</code> symbol property for ordering/assembly quirks that don't fit in standard fields. Flows into CSV Notes column. Check schematic text annotations, README, and existing CSV notes for scattered BOM info too.</li>
+</ul>

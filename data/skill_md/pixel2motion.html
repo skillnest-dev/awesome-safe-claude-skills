@@ -1,0 +1,206 @@
+<h3>Pixel2Motion (v2)</h3>
+<p><strong>Pixel → Vector → Motion.</strong> This skill fuses two disciplines:</p>
+<ol>
+<li><strong>Vectorization discipline</strong> (from logo-vectorizer-minimal-smooth): fit the raster source with the <em>lowest-complexity</em> editable geometry that passes visual QA.</li>
+<li><strong>Motion discipline</strong> (from Disney's 12 Principles of Animation): choreograph that geometry into brand-appropriate motion with evidence-based timing and easing.</li>
+</ol>
+<p>The fusion rests on one insight: <strong>minimal smooth geometry IS animatable geometry</strong>. A logo built from 3 semantic parts animates cleanly; a logo built from 400 pixel-stair traced points cannot be choreographed or accepted as a professional logo vector. Phase 2 therefore does not merely vectorize — it <em>structures for motion</em>. And the animation must always land exactly on the QA-verified static vector (the <strong>Final Frame Contract</strong>).</p>
+<h4>Deliverables</h4>
+<ul>
+<li><code>logo.svg</code> — final static vector (motion-ready structure)</li>
+<li><code>logo_motion.html</code> — showcase-style standalone HTML with the main animation, atomic motion studies, replay/slow/speed controls, and QA hooks</li>
+<li><code>motion_spec.md</code> — personality words, principles applied, timeline table, easing tokens, atomic motions, tunable controls</li>
+<li><code>outputs/fit_iterations/*.png</code> + <code>overlay_progress_strip.png</code> — geometry QA evidence</li>
+<li><code>outputs/motion_frames/*.png</code> + <code>motion_strip.png</code> — motion QA evidence</li>
+<li><code>final_render.png</code>, <code>html_render.png</code> — static renders; path audit artifacts when smoothness was a concern</li>
+</ul>
+<hr>
+<h4>Phase 1 — PIXEL: Read the source, write the brief</h4>
+<ol>
+<li><strong>Analyze the raster source.</strong> Record image size, mode, alpha, foreground colors, background (transparent/solid). Identify the <em>semantic parts</em>: mark vs wordmark, individual letters, dots, swooshes, containers, negative space. Each part is a future actor in the animation.</li>
+<li><strong>Write the motion brief</strong> before touching geometry:
+   - <strong>Personality</strong>: 3 brand motion words (e.g. "swift, precise, confident"). Derive from the logo's own visual language (geometric = engineered motion, organic = flowing motion, rounded = soft/bouncy) plus any user-stated brand context. See <code>references/motion-personality.md</code> to map words → timing scale, easing tokens, principle emphasis.
+   - <strong>Usage context</strong>: splash/intro (deliberate 1200–2000ms), header reveal (300–800ms), loading state (continuous loop), hover micro-interaction (150–300ms). Ask the user only if genuinely ambiguous; default to a splash-style reveal plus a static end state.
+   - <strong>Choreography sketch</strong>: which parts move, in what order, using which reveal pattern (see <code>references/reveal-patterns.md</code>).</li>
+<li>Record the brief in <code>motion_spec.md</code>. Every later parameter must trace back to it.</li>
+</ol>
+<h4>Phase 2 — VECTOR: Fit minimal geometry, structured for motion</h4>
+<p>Follow the lowest-complexity-first workflow. <strong>Do not maximize pixel-fit by default</strong>; start with the simplest editable geometry that can explain the mark, escalating only when an overlay shows a structural mismatch.</p>
+<h5>Complexity Ladder</h5>
+<p>Use the first level that matches the source well enough:</p>
+<ol>
+<li><strong>Primitives</strong>: circles, ellipses, rects, lines, simple arcs, transforms.</li>
+<li><strong>Primitive composites</strong>: boolean-like combinations of a few primitives or masks.</li>
+<li><strong>Few-curve analytic paths</strong>: a small number of cubic segments for smooth ribbons, swooshes, C-marks, leaves, waves, shields. For closed and/or self-intersecting variable-width ribbons (∞ marks, scripts) use the centerline-scaffold recipe — <code>references/ribbon-fitting.md</code> + <code>scripts/fit_ribbon_centerline.py</code>; its report also emits each crossing's arc fractions, which Phase 3's split draw-on needs.</li>
+<li><strong>Smoothed outline paths</strong>: more knots only where the source has real shape changes; preserve G1 tangent continuity, no noisy handle flips.</li>
+<li><strong>Trace-derived paths</strong>: only for irregular silhouettes where simpler geometry fails (<code>scripts/raster_logo_trace.py</code> for measurement/starter masks). Trace output is a measurement aid, never automatically final art. Smooth or refit the trace before delivery.</li>
+</ol>
+<p>If a higher-complexity version improves only pixel antialiasing, keep the lower one. If a lower-complexity version has wrong endpoints, width profile, center, silhouette, negative space, or visibly stair-stepped edges, move up one level or refit with smooth curves. Prefer live SVG <code>&lt;text&gt;</code> for wordmarks unless exact letterforms are required. Decide the provisional complexity from the source itself and record the reason in <code>motion_spec.md</code>.</p>
+<h5>Smoothness Gate (hard requirement)</h5>
+<p>IoU is not allowed to hide bad vector craft. <strong>A smooth logo source must ship as smooth vector geometry.</strong> The final SVG fails geometry acceptance if any intended smooth edge visibly stair-steps, chatters, has pixel-grid orthogonal runs, contains noisy trace knots, or looks like a bitmap mask at 200-400% zoom, even when IoU is numerically high.</p>
+<ul>
+<li>Pixel-grid contours from threshold masks are acceptable only as starter measurements or for genuinely pixel-art logos. For ordinary logos, refit them into primitives, arcs, ellipses, or cubic paths before Phase 3.</li>
+<li>A path made mostly of 1px horizontal/vertical line segments is a failed smoothness gate for curves, swooshes, ellipses, circles, letters, and rounded shapes.</li>
+<li>Smooth parts must be represented by the lowest number of curve segments that preserves silhouette, width profile, extrema, and negative space. Do not chase antialiasing with hundreds of line segments.</li>
+<li>When replacing a high-IoU jagged trace with a smoother curve slightly lowers IoU, prefer the smooth version if structural landmarks still match. The smooth result may pass with a lower IoU when the residuals are explainable, visually minor, and caused by deliberate smoothing, antialiasing, font substitution, or raster-source artifacts. Record the tradeoff in <code>motion_spec.md</code>.</li>
+<li>Inspect a zoomed render (<code>final_render.png</code> or a dedicated zoom crop) before accepting. If the user would notice stair-stepping in a screenshot or browser zoom, the vector is not accepted.</li>
+</ul>
+<h5>Motion-Ready Structure (the fusion layer)</h5>
+<p>The SVG is a cast of actors, not just a picture. While fitting geometry, enforce:</p>
+<ul>
+<li><strong>One element (or <code>&lt;g&gt;</code>) per semantic part</strong>, with stable ids: <code>#mark</code>, <code>#wordmark</code>, <code>#letter-a</code>, <code>#dot</code>, <code>#swoosh</code>. Animation targets ids/classes — never structural selectors like <code>path:nth-child(3)</code>.</li>
+<li><strong>Split paths along animation seams.</strong> If the choreography sketch animates the swoosh separately from the dot, they must be separate elements even if one compound path could render both.</li>
+<li><strong>Transform origins</strong>: parts that scale/rotate get <code>transform-box: fill-box; transform-origin: center</code> (or a deliberate origin) — set via CSS in Phase 3, but verify each part's bounding box makes that origin sensible now.</li>
+<li><strong>Draw-on readiness</strong>: any stroke that will be drawn on gets <code>pathLength="1"</code> so dash animation is <code>stroke-dasharray: 1; stroke-dashoffset: 1 → 0</code> regardless of true length. Confirm the path's start point and direction match the intended draw direction; reverse the path if not.</li>
+<li><strong>Wordmark letters</strong>: if letters will stagger, give each its own element/<code>&lt;text&gt;</code> span; a single <code>&lt;text&gt;</code> cannot cascade.</li>
+<li><strong>No baked transforms that fight choreography</strong>: keep part-local coordinates simple so animated transforms compose predictably.</li>
+</ul>
+<h5>Geometry QA (evidence required)</h5>
+<ul>
+<li>Write SVG with a correct <code>viewBox</code>; render to PNG; generate a cyan overlay over the source; save every overlay under <code>outputs/fit_iterations/NN_name_overlay.png</code>.</li>
+<li>Inspect overlays with multimodal vision: centers, radii, endpoints, width profile, extrema, negative space, silhouette.</li>
+<li>Compute and record IoU every iteration, but do <strong>not</strong> use a fixed global IoU threshold. Optimize IoU as high as reasonably possible after smoothness and structural correctness are protected. A slightly lower IoU can pass when the overlay is visually faithful and residuals are documented; a high-IoU fit still fails if it has structural mismatches, noisy handles, visible bumps, wrong negative space, pixel-stair edges, or path-audit failures.</li>
+<li>Iterate one complexity level at a time; prefer moving/retuning a few knots before adding knots; add local complexity only where the overlay proves failure. If a path looks bumpy, reduce knots and re-fit macro curves — do not add points.</li>
+<li>For complex smooth paths or any hand-fitted curve that feels uneven, run <code>scripts/svg_path_audit.py</code> (noisy handles, tangent jumps, tiny alternating segments, and stair-step trace runs are failures even at high IoU).</li>
+<li>Save at least one smoothness evidence image when the source has curves: a zoomed crop, path audit artifact, or render that makes edge quality inspectable. Record the visual verdict in <code>motion_spec.md</code>.</li>
+<li>Finish with <code>scripts/overlay_progress_strip.py</code> (source + current-run overlays + final render only).</li>
+</ul>
+<h5>Iteration budget: smooth accepted fit or best-of-10</h5>
+<p>Fitting loops rabbit-hole easily. Default budget: <strong>10 geometry iterations per run</strong> (one iteration = one geometry change + render + overlay inspection). The loop stops when either one arrives first: <strong>accepted fit</strong> (smoothness, structural, and visual checks pass, with IoU pushed as high as practical) or <strong>10 iterations attempted</strong>.</p>
+<ul>
+<li>Number every iteration's artifacts (<code>NN_name_overlay.png</code>) and record metrics per iteration (IoU, <code>src_only_px</code>, <code>render_only_px</code>, boundary RMS / local residuals, audit warnings, smoothness verdict, visual verdict). Persist the fitting scripts and parameters under <code>outputs/fit_work/</code> so any iteration can be resumed later — never leave them in throwaway temp paths.</li>
+<li>Reaching accepted fit early ends the loop early; proceed to Phase 3 immediately.</li>
+<li>When the 10-iteration budget is exhausted: stop refining and select the best candidate. Ranking for "best": (1) smoothness gate pass, (2) no structural mismatch, (3) IoU and pixel deltas, (4) boundary RMS / local residuals, (5) fewest audit kinks and tangent issues, (6) visual overlay verdict, (7) lowest editable complexity. A clean-but-slightly-loose fit generally beats a tighter fit with a visible tangent kink; an invisible kink may ride along only as a disclosed known issue.</li>
+<li>If the shipped candidate has a lower IoU than another rejected candidate, report why it still passes or why it is only a preview (e.g. "IoU is lower because jagged threshold artifacts were smoothed; endpoints and silhouette landmarks match"). Geometry-only refinement does not require redoing the choreography — part ids and the centerline survive, so <code>motion.css</code> is reusable and only re-packaging (<code>animate_svg_showcase.py</code>) plus the Final Frame Contract re-check are needed.</li>
+</ul>
+<h4>Phase 3 — MOTION: Choreograph with the 12 principles</h4>
+<p>Choreograph against <code>references/twelve-principles-for-logos.md</code>. Minimum bar: every animation consciously applies <strong>Staging, Slow In/Slow Out, Timing, Follow Through, and Appeal</strong>; the rest as personality demands.</p>
+<h5>Structure the timeline with the Golden Ratio</h5>
+<pre><code>Anticipation : Action : Follow-through  =  20% : 50% : 30%
+</code></pre>
+<p>For a 1500ms reveal: ~300ms anticipation, ~750ms main action, ~450ms settle. Stagger overlapping parts by 10–20% of the part's own duration; never let all parts start or stop on the same frame (the #1 mechanical-motion mistake). Heavier/larger parts move slower; the drag hierarchy (root → primary → secondary → tertiary detail) orders the cascade.</p>
+<h5>Derive parameters, don't invent them</h5>
+<p>Pick the duration band from usage context, easing tokens and exaggeration level from the personality mapping, and the reveal pattern from the part inventory. <code>references/reveal-patterns.md</code> has annotated, principle-tagged patterns: draw-on, staggered assembly, scale-pop with overshoot, mask wipe, morph-from-primitive, letter cascade, plus idle loops and hover states. Define CSS custom properties (<code>--p2m-duration</code>, <code>--p2m-ease-*</code>) once and use them everywhere — brand consistency lives in tokens. <strong>Exception that overrides this rule: inside <code>@keyframes</code>, timing functions must be literal</strong> (see Implementation) — a token referenced there is silently dropped and the motion degrades to linear without any error.</p>
+<h5>Implementation</h5>
+<ul>
+<li>Read <code>references/html-delivery-template.md</code> before building <code>logo_motion.html</code>.</li>
+<li>Author the main animation as <strong>CSS keyframes targeting the part ids</strong> in <code>motion.css</code>, or as a bespoke JS act/phase timeline when the choreography needs measured pivots, live sequencing, or per-letter layout. If using JS, preserve the same QA hooks described below.</li>
+<li>CSS keyframes must use <code>animation-fill-mode: both</code> or <code>forwards</code>; otherwise deterministic <code>?t=&lt;ms&gt;</code> frame capture and <code>?static=1</code> final-state checks are not reliable.</li>
+<li><strong>Keyframe easing must be literal.</strong> <code>animation-timing-function: var(--token)</code> inside <code>@keyframes</code> does not resolve in Chromium: the declaration is silently dropped and the segment falls back to the animation's base timing function — usually <code>linear</code>, the exact mechanical look the principles forbid. Worse, multi-piece choreography whose pieces were paced by subdivided easings degrades to per-piece constant speeds with <strong>speed cliffs at every handoff</strong> (a measured 4.3× velocity discontinuity read as a "stutter"). Keep tokens for <code>animation:</code> shorthands (durations/delays resolve fine) and documentation, but write literal <code>cubic-bezier(...)</code> in every keyframe, with a comment naming the token. This failure is invisible in casual playback and in evenly-spaced frame strips — verify with the easing probe (Motion QA step 3).</li>
+<li><strong>Author all part animations on one shared clock</strong> (one duration, phase offsets as intra-keyframe percentages) so <code>?t=&lt;ms&gt;</code> maps 1:1 to the choreography and probes/captures stay trivial to reason about.</li>
+<li>Prefer a single-keyframes-per-element design; when one element needs independent property timelines (e.g. eased movement + linear fades), use comma-separated parallel animations on the same clock.</li>
+<li>Build the default deliverable with <code>scripts/animate_svg_showcase.py</code> — it recreates the main SVG via JavaScript DOM calls, wraps motion CSS for reduced-motion safety, and adds a template shell with atomic motion studies, principles strip, replay button, slow-motion toggle, speed slider, <code>?t=&lt;ms&gt;</code>, <code>?static=1</code>, and <code>window.__p2mReady</code>.</li>
+<li><code>scripts/animate_svg_html.py</code> remains a minimal fallback for QA or debugging; it is not the preferred final user-facing HTML because it lacks the atomic motions and tuners.</li>
+<li>The HTML must stay dependency-free and derived from the same geometry as <code>logo.svg</code>; atomic variants must reuse the same mark, not separate decorative redraws.</li>
+<li>The default HTML motion stage displays the main logo at <strong>0.7x of the SVG's intrinsic width</strong> (<code>width * 0.7</code>, still capped by the viewport). This leaves breathing room around the animation and reduces clipping risk. QA screenshots may override the viewport/crop, but the user-facing template should keep the 0.7x presentation scale.</li>
+<li><strong>Reduced motion is mandatory</strong>: under <code>prefers-reduced-motion: reduce</code> the logo must appear immediately in its final static state.</li>
+<li>Infinite loops (loading/idle) must be seamless: the 100% keyframe state must equal the 0% state; test mentally at 30 seconds — still pleasant?</li>
+</ul>
+<h5>Draw-on across self-intersections</h5>
+<p>A wide masked draw stroke following a self-crossing centerline (∞ marks, script signatures, monograms) prematurely reveals the <em>other</em> branch wherever the paths cross — an "X" pops in before the pen draws it. When the centerline self-intersects, apply the <strong>split-fill recipe</strong> in <code>references/reveal-patterns.md</code> §1b: cut the fill into pieces between crossing passes (each with its own mask spine), use <strong>butt caps</strong> with dash pattern <code>1 1</code> (round caps make the visible tip lead the pen by half the stroke width — it stalls at every handoff, then the next piece pops in as a cap-radius disk), subdivide the global easing <strong>exactly</strong> (de Casteljau) so the combined pace equals the design, and bridge the paint-under-ink dead window at the later pass with a tip glint riding <code>offset-path</code>. The dash-math artifact table in the same reference prevents the t=0 cap-dot and tail-leak artifacts. Get the cut fractions from <code>scripts/fit_ribbon_centerline.py</code>'s report (it emits each exclusion's arc fractions). Prove the fix with frames around each crossing pass plus the continuity sweep (Motion QA step 4).</p>
+<h5>Showcase HTML requirements</h5>
+<p>The final HTML must follow the provided template pattern:</p>
+<ul>
+<li><strong>Main animation</strong>: a primary hero stage in <code>#logo-root</code>, replayable by click/tap and by the Replay button.</li>
+<li><strong>Atomic motions</strong>: at least 3 small studies such as hover, pulse, arc/spin, press/squash, draw-on, or letter cascade. They should demonstrate isolated motion principles and target semantic parts when practical.</li>
+<li><strong>Tuners</strong>: replay button, slow-motion toggle, and speed slider. The speed slider must affect the live main animation, not only future replays.</li>
+<li><strong>Principles strip</strong>: compact pills for the principles used; when using a JS timeline, highlight active principles during the phase where they are visible.</li>
+<li><strong>QA hooks</strong>: keep <code>#logo-root</code>, <code>?t=&lt;ms&gt;</code>, <code>?static=1</code>, and <code>window.__p2mReady</code> compatible with <code>scripts/capture_motion_frames.py</code>.</li>
+</ul>
+<h5>Motion QA (evidence required)</h5>
+<ol>
+<li>Capture frames at choreography-significant timestamps with <code>scripts/capture_motion_frames.py</code> (uses the <code>?t=</code> hook for deterministic seeking): at minimum t=0, end of anticipation, mid-action, peak overshoot, settle, and final — <strong>plus every risk window</strong>: each crossing pass, piece handoff, and occluder entry/exit gets its own bracketing frames (a strip of evenly-spaced beats hides handoff defects entirely).</li>
+<li>Inspect the strip with multimodal vision: Does anticipation read? Do parts cascade rather than move in lockstep? Does overshoot stay within personality bounds? Is anything clipped by the viewBox mid-flight (expand viewBox or rein in the motion — never let the logo clip)?</li>
+<li><strong>Probe the easing actually applied</strong> with <code>scripts/probe_motion_continuity.py --probe</code>: read computed values (<code>stroke-dashoffset</code>, <code>offset-distance</code>, …) at 2–3 seeked timestamps and compare against the designed curve. Values matching the LINEAR window fraction at every timestamp mean a keyframe timing function was silently dropped (see the literal-easing rule). The t=0 frame must also be checked for dash artifacts (cap ink-dot, tail leak).</li>
+<li><strong>Continuity sweep across risk windows</strong> with <code>--ink-sweep</code>: ink-pixel deltas every ~10ms across handoffs/crossings. A flatline followed by a jump is the stall+pop signature and fails the run. A single near-zero sample where the pen passes <em>under</em> already-painted ink is physical — bridge it perceptually (tip glint), don't leave it bare.</li>
+<li><strong>Final Frame Contract</strong>: the captured final frame must match <code>final_render.png</code> (the QA-verified static vector) in geometry, color, scale, and position. Use <code>--compare-final</code> for a cross-pipeline pixel-diff number, then run the decisive <strong>same-pipeline check</strong>: capture <code>?static=1</code> and <code>?t=&lt;end&gt;</code> with the same tool, viewport, and DPR — these must match <strong>exactly (0 diff)</strong>. Cross-pipeline residue (different renderer/DPR/resampling) is noise to confirm visually, not chase numerically. An animation that lands somewhere else than the verified logo fails the run.</li>
+<li>For loops, capture one frame just before and just after the seam; they must be visually identical.</li>
+<li>Assemble <code>motion_strip.png</code> as the motion analog of the overlay progress strip.</li>
+</ol>
+<hr>
+<h4>Bundled Scripts</h4>
+<pre><code>### Phase 2 — measurement / starter trace (inspect &amp; simplify its output; never final art by default)
+python3 scripts/raster_logo_trace.py source.png --out outputs
+
+### Phase 2 — render + cyan overlay + IoU metrics in one step (headless Chrome; set CHROME_BIN if needed)
+python3 scripts/render_overlay.py logo.svg source.png \
+  --out outputs/fit_iterations/02_refined_overlay.png \
+  --render-out outputs/final_render.png --report outputs/fit_metrics.json
+
+### Phase 2 — closed / self-intersecting variable-width ribbons (∞ marks, scripts):
+### centerline scaffold + auto-recenter + source edge snap; report includes each
+### exclusion's arc fractions (= split-cut parameters for Phase 3)
+python3 scripts/fit_ribbon_centerline.py source.png --seeds seeds.json --out-dir outputs/ribbon_fit
+
+### Phase 2 — Bezier smoothness audit before accepting complex paths
+python3 scripts/svg_path_audit.py logo.svg --out-svg bezier_segments.svg --report bezier_audit.json
+
+### Phase 2 — geometry QA strip
+python3 scripts/overlay_progress_strip.py --source source.png --dir outputs/fit_iterations \
+  --pattern &quot;*overlay*.png&quot; --final-image outputs/final_render.png --out outputs/overlay_progress_strip.png
+
+### Phase 3 — static HTML (intermediate check of JS DOM reconstruction)
+python3 scripts/svg_to_js_html.py logo.svg --out logo_static.html --title &quot;Logo&quot;
+
+### Phase 3 — animated showcase HTML deliverable
+python3 scripts/animate_svg_showcase.py logo.svg --css motion.css --out logo_motion.html \
+  --title &quot;Logo Motion&quot; --duration-hint 1500
+
+### Phase 3 — minimal fallback HTML (debug/QA only, not preferred final delivery)
+python3 scripts/animate_svg_html.py logo.svg --css motion.css --out logo_motion_minimal.html \
+  --title &quot;Logo Motion&quot; --duration-hint 1500
+
+### Phase 3 — deterministic frame capture + strip + final-frame diff (requires playwright)
+python3 scripts/capture_motion_frames.py logo_motion.html \
+  --times 0,300,700,1000,1250,1500 --out outputs/motion_frames \
+  --strip outputs/motion_strip.png --compare-final outputs/final_render.png
+
+### Phase 3 — easing probe: is the designed curve the one the browser runs? (requires playwright)
+python3 scripts/probe_motion_continuity.py logo_motion.html \
+  --times 500,700,900 --probe &quot;#draw-stroke:stroke-dashoffset,#pen-glint:offset-distance&quot;
+
+### Phase 3 — ink-delta continuity sweep across handoffs/crossings (requires playwright)
+python3 scripts/probe_motion_continuity.py logo_motion.html --ink-sweep 850:1010:10
+</code></pre>
+<p>Environment notes: Pillow/numpy via a venv when system Python is externally managed (<code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install pillow numpy</code>); geometry rendering uses headless Chrome (<code>CHROME_BIN</code> if needed), while motion frame capture requires Playwright or equivalent deterministic browser screenshot tooling.</p>
+<p>If Playwright is unavailable, use any real-browser screenshot tooling available in the environment with the same <code>?t=&lt;ms&gt;</code> URLs; wall-clock screenshots of a running animation are not acceptable evidence (non-deterministic).</p>
+<h4>Acceptance Criteria</h4>
+<p>Completion requires evidence, not claims:</p>
+<p><strong>Geometry (inherited):</strong></p>
+<ul>
+<li><code>logo.svg</code> exists, renders, and uses the lowest complexity that passes overlay QA and the smoothness gate; structural mismatches (center, scale, endpoints, width profile, spacing, negative space, silhouette) are absent; smooth marks pass visual zoom inspection and path audit when budgeted or when curves felt uneven.</li>
+<li>Report final IoU and pixel deltas, but do not apply a fixed global IoU pass/fail value. IoU should be as high as practical after preserving smoothness and structural correctness. If a lower-IoU result passes, explain exactly why the residuals are acceptable.</li>
+<li>Final geometry must not contain visible stair-stepped edges on intended smooth shapes. A jagged trace with excellent IoU is rejected unless the source is deliberately pixel art and this is explicitly documented.</li>
+<li><code>overlay_progress_strip.png</code> shows source → current-run iterations → final render.</li>
+<li><strong>Budgeted delivery</strong>: if the 10-iteration budget ran out, shipping the best-of-run geometry is acceptable when smoothness, structure, and visual QA pass and the residuals are disclosed. If residuals are not acceptable, label the output as a preview, keep the fit state resumable from <code>outputs/fit_work/</code>, and offer continued refinement. The Final Frame Contract applies to whatever geometry shipped.</li>
+</ul>
+<p><strong>Structure (fusion):</strong></p>
+<ul>
+<li>Every choreographed part is an independently addressable element with a stable id; draw-on paths carry <code>pathLength="1"</code>; the part inventory in <code>motion_spec.md</code> matches the SVG structure.</li>
+</ul>
+<p><strong>Motion (new):</strong></p>
+<ul>
+<li><code>logo_motion.html</code> follows the showcase template: main animation in <code>#logo-root</code>, atomic motion studies, replay/slow/speed controls, principles strip, dependency-free execution, <code>prefers-reduced-motion</code>, <code>?t=</code> seeking, <code>?static=1</code>, and <code>window.__p2mReady</code>.</li>
+<li>The speed control changes playback for the currently running main animation; Replay restarts deterministically; atomic motions are visibly interactive/moving and derived from <code>logo.svg</code>.</li>
+<li>The choreography demonstrably applies the principles claimed in <code>motion_spec.md</code>; timeline follows the 20/50/30 shape (or documents why not); no two parts share identical start+end times unless intentional staging.</li>
+<li><code>motion_strip.png</code> exists and has been inspected with multimodal vision; nothing clips mid-flight.</li>
+<li><strong>Easing verified applied</strong> (probe at 2–3 timestamps; not linear-by-accident) and <strong>no stall+pop signature</strong> in the continuity sweep across handoffs/crossings.</li>
+<li><strong>Final Frame Contract holds</strong>: captured final frame ≡ verified static render (cross-pipeline diff reported + visual confirmation, same-pipeline <code>?static=1</code> vs <code>?t=&lt;end&gt;</code> exact). Loops are seam-checked.</li>
+<li>IoU is a required reported diagnostic but not a fixed-threshold gate for the full motion deliverable: a technically smooth animation fails if it is off-personality, mechanical (lockstep parts, linear easing), or lands off the verified logo.</li>
+</ul>
+<h4>References</h4>
+<ul>
+<li><code>references/twelve-principles-for-logos.md</code> — each Disney principle with logo-specific application and parameter ranges</li>
+<li><code>references/motion-personality.md</code> — brand personality → timing scale, easing tokens, exaggeration bounds, principle emphasis</li>
+<li><code>references/reveal-patterns.md</code> — choreography pattern library: reveals, idle loops, hover states, with timing tables and CSS skeletons; §1b split-fill draw-on for self-crossing marks + dash-math artifact table</li>
+<li><code>references/html-delivery-template.md</code> — required final HTML structure: main animation, atomic motions, tuners, principles strip, QA hooks</li>
+<li><code>references/ribbon-fitting.md</code> — closed/self-intersecting variable-width ribbon fitting (centerline scaffold + recenter + source edge snap) and wordmark font matching</li>
+</ul>
+<h4>v2 changelog</h4>
+<p>Hardened from a production run (calligraphic ∞ + bead + serif wordmark) where the draw-on visibly stuttered at the second self-crossing. Three stacked causes were isolated and each produced a new rule or tool:</p>
+<ol>
+<li><code>var()</code> timing functions inside <code>@keyframes</code> silently degrade to linear in Chromium → literal-easing rule + easing probe (<code>scripts/probe_motion_continuity.py --probe</code>). This was the dominant cause: per-piece linear pacing created a 4.3× speed cliff at the piece handoff.</li>
+<li>Round-cap draw masks make the visible tip lead the pen by half the stroke width → stall+pop at handoffs (measured 50ms flatline + cap-disk jump) → butt-cap dash recipe + dash-math artifact table + ink-delta continuity sweep (<code>--ink-sweep</code>).</li>
+<li>The later crossing pass paints <em>under</em> existing ink → a physically unavoidable ~10–25ms dead window → tip-glint secondary action (offset-path on the centerline, base opacity 0, exits under an occluder).</li>
+</ol>
+<p>Also new: split-fill recipe for self-crossing draw-ons with exact de Casteljau easing subdivision (reveal-patterns §1b), <code>scripts/fit_ribbon_centerline.py</code> + <code>references/ribbon-fitting.md</code> for closed variable-width ribbon geometry (its report emits the split-cut arc fractions Phase 3 needs), same-pipeline Final Frame Contract check (exact-0 expectation), and risk-window frame bracketing in Motion QA.</p>

@@ -1,0 +1,195 @@
+<h3>Android Development</h3>
+<p>Build Android applications following Google's official architecture guidance, as demonstrated in the NowInAndroid reference app.</p>
+<h4>Quick Reference</h4>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Reference File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project structure &amp; modules</td>
+<td><a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/modularization.md" rel="nofollow noopener">modularization.md</a></td>
+</tr>
+<tr>
+<td>Architecture layers (UI, Domain, Data)</td>
+<td><a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/architecture.md" rel="nofollow noopener">architecture.md</a></td>
+</tr>
+<tr>
+<td>Jetpack Compose patterns</td>
+<td><a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/compose-patterns.md" rel="nofollow noopener">compose-patterns.md</a></td>
+</tr>
+<tr>
+<td>Gradle &amp; build configuration</td>
+<td><a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/gradle-setup.md" rel="nofollow noopener">gradle-setup.md</a></td>
+</tr>
+<tr>
+<td>Testing approach</td>
+<td><a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/testing.md" rel="nofollow noopener">testing.md</a></td>
+</tr>
+</tbody>
+</table>
+<h4>Workflow Decision Tree</h4>
+<p><strong>Creating a new project?</strong>
+→ Read <a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/modularization.md" rel="nofollow noopener">modularization.md</a> for project structure
+→ Use templates in <code>assets/templates/</code></p>
+<p><strong>Adding a new feature?</strong>
+→ Create feature module with <code>api</code> and <code>impl</code> submodules
+→ Follow patterns in <a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/architecture.md" rel="nofollow noopener">architecture.md</a></p>
+<p><strong>Building UI screens?</strong>
+→ Read <a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/compose-patterns.md" rel="nofollow noopener">compose-patterns.md</a>
+→ Create Screen + ViewModel + UiState</p>
+<p><strong>Setting up data layer?</strong>
+→ Read data layer section in <a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/architecture.md" rel="nofollow noopener">architecture.md</a>
+→ Create Repository + DataSource + DAO</p>
+<h4>Core Principles</h4>
+<ol>
+<li><strong>Offline-first</strong>: Local database is source of truth, sync with remote</li>
+<li><strong>Unidirectional data flow</strong>: Events flow down, data flows up</li>
+<li><strong>Reactive streams</strong>: Use Kotlin Flow for all data exposure</li>
+<li><strong>Modular by feature</strong>: Each feature is self-contained with clear boundaries</li>
+<li><strong>Testable by design</strong>: Use interfaces and test doubles, no mocking libraries</li>
+</ol>
+<h4>Architecture Layers</h4>
+<pre><code>┌─────────────────────────────────────────┐
+│              UI Layer                    │
+│  (Compose Screens + ViewModels)          │
+├─────────────────────────────────────────┤
+│           Domain Layer                   │
+│  (Use Cases - optional, for reuse)       │
+├─────────────────────────────────────────┤
+│            Data Layer                    │
+│  (Repositories + DataSources)            │
+└─────────────────────────────────────────┘
+</code></pre>
+<h4>Module Types</h4>
+<pre><code>app/                    # App module - navigation, scaffolding
+feature/
+  ├── featurename/
+  │   ├── api/          # Navigation keys (public)
+  │   └── impl/         # Screen, ViewModel, DI (internal)
+core/
+  ├── data/             # Repositories
+  ├── database/         # Room DAOs, entities
+  ├── network/          # Retrofit, API models
+  ├── model/            # Domain models (pure Kotlin)
+  ├── common/           # Shared utilities
+  ├── ui/               # Reusable Compose components
+  ├── designsystem/     # Theme, icons, base components
+  ├── datastore/        # Preferences storage
+  └── testing/          # Test utilities
+</code></pre>
+<h4>Creating a New Feature</h4>
+<ol>
+<li>Create <code>feature:myfeature:api</code> module with navigation key</li>
+<li>Create <code>feature:myfeature:impl</code> module with:
+   - <code>MyFeatureScreen.kt</code> - Composable UI
+   - <code>MyFeatureViewModel.kt</code> - State holder
+   - <code>MyFeatureUiState.kt</code> - Sealed interface for states
+   - <code>MyFeatureNavigation.kt</code> - Navigation setup
+   - <code>MyFeatureModule.kt</code> - Hilt DI module</li>
+</ol>
+<h4>Standard File Patterns</h4>
+<h5>ViewModel Pattern</h5>
+<pre><code>@HiltViewModel
+class MyFeatureViewModel @Inject constructor(
+    private val myRepository: MyRepository,
+) : ViewModel() {
+
+    val uiState: StateFlow&lt;MyFeatureUiState&gt; = myRepository
+        .getData()
+        .map { data -&gt; MyFeatureUiState.Success(data) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = MyFeatureUiState.Loading,
+        )
+
+    fun onAction(action: MyFeatureAction) {
+        when (action) {
+            is MyFeatureAction.ItemClicked -&gt; handleItemClick(action.id)
+        }
+    }
+}
+</code></pre>
+<h5>UiState Pattern</h5>
+<pre><code>sealed interface MyFeatureUiState {
+    data object Loading : MyFeatureUiState
+    data class Success(val items: List&lt;Item&gt;) : MyFeatureUiState
+    data class Error(val message: String) : MyFeatureUiState
+}
+</code></pre>
+<h5>Screen Pattern</h5>
+<pre><code>@Composable
+internal fun MyFeatureRoute(
+    onNavigateToDetail: (String) -&gt; Unit,
+    viewModel: MyFeatureViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    MyFeatureScreen(
+        uiState = uiState,
+        onAction = viewModel::onAction,
+        onNavigateToDetail = onNavigateToDetail,
+    )
+}
+
+@Composable
+internal fun MyFeatureScreen(
+    uiState: MyFeatureUiState,
+    onAction: (MyFeatureAction) -&gt; Unit,
+    onNavigateToDetail: (String) -&gt; Unit,
+) {
+    when (uiState) {
+        is MyFeatureUiState.Loading -&gt; LoadingIndicator()
+        is MyFeatureUiState.Success -&gt; ContentList(uiState.items, onAction)
+        is MyFeatureUiState.Error -&gt; ErrorMessage(uiState.message)
+    }
+}
+</code></pre>
+<h5>Repository Pattern</h5>
+<pre><code>interface MyRepository {
+    fun getData(): Flow&lt;List&lt;MyModel&gt;&gt;
+    suspend fun updateItem(id: String, data: MyModel)
+}
+
+internal class OfflineFirstMyRepository @Inject constructor(
+    private val localDataSource: MyDao,
+    private val networkDataSource: MyNetworkApi,
+) : MyRepository {
+
+    override fun getData(): Flow&lt;List&lt;MyModel&gt;&gt; =
+        localDataSource.getAll().map { entities -&gt;
+            entities.map { it.toModel() }
+        }
+
+    override suspend fun updateItem(id: String, data: MyModel) {
+        localDataSource.upsert(data.toEntity())
+    }
+}
+</code></pre>
+<h4>Key Dependencies</h4>
+<pre><code>// Gradle version catalog (libs.versions.toml)
+[versions]
+kotlin = &quot;1.9.x&quot;
+compose-bom = &quot;2024.x.x&quot;
+hilt = &quot;2.48&quot;
+room = &quot;2.6.x&quot;
+coroutines = &quot;1.7.x&quot;
+
+[libraries]
+androidx-compose-bom = { group = &quot;androidx.compose&quot;, name = &quot;compose-bom&quot;, version.ref = &quot;compose-bom&quot; }
+hilt-android = { group = &quot;com.google.dagger&quot;, name = &quot;hilt-android&quot;, version.ref = &quot;hilt&quot; }
+room-runtime = { group = &quot;androidx.room&quot;, name = &quot;room-runtime&quot;, version.ref = &quot;room&quot; }
+</code></pre>
+<h4>Build Configuration</h4>
+<p>Use convention plugins in <code>build-logic/</code> for consistent configuration:</p>
+<ul>
+<li><code>AndroidApplicationConventionPlugin</code> - App modules</li>
+<li><code>AndroidLibraryConventionPlugin</code> - Library modules  </li>
+<li><code>AndroidFeatureConventionPlugin</code> - Feature modules</li>
+<li><code>AndroidComposeConventionPlugin</code> - Compose setup</li>
+<li><code>AndroidHiltConventionPlugin</code> - Hilt setup</li>
+</ul>
+<p>See <a href="https://github.com/dpconde/claude-android-skill/blob/HEAD/references/gradle-setup.md" rel="nofollow noopener">gradle-setup.md</a> for complete build configuration.</p>

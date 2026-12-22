@@ -1,0 +1,31 @@
+<h3>skill-tidy</h3>
+<p>Gives the user a clear picture of their installed skills and what is worth fixing or turning off. The script only reads files. It never moves, edits or deletes anything.</p>
+<h4>How to run it</h4>
+<p>The checker is <code>scripts/tidy.py</code> next to this file and needs only Python 3. Run it with the Bash tool and ask the user before you do, as for any other command.</p>
+<pre><code>python3 &quot;${CLAUDE_SKILL_DIR}/scripts/tidy.py&quot;
+python3 &quot;${CLAUDE_SKILL_DIR}/scripts/tidy.py&quot; --path /some/other/skills/folder
+</code></pre>
+<p>Add <code>--json</code> if you want to process the result yourself.</p>
+<h4>What to tell the user</h4>
+<ol>
+<li>One line first: how many skills, and roughly how many tokens their names and descriptions add to every session.</li>
+<li>Broken or misconfigured skills: say what is wrong with each one and how to fix it. These are the most useful findings.</li>
+<li>Overlaps: for each pair, read both SKILL.md files and say whether they really do the same job. If they do, suggest keeping one and say which and why (clearer description, actively maintained, fewer permissions). If they don't, say so.</li>
+<li>Vague descriptions: offer to rewrite the description so it says what the skill does and when to use it. Only edit after the user says yes, and only for skills the user wrote or explicitly asks you to change.</li>
+<li>Large or long-unchanged skills: mention them briefly. Old does not mean broken; it often just means stable.</li>
+<li>End with a short list of suggested actions, in order of benefit.</li>
+</ol>
+<p>Keep it short. Do not lecture about every skill that is fine.</p>
+<h4>If the user wants to turn skills off</h4>
+<p>Nothing happens without an explicit yes for each skill. Never delete a skill.</p>
+<ul>
+<li><strong>Personal or project skills:</strong> move the folder out of the skills folder so Claude stops loading it, into a sibling folder the user can restore from, for example <code>~/.claude/skills-disabled/NAME</code>. Tell the user exactly where it went and how to move it back.</li>
+<li><strong>Plugin skills:</strong> do not move files inside the plugins folder. Tell the user to disable or uninstall the plugin with <code>/plugin</code> instead.</li>
+<li>After any change, tell the user to restart Claude Code so the change takes effect.</li>
+</ul>
+<h4>Notes</h4>
+<ul>
+<li>Token figures are estimates (characters divided by 4).</li>
+<li>"Not changed on this machine" uses file times, which usually reflect when the skill was installed or last updated, not when its author last worked on it.</li>
+<li>Before installing new skills, the companion skill vet-skill checks them for risky code: https://skillnest.dev/skills/vet-skill/</li>
+</ul>

@@ -1,0 +1,360 @@
+<h3>Motion Dev Animations</h3>
+<blockquote>
+<p><strong>Motion.dev</strong> - 10M+ downloads/month, successor to Framer Motion
+120fps GPU-accelerated animations for React, Next.js, Svelte, Astro, Vue</p>
+</blockquote>
+<h4>Purpose</h4>
+<p>Generate production-grade animations using Motion.dev following Apple/Jon Ive principles:
+<strong>Purposeful</strong> (serves function) | <strong>Smooth</strong> (120fps) | <strong>Accessible</strong> (reduced-motion) | <strong>Performant</strong> (GPU-only) | <strong>Elegant</strong> (subtle) | <strong>Consistent</strong> (unified timing)</p>
+<h4>When to Use</h4>
+<p>✅ <strong>Use for</strong>:</p>
+<ul>
+<li>React 19+/Next.js 15+/Svelte 5+/Astro 4+ animation implementation</li>
+<li>Scroll effects (parallax, reveal), gestures (hover, drag, tap), layout animations</li>
+<li>Hero sections, cards, micro-interactions requiring 60fps+ performance</li>
+<li>Projects needing spring physics, natural motion, accessibility</li>
+</ul>
+<p>❌ <strong>Don't use for</strong>:</p>
+<ul>
+<li>CSS-only transitions (use native <code>transition</code> property)</li>
+<li>Static sites without JavaScript frameworks</li>
+<li>Vue projects (use <code>motion-v</code> package - different API)</li>
+<li>SVG/Canvas complex animations (GSAP better suited)</li>
+<li>Form-only CRUD apps (overkill)</li>
+</ul>
+<h4>Workflow: Clarify → Plan → Implement → Verify</h4>
+<h5>Step 1: Clarify Requirements</h5>
+<p>Determine project context and animation goals:</p>
+<ul>
+<li>Framework (React 19+, Next.js 15+, Svelte 5+, Astro 4+)</li>
+<li>Animation type (entrance, gesture, scroll, layout)</li>
+<li>Design goal (subtle, prominent, playful, professional)</li>
+<li>Performance constraints (target device, bundle limits, accessibility requirements)</li>
+<li>Trigger mechanism (mount, viewport, user interaction)</li>
+</ul>
+<h5>Step 2: Plan Animation Strategy</h5>
+<p>Define implementation approach:</p>
+<ul>
+<li>Components to animate (headers, cards, buttons, sections)</li>
+<li>Motion patterns (fade, slide, scale, spring, parallax)</li>
+<li>Timing specifications (duration, delay, stagger intervals)</li>
+<li>Physics parameters (stiffness: 300-400, damping: 20, mass: 1)</li>
+<li>Accessibility fallbacks (prefers-reduced-motion alternatives)</li>
+</ul>
+<h5>Step 3: Implement in Phases</h5>
+<p>Build animations incrementally:</p>
+<ul>
+<li><strong>Setup</strong>: Install Motion.dev, configure imports, prepare component structure</li>
+<li><strong>Core Animation</strong>: Apply motion properties (initial, animate, transition)</li>
+<li><strong>Refinement</strong>: Tune timing, easing curves, spring physics for natural feel</li>
+<li><strong>Accessibility</strong>: Add reduced-motion detection, keyboard navigation support</li>
+<li><strong>Optimization</strong>: Verify GPU-acceleration, minimize bundle size, test performance</li>
+</ul>
+<h5>Step 4: Verify Quality Standards</h5>
+<p>Check against requirements:</p>
+<ul>
+<li><strong>Performance</strong>: ≥60fps (Chrome DevTools → Performance tab)</li>
+<li><strong>Layout Stability</strong>: CLS = 0 (Lighthouse audit)</li>
+<li><strong>Accessibility</strong>: Honors prefers-reduced-motion (system settings test)</li>
+<li><strong>Keyboard Navigation</strong>: All interactive elements keyboard-accessible</li>
+<li><strong>Mobile Responsive</strong>: Touch-friendly gestures, tested on iOS/Android</li>
+</ul>
+<h4>Animation Pattern Decision Tree</h4>
+<pre><code>INPUT: What should animate?
+
+├─ ENTRANCE (page load, mount)
+│   → Pattern: initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
+│   → Timing: 0.6-0.8s, ease: [0.22, 1, 0.36, 1]
+│   → Stagger: 0.1-0.2s between elements
+│   → Example: ./examples/hero-fade-up.md
+│
+├─ GESTURE (hover, tap, drag)
+│   → Pattern: whileHover={{scale: 1.05}}, whileTap={{scale: 0.95}}
+│   → Physics: Spring (stiffness: 300-400, damping: 20)
+│   → Timing: Instant response (no duration)
+│   → Examples: ./examples/card-hover.md, ./examples/magnetic-button.md
+│
+├─ SCROLL (reveal, parallax)
+│   → Pattern: whileInView + viewport OR useScroll + useTransform
+│   → Trigger: viewport={{once: true, amount: 0.3}}
+│   → Performance: Transform/opacity only
+│   → Examples: ./examples/scroll-reveal.md, ./examples/parallax-layers.md
+│
+└─ LAYOUT (reorder, expand)
+    → Pattern: layout prop (auto FLIP)
+    → Shared: layoutId=&quot;id&quot; for morphing
+    → Caveat: Only animates transforms
+</code></pre>
+<h4>API Quick Reference</h4>
+<table>
+<thead>
+<tr>
+<th>Component/Hook</th>
+<th>Usage</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>motion.div</strong></td>
+<td><code>&lt;motion.div animate={{x: 100}}&gt;</code></td>
+<td>Basic animations</td>
+</tr>
+<tr>
+<td><strong>whileHover</strong></td>
+<td><code>whileHover={{scale: 1.05}}</code></td>
+<td>Hover states (0.2-0.3s)</td>
+</tr>
+<tr>
+<td><strong>whileTap</strong></td>
+<td><code>whileTap={{scale: 0.95}}</code></td>
+<td>Click feedback</td>
+</tr>
+<tr>
+<td><strong>whileInView</strong></td>
+<td><code>whileInView={{opacity: 1}}</code></td>
+<td>Scroll reveal</td>
+</tr>
+<tr>
+<td><strong>drag</strong></td>
+<td><code>drag="x"</code> dragConstraints</td>
+<td>Draggable elements</td>
+</tr>
+<tr>
+<td><strong>layout</strong></td>
+<td><code>&lt;motion.div layout /&gt;</code></td>
+<td>Auto FLIP animation</td>
+</tr>
+<tr>
+<td><strong>useScroll</strong></td>
+<td>Track scroll progress</td>
+<td>Parallax, progress bars</td>
+</tr>
+<tr>
+<td><strong>useTransform</strong></td>
+<td>Map values</td>
+<td>Scroll-linked effects</td>
+</tr>
+<tr>
+<td><strong>useSpring</strong></td>
+<td>Spring physics</td>
+<td>Smooth value changes</td>
+</tr>
+<tr>
+<td><strong>useInView</strong></td>
+<td>Viewport detection</td>
+<td>Trigger animations</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Full API</strong>: See <a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/reference/api-reference.md" rel="nofollow noopener">Complete API Reference</a></p>
+<h4>Framework Integration</h4>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Import</th>
+<th>Components</th>
+<th>Exit Animations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>React/Next.js</strong></td>
+<td><code>"motion/react"</code></td>
+<td><code>&lt;motion.div&gt;</code></td>
+<td><code>&lt;AnimatePresence&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Svelte</strong></td>
+<td><code>"motion"</code></td>
+<td>Vanilla API</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><strong>Astro</strong></td>
+<td><code>"motion"</code></td>
+<td>Client scripts</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><strong>Vue</strong></td>
+<td><code>"motion-v"</code></td>
+<td><code>&lt;motion.div&gt;</code></td>
+<td>Similar to React</td>
+</tr>
+</tbody>
+</table>
+<h4>Quality Standards</h4>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Requirement</th>
+<th>How to Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Performance</strong></td>
+<td>≥60fps</td>
+<td>Chrome DevTools → Performance</td>
+</tr>
+<tr>
+<td><strong>GPU-accel</strong></td>
+<td>transform/opacity only</td>
+<td>No width/height/left/top</td>
+</tr>
+<tr>
+<td><strong>Bundle</strong></td>
+<td>&lt;50KB</td>
+<td>webpack-bundle-analyzer</td>
+</tr>
+<tr>
+<td><strong>Accessibility</strong></td>
+<td>prefers-reduced-motion</td>
+<td>System settings test</td>
+</tr>
+<tr>
+<td><strong>Mobile</strong></td>
+<td>Touch-friendly</td>
+<td>iOS/Android testing</td>
+</tr>
+<tr>
+<td><strong>Layout shift</strong></td>
+<td>CLS = 0</td>
+<td>Lighthouse audit</td>
+</tr>
+</tbody>
+</table>
+<h4>Examples Library (Progressive Loading)</h4>
+<p>Load on-demand based on animation type:</p>
+<h5>Hero Sections</h5>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/examples/hero-fade-up.md" rel="nofollow noopener">Hero Fade Up</a> - Classic Apple-style entrance</li>
+<li>Hero Stagger - Orchestrated elements</li>
+<li>Hero Split Text - Character reveal</li>
+</ul>
+<h5>Scroll Effects</h5>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/examples/scroll-reveal.md" rel="nofollow noopener">Scroll Reveal</a> - Intersection Observer fade-in</li>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/examples/parallax-layers.md" rel="nofollow noopener">Parallax Layers</a> - Multi-speed depth</li>
+<li>Scroll Progress - Reading indicator</li>
+</ul>
+<h5>Gestures &amp; Interactions</h5>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/examples/card-hover.md" rel="nofollow noopener">Card Hover</a> - Elegant lift + shadow</li>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/examples/magnetic-button.md" rel="nofollow noopener">Magnetic Button</a> - Cursor-following</li>
+<li>Drag Carousel - Touch slider</li>
+</ul>
+<h5>Layout Animations</h5>
+<ul>
+<li>List Reorder - Drag-to-reorder FLIP</li>
+<li>Accordion - Expand/collapse</li>
+<li>Tab Switch - Shared layout</li>
+</ul>
+<p><strong>Full examples</strong>: All files in <code>./examples/</code> directory</p>
+<h4>Reference Documentation (Load On-Demand)</h4>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/reference/api-reference.md" rel="nofollow noopener">Complete API Reference</a> - All components, hooks, props</li>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/reference/spring-physics.md" rel="nofollow noopener">Spring Physics Guide</a> - Tuning stiffness, damping, mass</li>
+<li>Performance Optimization - GPU, will-change, lazy loading</li>
+<li>Accessibility Guide - Reduced motion, keyboard, screen readers</li>
+<li>Troubleshooting - Common issues, solutions</li>
+<li>Framer Motion Migration - Upgrade guide</li>
+</ul>
+<h4>Templates (Production-Ready)</h4>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/templates/nextjs-page.tsx" rel="nofollow noopener">Next.js Page Template</a> - Hero + features + testimonials</li>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/templates/component-library.tsx" rel="nofollow noopener">Component Library</a> - 10+ reusable components</li>
+<li>Scroll Template - Parallax + reveal patterns</li>
+<li>Dashboard Template - Interactive cards, charts</li>
+</ul>
+<h4>Installation</h4>
+<pre><code>### React/Next.js/Svelte/Astro
+npm install motion
+
+### Vue
+npm install motion-v
+</code></pre>
+<h4>Common Patterns (Copy-Paste Ready)</h4>
+<h5>Pattern 1: Fade Up Entrance</h5>
+<pre><code>&lt;motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+/&gt;
+</code></pre>
+<h5>Pattern 2: Hover Card</h5>
+<pre><code>&lt;motion.div
+  whileHover={{ y: -8, boxShadow: &quot;0 20px 40px rgba(0,0,0,0.12)&quot; }}
+  transition={{ type: &quot;spring&quot;, stiffness: 300, damping: 20 }}
+/&gt;
+</code></pre>
+<h5>Pattern 3: Scroll Reveal</h5>
+<pre><code>&lt;motion.div
+  initial={{ opacity: 0, y: 50 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  viewport={{ once: true, amount: 0.3 }}
+/&gt;
+</code></pre>
+<p><strong>More patterns</strong>: Staggered lists, exit animations, layout transitions → <code>./examples/</code> directory</p>
+<h4>Error Handling</h4>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Animation doesn't trigger</td>
+<td>Check initial ≠ animate values</td>
+</tr>
+<tr>
+<td>Poor performance</td>
+<td>Use transform/opacity only + will-change CSS</td>
+</tr>
+<tr>
+<td>Layout shift</td>
+<td>Set explicit dimensions, use layout prop</td>
+</tr>
+<tr>
+<td>Exit not working</td>
+<td>Wrap with <code>&lt;AnimatePresence&gt;</code>, add key prop</td>
+</tr>
+</tbody>
+</table>
+<h4>Implementation Best Practices</h4>
+<ol>
+<li><strong>Start simple</strong> → Build from fade + slide, add complexity incrementally</li>
+<li><strong>Extract variants</strong> → Define animation states as named variants for maintainability</li>
+<li><strong>Prefer spring physics</strong> → Default to spring transitions (more natural than tween)</li>
+<li><strong>Stagger list items</strong> → Use staggerChildren (0.1-0.2s) for rhythm and hierarchy</li>
+<li><strong>Test mobile thoroughly</strong> → Verify touch gestures, performance on iOS/Android devices</li>
+<li><strong>Include reduced-motion</strong> → Always provide prefers-reduced-motion fallback animations</li>
+<li><strong>Profile performance</strong> → Use Chrome DevTools Performance tab, target ≥60fps</li>
+</ol>
+<h4>Design Philosophy (Apple/Jon Ive Principles)</h4>
+<p>Apply these design principles to all animations:</p>
+<ul>
+<li><strong>Simplicity</strong>: Use 200-400ms durations, minimize simultaneous motion, prefer transform properties</li>
+<li><strong>Natural Physics</strong>: Implement spring-based transitions, avoid linear easing, apply mass-based movement</li>
+<li><strong>Purposeful Motion</strong>: Guide user attention, provide interaction feedback, establish visual hierarchy</li>
+<li><strong>Elegant Restraint</strong>: Apply "less is more" principle, maintain consistent timing, respect user motion preferences</li>
+</ul>
+<h4>Validation</h4>
+<p>For structured output validation, see:</p>
+<ul>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/schema/motion-config.schema.json" rel="nofollow noopener">Motion Config Schema</a> - JSON schema</li>
+<li><a href="https://github.com/199-biotechnologies/motion-dev-animations-skill/blob/HEAD/scripts/validate_motion_config.py" rel="nofollow noopener">Validation Script</a> - Automated checks</li>
+</ul>
+<h4>Metadata</h4>
+<p><strong>Version</strong>: 3.0.0 (Research-Backed Optimization)
+<strong>Optimization</strong>: Imperative language, few-shot patterns (3 examples), layered complexity, progressive loading
+<strong>Token Efficiency</strong>: 87% core reduction (15K → 2K) + auto-caching
+<strong>Motion.dev</strong>: v11+
+<strong>Frameworks</strong>: React 19+, Next.js 15+, Svelte 5+, Astro 4+, Vue 3+
+<strong>Research</strong>: arXiv 2402.07927v1, 2211.01910, 2310.14735v5, PubMed 40334089
+<strong>License</strong>: MIT</p>

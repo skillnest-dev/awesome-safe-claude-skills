@@ -1,0 +1,59 @@
+<h3>Pro Workflow</h3>
+<p>Start with the behavior the user cares about. End with evidence they can check. A small task can take one pass through this workflow.</p>
+<blockquote>
+<p>$pro-workflow Fix duplicate reminders after reconnecting. Keep the existing offline behavior.</p>
+</blockquote>
+<p>A useful check would disconnect, queue one reminder, reconnect twice and count deliveries. A separate check would queue two different reminders and make sure both still arrive.</p>
+<h4>Set the scope</h4>
+<p>Read the request, project instructions and relevant source. Check the current branch and pending edits if this is a Git checkout. Protect work that was already there.</p>
+<ul>
+<li>For an explanation, trace the behavior and answer directly.</li>
+<li>For review only, report reproducible findings and stop before editing.</li>
+<li>For a change, name the observable result and one nearby behavior that must survive. Ask only about choices that materially change the result. Continue independent work while an answer is pending.</li>
+</ul>
+<h4>Follow one case through the system</h4>
+<ol>
+<li>Start at the user's entry point. Trace a representative input through the actual code to the visible result. Find a test or fixture that already exercises part of that path.</li>
+<li>Establish the baseline. For a defect, reproduce it and identify the first point where actual and expected behavior diverge. A broken environment is a separate problem. Record what you could verify.</li>
+<li>Choose the smallest change that explains the difference. Prefer an existing boundary over a new layer. If several decisions interact, give a brief plan with the affected files and verification steps. Honor requests to approve a plan first.</li>
+<li>Implement within scope. When practical, add a test that fails for the observed reason. Work in small slices. Divide independent investigations by question and edits by file ownership. Review the combined diff yourself.</li>
+<li>Repeat the original case and the nearby case on the final state. Run the project's applicable checks. Inspect what the user receives, including the built command, response or rendered result when relevant.</li>
+</ol>
+<p>For a worked example, see <a href="https://github.com/rohitg00/pro-workflow/blob/HEAD/skills/pro-workflow/examples/reconnect.md" rel="nofollow noopener">a retry that delivers twice</a>.</p>
+<h4>Use capabilities that are present</h4>
+<p>This skill works on its own. Use project files, available tools and the current conversation. The following are optional shortcuts when installed.</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Available shortcut</th>
+<th>Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand an unfamiliar path</td>
+<td><code>module-map</code></td>
+<td>Trace the first caller and the final state change.</td>
+</tr>
+<tr>
+<td>Find an earlier decision</td>
+<td><code>/pro-workflow:replay</code></td>
+<td>Check local guidance and relevant history. Confirm it still applies.</td>
+</tr>
+<tr>
+<td>Save a correction the user wants to keep</td>
+<td><code>/pro-workflow:learn save</code></td>
+<td>Propose a scoped rule in plain text. Confirm its destination before saving.</td>
+</tr>
+<tr>
+<td>Continue in another session</td>
+<td><code>session-handoff</code></td>
+<td>Give the revision, pending edits, evidence and next safe step inline.</td>
+</tr>
+</tbody>
+</table>
+<p>Do not install dependencies for unrelated features, overwrite settings, or enable hooks just to use this workflow. Keep credentials and private project details out of shared reports. Commit, publish or change persistent settings only with authorization.</p>
+<h4>Close with evidence</h4>
+<p>Report the change, the checks and any remaining risk. For each important result, state what ran, where it ran and what you observed. Distinguish a failed check from a skipped check or an unavailable environment. A zero-test run gives no evidence of behavior.</p>
+<p>When the checkout or relevant configuration changes, repeat affected checks. If you cannot repeat one, say what the earlier result covered and what remains unverified.</p>

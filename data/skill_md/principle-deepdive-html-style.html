@@ -1,0 +1,273 @@
+<h3>Principle Deepdive HTML Style</h3>
+<p>A reusable visual recipe for <strong>single-file HTML articles</strong> that explain a topic principle-by-principle with academic citations and inline-SVG visualizations. Designed for long-form analytical content — research notes, framework deep dives, cross-discipline explainers, technical postmortems — that needs to be readable offline and visually polished without any build pipeline.</p>
+<h4>Visual identity at a glance</h4>
+<ul>
+<li><strong>Theme</strong>: dark default + light toggle · <code>localStorage</code> persisted</li>
+<li><strong>Palette tokens</strong>: indigo <code>--primary</code> + amber <code>--accent</code> + 9 semantic colors · each with <code>-soft</code> and <code>-bg</code> (alpha) variants</li>
+<li><strong>Layout</strong>: max-width 1200px · <code>clamp()</code> responsive typography · CSS grid auto-fit</li>
+<li><strong>Hero</strong>: gradient eyebrow chip + h1 + lede + meta chips + optional stat grid + principle-toc grid</li>
+<li><strong>Each principle</strong>: discipline chip + numbered badge + title + tagline + two-column body (text 1.05 · visual 1) · visual is <code>position:sticky</code></li>
+<li><strong>Cards</strong>: collapsible <code>&lt;details&gt;/&lt;summary&gt;</code> for solution cards · citation panels with <code>📖</code> prefix · essence boxes with <code>💡</code> prefix</li>
+<li><strong>SVG diagrams</strong>: hand-drawn inline · no charting library · <code>&lt;rect&gt;+&lt;circle&gt;+&lt;text&gt;+marker-end</code> only</li>
+<li><strong>Constraints</strong>: 0 external CDN / 0 npm / 0 image asset · pure inline CSS+JS+SVG · <strong>file size &lt; 300KB</strong></li>
+</ul>
+<h4>When to apply</h4>
+<p>Apply this skill whenever <strong>any</strong> of the following is true:</p>
+<ul>
+<li>User wants a long-form analytical HTML article (research note · framework breakdown · cross-discipline explainer · postmortem · benchmark report) presented as a single self-contained file</li>
+<li>User says "principle deep-dive HTML" / "deepdive style" / "原理深拆 HTML" / "single-file analytical HTML" / "和现有 deepdive 同风格" (or similar referring to the visual pattern)</li>
+<li>Migrating an existing markdown research note into a polished standalone HTML page with consistent visual language</li>
+<li>A documentation page would benefit from the dark/light toggle + citation cards + inline SVG visuals combination</li>
+</ul>
+<p>Do <strong>not</strong> apply for:</p>
+<ul>
+<li>Short presentation-style index pages (use a different layout — this skill is for content-dense articles with 3-7 principle sections)</li>
+<li>Pages that need charting libraries (Chart.js, D3, etc.) — this skill explicitly forbids external deps</li>
+<li>Pages that need server-side rendering or React/Vue mounting</li>
+<li>Marketing landing pages (different design conventions apply)</li>
+</ul>
+<h4>Output convention</h4>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File location</td>
+<td>Single <code>.html</code> file in the user's chosen directory</td>
+</tr>
+<tr>
+<td>File size</td>
+<td>Aim <strong>&lt; 150KB</strong> · hard cap <strong>&lt; 300KB</strong></td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td><strong>0 external</strong> (no CDN / no font import / no image / no library)</td>
+</tr>
+<tr>
+<td>Theme support</td>
+<td>Both dark and light · toggle button in nav · <code>localStorage</code> key (configurable)</td>
+</tr>
+<tr>
+<td>Font stack</td>
+<td><code>'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif</code> (covers CJK + Latin with no fallback gap)</td>
+</tr>
+<tr>
+<td>Mono font</td>
+<td><code>ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace</code></td>
+</tr>
+<tr>
+<td>Language attr</td>
+<td>Set <code>&lt;html lang="..."&gt;</code> to match content language</td>
+</tr>
+</tbody>
+</table>
+<h4>3-step workflow</h4>
+<h5>Step 1: Pick a hero gradient palette</h5>
+<p>The <code>--hero-grad</code> CSS variable defines the page's signature color, used in the brand icon, hero background wash, and principle number badges. See <a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/color-palettes.md" rel="nofollow noopener">color-palettes.md</a> for ready-to-use color combinations.</p>
+<p>The gradient appears in 4 places automatically (you only set it once): <code>brand-icon</code> background · <code>hero-bg</code> decorative band · <code>principle-num</code> badge · <code>principle-toc a:hover</code> border.</p>
+<h5>Step 2: Copy template.html as scaffolding</h5>
+<p>Copy <a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/template.html" rel="nofollow noopener">template.html</a> verbatim to your target path.</p>
+<p>The template is a fully working skeleton with:</p>
+<ul>
+<li>Full <code>:root</code> CSS variables (dark + light) — <strong>do not modify variable names</strong>, only swap the <code>--hero-grad</code> line and accent-mapping if needed</li>
+<li>All component classes (<code>.hero</code>, <code>.principle</code>, <code>.sol-card</code>, <code>.citation</code>, <code>.essence-box</code>, <code>.framework-use</code>, etc.) — <strong>do not rename</strong>, the visual contract depends on consistent class names if you produce multiple linked pages</li>
+<li>A complete nav + hero + 2 example principle sections + 2 example collapsible solution cards + footer</li>
+<li>Working theme-toggle script</li>
+<li>SVG <code>&lt;defs&gt;</code> block with shared arrow markers</li>
+</ul>
+<h5>Step 3: Fill in content per the structure recipe</h5>
+<p>The content structure for a standard deepdive follows this skeleton:</p>
+<pre><code>nav (sticky · brand-icon + topic-name + section anchors + optional back-link + theme-toggle)
+hero (eyebrow chip + h1 + lede + meta chips + optional stat grid + principle-toc grid)
+[optional] problem-statement section (if the deepdive frames a specific failure/limitation)
+principle 1 (discipline + title + tagline + body grid: text-side + visual-side SVG)
+principle 2 (...)
+principle 3+ (...)
+[optional] solutions section (collapsible card grid · each card with citation + layer-mapping)
+[optional] combo/roadmap section (recommendation block + step cards + framing box)
+footer (badge row + cross-link prev/next + data-source + reference list)
+</code></pre>
+<p>For each principle section, every card type has a fixed recipe — see <a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/content-structure.md" rel="nofollow noopener">content-structure.md</a>.</p>
+<p>For each SVG diagram, pick from the cookbook patterns in <a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/svg-patterns.md" rel="nofollow noopener">svg-patterns.md</a> (vector/embedding space · flow diagram · nested structure · comparison columns · trace table · timeline). All patterns use the shared <code>--svg-text</code> / <code>--svg-node</code> CSS classes already defined in template.html.</p>
+<h4>Component contracts (do not rename)</h4>
+<p>These class names form the visual contract of the style. If you produce multiple linked deepdive pages, downstream agents that read them expect these classes to exist with consistent semantics:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Semantic role</th>
+<th>Always contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.nav</code> + <code>.nav-inner</code> + <code>.brand</code> + <code>.nav-links</code></td>
+<td>Sticky glass nav bar</td>
+<td>brand-icon + section anchor links + optional back-link button + theme-toggle button</td>
+</tr>
+<tr>
+<td><code>.hero</code> + <code>.hero-bg</code> + <code>.hero-eyebrow</code> + <code>.hero h1</code> + <code>.lede</code></td>
+<td>Header block</td>
+<td>eyebrow tag + main title + max-820px lede + meta chips</td>
+</tr>
+<tr>
+<td><code>.hero-meta .chip</code></td>
+<td>Inline metadata chip</td>
+<td>mono font · 4×10px padding · key + value</td>
+</tr>
+<tr>
+<td><code>.principle-toc</code></td>
+<td>Jump grid in hero</td>
+<td>each tile has toc-num + toc-name + toc-discipline</td>
+</tr>
+<tr>
+<td><code>section.principle</code></td>
+<td>Each major section</td>
+<td>scroll-margin-top 80px · border-top 1px</td>
+</tr>
+<tr>
+<td><code>.principle-num</code></td>
+<td>Big numbered badge</td>
+<td><code>var(--hero-grad)</code> background · 50×50 · 14px radius</td>
+</tr>
+<tr>
+<td><code>.principle-discipline</code></td>
+<td>Subject label</td>
+<td>mono uppercase · semantic color class</td>
+</tr>
+<tr>
+<td><code>.principle-body</code></td>
+<td>Two-column layout</td>
+<td>grid 1.05fr 1fr · collapses to 1col below 960px</td>
+</tr>
+<tr>
+<td><code>.essence-box</code></td>
+<td>"💡 一句话精髓" callout</td>
+<td>accent-bg gradient · left-border accent · <code>::before</code> emoji</td>
+</tr>
+<tr>
+<td><code>.citation</code></td>
+<td>Academic citation card</td>
+<td>mono · bg-soft · <code>📖</code> prefix · <code>.year</code> accent · <code>.author</code> text</td>
+</tr>
+<tr>
+<td><code>.apply-list</code></td>
+<td>"真实应用" examples list</td>
+<td>bg-card-2 · <code>&lt;h4&gt;</code> uppercase title · <code>&lt;ul&gt;</code></td>
+</tr>
+<tr>
+<td><code>.framework-use</code></td>
+<td>"🔧 这一层怎么用" callout</td>
+<td>primary-bg gradient · left-border primary · emoji prefix</td>
+</tr>
+<tr>
+<td><code>.principle-visual</code></td>
+<td>Right-column SVG holder</td>
+<td>bg-soft · position:sticky · <code>&lt;svg viewBox&gt;</code> + <code>.visual-caption</code> below</td>
+</tr>
+<tr>
+<td><code>.disclaim</code></td>
+<td>"⚠️ cite 提示" panel</td>
+<td>yellow-bg · 1px yellow border</td>
+</tr>
+<tr>
+<td><code>.sol-grid</code> + <code>.sol-card</code> (collapsible)</td>
+<td>Solution cards</td>
+<td><code>&lt;details&gt;</code> · summary has num+name+meta · body has citation+layer-map</td>
+</tr>
+<tr>
+<td><code>.layer-map</code> + <code>.layer-tag</code></td>
+<td>Solution → Layer mapping</td>
+<td>bg-card-2 panel · color-coded tags</td>
+</tr>
+<tr>
+<td><code>.combo-grid</code> + <code>.combo-card</code></td>
+<td>3-up recommendation strip</td>
+<td>accent top stripe · step number + name + file refs</td>
+</tr>
+<tr>
+<td><code>.framing-box</code></td>
+<td>"🎯 立场说明" position statement</td>
+<td>gradient bg · accent border · emoji prefix</td>
+</tr>
+<tr>
+<td><code>.footer</code> + <code>.footer .nav-prev-next</code> + <code>.footer .badge</code></td>
+<td>Closing footer</td>
+<td>badge row + cross-link tiles + reference list</td>
+</tr>
+</tbody>
+</table>
+<h4>Style ingredients (the "why it looks good" checklist)</h4>
+<p>These are non-negotiable for series consistency:</p>
+<ul>
+<li><strong>CSS custom properties for everything color-related</strong>: use <code>var(--text-soft)</code> not <code>#aab1bf</code> — this is what makes light/dark toggle work</li>
+<li><strong>Mono font for citations / chips / labels</strong>: <code>font-family:var(--mono)</code> immediately reads as "engineering/academic"</li>
+<li><strong>Uppercase + letter-spacing 0.04-0.08em</strong>: for eyebrows / section-num / discipline chips</li>
+<li><strong><code>::before</code> emoji prefix for callouts</strong>: <code>💡</code> essence · <code>📖</code> citation · <code>🔧</code> framework-use · <code>⚠️</code> disclaim · <code>🎯</code> framing — <em>do not skip the emoji, it's part of the visual language</em></li>
+<li><strong>gradient hero-bg with 0.08 opacity + rounded-bottom mask</strong>: subtle color wash behind h1</li>
+<li><strong><code>backdrop-filter:blur(10px)</code> glass nav</strong>: paired with <code>rgba(11,13,18,.85)</code> background</li>
+<li><strong>hover micro-animation</strong>: <code>transform:translateY(-2px)</code> + <code>border-color</code> change on cards · 0.15s transition</li>
+<li><strong><code>clamp(28px,4.2vw,42px)</code> responsive h1</strong>: replaces media queries for headings</li>
+<li><strong><code>grid-template-columns:repeat(auto-fit,minmax(220px,1fr))</code></strong>: auto-stacking card grids</li>
+<li><strong>Inline SVG visuals on the right, sticky</strong>: <code>position:sticky; top:80px;</code> so the diagram scrolls with the text it explains</li>
+<li><strong>No external image / icon font</strong>: all glyphs are emoji (rendered by system) or hand-drawn SVG</li>
+</ul>
+<h4>What this skill explicitly forbids</h4>
+<ul>
+<li>❌ Tailwind / Bootstrap / Bulma / any CSS framework</li>
+<li>❌ Chart.js / D3 / Mermaid / Plotly / any chart library</li>
+<li>❌ Font imports from Google Fonts / Adobe Fonts — system stack only</li>
+<li>❌ External icon libraries (Font Awesome, Lucide, Heroicons) — emoji or hand-drawn SVG only</li>
+<li>❌ Image <code>&lt;img&gt;</code> tags — pages must be 100% offline-readable as a single file</li>
+<li>❌ Build steps — output must work directly opened from <code>file://</code></li>
+<li>❌ React / Vue / any JS framework — vanilla JS only, minimal (just theme toggle + smooth scroll)</li>
+<li>❌ Windows-style paths in any reference (<code>scripts\foo.py</code> wrong · <code>scripts/foo.py</code> right)</li>
+</ul>
+<h4>Quick-verify checklist (run before declaring done)</h4>
+<ul>
+<li>[ ] File size under 150KB (target) / 300KB (hard cap)</li>
+<li>[ ] <code>&lt;html lang="..."&gt;</code> set to the content language</li>
+<li>[ ] All <code>var(--*)</code> references resolve in both <code>:root</code> and <code>html[data-theme="light"]</code></li>
+<li>[ ] No <code>http://</code> / <code>https://</code> resource URLs in <code>&lt;head&gt;</code> (only in <code>&lt;a href&gt;</code> for citations)</li>
+<li>[ ] Theme-toggle button works (test by clicking it once in a browser preview)</li>
+<li>[ ] At least one <code>&lt;svg viewBox&gt;</code> exists per principle section (hand-drawn, not exported)</li>
+<li>[ ] Footer has reference list with arXiv ID / DOI / year for every cited work</li>
+<li>[ ] Linter passes with 0 errors</li>
+<li>[ ] All <code>class</code> names match the contract table above (do not invent new core class names)</li>
+</ul>
+<h4>Reference files</h4>
+<p>For detailed material, read these supporting files only when needed:</p>
+<ul>
+<li><strong><a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/template.html" rel="nofollow noopener">template.html</a></strong> — Full working scaffold. <strong>Copy this verbatim as starting point.</strong> Contains all CSS variables, all component classes, working JS, sample structure for 2 principle sections + 2 collapsible solution cards.</li>
+<li><strong><a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/color-palettes.md" rel="nofollow noopener">color-palettes.md</a></strong> — Ready-to-use <code>--hero-grad</code> color combinations · how to pick · light-mode considerations.</li>
+<li><strong><a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/svg-patterns.md" rel="nofollow noopener">svg-patterns.md</a></strong> — 6 reusable inline-SVG diagram patterns (vector space · flow · nested · comparison · trace table · timeline) with copy-paste blocks.</li>
+<li><strong><a href="https://github.com/Misakakuroko/principle-deepdive-html-style/blob/HEAD/content-structure.md" rel="nofollow noopener">content-structure.md</a></strong> — Section-by-section structural recipes (hero / problem-statement / principle / solution / combo / footer) with HTML blocks.</li>
+</ul>
+<h4>Common mistakes (avoid)</h4>
+<ol>
+<li>
+<p><strong>Renaming core class names</strong> — <code>.essence-box</code> is <code>.essence-box</code> everywhere. Don't rename it to <code>.insight-box</code> "to be more descriptive". The visual contract depends on consistent names.</p>
+</li>
+<li>
+<p><strong>Skipping the emoji prefix</strong> in callouts — <code>::before { content:"💡 ..."</code> is part of the visual language. Removing the emoji makes the page look generic.</p>
+</li>
+<li>
+<p><strong>Inventing new color tokens</strong> — use the existing 11 semantic colors (primary/accent/green/yellow/red/purple/teal/pink/gray + text/bg). Adding <code>--orange</code> breaks the light-mode mapping.</p>
+</li>
+<li>
+<p><strong>Importing fonts</strong> — <code>@import url(https://fonts...)</code> violates the offline constraint. The system font stack is sufficient for both CJK and Latin scripts.</p>
+</li>
+<li>
+<p><strong>Using <code>&lt;img&gt;</code> for diagrams</strong> — even SVG images must be inline <code>&lt;svg&gt;...&lt;/svg&gt;</code>, not <code>&lt;img src="diagram.svg"&gt;</code>. The single-file constraint is hard.</p>
+</li>
+<li>
+<p><strong>Forgetting <code>scroll-margin-top: 80px</code> on sections</strong> — sticky nav covers the anchor target without it. The class <code>section.principle</code> already includes this; don't strip it.</p>
+</li>
+<li>
+<p><strong>Writing 1500-line CSS from scratch</strong> — that's what <code>template.html</code> is for. Copy it. Only edit it if a new component genuinely doesn't fit any existing class.</p>
+</li>
+</ol>

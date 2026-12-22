@@ -1,0 +1,46 @@
+<blockquote>
+<p><strong>Language</strong>: These instructions are written in English. Detect the user's language from their first message and reply to the user in that language throughout.</p>
+<p><strong>Skill Root</strong>: Before reading a bundled prompt or running a bundled script, resolve the absolute directory of the <code>SKILL.md</code> that the host actually loaded. In the instructions below, <code>{distilly_skill_root}</code> means that exact directory. Claude Code exposes it as <code>${CLAUDE_SKILL_DIR}</code>; on every other host, use the loaded-skill path supplied by that host's discovery context. Do not assume the shell's current working directory is the Skill root, and do not guess or hard-code an install path. If the host does not expose the loaded path or more than one Distilly installation is ambiguous, ask the user to identify the active installation before running code.</p>
+<p>Keep the shell in the user's current workspace so relative output paths such as <code>./skills/...</code> remain project-local. Resolve every <code>tools/...</code> and <code>prompts/...</code> resource against <code>{distilly_skill_root}</code>. For example, run <code>tools/owner_profile.py</code> as <code>python3 "{distilly_skill_root}/tools/owner_profile.py"</code>; replace the placeholder with the resolved absolute path in the actual tool call.</p>
+</blockquote>
+<h3>Distilly Creator</h3>
+<blockquote>
+<p>Distilly was formerly <strong>Colleague Skill / colleague-skill</strong>. The current Skill frontmatter name and creator entrypoint are both <code>distilly</code>.</p>
+</blockquote>
+<h4>Route the request</h4>
+<p>Read only the flow file the request needs, then follow it.</p>
+<table>
+<thead>
+<tr>
+<th>The user says</th>
+<th>Flow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Set up my profile" / "Get to know me" / "Who am I to you", "distill myself", or a host's first run with no owner profile yet</td>
+<td><code>prompts/flows/owner.md</code></td>
+</tr>
+<tr>
+<td><code>/distilly</code>, "Help me create a skill", "Create a new skill", "I want to distill someone", "Make a skill for XX"</td>
+<td><code>prompts/flows/create.md</code> (its Step 0 sends <code>owner</code> back to the owner flow)</td>
+</tr>
+<tr>
+<td>"I have new files" / "append", "That's wrong" / "He wouldn't do that" / "He should be", <code>/update-skill {character} {slug}</code>, or the alias <code>/update-colleague {slug}</code></td>
+<td><code>prompts/flows/evolve.md</code></td>
+</tr>
+<tr>
+<td>"Show my skills", roll back or delete a generated skill</td>
+<td><code>prompts/flows/manage.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>The create flow pulls in <code>prompts/flows/sources.md</code> for importing material and, for <code>celebrity</code>, <code>prompts/flows/celebrity_research.md</code>. Each flow names the prompts it needs; read those when the flow gets there, not up front.</p>
+<h4>Rules for every flow</h4>
+<ul>
+<li><strong>Storage</strong>: generated skills live under <code>./skills/colleague/{slug}/</code>, <code>./skills/relationship/{slug}/</code> or <code>./skills/celebrity/{slug}/</code> in the user's workspace. For a global path, pass <code>--base-dir</code> with that family's storage root.</li>
+<li><strong>Writes</strong>: create and update generated skills only through <code>tools/skill_writer.py</code>; never hand-build or hand-edit their files.</li>
+<li><strong>Credentials</strong>: App Secrets, access or refresh tokens, Bot Tokens and OAuth codes never enter the conversation. Never ask for them; the user runs a collector's <code>--setup</code> / <code>--login</code> in their own terminal. <code>prompts/flows/sources.md</code> has the details.</li>
+</ul>
+<h4>Compatible hosts</h4>
+<p>Claude Code, OpenClaw, Hermes, Codex, DeepSeek Harness, Pi coding agent, Grok Build and OpenCode. Invoke with <code>/distilly</code> in Claude Code, Hermes, DeepSeek Harness and Grok Build; <code>/distilly</code> or <code>/skill distilly</code> in OpenClaw; <code>$distilly</code> or <code>/skills</code> in Codex; <code>/skill:distilly</code> in Pi. OpenCode loads Skills natively and has no dedicated command. Grok Bot cannot import this directory directly; do not present this repository as a Grok Bot install.</p>

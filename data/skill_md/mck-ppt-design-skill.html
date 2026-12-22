@@ -1,0 +1,267 @@
+<h3>McKinsey PPT Design — Harness Framework</h3>
+<blockquote>
+<p><strong>Version</strong>: 2.4.1 · <strong>Engine</strong>: MckEngine (python-pptx) · <strong>Author</strong>: <a href="https://github.com/likaku/Mck-ppt-design-skill" rel="nofollow noopener">likaku</a></p>
+<p><strong>Required tools</strong>: Read, Write, Bash · <strong>Requires</strong>: <code>pip install python-pptx lxml</code></p>
+</blockquote>
+<hr>
+<h4>常见崩坏模式（每次生成前必读，先于 HARD RULES）</h4>
+<blockquote>
+<p>告诉 AI 要做什么效果一般，告诉它前人最容易在哪里塌效果更好。
+以下三种反模式均已在真实执行中被验证，每次必须主动警惕。</p>
+</blockquote>
+<h5>反模式 1：口头宣布"门禁通过"（最常见）</h5>
+<p><strong>错误做法</strong>：</p>
+<blockquote>
+<p>「S4 QA 共 7 个 errors，判断均为 engine 设计行为，门禁通过，进入 S5」</p>
+</blockquote>
+<p><strong>问题所在</strong>：<code>passed</code> 是由 AI 口头判断的，不是由程序派生的。无论理由多充分，这句话都是 AI 在给自己写完成证书。</p>
+<p><strong>正确做法</strong>：</p>
+<ol>
+<li>执行 <code>python references/scripts/gate_check.py &lt;pptx路径&gt; &lt;项目目录&gt;</code></li>
+<li>读取 <code>&lt;项目目录&gt;/gate_result.json</code></li>
+<li>只有 <code>gate_result.json</code> 中 <code>"passed": true</code> 时，才能进入 S5</li>
+<li>如果 <code>"passed": false</code>，修复 <code>user_code_errors</code> 列表中的问题，重新渲染，再次执行 gate_check</li>
+</ol>
+<hr>
+<h5>反模式 2：S3 门禁"脑子里过一遍"就算通过</h5>
+<p><strong>错误做法</strong>：</p>
+<blockquote>
+<p>「S3 内容门禁预检：API 格式正确，字数在限制内，通过，进入 S4」（没有执行任何代码）</p>
+</blockquote>
+<p><strong>问题所在</strong>：今天真实发生的 3 个 API 格式错误（<code>four_column</code>/<code>matrix_2x2</code>/<code>executive_summary</code> 参数格式），靠脑子过是过不出来的，必须靠代码检查。</p>
+<p><strong>正确做法</strong>：</p>
+<ol>
+<li>执行 <code>python references/scripts/gate_check_s3.py &lt;content.json路径&gt; &lt;项目目录&gt;</code></li>
+<li>读取 <code>&lt;项目目录&gt;/gate_s3.json</code></li>
+<li>只有 <code>"passed": true</code> 时，才能进入 S4</li>
+<li>如果有 <code>fail</code> 项，修正 <code>content.json</code>，重新执行 gate_check_s3</li>
+</ol>
+<hr>
+<h5>反模式 3：engine_bug 分类作为软话逃生口</h5>
+<p><strong>错误做法</strong>：</p>
+<blockquote>
+<p>「peer_font_inconsistency 是 engine 内部设计行为，不是用户代码问题，可以放行」</p>
+</blockquote>
+<p><strong>问题所在</strong>：这个分类本身是正确的，但由 AI 在对话里口头做出，等于把豁免权交给了 AI 自己——而 AI 有动机让自己通过。</p>
+<p><strong>正确做法</strong>：
+<code>gate_check.py</code> 里有硬编码的 <code>ENGINE_BUG_WHITELIST</code> 枚举。只有在白名单里的 error category，才会被豁免。白名单是代码，不是 AI 的判断。如果你认为某类 error 应该加入白名单，修改 <code>gate_check.py</code> 里的枚举，而不是口头声明豁免。</p>
+<hr>
+<h4>HARD RULES（必须遵守，不可绕过）</h4>
+<ol>
+<li><strong>每次生成必须走五阶段流程</strong>，不允许"一句话直接生成"跳过前置阶段</li>
+<li><strong>TaskCreate 驱动进度</strong>：开始前创建5个 task，每阶段完成后立即 TaskUpdate completed</li>
+<li><strong>按需加载上下文</strong>：每个阶段只读对应文件，不要全量加载旧版 SKILL.md 里的内容</li>
+<li><strong>门禁必须机读化</strong>：S3 和 S4 门禁必须执行对应的 gate_check 脚本，读 JSON 结果，不得口头判断</li>
+<li><strong>Self-Refinement 必做</strong>：每次修正 pattern-level 问题后，写入 <code>experiences/</code> 对应文件</li>
+<li><strong>引擎导入</strong>：已 <code>pip install mck-ppt</code> 则直接 <code>from mck_ppt import MckEngine</code>；否则把本 skill 目录加入 <code>sys.path</code>（WorkBuddy 默认 <code>~/.workbuddy/skills/mck-ppt-design</code>，Claude Code 默认 <code>~/.claude/skills/mck-ppt-design</code>）。不确定时先跑 <code>python -m mck_ppt demo</code> 验证环境</li>
+</ol>
+<hr>
+<h4>知识路由（上下文加载索引）</h4>
+<blockquote>
+<p><strong>在每个阶段开始时，读对应文件</strong>。不要一次性全读。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>必须读</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 需求</td>
+<td><code>references/team/brand-guide.md</code></td>
+<td>了解设计约束</td>
+</tr>
+<tr>
+<td>S2 结构</td>
+<td><code>references/framework/engine-api.md</code> + <code>references/layout-matrix.yaml</code></td>
+<td>版式选择和能力边界</td>
+</tr>
+<tr>
+<td>S3 内容</td>
+<td><code>references/framework/guard-rails.md</code> + <code>experiences/*.md</code>（存在时）</td>
+<td>防溢出规则 + 历史踩坑</td>
+</tr>
+<tr>
+<td>S4 渲染</td>
+<td>用到的 <code>references/layouts/*.md</code>（只读实际用到的版式）</td>
+<td>版式实现细节</td>
+</tr>
+<tr>
+<td>S5 交付</td>
+<td>无</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>完整路由表</strong>：<code>references/INDEX.md</code></p>
+<hr>
+<h4>五阶段生成流程</h4>
+<pre><code>┌─────────┐   ┌─────────────┐   ┌─────────────┐   ┌──────────────┐   ┌──────────┐
+│ S1 需求  │──▶│ S2 结构 ⭐   │──▶│ S3 内容 ⭐   │──▶│ S4 渲染+QA ⭐⭐│──▶│ S5 交付   │
+│ brief.md│   │ outline.json│   │content.json │   │  .pptx       │   │ + 沉淀   │
+└─────────┘   └─────────────┘   └─────────────┘   └──────────────┘   └──────────┘
+                    ⭐ = 门禁（FAIL 则在本阶段修正，不得跳过）
+    S3/S4 门禁必须运行 gate_check 脚本，读 JSON 结果 — 不得口头宣布通过
+</code></pre>
+<h5>Stage 1: 需求定义</h5>
+<p><strong>读文件</strong>：<code>references/team/brand-guide.md</code></p>
+<p><strong>收集信息</strong>：</p>
+<ul>
+<li>受众（职位/决策角色）</li>
+<li>目标（决策/汇报/说服）</li>
+<li>时长（分钟数 → 约 1 分钟/页）</li>
+<li>关键信息（最多 5 条核心 message）</li>
+<li>数据来源（有哪些数据可用）</li>
+</ul>
+<p><strong>产出</strong>：在工作目录创建 <code>ppt-project-{slug}/brief.md</code></p>
+<p><strong>门禁</strong>：<code>audience</code> + <code>goal</code> + <code>key_messages</code> 三项非空（AI 自评即可）</p>
+<hr>
+<h5>Stage 2: 结构设计</h5>
+<p><strong>读文件</strong>：<code>references/framework/engine-api.md</code>, <code>references/layout-matrix.yaml</code></p>
+<p><strong>任务</strong>：</p>
+<ol>
+<li>根据时长确定页数（1分钟/页）</li>
+<li>为每张幻灯片选定 <code>layout</code>（查 engine-api.md 速查表）</li>
+<li>每页写一句核心 <code>key_point</code>（完整句子，不是标签）</li>
+<li>确认版式在能力边界内（查 layout-matrix.yaml）</li>
+</ol>
+<p><strong>产出</strong>：<code>ppt-project-{slug}/outline.json</code></p>
+<pre><code>{
+  &quot;brief&quot;: {&quot;audience&quot;: &quot;董事会&quot;, &quot;goal&quot;: &quot;战略汇报&quot;, &quot;duration_minutes&quot;: 15},
+  &quot;slides&quot;: [
+    {&quot;idx&quot;: 1, &quot;layout&quot;: &quot;cover&quot;, &quot;title&quot;: &quot;Q1 2026 战略回顾&quot;, &quot;key_point&quot;: &quot;&quot;},
+    {&quot;idx&quot;: 2, &quot;layout&quot;: &quot;toc&quot;, &quot;title&quot;: &quot;目录&quot;, &quot;key_point&quot;: &quot;&quot;},
+    {&quot;idx&quot;: 3, &quot;layout&quot;: &quot;table_insight&quot;, &quot;title&quot;: &quot;市场格局三大转变驱动战略重构&quot;, &quot;key_point&quot;: &quot;&quot;}
+  ]
+}
+</code></pre>
+<p><strong>⭐ 门禁 S2</strong>（AI 自评）：</p>
+<ul>
+<li>[ ] <code>cover</code> 幻灯片存在</li>
+<li>[ ] 幻灯片数量在时长约束内（<code>count &lt;= duration_minutes * 1.2</code>）</li>
+<li>[ ] 所有 layout 在 <code>layout-matrix.yaml</code> 中有定义</li>
+<li>[ ] Action Title 均为完整句子（len &gt; 10，包含动词）</li>
+<li>[ ] <code>two_column_text</code> 数量 ≤ 1</li>
+</ul>
+<hr>
+<h5>Stage 3: 内容填充</h5>
+<p><strong>读文件</strong>：<code>references/framework/guard-rails.md</code>, <code>experiences/*.md</code>（全部存在的文件）</p>
+<p><strong>任务</strong>：</p>
+<ol>
+<li>为每张幻灯片填充具体文案、数字、图表数据</li>
+<li>确保每页有 <code>source</code> 出处</li>
+<li>按 <code>layout-matrix.yaml</code> 的 <code>char_budget</code> 控制文字量</li>
+</ol>
+<p><strong>产出</strong>：<code>ppt-project-{slug}/content.json</code></p>
+<p><strong>⭐ 门禁 S3</strong>（必须机读化，不得 AI 自评）：</p>
+<pre><code>python ~/.workbuddy/skills/mck-ppt-design/references/scripts/gate_check_s3.py \
+    &lt;项目目录&gt;/content.json  &lt;项目目录&gt;
+</code></pre>
+<p>读取 <code>&lt;项目目录&gt;/gate_s3.json</code>：</p>
+<ul>
+<li><code>"passed": true</code> → 进入 S4</li>
+<li><code>"passed": false</code> → 修正 <code>content.json</code> 中 <code>fail_items</code> 列出的问题，重新执行</li>
+</ul>
+<hr>
+<h5>Stage 4: 渲染 + QA</h5>
+<p><strong>读文件</strong>：用到的版式对应的 <code>references/layouts/*.md</code></p>
+<p><strong>任务</strong>：</p>
+<ol>
+<li>根据 <code>content.json</code> 生成 Python 渲染脚本</li>
+<li>执行脚本生成 <code>.pptx</code></li>
+<li>运行 QA 门禁脚本</li>
+</ol>
+<p><strong>⭐⭐ 门禁 S4</strong>（必须机读化，不得口头宣布通过）：</p>
+<pre><code>python ~/.workbuddy/skills/mck-ppt-design/references/scripts/gate_check.py \
+    &lt;pptx路径&gt;  &lt;项目目录&gt;
+</code></pre>
+<p>读取 <code>&lt;项目目录&gt;/gate_result.json</code>：</p>
+<ul>
+<li><code>"passed": true</code> → 进入 S5</li>
+<li><code>"passed": false</code> → 查看 <code>user_code_errors</code>，修复渲染代码，重新渲染，再次执行</li>
+</ul>
+<p><strong>注意</strong>：<code>engine_bug</code> 类 errors（<code>peer_font_inconsistency</code> 等白名单条目）由脚本自动豁免，不需要 AI 口头判断。</p>
+<p><strong>产出</strong>：<code>&lt;项目目录&gt;/gate_result.json</code> + <code>.pptx</code></p>
+<hr>
+<h5>Stage 5: 交付 + Self-Refinement</h5>
+<p><strong>任务</strong>：</p>
+<ol>
+<li>读取 <code>gate_result.json</code> 确认 <code>passed: true</code>（不得在无此文件时声称通过）</li>
+<li>交付 <code>.pptx</code> 文件</li>
+<li><strong>Self-Refinement</strong>：判断本次是否有 pattern-level 修正</li>
+</ol>
+<p><strong>⭐ Self-Refinement 协议</strong>：</p>
+<pre><code>修正后判断：
+  ONE-TIME（单次特定调整）→ 不需要沉淀
+  PATTERN（跨 deck 可重现的问题）→ 必须写入 experiences/
+    - 溢出类 → experiences/overflow.md
+    - 图表限制 → experiences/chart-limits.md
+    - 版式踩坑 → experiences/layout-pitfalls.md
+    - 中文渲染 → experiences/cjk-issues.md
+
+格式：
+  ## Experience NNN: {title}
+  **Date**: YYYY-MM-DD
+  **Problem**: ...
+  **Root Cause**: ...
+  **Fix**: ...
+  **Rule**: ...（门禁层面如何预防）
+</code></pre>
+<hr>
+<h4>Fast Track（简单需求跳过 S2/S3 门禁）</h4>
+<p>满足<strong>全部</strong>条件时，AI 可跳过 S2 结构评审和 S3 内容审查：</p>
+<ul>
+<li>总页数 ≤ 5</li>
+<li>无数据图表（donut/bar/table 类）</li>
+<li>用户明确表达"快速"/"马上要"/"简单"</li>
+</ul>
+<p><strong>仍然必须</strong>：S1 需求收集 + S4 QA 门禁（gate_check.py 脚本执行）+ S5 交付</p>
+<hr>
+<h4>Checkpoint / 断点恢复</h4>
+<p>当用户说"继续做那个 PPT"时：</p>
+<pre><code>import os, json, glob
+
+projects = glob.glob('ppt-project-*/')
+for proj in projects:
+    brief   = os.path.exists(f'{proj}brief.md')
+    outline = os.path.exists(f'{proj}outline.json')
+    content = os.path.exists(f'{proj}content.json')
+    gate_s3 = os.path.exists(f'{proj}gate_s3.json')
+    gate_s4 = os.path.exists(f'{proj}gate_result.json')
+    pptx    = bool(glob.glob(f'{proj}*.pptx'))
+
+    if not brief:           stage = 1
+    elif not outline:       stage = 2
+    elif not content:       stage = 3
+    elif not gate_s3:       stage = '3-gate'   # content 有了但 gate 还没跑
+    elif not pptx:          stage = 4
+    elif not gate_s4:       stage = '4-gate'   # pptx 有了但 gate 还没跑
+    else:                   stage = 5
+
+    print(f&quot;项目 {proj}: 当前处于 Stage {stage}&quot;)
+</code></pre>
+<hr>
+<h4>MckEngine 快速模板</h4>
+<pre><code>import sys, os
+### pip install mck-ppt 后可省略下面两行；skill 目录按实际安装位置调整
+sys.path.insert(0, os.path.expanduser('~/.workbuddy/skills/mck-ppt-design'))
+from mck_ppt import MckEngine
+from mck_ppt.constants import *
+
+eng = MckEngine(total_slides=12)
+eng.cover(title='标题', subtitle='副标题', author='作者', date='2026年')
+eng.toc(items=[('1', '章节一', '一句话描述'), ('2', '章节二', '一句话描述')])
+### ... 内容页 ...
+eng.closing(title='谢谢', message='期待进一步交流')
+eng.save('output/deck.pptx')  # 自动 full_cleanup
+</code></pre>
+<p><strong>详细 API</strong>：<code>references/framework/engine-api.md</code>
+<strong>版式规范</strong>：<code>references/layouts/</code>
+<strong>10条护栏</strong>：<code>references/framework/guard-rails.md</code>
+<strong>版式能力边界</strong>：<code>references/layout-matrix.yaml</code>
+<strong>历史踩坑</strong>：<code>experiences/</code>
+<strong>S3 门禁脚本</strong>：<code>references/scripts/gate_check_s3.py</code>
+<strong>S4 门禁脚本</strong>：<code>references/scripts/gate_check.py</code></p>

@@ -1,0 +1,54 @@
+<h3>Council Query Execution</h3>
+<h4>Step 1: Run Query and Save to File</h4>
+<pre><code>bash &quot;${CLAUDE_PLUGIN_ROOT}/scripts/run-council.sh&quot; --providers=gemini,openai -- &quot;Your question&quot;
+</code></pre>
+<p>This outputs the whole path to the saved file, under the current working directory (e.g., <code>/path/to/project/.claude/council-cache/council-1734567890.md</code>). Read exactly that path; the file is never in the plugin folder.</p>
+<p><strong>Flag syntax</strong>: Use <code>=</code> with no spaces: <code>--providers=gemini,openai</code></p>
+<p><strong>Pass only the flags the user asked for.</strong> Never add <code>--no-pane</code>, <code>--quiet</code>,
+<code>--no-cache</code> or <code>--no-auto-context</code> on your own judgment; they are the user's
+to choose, and the script already skips a pane that cannot open.</p>
+<p><strong>CRITICAL</strong>: Always place <code>--</code> before the prompt to prevent prompt text containing dashes from being parsed as flags.</p>
+<p><strong>Run this Bash call with <code>timeout: 600000</code></strong> (ten minutes). The Bash tool's
+two-minute default is shorter than a slow council round, and inside tmux a
+provider failure makes the streaming pane offer the user a retry for
+<code>COUNCIL_RETRY_WAIT</code> seconds (default 45) and then runs another provider round
+if accepted. A call cut off mid-run loses the whole transcript, the answers
+that did arrive included.</p>
+<h4>Step 2: Read and Display the Output VERBATIM</h4>
+<p>Use the <strong>Read tool</strong> to read the output file path returned by Step 1.</p>
+<p><strong>If the file's first line is <code>&lt;!-- council: round 1 was shown in the pane --&gt;</code></strong>,
+the user already read every round-1 answer in the streaming pane. Do not
+reprint them. Instead, output one line per provider in round 1, taken from
+its <code>##</code> header (name, role, model, and any fallback note) followed by
+<code>answered</code> or the <code>Error:</code> line under it. When the header says the seat fell
+back, add the <code>&gt; &lt;provider&gt;: &lt;reason&gt;</code> line printed under it. Then display VERBATIM the rest of
+the file from its <code>## Round 2</code> heading, or from its <code>---</code> line above
+<code>## 🧭 Synthesis</code> when there is no round 2 (debate rebuttals never reach the
+pane), and continue with Step 3 under that header. Without that first line,
+display the whole file as below.</p>
+<p><strong>CRITICAL</strong>: Display the file content EXACTLY as written. Do NOT:</p>
+<ul>
+<li>Reformat or reinterpret any text</li>
+<li>Add your own headers or structure</li>
+<li>Summarize or abbreviate responses</li>
+<li>Skip any lines including separator lines (<code>---</code>)</li>
+</ul>
+<p>Simply copy-paste the entire file content into your response.</p>
+<h4>Step 3: Complete the Synthesis Section</h4>
+<p>The file ends with a <code>## 🧭 Synthesis</code> header and nothing under it. The script
+never writes a synthesis: the empty section is yours to fill, so never report
+it as missing or empty. Read
+<code>${CLAUDE_PLUGIN_ROOT}/prompts/synthesis.md</code> and write your synthesis UNDER
+that header following its structure (Consensus / Divergence / Recommendation)
+and calibration rules.</p>
+<h4>Step 4: Notify User of Saved Output</h4>
+<p>After displaying the synthesis, tell the user:</p>
+<blockquote>
+<hr>
+<p>(use this emoji 💾) Full output saved to <code>.claude/council-cache/council-TIMESTAMP.md</code> (use the actual filename)</p>
+</blockquote>
+<p>This lets them review the complete responses later.</p>
+<h4>Output Format: Provider Names</h4>
+<p>Each provider section opens with a <code>## ● &lt;Provider&gt; (&lt;role&gt;) - &lt;model&gt;</code>
+header, where the dot is the provider's colour swatch. Display the header as
+written.</p>

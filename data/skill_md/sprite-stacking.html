@@ -1,0 +1,385 @@
+<h3>Sprite stacking</h3>
+<p>An object is a horizontal strip of flat top-down slices, ground slice on the left, roof on the right. Draw them bottom to top, each rotated by the same angle, squashed vertically for camera pitch, and lifted 1 px per slice. One small sheet gives every angle in crisp pixels.</p>
+<p>Never ship a stack you have not rendered and looked at. Paths below are relative to this skill's folder.</p>
+<h4>0. Pick the path</h4>
+<pre><code>What do you have?
+├── Slice strip PNG or MagicaVoxel layer export ──▶ Step 3 (Render)
+├── 4-view sheet (top, side, front, back) ────────▶ Step 1 gate ─▶ Step 2 (Carve)
+└── A prompt or an idea ──────────────────────────▶ Step 1 ─▶ Step 2 ─▶ Step 3
+</code></pre>
+<p>In an existing project, read the renderer first: engine, pixel scale, how sprites are drawn and sorted, which objects turn. Fit the stack into that renderer. Never add a second canvas or render pipeline.</p>
+<h4>1. Get a 4-view sheet</h4>
+<p>The sheet: one 1x4 row in the order TOP, SIDE, FRONT, BACK, on flat white, with clear gaps between views. TOP looks straight down, front pointing down. SIDE has the front pointing left. Same scale in all four.</p>
+<p>Pick a tier:</p>
+<ul>
+<li><strong>Chunky retro:</strong> 15-20 slices, about 25×48 px. Bold silhouettes, 3-4 px stripes, shown at 8-10x.</li>
+<li><strong>Detailed hi-bit:</strong> 26-44 slices, 36×72 to 46×107 px. Holds vents, logos, spoked rims, glass reflections, raised spoilers.</li>
+<li><strong>Showcase / 1080p video:</strong> 36-56 slices, 30×30 to 148×148 px, shown at 4-6x integer scale. Avoids chunky silhouette stepping and rotational wobble when tiny sprites are blown up to 7-9x on HD video. Architectural micro-details that read cleanly across 360° (dressed stone plinths, recessed 1-2 px window reveals with shutters/mullions, overhanging eaves/cornices, half-timbering or corner quoins, 2 px iron balcony railings, dormers, chimneys, flower boxes, roof moss, lantern posts, cliff tendrils) elevate buildings and dioramas without breaking palette discipline; sculpt hero architecture directly with <code>VoxelVolume</code> (<code>48×48–56×56</code>, <code>50–64</code> slices + emissive interiors) instead of relying on tiny low-res 4-view silhouettes.</li>
+<li><strong>Hero articulated:</strong> 40-64 slices, 56×96 to 144×262 px, split into moving sub-stacks (<code>chassis</code>, <code>engine</code>, <code>interior</code>, <code>body</code>, <code>door_l/r</code>, <code>hood</code>, <code>wheels</code>, hardware buttons, wrapping foliage) with <code>scripts/articulate.py</code> + <code>rig.json</code> hinges so doors open, hoods lift, buttons depress, interiors show, and wheels spin cleanly.</li>
+</ul>
+<p>Choose density from the <strong>closest shot</strong>, not the output file's dimensions. A 50 px hull enlarged to 450 px still has 50 px of design. If a feature cannot be drawn as a connected shape (e.g. a canopy with a frame), redraw the source with room for it or choose a closer composition; don't sharpen or blur an enlargement. Show scale through features of known size: windows → hatch → module → array.</p>
+<p>Draw the part that <em>does</em> the action. A nozzle needs a lip and opening, a moving panel needs a fixed hinge, a wheel needs a contact patch. Mark the local attachment point and axis when authoring the strip; use that same pivot to place the effect or child part when the stack turns. Apply this to the receiving object too: if two pieces latch, design both mating surfaces. Spend detail there before adding bolts elsewhere.</p>
+<p>Then take the first source that applies.</p>
+<p><strong>a. You have an image generation tool.</strong> Use this prompt. Swap the subject, keep the rest verbatim:</p>
+<pre><code>Chunky pixel art orthographic model sheet of [SUBJECT] with rich 3-tone hue-shifted pixel shading (deep cool-shifted shadows, saturated midtones, bright warm top highlights along ridges and edges), bold 3-4px stripes/accents, and crisp specular pixels on glass. Four views in a clean 1x4 horizontal row (or 2x2 grid) on a completely flat solid white or pale gray background:
+1. TOP view looking straight down, front pointing DOWN.
+2. SIDE view, front pointing LEFT.
+3. FRONT view.
+4. BACK view.
+Strictly orthographic: zero perspective, zero tilt, zero 3/4 angle. Identical scale across all four views so length, width, and height match pixel for pixel. Bold 1px dark outline around each view, solid flat color clusters, crisp internal panel shading, zero anti-aliasing, zero soft edges, zero cast ground shadows, zero grid lines, zero text, generous empty space between views.
+</code></pre>
+<p><strong>b. The user has a sheet.</strong> Use it.</p>
+<p><strong>c. Neither.</strong> Draw the four views yourself as pixel art in a short Python/PIL script at native resolution, one pixel per art pixel (numpy arrays or <code>ImageDraw</code>). Give each view a 1px dark outline, keep length, width and height identical across views, upscale 8x with <code>Image.NEAREST</code>, and paste them in one row on flat white with at least 40 px between views. Carve it with <code>--slices</code> set to the SIDE view's native height including its outline, so the slices land back on your pixels.</p>
+<p>The slicer keeps a voxel only where every view covers it, so for (c):</p>
+<ul>
+<li>Round objects (pots, canopies, domes, wheels seen from above) need a pixel circle in the TOP view. A square TOP carves a box. If a round part is narrower than the widest part (a tower on a wide base, a balloon over its basket), carve with <code>--round</code> too, or it comes out square.</li>
+<li>Fins, leaves, wings and any irregular plan need their real outline in the TOP view, or they carve as blocks.</li>
+<li>The SIDE and FRONT silhouettes set the profile: a rectangle makes a cylinder, so round them for a ball.</li>
+<li>Wall detail (windows, doors, panel lines) goes in SIDE, FRONT and BACK. Roof detail goes in TOP.</li>
+<li>Anything that sticks out of a wall (flower box, porch, sign) carves a ledge along that whole wall. Paint small protrusions flat, and give a chimney a flat strip of ridge to stand on.</li>
+<li>
+<p>Shade with a 3-4 tone hue-shifted ramp: cool deep shadow, saturated mid, warm highlight. No gradients, no anti-aliasing.</p>
+</li>
+<li>
+<p>Centre the object: the stack spins about the middle of its bounding box, so a base that reaches further on one side makes it orbit off-axis.</p>
+</li>
+</ul>
+<h5>Gate: look at the sheet before slicing</h5>
+<ol>
+<li><strong>Orientation:</strong> TOP front points down. SIDE front points left (if right, pass <code>--side-nose right</code>).</li>
+<li><strong>Proportions:</strong> TOP length = SIDE length, TOP width = FRONT/BACK width, SIDE height = FRONT/BACK height.</li>
+<li><strong>Hard edges:</strong> flat fills, crisp outlines. Soft airbrushed edges or thin 1px internal lines smear once slices rotate. Regenerate or redraw rather than salvage.</li>
+<li><strong>Holes:</strong> overhangs that show daylight in the SIDE view (a raised rear wing) survive. Cavities hidden from all four silhouettes (truck beds, hollow arches) fill in. Fix those slices by hand after carving.</li>
+<li><strong>Lessons:</strong> run down the Lessons table at the end of this file.</li>
+</ol>
+<h4>2. Carve and inspect</h4>
+<p><code>scripts/views_to_slices.py</code> needs Python 3 with Pillow and NumPy. It removes the background (transparent or flat), strips the 1px view outlines, quantizes to one shared palette, carves the slices, and writes a check sheet and a standalone viewer.</p>
+<pre><code>python3 scripts/views_to_slices.py views.png slices.png \
+  --slices 36 --shade 0.2 --preview check.png --html viewer.html
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>When to change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--slices N</code></td>
+<td>auto (36 if the SIDE view is taller than 64 px, else native)</td>
+<td>15-20 chunky, 32-48 hi-bit, native height for drawn sheets, <code>0</code> keeps the sheet's raw pixels</td>
+</tr>
+<tr>
+<td><code>--order</code></td>
+<td><code>auto</code></td>
+<td><code>auto</code> picks TOP and SIDE by matching proportions (TOP length = SIDE length, TOP width = FRONT width, SIDE height = FRONT height); reading order wins ties. <code>reading</code> forces TOP, SIDE, FRONT, BACK</td>
+</tr>
+<tr>
+<td><code>--round</code></td>
+<td>off</td>
+<td>Towers, balloons, pots, bottles: clips each slice to the ellipse its SIDE and FRONT spans describe. Leave off for fins, wings and boxes</td>
+</tr>
+<tr>
+<td><code>--bevel N</code></td>
+<td><code>0</code></td>
+<td><code>1</code>-<code>2</code> chamfers harsh 3-axis outer box corners after visual-hull carving without eroding flat walls or thin 1-2 px antennas/fins</td>
+</tr>
+<tr>
+<td><code>--side-nose</code></td>
+<td><code>left</code></td>
+<td><code>right</code> if the SIDE view faces right</td>
+</tr>
+<tr>
+<td><code>--top-nose</code></td>
+<td><code>auto</code></td>
+<td>Auto reads car cabins. Pass <code>down</code> for anything that is not a vehicle, and <code>up</code> or <code>down</code> if it flips a car</td>
+</tr>
+<tr>
+<td><code>--shade</code></td>
+<td><code>0.2</code></td>
+<td>0.12-0.15 for richly shaded views, 0.25 for flat ones, 0 for none</td>
+</tr>
+<tr>
+<td><code>--colours</code></td>
+<td><code>24</code></td>
+<td>32-48 for detailed liveries, <code>0</code> to keep every colour</td>
+</tr>
+<tr>
+<td><code>--bg-tol</code></td>
+<td><code>28</code></td>
+<td>Raise a little if JPEG noise leaves a fringe</td>
+</tr>
+<tr>
+<td><code>--dark-thresh</code></td>
+<td><code>70</code></td>
+<td><code>0</code> to keep outlines on very dark silhouettes</td>
+</tr>
+<tr>
+<td><code>--normals PATH</code></td>
+<td><em>(none)</em></td>
+<td>Save a matching smoothed 3D normal-map slice strip PNG for real-time directional lighting &amp; specular glints</td>
+</tr>
+<tr>
+<td><code>--emissive PATH</code></td>
+<td><em>(none)</em></td>
+<td>Save an auto-detected luminous accent mask strip PNG (headlights, taillights, screens, lamps)</td>
+</tr>
+</tbody>
+</table>
+<p>For <strong>articulated multi-part subjects</strong> (opening doors, lifting hoods, folding wings with child weapon pods, 3-segment legs, rotating turrets, spinning wheels), build each moving sub-assembly with <code>scripts/articulate.py</code> (<code>VoxelVolume</code>, <code>export_part</code>, <code>write_rig_manifest</code>) and render every part into one shared depth-buffered 1x art-pixel pass using exact local hinge pivots <code>(px, py, pz)</code> before tracing the single outer 1px outline. Never interleave separate 2D draws of overlapping hinged parts without a depth buffer. Pass <code>parent="parent_name"</code>, <code>limits=(min_deg, max_deg)</code>, and <code>initial_angle=...</code> on child parts so multi-joint chains (<code>pod -&gt; wing -&gt; fuselage</code>, <code>tarsus -&gt; tibia -&gt; femur -&gt; body</code>) compose recursively in <code>rig.json</code> and <code>rig_viewer.html</code>.</p>
+<p><code>VoxelVolume</code> includes vectorized sculpting primitives and a per-voxel material channel (<code>MAT_MATTE</code>, <code>MAT_SATIN</code>, <code>MAT_CHROME</code>, <code>MAT_GLASS</code> → optional <code>{name}_materials.png</code> packing ID, roughness, and metallic): use <code>loft</code> (streamlined fuselages, hulls, tree trunks, hollow interiors), <code>tapered_limb</code> (banded spider legs, gun barrels, branches with joint bulbs), <code>ellipsoid</code> (organic abdomens, canopies, radomes), <code>mirror_x</code> (guaranteed bilateral symmetry), <code>rrect_prism</code> (rounded shells, hollow bezels, curved tapers), <code>foliage_tuft</code> (organic moss/ivy/canopy clumps), <code>engrave</code> (vents, speaker grilles, panel seams), <code>apply_patina</code> (smooth weathering without noise blocks), <code>bevel_edges</code> (outer corner chamfers), and <code>compute_cavity_ao</code> (subtle recessed-crevice darkening). For razor-sharp screens, watch dials, floating cards, or fine logos that must never crack under 3D tilt, attach crisp 2D planes via <code>export_decal()</code> (inverse-mapped into the shared <code>zBuf</code>; see <code>references/engines.md</code>). Before animating any rig, run:</p>
+<pre><code>python3 scripts/articulate.py rig.json --check --atlas --preview rig_check.png --html rig_viewer.html
+</code></pre>
+<p><code>--check</code> audits strip dimensions, parent-child DAG cycles, floating hinge pivots (<code>&gt; 2.5</code> voxels from self or parent), 1px blinking runs, ground-contact <code>Z</code>, and accidental rest-pose overlaps. <code>--atlas</code> packs all parts vertically into 1–4 shared <code>atlas_*.png</code> sheets (<code>rig.json["atlas"]</code>) so browsers and <code>rig_viewer.html</code> load an entire multi-part rig in a handful of decodes. <code>--preview</code> renders a watertight multi-axis inverse-mapped check sheet (<code>3/4 (+32°)</code>, <code>Side</code>, <code>Top</code>, <code>3/4 (212°)</code>, <code>Posed + Pivots</code>, <code>Slice Spread</code>, <code>Exploded</code>, and <code>1:1 Delivery Light/Dark</code>). Open <code>rig_check.png</code> and look at it before coding motion. For explosions, muzzle stars, tire smoke, ground-effect dust, fire, shockwaves, or water ripples that match the pixel grid, generate crisp binary-alpha 1px-outlined strips with <code>python3 scripts/vfx.py --out vfx/ --preview vfx_check.png</code> and depth-test them into <code>zBuf</code> via <code>blitVfxFrame()</code> in <code>scripts/runtime.js</code>. <code>rig_viewer.html</code> renders the rig with the same watertight multi-axis inverse-mapped rasterizer, recursive parent-child transforms, <code>limits</code>-bounded hinge sliders, live <code>Slices</code> spread (<code>1.0x–2.6x</code>), decals, explode, Studio/Midnight toggle, and Record 360°.</p>
+<p>Open <code>check.png</code> and look at it right after carving: all four extracted views, an 8-angle 360° seam sweep, 1:1 light/dark delivery-size readability tiles, and the exploded view. Do this before writing any integration code. <code>viewer.html</code> opens in a browser with Turntable, <strong>Scene</strong> (Living Diorama: Neon Street / Meadow Island with procedural stacked props + multi-PNG prop drops), Slice scan, Exploded, and <strong>Play</strong> modes (Drive through infinite Street/Meadow/Grid worlds, Wind, Shatter), live Time of Day (Day → Sunset → Night with auto-emissive glow and projected 3D shadows), <strong>Weather</strong> (Rain with wavy wet reflections &amp; ripples, Snow with <code>normZ</code> snow-cap accumulation), 16-direction PNG export, and one-click <strong>Record 360°</strong> WebM turntable capture.</p>
+<p>Because <code>viewer.html</code> is a single self-contained file with all slices inlined, if the user asks for a shareable link, confirm the file first (never upload unprompted) and publish it to any static host they prefer (GitHub Pages, Cloudflare Pages, Netlify Drop, or <code>deed.page</code>).</p>
+<h4>3. Render: the loop and its numbers</h4>
+<p>Every renderer runs the same loop, bottom to top:</p>
+<pre><code>// sheet: horizontal strip of `count` slices, each w × h, ground slice at z = 0
+// pos: ground contact centre, rounded to whole pixels
+for (let z = 0; z &lt; count; z++) {
+  // 1. rotate the slice around its centre (-floor(w/2), -floor(h/2)) by `turn`
+  // 2. scale y by `squash` (camera pitch)
+  // 3. lift by -round(z * spacing)
+  // 4. translate to whole-pixel `pos`, draw with nearest filtering
+}
+</code></pre>
+<p>Do not guess these:</p>
+<ul>
+<li><strong><code>spacing = 1.0</code></strong> screen px at the art-pixel scale.</li>
+<li><strong><code>squash = 0.75</code></strong> for an angled top-down camera. 1.0 looks straight down; below 0.6 roofs flatten to slivers. For a tilting camera, <code>squash = sin(elevation)</code>, <code>spacing = cos(elevation)</code>.</li>
+<li><strong>Symmetric rotation centres.</strong> In software/pixel-buffer rasterizers, sample around <code>(w - 1) * 0.5, (h - 1) * 0.5</code> with <code>Math.round(...)</code> nearest sampling. Using <code>Math.floor(... + w / 2)</code> on even-sized slices shifts the centre by 0.5 art px and creates visible rotational wobble across 90°/180°/270° turns.</li>
+<li><strong>Smooth 60 fps placement.</strong> Keep continuous motion (bobbing, floating, orbiting, parent-to-child projection) in floating-point screen pixels and snap only once at the final 1-screen-pixel blit (<code>Math.round(dx), Math.round(dy)</code>) with an integer display <code>scale</code>. Never quantize motion to art-pixel steps (<code>Math.round(...) * scale</code>) or round child projections independently — both cause harsh multi-pixel jumps and prop-to-ground jitter.</li>
+<li><strong>Validate strip counts at load time.</strong> Assert <code>sheet.width % count === 0</code> (and expected slice dimensions) when slicing a strip so upgrading a strip's slice count never silently slices mid-frame.</li>
+<li><strong>Nearest-neighbour filtering.</strong> <code>imageSmoothingEnabled = false</code> and <code>image-rendering: pixelated</code> on the web, Nearest/Point filter in engines.</li>
+<li><strong>Ground shadow:</strong> for vehicles, the union footprint at z = 0, offset +2, +3 art px, drawn before slice 0. For tall props, project the stacked slices along the sun vector per layer, with Bayer 4×4 dithered edges, not a generic oval.</li>
+<li><strong>Outline the finished stack once, never per slice.</strong> Per-slice outlines draw seams and speckle through the body. Render into a 1x art-pixel buffer, trace a 1px outline around its alpha, then scale up.</li>
+<li><strong>Heading:</strong> the sheet's front points down (+y), so <code>turn = atan2(vy, vx) - PI / 2</code>. For anything that reverses, drive <code>turn</code> from a stored heading, not raw velocity.</li>
+<li><strong>Y-sort whole stacks by ground point.</strong> Never interleave slices of two objects.</li>
+<li><strong>Bake static stacks</strong> into plain sprites at load time. 200 trees × 30 slices is 6,000 draws a frame.</li>
+<li><strong>Animate entrances with slices, not opacity fades.</strong> Fading a stack in mid-air looks flat; grow grounded props bottom-to-top via per-slice <code>lifts</code> (slice-bloom with a gentle spring settle and ground ring), and glide airborne/waterborne stacks (clouds, boats) in along their travel arc. Extend the <code>lifts</code> reveal frontier past <code>count</code> by the per-slice blend width (<code>mix(start, count + width, ...)</code>) so the top slices reach full <code>spacing</code> before switching <code>lifts</code> back to <code>null</code> — otherwise the upper slices snap in a single frame. Never blur crisp stacks with <code>defocus</code> cuts in video — use continuous camera moves instead.</li>
+<li><strong>Organic sway, 3D pitch tilt &amp; body undulation via per-slice offsets.</strong> For anchored flexible props (kelp, grass, banners), offset each slice horizontally by <code>sin(t * freq - z * wave + phase) * amp * (z / (count - 1))²</code> so <code>z = 0</code> stays pinned while tips sway smoothly. For leaping creatures (porpoising dolphins pitching nose-up on breach → level at apex → nose-down on re-entry) or rolling vessels, apply per-slice longitudinal/lateral tilt offsets <code>(xOffsets, yOffsets)</code> proportional to <code>(z - centerZ) * sin(pitchAngle)</code> along the body axis so pitch and roll read as true 3D tilt rather than a flat vertical lift.</li>
+<li><strong>Verify native nose axis &amp; depth-attenuate submerged stacks.</strong> Confirm whether each strip's nose faces <code>+x</code>, <code>+y</code>, or <code>-y</code> by visual inspection before binding <code>turn = atan2(vy, vx) ± PI / 2</code> so vessels and creatures travel nose-first. For stacks submerged underwater (seafloor props, deep manta, submerged dolphin phase), apply Beer-Lambert depth tinting (desaturating reds toward the water hue) and soften or omit the hard outer outline; drive floating stacks' heave, pitch, and roll from a damped spring-mass response to the shared wave field (not instantaneous wave height).</li>
+<li><strong>Multi-frame articulated 3D animation strips.</strong> For living creatures (fluke-beating dolphins, wing-flapping mantas, tail-swishing fish, flapping/gliding birds), generate a compact set of full-3D slice strips (<code>f0..fN-1</code>, plus distinct pose frames like <code>leap</code> or <code>glide</code>) that share the exact same <code>(sliceWidth, sliceHeight, count)</code> and symmetric pivot <code>(w - 1) * 0.5, (h - 1) * 0.5</code> across every frame so switching frames never shifts the center. Give articulated strips extra Z-slice headroom (e.g., 18–20 slices instead of 12–16) so vertical wingbeats and tail flukes never clip the top or bottom slice, and select frames deterministically from the subject's physical motion phase.</li>
+<li><strong>Articulated steering/spinning 3D wheels &amp; suspension roll/pitch on vehicles.</strong> Never bake static wheels onto a moving car body — carved-in tires look rigid the instant a car turns or drifts. Carve hollow wheel arches with <code>carve_wheel_wells()</code> (<code>scripts/articulate.py</code>), export a 4-phase rotating tire/rim set with <code>build_spinning_wheel(0..3)</code>, and stamp all four wheels independently into the vehicle's shared <code>zBuf</code> before the chassis: front wheels at <code>yaw + steer</code> driven by <code>wheelSpinF</code>, rear wheels at <code>yaw</code> driven by <code>wheelSpinR</code>. Pair articulated wheels with physics-driven per-slice body roll (lateral weight transfer during high-slip drifts) and longitudinal pitch (nose dive on braking, squat on acceleration) via per-slice <code>(xOffsets, yOffsets)</code> so the chassis visibly leans on its suspension.</li>
+<li><strong>Spherical bodies, world-space lighting &amp; planetary rings.</strong> A naive equal-radius sphere (<code>R_z = R_xy</code>) stretches into a vertical egg when rendered with pitch <code>squash</code> and vertical slice <code>spacing</code>: compute the exact Cauchy-Schwarz vertical half-height <code>R_z = R_xy · √(1 − squash²) / spacing</code> so the projected silhouette is a true circle (or controlled oblateness). For rotating planets and moons, store pure albedo bands/craters in the strip and apply a directional world-space solar terminator at render time so surface features spin while day/night stays locked to the star. For ringed bodies, split planar ring particles into back (<code>y_local &lt; 0</code>, drawn before the planet stack) and front (<code>y_local &gt;= 0</code>, drawn after) and eclipse particles inside the planet's cylindrical shadow cone.</li>
+</ul>
+<p>Open <code>references/engines.md</code> when wiring into web Canvas, React, Godot, Unity or Phaser. <code>scripts/viewer.html</code> is the complete web reference for single stacks, <code>scripts/rig_viewer.html</code> is the interactive 3D articulated rig viewer, and <code>scripts/runtime.js</code> is the zero-dependency ES module implementing the watertight multi-axis inverse-mapped rasterizer, recursive parent-child rigs, analytical 2-bone/3-bone sector-clamped limb IK + world-locked gait, Fritsch-Carlson monotone splines + acceleration-coupled flight dynamics, per-slice downwash/wind prop physics, and automated <code>auditGait()</code> / <code>auditKinematics()</code> checks.</p>
+<h5>When motion leaves a trace</h5>
+<p>Pick a trace the material and medium actually support (spray leaving a paddle, dust at a tire, gas leaving a thruster). A still object may need none. Use the same physical event to drive the sprite and its effect: a spacecraft speeds up opposite the expelled gas, then coasts when the valve closes. A turn under torque changes angular velocity; it need not change the center's path.</p>
+<p>Emit at the port's <strong>pose at birth</strong>, not its position this frame. Give each packet the port's world velocity (including rotation about the pivot) plus its exit velocity. After release, apply only forces from the medium; don't drag the old trail with the sprite or camera. Seed birth times/directions once, or bake the simulation so scrubbing backwards gives the same frame. Group the particles into a readable shape near the source; let them separate as they travel. More isolated bright dots rarely make a better effect.</p>
+<h4>4. Done when</h4>
+<ul>
+<li>[ ] <strong>Delivery-size read:</strong> inspect the closest shot, widest shot and darkest lighting in the <em>finished composition</em>, both at native resolution and at the intended viewing width (e.g. 390 px for a phone feed). Without labels, can you identify the subject, its facing direction and the important action/contact? If not, separate silhouettes, change framing or group values before adding detail.</li>
+<li>[ ] <strong>Clean materials in motion:</strong> play through a slow move at delivery size. Keep hull panels, seams and reflections in coherent clusters; if isolated bright pixels crawl like grit, simplify the material or smooth the <em>normals</em>, not the final image. Reserve the strongest contrast for functional landmarks. For orbital scenes, a quiet sky and a thin lit limb can sell distance better than full-frame stars or dither. This is a readability test, not a required style or shot sequence.</li>
+<li>[ ] <strong>Cause and response (if animated):</strong> compare three feed-sized frames: before force/contact, during it, and just after release. Is the source attached at two different headings? Do the subject, the material it sheds and the object it touches respond in the right directions? Check one frame by seeking back to it; neither the attachment nor the trail should jump.</li>
+<li>[ ] <strong>Straight down:</strong> at <code>squash = 1</code>, <code>turn = 0</code>, the render is one slice wide and <code>sliceHeight + count - 1</code> px tall.</li>
+<li>[ ] <strong>Pitch and 90°:</strong> 0.75 is visibly shorter than 1.0; at 90° the width equals <code>sliceHeight</code>.</li>
+<li>[ ] <strong>Spacing:</strong> 0 draws flat (top slice only), 2.5 separates every layer cleanly.</li>
+<li>[ ] <strong>Clean diagonals:</strong> no horizontal stripes or dark speckle inside the body at 45°.</li>
+<li>[ ] <strong>Heading:</strong> driving a circle keeps the front on the path; reversing holds heading.</li>
+<li>[ ] <strong>Slow turns:</strong> if small sprites look choppy, raise the integer display scale first. Try RotSprite only if long straight edges still crawl, and compare by eye: it rounds off tiny sprites.</li>
+<li>[ ] <strong>Full turn:</strong> watch every angle, not four. A part that appears and disappears is a Lessons row.</li>
+</ul>
+<h4>Lessons</h4>
+<p>When a stack comes out wrong, fix it, then fix the cause where it can't recur: change the slicer so the mistake can't happen, or make it warn with the fix in the message, and add a case to <code>tests/check.py</code> built from the real mistake that fails before the change. Only judgment calls code can't see become a rule. Add a row here; delete it once code makes the mistake impossible.</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Mistake</th>
+<th>Rule</th>
+<th>Enforced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-20</td>
+<td>1px posts, ropes and antennas blink in and out as the stack turns</td>
+<td>Draw thin parts at least 2px wide</td>
+<td>Slicer warning (<code>thin_runs</code>), check case 5</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>A round part narrower than its base (tower, balloon, pot) carves square</td>
+<td>Carve with <code>--round</code>; it keeps gapped rows like posts square</td>
+<td><code>--round</code>, check case 4</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Auto <code>--top-nose</code> flips anything that is not a vehicle</td>
+<td>Pass <code>--top-nose down</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Something sticking out of a wall carves a ledge along the whole wall</td>
+<td>Paint small protrusions flat; give a chimney a flat strip of ridge</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Background fully enclosed inside a view (between ropes, fins, legs) carves solid</td>
+<td>Every gap must reach the outside of its view</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>A base that reaches further on one side makes the stack orbit off-axis</td>
+<td>Centre the object in its views</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Asymmetric <code>Math.floor(... + w / 2)</code> rotation sampling causes 0.5-art-px wobble across 90° boundaries</td>
+<td>Use symmetric <code>(w - 1) * 0.5</code> centres with <code>Math.round(...)</code> nearest sampling</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Quantizing bobbing, orbiting, or child-prop projection to art-pixel steps (<code>Math.round(...) * scale</code>) creates jarring multi-pixel jumps at 60 fps</td>
+<td>Keep motion and projection continuous in screen pixels; snap once at the final 1-screen-px blit with integer <code>scale</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Tiny 12–24px props scaled 7–9× on 1080p video look overly chunky and exaggerate nearest-neighbor rotation stepping</td>
+<td>Build denser strips (36–56 slices, 30–148px) and render at 4–6× integer scale for showcase video</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Updating a strip's slice count without updating the loader's count silently slices mid-frame</td>
+<td>Validate <code>sheet.width % count === 0</code> and slice width at load time</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Fading stacks in mid-air or using <code>defocus</code> cuts blurs/flattens pixel-art dioramas</td>
+<td>Bloom grounded props bottom-to-top via per-slice <code>lifts</code>, glide orbiters in along their arc, and use continuous camera moves</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td>Stopping a <code>lifts</code> reveal frontier at <code>count</code> leaves upper slices compressed when switching back to <code>null</code>, causing a single-frame top-slice jump</td>
+<td>Extend the reveal frontier past <code>count</code> by the per-slice blend width (<code>count + width</code>) so top slices reach <code>1.0</code> before returning <code>null</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Assuming every strip faces <code>+y</code> makes custom-carved ships or fish travel sideways/backward when driven by <code>atan2(vy, vx) - PI / 2</code></td>
+<td>Verify each strip's native nose axis (<code>+x</code>, <code>+y</code>, <code>-y</code>) before setting the <code>turn</code> offset</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Drawing deep underwater stacks with full surface saturation and hard ink outlines breaks depth hierarchy</td>
+<td>Shift submerged stacks toward the water hue (Beer-Lambert red loss) and soften/drop hard outlines; couple floating stacks to the surface wave field</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Animating living creatures with a single rigid pose (or clipping flapping wings/flukes at slice 0 / <code>count - 1</code>) makes wildlife look stiff or truncated</td>
+<td>Generate multi-frame strips (<code>f0..fN-1</code> + pose frames) with identical <code>(W, H, count)</code>, shared symmetric pivots, extra Z-slice headroom, and physics-synced frame selection</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Equal-radius spheres (<code>R_z = R_xy</code>) stretch vertically into eggs under pitch <code>squash</code> and slice <code>spacing</code></td>
+<td>Compensate sphere slice half-height with Cauchy-Schwarz projection <code>R_z = R_xy · √(1 − squash²) / spacing</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Baking directional sun shading into rotating planet or moon strips makes the day/night shadow spin with the surface</td>
+<td>Store pure albedo in spherical strips and evaluate world-space directional terminator shading per slice at render time</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-21</td>
+<td>Drawing planetary rings in a single pass causes rings to float completely in front of or behind a stacked planet</td>
+<td>Split planar ring particles into back (<code>y_local &lt; 0</code>) before the stack and front (<code>y_local &gt;= 0</code>) after, and eclipse particles in the cylindrical shadow cone</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-11-25</td>
+<td>Rotating a child stack over a parent (turret over hull, rotor over mast) clips into the hull or exposes an overhanging collar ring</td>
+<td>Sort articulated parts using shared parent ground Y and full height <code>zBase + z</code> (never omit <code>zBase</code> or let <code>dy</code> override <code>z</code>), and keep parent collars smaller than the child's rotated footprint</td>
+<td>Rule + <code>~/.film</code> <code>lintFilmSource</code></td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>Baking static wheels into a moving vehicle strip makes cars slide like rigid toys with zero visible steering or rolling</td>
+<td>Carve arches with <code>carve_wheel_wells()</code>, export 4-phase wheels with <code>build_spinning_wheel()</code>, stamp front wheels at <code>yaw + steer</code> and rear at <code>yaw</code> in the shared <code>zBuf</code>, and apply per-slice suspension roll/pitch</td>
+<td><code>articulate.py</code> helpers, check case 14</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>Placing tall sidewalk props (trees, street lamps, hydrants) flush against extruded south-facing building facades causes the facade's vertical slice lift to clip through the prop</td>
+<td>Place tall sidewalk props clear of south-facing building overhangs (e.g. south sidewalks / avenue curbs) or composite both into the same <code>zBuf</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>Forward 5-pixel <code>+</code> cross-splatting bloats 2-3px thin articulated parts (legs, blades, gun barrels) and cracks at steep 3D tilts</td>
+<td>Use watertight multi-axis inverse-mapped rasterization (<code>XY</code>/<code>XZ</code>/<code>YZ</code> chosen by max 2x2 screen Jacobian determinant) into one shared <code>zBuf</code></td>
+<td><code>rig_viewer.html</code>, <code>articulate.py</code> preview, check cases 19-20</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td><code>strip_outline()</code> erodes solid dark silhouettes (tires, gun barrels, dark carapaces) when stripping dark borders blindly</td>
+<td>Strip only outer dark pixels that jump cleanly (<code>&gt;= 20</code> luma) into a brighter interior neighbor</td>
+<td><code>views_to_slices.py</code>, check case 15</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>Full-frame 1px checkerboard dithering on dark grounds turns muddy/blurry under H.264 <code>yuv420p</code> video compression</td>
+<td>Use broad painterly solid colour clusters with narrow 2px dithered contour transitions only</td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>Unvalidated articulated rigs hide floating hinge pivots, detached ground Z, or rest-pose collisions until mid-animation</td>
+<td>Run <code>python3 scripts/articulate.py rig.json --check --preview rig_check.png</code> and inspect the posed+pivots sheet before animating</td>
+<td><code>validate_rig()</code>, <code>render_rig_preview()</code>, check cases 18-19</td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Re-calling <code>VoxelVolume.loft(prof, s0, s1)</code> on a sub-range resets <code>u</code> to <code>[0, 1]</code> and flares the tapered tip</td>
+<td>Loft the full span once, then recolor sub-ranges in place on already-occupied voxels</td>
+<td>Rule + <code>rig_check.png</code> inspection</td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Mixing smooth 24-bit airbrush water/wakes/explosions under crisp nearest-neighbor stacks breaks cohesion</td>
+<td>Quantize water into hue-shifted palettes with narrow Bayer 4×4 contours and render wakes/explosions via scalar density buffers into stepped ramps with 1px dark outlines</td>
+<td><code>~/.film</code> <code>lintFilmSource</code> + <code>test-craft-guards.mjs</code></td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Blitting a panning pixel-art buffer at <code>(0, 0)</code> and hard-clamping altitude before <code>vz</code>/<code>pitch</code> causes multi-pixel staircase jumps, swimming, and pitch spikes</td>
+<td>Lock a padded world buffer to <code>Math.floor(camX)</code> + sub-pixel final blit; render each moving actor in a private local-pivot buffer at exact 1-screen-px coords with <code>XY</code> hysteresis (<code>&gt;= 0.30</code>); smooth clearance with zero-phase Gaussian passes instead of <code>if</code> clamps</td>
+<td><code>~/.film</code> <code>lintFilmSource</code>, <code>auditSimKinematics</code>, <code>check.mjs</code></td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Writing <code>zBuf</code>/<code>idBuf</code> directly outside <code>drawVolumeInverse</code> bypasses dirty-rect clearing (<code>&lt;=25%</code> area in <code>clear()</code>) and causes moving or scaled <code>&lt; 1</code> actors to self-occlude into hollow outlines</td>
+<td>Call full <code>zBuf.fill(-1e9)</code> and <code>idBuf.fill(0)</code> (or <code>_dirtyAll = true</code>) plus <code>markDirty()</code> when bypassing <code>drawVolumeInverse</code>, and skip <code>curId !== selfId</code> on depth write-back (keeping <code>clear()</code>'s fast path intact for normal renders)</td>
+<td><code>~/.film</code> <code>lintFilmSource</code> (<code>ERROR</code> + warnings) + <code>test-craft-guards.mjs</code></td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Tiny <code>10×16</code> pill humanoids lose movie-accurate silhouette landmarks under <code>~33°</code> camera elevation</td>
+<td>Build humanoid characters at <code>&gt;= 16×24×23</code> in multi-pose strips (<code>walk0</code>, <code>mid</code>, <code>walk1</code>, <code>aim</code>, <code>kneel</code>) with 2-vox wrap-around eye slits/goggles, backpacks, parted skirts, and weapons readable from <code>~33°</code></td>
+<td>Rule</td>
+</tr>
+<tr>
+<td>2026-12-17</td>
+<td>Auditing target foot coordinates hides real IK foot slide when legs over-extend, and hull-only shadows omit articulated thin wings</td>
+<td>Audit solved IK ankle world positions (<code>maxRenderedFootSlide &lt;= 0.01</code>, <code>maxIkExt / reach &lt;= 0.99</code>), plant feet at stance midpoint with knee-bend headroom, and project full-rig shadows including thin wings at <code>stride = 1</code></td>
+<td><code>~/.film</code> <code>auditSimKinematics</code> + <code>test-craft-guards.mjs</code></td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,36 @@
+<h3>/hiring-panel</h3>
+<p>The user gives you a resume after <code>/hiring-panel</code>. You will run seven reviewers against it, then rebuild the resume with every mistake fixed. Never flatter the resume.</p>
+<h4>1. Get the resume and the job</h4>
+<p>Everything after <code>/hiring-panel</code> is the resume: a file path (read it; PDF is fine) or pasted text. If the user also gives a job posting or a role, use it. If there is no role at all, ask ONE question first: what job are you applying for? Then continue. Use only what is in the resume and what the user told you. Never invent employers, titles, dates, numbers or skills. When you assume something, label it "assumed".</p>
+<h4>2. The automated screen</h4>
+<p>Start one sub-agent: the automated system that decides whether a real human should even see this resume. Give it the resume and the job (if any). It checks, in this order:</p>
+<ul>
+<li>Can the text be read top to bottom (columns, tables, text in images, odd section names)?</li>
+<li>Are the job titles, employers and dates clear?</li>
+<li>If there is a job posting: which of its key skills and terms appear in the resume, and which are missing?</li>
+<li>Contact details present, length sensible, no filler.
+It answers: PASS or REJECT, then at most five reasons, each quoting the line it is about.</li>
+</ul>
+<h4>3. The hiring manager</h4>
+<p>Start one sub-agent: the hiring manager who decides whether this person gets an interview. It answers: INTERVIEW or NO, what decided it in the first ten seconds, what it would ask in the interview, and the three weakest lines (quoted).</p>
+<h4>4. Five readers, alone</h4>
+<p>Start five sub-agents at once (one message, five calls). Give each ONLY the resume (and the job) and ONE reader below. Nobody sees anybody else's notes. Each answers in under 120 words: HIRE, MAYBE or PASS, the one line that hurt most (quoted), and two more problems.</p>
+<ol>
+<li><strong>The hiring manager.</strong> Reads for one thing: can this person do the job on day one?</li>
+<li><strong>Another applicant.</strong> Applied for the same job. Reads as a rival: where is this resume weaker than mine?</li>
+<li><strong>The CEO.</strong> Reads for impact: what did this person change, and by how much?</li>
+<li><strong>The recruiter.</strong> Has 30 seconds and 100 resumes today. Reads the top third only.</li>
+<li><strong>The teammate.</strong> Would work next to this person. Reads for how they work with others.</li>
+</ol>
+<h4>5. What is wrong</h4>
+<p>Merge all seven answers into ONE numbered list of mistakes, worst first. Merge duplicates. For each: the quoted line, why it gets rejected, and which of the seven flagged it.</p>
+<h4>6. Rebuild it</h4>
+<p>Write the improved resume: the same facts, with every numbered mistake fixed. Do not add anything that is not in the original or in what the user told you. Where a fix needs a fact you do not have, leave <code>[ADD: ...]</code> and list those questions at the end. Then start the automated-screen sub-agent once more on the new version and report the before and after verdict.</p>
+<h4>7. Write the result</h4>
+<p>Create <code>.hiring-panel/&lt;date&gt;-&lt;name&gt;/</code> with <code>PANEL.md</code> (the seven verdicts and the numbered mistakes) and <code>RESUME-IMPROVED.md</code> (the new resume). Then show the user, in chat: one line per reviewer, the five worst mistakes, the before and after screen verdict, and where the files are. Touch no other files. End both files with this line: <code>Made with /hiring-panel by Alex Chen (@nocodealex) · chen.media</code></p>
+<h4>Rules</h4>
+<ul>
+<li>Be honest. If the resume is strong, say so and say which reviewer came closest to rejecting it, and why it still held.</li>
+<li>Do not invent facts about the user, their employers or real companies. Say "assumed" when you guess.</li>
+<li>This is a structured second opinion made by language models. It does not guarantee an interview or a job, and it is not career or legal advice.</li>
+</ul>

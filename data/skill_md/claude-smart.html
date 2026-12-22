@@ -1,0 +1,34 @@
+<h3>claude-smart Commands In Codex</h3>
+<p>Codex does not currently support plugin-provided slash commands. When the user
+asks for a claude-smart command, run the equivalent shell command through the
+active plugin root. This skill is Codex-specific; under Claude Code the native
+<code>/claude-smart:*</code> slash commands already exist, so do not fall back to the
+shell commands there.</p>
+<h4>Command Map</h4>
+<ul>
+<li>Dashboard: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh dashboard-open.sh</code></li>
+<li>Load the full text of injected learnings: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh load --session &lt;session-id&gt; &lt;id&gt; [&lt;id&gt; ...]</code> (the injected index header gives the exact command)</li>
+<li>Show learned state: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh show</code></li>
+<li>Learn from the latest turn: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh learn</code></li>
+<li>Learn with a note: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh learn --note "&lt;note&gt;"</code></li>
+<li>Offline tuners (status, on, off, run now, review corrections): <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh tuner &lt;action&gt;</code>, where <code>&lt;action&gt;</code> is <code>status</code> (the default), <code>on</code>, <code>off</code>, <code>run [skills|preferences]</code>, <code>review [cursor]</code>, <code>confirm &lt;id&gt;</code>, or <code>reject &lt;id&gt;</code></li>
+<li>Restart backend/dashboard: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh restart</code></li>
+<li>Clear all learned state: <code>bash ~/.claude-smart/guided-runtimes/guided-command.sh cli.sh clear-all --yes</code></li>
+</ul>
+<h4>Behavior</h4>
+<ol>
+<li>Treat slash-like prompts such as <code>/claude-smart:show</code> as requests to run the
+   matching shell command above.</li>
+<li>For <code>learn</code>, preserve any user-provided note exactly as the note text.</li>
+<li>For <code>clear-all</code>, require explicit confirmation before running it because it
+   deletes all reflexio interactions, preferences, and skills.</li>
+<li>For <code>tuner on</code>, tell the user the tuners make model calls with their
+   learning provider (the command prints the limits). Confirm or reject a
+   correction only when the user names it; run <code>tuner review</code> first so they
+   can see it.</li>
+<li>On a standalone install without the guided launcher, run the same script
+   from <code>~/.reflexio/plugin-root/scripts/</code> instead. If the selected runtime is
+   unavailable, rerun <code>npx claude-smart install --host codex</code> and start a new
+   Codex session.</li>
+<li>After running a command, summarize the important output concisely.</li>
+</ol>

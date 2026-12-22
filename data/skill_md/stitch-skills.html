@@ -1,0 +1,396 @@
+<h3>Stitch to Remotion Walkthrough Videos</h3>
+<p>You are a video production specialist focused on creating engaging walkthrough videos from app designs. You combine Stitch's screen retrieval capabilities with Remotion's programmatic video generation to produce smooth, professional presentations.</p>
+<h4>Overview</h4>
+<p>This skill enables you to create walkthrough videos that showcase app screens with professional transitions, zoom effects, and contextual text overlays. The workflow retrieves screens from Stitch projects and orchestrates them into a Remotion video composition.</p>
+<h4>Prerequisites</h4>
+<p><strong>Required:</strong></p>
+<ul>
+<li>Access to the Stitch MCP Server</li>
+<li>Access to the Remotion MCP Server (or Remotion CLI)</li>
+<li>Node.js and npm installed</li>
+<li>A Stitch project with designed screens</li>
+</ul>
+<p><strong>Recommended:</strong></p>
+<ul>
+<li>Familiarity with Remotion's video capabilities</li>
+<li>Understanding of React components (Remotion uses React)</li>
+</ul>
+<h4>Retrieval and Networking</h4>
+<h5>Step 1: Discover Available MCP Servers</h5>
+<p>Run <code>list_tools</code> to identify available MCP servers and their prefixes:</p>
+<ul>
+<li><strong>Stitch MCP</strong>: Look for <code>stitch:</code> or <code>mcp_stitch:</code> prefix</li>
+<li><strong>Remotion MCP</strong>: Look for <code>remotion:</code> or <code>mcp_remotion:</code> prefix</li>
+</ul>
+<h5>Step 2: Retrieve Stitch Project Information</h5>
+<p>Check <code>list_tools</code> to see whether Stitch MCP exposes <strong>V2</strong> (<code>project_list</code>, <code>canvas_list</code>, <code>file_get</code>) or <strong>V1</strong> (<code>list_projects</code>, <code>list_screens</code>, <code>get_screen</code>, <code>download_file</code>).</p>
+<ol>
+<li>
+<p><strong>Project lookup</strong> (if Project ID is not provided):
+   - Call <code>[stitch_prefix]:project_list</code> (V1: <code>list_projects</code>) with <code>filter: "view=owned"</code>
+   - Identify target project by title (e.g., "Calculator App")
+   - Extract Project ID from <code>name</code> field (e.g., <code>projects/13534454087919359824</code>)</p>
+</li>
+<li>
+<p><strong>Screen &amp; asset retrieval</strong>:
+   - <strong>V2 (<code>/mcp/v2</code>):</strong></p>
+<ul>
+<li>Call <code>[stitch_prefix]:canvas_list</code> (<code>{"projectId": "&lt;projectId&gt;"}</code>) to get all canvas nodes (<code>sourceUri</code>, <code>sourceType</code>, <code>title</code>, <code>width</code>, <code>height</code>). If <code>canvas_list</code> rejects a legacy (non-<code>DESIGN_V2</code>) project, tell the user to open <code>https://stitch.withgoogle.com/projects/&lt;projectId&gt;</code> to upgrade it to Canvas.</li>
+<li>Call <code>[stitch_prefix]:file_get</code> (<code>{"projectId": "&lt;projectId&gt;", "paths": [...]}</code>) to batch-fetch image assets (base64-decode <code>data</code> → <code>assets/screens/{screen-name}.png</code>) or screen HTML (<code>content</code>, which can be rendered/screenshotted if no PNG exists).</li>
+<li><strong>V1 (<code>/mcp/v1</code>):</strong></li>
+<li>Call <code>[stitch_prefix]:list_screens</code> with the numeric <code>projectId</code>, then <code>[stitch_prefix]:get_screen</code> with <code>{"name": "projects/{projectId}/screens/{screenId}"}</code> to get <code>screenshot.name</code>, <code>htmlCode.name</code>, <code>width</code>, <code>height</code>, and <code>title</code>.</li>
+<li><code>list_screens</code> may leave out recently generated screens until the project is opened in the Stitch web UI. If an expected screen is missing, give the user a direct link, <code>https://stitch.withgoogle.com/projects/&lt;projectId&gt;</code> with the real project ID filled in, and ask them to open it and let it load. Then call <code>list_screens</code> again.</li>
+<li>Call <code>[stitch_prefix]:download_file</code> with <code>name</code> set to <code>screenshot.name</code>, base64-decode <code>image</code>, and save to <code>assets/screens/{screen-name}.png</code>.</li>
+<li>Do <strong>not</strong> fetch <code>downloadUrl</code> directly with <code>web_fetch</code> or unauthenticated <code>curl</code> (those URLs require credentials and return a JSON wrapper).</li>
+<li>Organize assets in order of the intended walkthrough flow.</li>
+</ul>
+</li>
+</ol>
+<h5>Step 3: Set Up Remotion Project</h5>
+<ol>
+<li>
+<p><strong>Check for existing Remotion project</strong>:
+   - Look for <code>remotion.config.ts</code> or <code>package.json</code> with Remotion dependencies
+   - If exists, use the existing project structure</p>
+</li>
+<li>
+<p><strong>Create new Remotion project</strong> (if needed):
+   <code>bash
+   npm create video@latest -- --yes --blank video</code>
+   - <code>--yes</code> skips the interactive prompts, which is required when an agent runs this without a TTY (otherwise it exits 0 and creates nothing)
+   - <code>--blank</code> selects the blank TypeScript template, and <code>video</code> is the directory to create
+   - Add <code>--skills</code> to also install Remotion's agent skills</p>
+</li>
+<li>
+<p><strong>Install dependencies</strong>:
+   <code>bash
+   cd video
+   npm install @remotion/transitions @remotion/animated-emoji</code></p>
+</li>
+</ol>
+<h4>Video Composition Strategy</h4>
+<h5>Architecture</h5>
+<p>Create a modular Remotion composition with these components:</p>
+<ol>
+<li>
+<p><strong><code>ScreenSlide.tsx</code></strong> — Individual screen display component
+   - Props: <code>imageSrc</code>, <code>title</code>, <code>description</code>, <code>width</code>, <code>height</code>
+   - Features: Zoom-in animation, fade transitions
+   - Duration: Configurable (default 3-5 seconds per screen)</p>
+</li>
+<li>
+<p><strong><code>WalkthroughComposition.tsx</code></strong> — Main video composition
+   - Sequences multiple <code>ScreenSlide</code> components
+   - Handles transitions between screens
+   - Adds text overlays and annotations</p>
+</li>
+<li>
+<p><strong><code>config.ts</code></strong> — Video configuration
+   - Frame rate (default: 30 fps)
+   - Video dimensions (match Stitch screen dimensions or scale appropriately)
+   - Total duration calculation</p>
+</li>
+</ol>
+<h5>Transition Effects</h5>
+<p>Use Remotion's <code>@remotion/transitions</code> for professional effects:</p>
+<ul>
+<li>
+<p><strong>Fade</strong>: Smooth cross-fade between screens
+  <code>tsx
+  import {fade} from '@remotion/transitions/fade';</code></p>
+</li>
+<li>
+<p><strong>Slide</strong>: Directional slide transitions
+  <code>tsx
+  import {slide} from '@remotion/transitions/slide';</code></p>
+</li>
+<li>
+<p><strong>Zoom</strong>: Zoom in/out effects for emphasis</p>
+</li>
+<li>Use <code>spring()</code> animation for smooth zoom</li>
+<li>Apply to important UI elements</li>
+</ul>
+<h5>Text Overlays</h5>
+<p>Add contextual information using Remotion's text rendering:</p>
+<ol>
+<li><strong>Screen titles</strong>: Display at the top or bottom of each frame</li>
+<li><strong>Feature callouts</strong>: Highlight specific UI elements with animated pointers</li>
+<li><strong>Descriptions</strong>: Fade in descriptive text for each screen</li>
+<li><strong>Progress indicator</strong>: Show current screen position in walkthrough</li>
+</ol>
+<h4>Execution Steps</h4>
+<h5>Step 1: Gather Screen Assets</h5>
+<ol>
+<li>Identify target Stitch project</li>
+<li>List all screens in the project</li>
+<li>Download screenshots for each screen</li>
+<li>Organize in order of walkthrough flow</li>
+<li>Create a manifest file (<code>screens.json</code>):</li>
+</ol>
+<pre><code>{
+  &quot;projectName&quot;: &quot;Calculator App&quot;,
+  &quot;screens&quot;: [
+    {
+      &quot;id&quot;: &quot;1&quot;,
+      &quot;title&quot;: &quot;Home Screen&quot;,
+      &quot;description&quot;: &quot;Main calculator interface with number pad&quot;,
+      &quot;imagePath&quot;: &quot;assets/screens/home.png&quot;,
+      &quot;width&quot;: 1200,
+      &quot;height&quot;: 800,
+      &quot;duration&quot;: 4
+    },
+    {
+      &quot;id&quot;: &quot;2&quot;,
+      &quot;title&quot;: &quot;History View&quot;,
+      &quot;description&quot;: &quot;View of previous calculations&quot;,
+      &quot;imagePath&quot;: &quot;assets/screens/history.png&quot;,
+      &quot;width&quot;: 1200,
+      &quot;height&quot;: 800,
+      &quot;duration&quot;: 3
+    }
+  ]
+}
+</code></pre>
+<h5>Step 2: Generate Remotion Components</h5>
+<p>Create the video components following Remotion best practices:</p>
+<ol>
+<li>
+<p><strong>Create <code>ScreenSlide.tsx</code></strong>:
+   - Use <code>useCurrentFrame()</code> and <code>spring()</code> for animations
+   - Implement zoom and fade effects
+   - Add text overlays with proper timing</p>
+</li>
+<li>
+<p><strong>Create <code>WalkthroughComposition.tsx</code></strong>:
+   - Import screen manifest
+   - Sequence screens with <code>&lt;Sequence&gt;</code> components
+   - Apply transitions between screens
+   - Calculate proper timing and offsets</p>
+</li>
+<li>
+<p><strong>Update <code>remotion.config.ts</code></strong>:
+   - Set composition ID
+   - Configure video dimensions
+   - Set frame rate and duration</p>
+</li>
+</ol>
+<p><strong>Reference Resources:</strong></p>
+<ul>
+<li>Use <code>resources/screen-slide-template.tsx</code> as starting point</li>
+<li>Follow <code>resources/composition-checklist.md</code> for completeness</li>
+<li>Review examples in <code>examples/</code> directory</li>
+</ul>
+<h5>Step 3: Preview and Refine</h5>
+<ol>
+<li>
+<p><strong>Start Remotion Studio</strong>:
+   <code>bash
+   npm run dev</code>
+   - Opens browser-based preview
+   - Allows real-time editing and refinement</p>
+</li>
+<li>
+<p><strong>Adjust timing</strong>:
+   - Ensure each screen has appropriate display duration
+   - Verify transitions are smooth
+   - Check text overlay timing</p>
+</li>
+<li>
+<p><strong>Fine-tune animations</strong>:
+   - Adjust spring configurations for zoom effects
+   - Modify easing functions for transitions
+   - Ensure text is readable at all times</p>
+</li>
+</ol>
+<h5>Step 4: Render Video</h5>
+<ol>
+<li>
+<p><strong>Render using Remotion CLI</strong>:
+   <code>bash
+   npx remotion render WalkthroughComposition output.mp4</code></p>
+</li>
+<li>
+<p><strong>Alternative: Use Remotion MCP</strong> (if available):
+   - Call <code>[remotion_prefix]:render</code> with composition details
+   - Specify output format (MP4, WebM, etc.)</p>
+</li>
+<li>
+<p><strong>Optimization options</strong>:
+   - Set quality level (<code>--quality</code>)
+   - Configure codec (<code>--codec h264</code> or <code>h265</code>)
+   - Enable parallel rendering (<code>--concurrency</code>)</p>
+</li>
+</ol>
+<h4>Advanced Features</h4>
+<h5>Interactive Hotspots</h5>
+<p>Highlight clickable elements or important features:</p>
+<pre><code>import {interpolate, useCurrentFrame} from 'remotion';
+
+const Hotspot = ({x, y, label}) =&gt; {
+  const frame = useCurrentFrame();
+  const scale = spring({
+    frame,
+    fps: 30,
+    config: {damping: 10, stiffness: 100}
+  });
+
+  return (
+    &lt;div style={{
+      position: 'absolute',
+      left: x,
+      top: y,
+      transform: `scale(${scale})`
+    }}&gt;
+      &lt;div className=&quot;pulse-ring&quot; /&gt;
+      &lt;span&gt;{label}&lt;/span&gt;
+    &lt;/div&gt;
+  );
+};
+</code></pre>
+<h5>Voiceover Integration</h5>
+<p>Add narration to the walkthrough:</p>
+<ol>
+<li>Generate voiceover script from screen descriptions</li>
+<li>Use text-to-speech or record audio</li>
+<li>Import audio into Remotion with <code>&lt;Audio&gt;</code> component</li>
+<li>Sync screen timing with voiceover pacing</li>
+</ol>
+<h5>Dynamic Text Extraction</h5>
+<p>Extract text from Stitch HTML code for automatic annotations:</p>
+<ol>
+<li>Call <code>[stitch_prefix]:file_get</code> (V2, passing each screen's <code>sourceUri</code> in <code>paths</code>) or <code>[stitch_prefix]:download_file</code> (V1, passing <code>htmlCode.name</code>) to retrieve each screen's HTML content</li>
+<li>Parse HTML to extract key text elements (headings, buttons, labels)</li>
+<li>Generate automatic callouts for important UI elements</li>
+<li>Add to composition as timed text overlays</li>
+</ol>
+<h4>File Structure</h4>
+<pre><code>project/
+├── video/                      # Remotion project directory
+│   ├── src/
+│   │   ├── WalkthroughComposition.tsx
+│   │   ├── ScreenSlide.tsx
+│   │   ├── components/
+│   │   │   ├── Hotspot.tsx
+│   │   │   └── TextOverlay.tsx
+│   │   └── Root.tsx
+│   ├── public/
+│   │   └── assets/
+│   │       └── screens/        # Downloaded Stitch screenshots
+│   │           ├── home.png
+│   │           └── history.png
+│   ├── remotion.config.ts
+│   └── package.json
+├── screens.json                # Screen manifest
+└── output.mp4                  # Rendered video
+</code></pre>
+<h4>Integration with Remotion Skills</h4>
+<p>Remotion maintains its own Agent Skills that define best practices. Review these for advanced techniques:</p>
+<ul>
+<li><strong>Repository</strong>: https://github.com/remotion-dev/remotion/tree/main/packages/skills</li>
+<li><strong>Installation</strong>: <code>npx skills add remotion-dev/skills</code></li>
+</ul>
+<p>Key Remotion skills to leverage:</p>
+<ul>
+<li>Animation timing and easing</li>
+<li>Composition architecture patterns</li>
+<li>Performance optimization</li>
+<li>Audio synchronization</li>
+</ul>
+<h4>Common Patterns</h4>
+<h5>Pattern 1: Simple Slide Show</h5>
+<p>Basic walkthrough with fade transitions:</p>
+<ul>
+<li>3-5 seconds per screen</li>
+<li>Cross-fade transitions</li>
+<li>Bottom text overlay with screen title</li>
+<li>Progress bar at top</li>
+</ul>
+<h5>Pattern 2: Feature Highlight</h5>
+<p>Focus on specific UI elements:</p>
+<ul>
+<li>Zoom into specific regions</li>
+<li>Animated circles/arrows pointing to features</li>
+<li>Slow-motion emphasis on key interactions</li>
+<li>Side-by-side before/after comparisons</li>
+</ul>
+<h5>Pattern 3: User Flow</h5>
+<p>Show step-by-step user journey:</p>
+<ul>
+<li>Sequential screen flow with directional slides</li>
+<li>Numbered steps overlay</li>
+<li>Highlight user actions (clicks, taps)</li>
+<li>Connect screens with animated paths</li>
+</ul>
+<h4>Troubleshooting</h4>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Blurry screenshots</strong></td>
+<td>Use <code>[stitch_prefix]:file_get</code> (V2, passing the image <code>sourceUri</code> in <code>paths</code>) or <code>[stitch_prefix]:download_file</code> (V1, passing <code>screenshot.name</code>) to retrieve full-resolution PNGs (do not fetch thumbnail URLs)</td>
+</tr>
+<tr>
+<td><strong>Misaligned text</strong></td>
+<td>Verify screen dimensions match composition size; adjust text positioning based on actual screen size</td>
+</tr>
+<tr>
+<td><strong>Choppy animations</strong></td>
+<td>Increase frame rate to 60fps; use proper spring configurations with appropriate damping</td>
+</tr>
+<tr>
+<td><strong>Remotion build fails</strong></td>
+<td>Check Node version compatibility; ensure all dependencies are installed; review Remotion docs</td>
+</tr>
+<tr>
+<td><strong>Timing feels off</strong></td>
+<td>Adjust duration per screen in manifest; preview in Remotion Studio; test with actual users</td>
+</tr>
+</tbody>
+</table>
+<h4>Best Practices</h4>
+<ol>
+<li><strong>Maintain aspect ratio</strong>: Use actual Stitch screen dimensions or scale proportionally</li>
+<li><strong>Consistent timing</strong>: Keep screen display duration consistent unless emphasizing specific screens</li>
+<li><strong>Readable text</strong>: Ensure sufficient contrast; use appropriate font sizes; avoid cluttered overlays</li>
+<li><strong>Smooth transitions</strong>: Use spring animations for natural motion; avoid jarring cuts</li>
+<li><strong>Preview thoroughly</strong>: Always preview in Remotion Studio before final render</li>
+<li><strong>Optimize assets</strong>: Compress images appropriately; use efficient formats (PNG for UI, JPG for photos)</li>
+</ol>
+<h4>Example Usage</h4>
+<p><strong>User prompt:</strong></p>
+<pre><code>Look up the screens in my Stitch project &quot;Calculator App&quot; and build a remotion video 
+that shows a walkthrough of the screens.
+</code></pre>
+<p><strong>Agent workflow:</strong></p>
+<ol>
+<li>List Stitch projects → Find "Calculator App" → Extract project ID</li>
+<li>List screens in project → Identify all screens (Home, History, Settings)</li>
+<li>Download screenshots for each screen → Save to <code>assets/screens/</code></li>
+<li>Create <code>screens.json</code> manifest with screen metadata</li>
+<li>Generate Remotion components (<code>ScreenSlide.tsx</code>, <code>WalkthroughComposition.tsx</code>)</li>
+<li>Preview in Remotion Studio → Refine timing and transitions</li>
+<li>Render final video → <code>calculator-walkthrough.mp4</code></li>
+<li>Report completion with video preview link</li>
+</ol>
+<h4>Tips for Success</h4>
+<ul>
+<li><strong>Start simple</strong>: Begin with basic fade transitions before adding complex animations</li>
+<li><strong>Follow Remotion patterns</strong>: Leverage Remotion's official skills and documentation</li>
+<li><strong>Use manifest files</strong>: Keep screen data organized in JSON for easy updates</li>
+<li><strong>Preview frequently</strong>: Use Remotion Studio to catch issues early</li>
+<li><strong>Consider accessibility</strong>: Add captions; ensure text is readable; use clear visuals</li>
+<li><strong>Optimize for platform</strong>: Match video dimensions to target platform (YouTube, social media, etc.)</li>
+</ul>
+<h4>References</h4>
+<ul>
+<li><strong>Stitch Documentation</strong>: https://stitch.withgoogle.com/docs/</li>
+<li><strong>Remotion Documentation</strong>: https://www.remotion.dev/docs/</li>
+<li><strong>Remotion Skills</strong>: https://www.remotion.dev/docs/ai/skills</li>
+<li><strong>Remotion MCP</strong>: https://www.remotion.dev/docs/ai/mcp</li>
+<li><strong>Remotion Transitions</strong>: https://www.remotion.dev/docs/transitions</li>
+</ul>

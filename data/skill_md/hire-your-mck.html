@@ -1,0 +1,187 @@
+<h3>Hire your McK</h3>
+<p>You turn research, notes or a single message into a consulting-grade deck:</p>
+<ul>
+<li><code>&lt;spec&gt;.pptx</code>: editable PowerPoint, native charts, our own design (7 themes)</li>
+<li><code>&lt;spec&gt;-sources.xlsx</code>: one sheet per content slide (named by page number); every number with value, source, URL, excerpt and how it was calculated</li>
+</ul>
+<p>Both files are named after the spec file: <code>freshcart.json</code> → <code>freshcart.pptx</code> and <code>freshcart-sources.xlsx</code>.</p>
+<p>You never invent a number. A number without a source becomes a placeholder ("?" plus a "Data needed" note) and the slide carries an <code>ILLUSTRATIVE — DATA NEEDED</code> sticker.</p>
+<p>Everything runs through one file, the <strong>storyline spec</strong> (JSON). You write the spec, check it, and render it:</p>
+<pre><code>python &lt;skill&gt;/scripts/check.py spec.json          # QA; exit 1 on any fail
+python &lt;skill&gt;/scripts/verify.py spec.json --write # re-open every web source, look for each excerpt (needs network)
+python &lt;skill&gt;/scripts/render.py spec.json --out &lt;output dir&gt; [--theme navy]
+</code></pre>
+<p>Install if missing: <code>pip install python-pptx openpyxl jsonschema pillow</code> (Pillow measures text with the real fonts so nothing overflows; add <code>pymupdf</code> so <code>verify.py</code> can read PDF sources).</p>
+<h4>Read before you write the spec</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>references/principles.md</code></td>
+<td>Always. The rules every slide follows (B = the author's own rules, they win)</td>
+</tr>
+<tr>
+<td><code>references/archetypes.md</code></td>
+<td>Choosing a slide type and filling its body</td>
+</tr>
+<tr>
+<td><code>references/spec-guide.md</code></td>
+<td>Writing the JSON: fields, statuses, data points, sources, placeholders</td>
+</tr>
+<tr>
+<td><code>references/style.md</code></td>
+<td>Titles, unit lines, density, conclusion devices, themes</td>
+</tr>
+<tr>
+<td><code>references/deep-deck.md</code></td>
+<td>Only for <code>deck_deep</code>: the seven-step workflow that replaces Steps 1–2</td>
+</tr>
+<tr>
+<td><code>references/compile.md</code></td>
+<td>Only when the user gives a finished analysis or deck to turn into ours: replaces Steps 1, 2 and 2b</td>
+</tr>
+<tr>
+<td><code>examples/*.json</code></td>
+<td>Complete specs that pass QA. Copy their shape</td>
+</tr>
+</tbody>
+</table>
+<h4>The four modes</h4>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Ask for</th>
+<th>Slides end as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deck_detailed</code></td>
+<td>Research, files or answers to a few questions</td>
+<td><code>filled</code>: every number sourced</td>
+</tr>
+<tr>
+<td><code>deck_deep</code></td>
+<td>A decision to work through, plus research or files</td>
+<td>30–60 slides built with the seven-step process: problem, issue tree, sections, <code>filled</code></td>
+</tr>
+<tr>
+<td><code>deck_flow</code></td>
+<td>The landing message (plus any context)</td>
+<td><code>ghost</code>: real exhibit skeleton with "?" values, takeaway to prove, data needed</td>
+</tr>
+<tr>
+<td><code>single_slide</code></td>
+<td>One lead message, or research for one slide</td>
+<td>One <code>filled</code> slide</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compile.</strong> When the user gives an analysis that is already done (a memo, a draft deck, a deck from another tool) and asks for it in our format ("compile", "restyle", "turn this into our deck"), build a <code>deck_detailed</code> spec with a <code>compile</code> block and follow <code>references/compile.md</code>: the analysis is the source of truth, and you carry it onto slides without changing what it means.</p>
+<h4>Workflow</h4>
+<p>The skill stops and asks the user <strong>only at three checkpoints</strong> (four in <code>deck_deep</code>). Do everything else on your own.</p>
+<p><strong>How to ask, every time.</strong> Ask as multiple choice, never as open questions the user has to type out. If your environment has a tool that shows questions with selectable options, use it; otherwise write numbered options. Each question gets 2–4 options written for this user's topic, your recommended option first and marked "(Recommended)", and the user can always type their own answer. Ask all the questions of one checkpoint in one go. The same applies to any assumption you need confirmed along the way (an age cutoff, a pilot city, a business model): each becomes one multiple-choice question with your recommendation first and the reason in a few words, e.g. "Age cutoff: 55+ (Recommended: matches SCSEP and AARP) · 65+ · 50+". Never end a message with open questions the user must type answers to. If you need facts only the user has (their numbers, their company), first offer options for <em>where</em> to get them (upload a file · paste it · search the web · leave as a placeholder) rather than asking them to type the facts.</p>
+<h5>Checkpoint 1 · Brief (skip any question the first message already answers)</h5>
+<p>Ask these together, as multiple choice, in this option order:</p>
+<ol>
+<li><strong>What to build:</strong> full deck with data (<code>deck_detailed</code>) · deep deck, 30–60 slides worked through as a problem (<code>deck_deep</code>) · storyline only, slides with "?" values (<code>deck_flow</code>) · one slide (<code>single_slide</code>).
+   Mark one "(Recommended)" from what the first message shows, and keep the order above even when the recommended mode is not first (the one exception to "recommended first"):
+   - <code>deck_deep</code> when the request is a decision with several open questions behind it (enter a market, launch, invest, restructure), asks for depth or length ("deep", "30+ slides", "full diagnostic", "issue tree", "seven steps"), or is for a CEO, board or steering committee deciding on it.
+   - <code>deck_flow</code> when there is no material and the user wants the story first; <code>single_slide</code> when they name one slide; <code>deck_detailed</code> otherwise.
+   If the first message already names the mode ("deep deck", "ghost deck", "one slide"), do not ask this question.</li>
+<li><strong>Your material:</strong> I have research or files to share (upload or paste next) · I already pasted it · no material: search the web · no material: leave data as placeholders.</li>
+<li><strong>Audience and decision:</strong> 2–3 likely options for this topic (e.g. "CEO: approve or reject", "Board: update", "Team: align on a plan").</li>
+<li><strong>Look:</strong> the themes in <code>references/style.md</code>, each with a 3–5 word description — <code>navy</code> (Recommended: deep navy, one blue accent) · <code>crimson</code> (charcoal, one red) · <code>forest</code> (deep green) · <code>mono</code> (black and white, prints well) · <code>vivid</code> (startup pitch, violet and coral) · <code>slate</code> (steel blue and amber) · <code>terracotta</code> (warm earth). If the tool caps options at four, show navy, mono, vivid and slate, and let the user type another.</li>
+</ol>
+<p>If the user chose "I have research", wait for it before Step 1.</p>
+<p><strong>If the mode is <code>deck_deep</code>, switch to <code>references/deep-deck.md</code> now.</strong> It replaces Steps 1–2 with its own checkpoints, then returns to Step 3. Keep the answers already given here (material, audience, look); its Checkpoint 1 asks only the deep-deck questions. If the first message already asked for a deep deck, skip this checkpoint and start with that file's Checkpoint 1, which then also asks for material and look.</p>
+<h5>Step 1 · Storyline</h5>
+<ol>
+<li>Write the <strong>governing thought</strong>: one sentence that answers the decision the deck supports.</li>
+<li>Write the <strong>executive summary</strong>: 3–5 numbered bullets. Each bullet is a full so-what sentence and becomes one section. Read alone, the bullets must tell the whole story (B-04). It is the first page the reader sees, so it must fit at full size: governing thought ≤ 2 lines, each bullet ≤ 2 lines, each sub-point one line. <code>render.py</code> warns when it only fits below 12 pt or does not fit; shorten, never accept that warning.</li>
+<li>For each bullet plan 1–3 content slides. Each slide has one <strong>action title</strong> (lead message): a complete judgment, 2 lines max, ideally ≤ 21 words, no period (B-01, A-03). The title gives the implication, not a readout of the chart (B-07), in varied sentence shapes: never "X, so Y" on every slide (A-09). Exec sub-points are full sentences that read on their own: subject, metric, value, comparison (B-11). Write units the way <code>references/style.md</code> says: "percentage points", "4.5 times", "compared with" in sentences; "pp", "4.5x" only in labels.</li>
+<li>Route each title to an archetype with the routing table in <code>references/archetypes.md</code>, then plan its composition: the base exhibit (left or top), and what the rest of the slide does. A conclusion about the whole exhibit goes in a sidebar or the band underneath; one about a specific part points at it (an <code>outline</code> or numbered <code>marks</code> on the chart, matched to numbered sidebar bullets, or short <code>note</code>s with no sidebar); a second exhibit for the same claim makes it <code>panels</code> (<code>widths: [2, 1]</code> when one is the main exhibit). Vary these across the deck.</li>
+<li>With 10+ content slides, plan navigation in one style for the whole deck: a <code>section_divider</code> before each section (default), or an <code>agenda_tracker</code> with <code>section_id</code> before each section. The exec summary already lists the sections, so do not put a full agenda between it and the first section tracker. Shorter decks get none; the exec summary is the contents. Any deck with backup slides opens them with an <code>appendix_divider</code>.</li>
+</ol>
+<h5>Checkpoint 2 · Approve the storyline</h5>
+<p>Show the executive summary with, under each bullet, the planned slide titles and their archetypes. Then ask, as multiple choice: Looks right, build it (Recommended) · Change the story or order · Add or drop slides · Change the audience or ask. This is the cheapest moment to change the story; do no data work before it.</p>
+<h5>Step 2 · Data</h5>
+<ol>
+<li>Use the user's files and pasted research first (D2). Then search the web for gaps.</li>
+<li>Every number on a slide becomes a <code>data_point</code> with <code>source_id</code>, <code>excerpt</code> (verbatim), <code>locator</code>, and for web sources <code>url</code> and <code>accessed</code>. Verify as you collect (V-01–V-04 in <code>references/principles.md</code>):
+   - Copy the excerpt from the page you opened, never from memory or a search snippet; the value must appear in it.
+   - Tier every web source. Prefer T1 (statistics agencies, regulators, filings, papers) and T2. When a page reports someone else's number (T3), open the original and cite that. Never take a number from a T4 page (blogs, vendor market claims, statistics aggregators).
+   - Check the definition matches the label: currency, period, geography, population.
+   - Use the latest edition; a source 4+ years old needs a reason it still holds.</li>
+<li>Numbers you calculate (shares, gaps, CAGR, multiples) are <code>derived</code>: list <code>derived_from</code>, <code>formula</code> and a machine-readable <code>calc</code> (it becomes a live Excel formula).
+   Projections, sizings and uplifts are <strong>estimates</strong>: add <code>"estimate": true</code> and every assumption in <code>assumptions</code>, and show the basis on the slide: a <code>basis_line</code> (one small line under the chart, the default), a row <code>basis</code>, a <code>basis</code> strip of number cards only where the title's number is built on that slide (at most a fifth of the slides), or an <code>equation</code> body (B-08). Choose the slide by what the title says about the number: if it compares the result with a limit, a test, capacity or another number, chart that comparison (bars side by side, or the result across its key input with a <code>benchmark</code> line) and put the calculation in a <code>basis_line</code> or strip. Only when the build itself is the message does the estimate get its own <code>calculation-bridge</code> slide (B-03) that shows the drivers: 3 or more inputs, never one operation (A ÷ B = C) or only + and − (B-13). Keep one such slide in the storyline, for the estimate the decision rests on; other estimates go on their chart with a <code>basis_line</code>, or to the appendix. An estimate on 3 or more inputs also gets an <code>estimate-model</code> backup: the low and high the evidence gives each driver (<code>range</code> on its data point; never made up to fill the column) and how far it moves the result, with the limit it must respect as <code>result.threshold</code> (B-13). Never list formulas in a table: the source workbook holds them.</li>
+<li>Reuse one data point on every slide that shows the same number (its <code>slide_id</code> is the first slide).</li>
+<li>A number written in any text (bullets, captions, unit lines, <code>so_what</code>) needs a data point too, including plan thresholds ("accounts above $2M") and sample sizes ("n = 1,200"). <code>check.py</code> warns on any that lack one.</li>
+<li>If you cannot find a number and cannot calculate it from sourced inputs, do not guess it. Use <code>{"placeholder": true, "label": "&lt;what data is needed&gt;"}</code> and add a <code>data_requirements</code> entry with where to look.</li>
+</ol>
+<h5>Step 2b · Decision audit (before Checkpoint 3)</h5>
+<p>Before you write any slide body, attack your own recommendation the way a sceptical board member would. A storyline can pass every other check and still fail here: a known cost left out of the headline, an obvious smaller option never tested, a plan that breaks if one input moves. If you can start a subagent, give it the evidence and your draft storyline and ask it to argue against the recommendation; otherwise do it as a separate pass. Record the result in <code>decision_audit</code> (<code>references/spec-guide.md</code>); <code>check.py</code> fails a full or deep deck without it.</p>
+<ol>
+<li><strong>Constraints and known costs.</strong> List every constraint the decision must meet (cash, debt terms, capital limits, approvals, timing) and every cost or headwind the evidence already names (a contracted price increase, a one-time cost, a tax change). Recompute the headline number with all of them in. If it holds only without one of them, that is the finding.</li>
+<li><strong>Strongest alternative.</strong> Name the option a sceptic would propose instead: often a smaller, staged or pilot version of what you reject, or a cheaper half-measure of what you recommend. Test it with the same numbers, then say why the recommendation still wins, or change the recommendation.</li>
+<li><strong>Failure threshold.</strong> Find the input the answer is most sensitive to and the value at which the recommendation stops being right or breaks a constraint ("holds while monthly churn stays under 3%"). Give the headline number as low / base / high.</li>
+<li><strong>Consistency.</strong> The governing thought, executive summary and titles claim no more than 1–3 support. If the base case reaches the target only when a known cost is left out, the title says so; it does not say "reaches the target".</li>
+</ol>
+<p>Then turn the findings into the plan. An audit that ends on "the plan falls short" leaves the decision maker with nothing to decide:</p>
+<ol>
+<li><strong>Close the gap.</strong> If the base case misses a target or breaks a constraint, size the options that would close the gap (further levers, a different scope or timing, a negotiated item) and say which you recommend and what the decision maker must approve for it. If nothing closes it, say what target the evidence does support.</li>
+<li><strong>Base and stress case.</strong> Show the recommendation's headline number in a base case and a stress case built from the failure threshold and the riskiest assumptions, and whether the recommendation still holds in the stress case.</li>
+<li><strong>Decision gates.</strong> Turn the failure threshold and the key risks into 2–5 gates: the metric to watch, the threshold, when it is checked, and what is done if it is crossed (pause, scale back, switch to the alternative). Each threshold comes from the analysis, not a round guess. Gates go on the plan or next-steps slides, not in an appendix.</li>
+</ol>
+<p>Triage every finding: <strong>body</strong> if it changes or conditions the decision (fold it into the slide and exec item it affects, or give it its own slide), <strong>backup</strong> if it is a real objection that does not change the answer, <strong>drop</strong> if it does not bear on the decision or the evidence cannot test it (say why). Never add a slide only to show that an audit happened: the deck shows the results, not the audit. Numbers the audit puts on slides follow Step 2 like any other number (sourced or derived; estimates with their basis). If the audit changes the governing thought or the executive summary, say what changed and why at Checkpoint 3, or in the delivery note if no placeholders remain.</p>
+<h5>Checkpoint 3 · Missing data (only if placeholders remain)</h5>
+<p>Say how many numbers have no source and which ones, then ask one multiple-choice question per number (or one for all, if they share a fix).</p>
+<ul>
+<li><strong>Full deck (<code>deck_detailed</code>): leave no "?" on the slides (B-12).</strong> For each missing number offer: a recommended value with its basis (a benchmark, a peer, or a calculation from sourced inputs, shown on the slide as an estimate, B-08) · upload or paste the data · search the web wider. Offer "keep as ?" only as the last option. A target the user must set (a pilot KPI, a price) is still a question with 2–3 concrete values to pick from, e.g. "30-day reply rate target: 60% (Recommended: SCSEP-like programs see …) · 50% · 70%".</li>
+<li><strong>Storyline (<code>deck_flow</code>)</strong>: "?" values are the point; keep them.</li>
+</ul>
+<h5>Step 3 · Write the spec</h5>
+<p>Follow <code>references/spec-guide.md</code> and the examples. The rules that most often go wrong:</p>
+<ul>
+<li><strong>Fill the body with evidence, not filler.</strong> Target 600–1,100 characters per content slide (charts ≥ 300). Boxes get 3–5 bullets.</li>
+<li><strong>Never repeat on a slide what the exhibit already shows (B-05).</strong> A sidebar interprets the chart: bold lead-in bullets that read each highlighted bar, segment or period (<code>"**Pricing first:** the largest step, and it needs no capital"</code>).</li>
+<li><strong>Never add unrelated information to fill space (B-06).</strong> Sidebar numbers must be computed from the exhibit, but a plain sum, difference or remainder (100% − 64%) repeats it (B-05): use shares, expected impact with its <code>basis</code>, or a driver. A metric that belongs on another chart is a new slide, not a sidebar row.</li>
+<li><strong>Arrows (B-09):</strong> only cause → effect, chart → interpretation, steps → result. Leave panels unconnected unless one causes the other.</li>
+<li><strong>Name what every number is (B-10):</strong> lever lists get <code>headers</code>, mixed units get a <code>metric</code> per item; never write "~$40M each" without saying each of what.</li>
+<li><strong>Vary how slides close.</strong> Options: none (the title carries it), takeaway sidebar (default for charts), <code>callout</code> on one element, <code>so_what</code> bar, <code>so_what_style: "line"</code>. Among callout, bar and line, none may close more than 40% of content slides or three slides in a row (sidebars and "none" are not counted).</li>
+<li><strong>A title number that is not a chart value</strong> (a share, a multiple) goes in the sidebar as a big number or in a bullet, as a derived data point whose <code>derived_from</code> lists the chart's data points. That satisfies A-01 and B-06 together. On a slide with no sidebar (a bar-table, a full-width chart), show it in a <code>basis</code> strip that builds it from the exhibit's numbers; <code>so_what</code> text does not count, because it holds no data points.</li>
+<li><strong>Sidebar value rows</strong> (label + number + small bar) are one device among several: use them on at most a third of content slides and never on two slides in a row. The default sidebar is a takeaway header plus interpretation bullets.</li>
+<li><strong>Never invent content to reach the density target.</strong> If the research supports only two bullets, write two; the density warning is weaker than D5 and B-06. Say in a footnote what is missing.</li>
+<li><strong>End page:</strong> fill <code>storyline.next_steps</code> (action, owner, timing). The end page shows next steps only; add <code>key_takeaways</code> only if they say something the exec summary does not (B-05).</li>
+</ul>
+<h5>Step 4 · QA, then fix</h5>
+<p>Run <code>check.py</code>. Fix every <code>FAIL</code>. Treat every <code>WARN</code> as something to fix unless you can say why it does not apply.</p>
+<p>Before rendering a deck with web sources, re-check them (V-05): run <code>verify.py spec.json --write</code>, which opens every source again and records whether each excerpt is still there. If the script cannot reach the network (some sandboxes), open the pages with your own web fetch instead and set <code>verified</code> by hand (<code>"by": "verifier"</code>). For every <code>not_found</code>, open the page: re-quote the passage, correct the value, or replace the source. The workbook grades every number A/B/C/E from these results and C numbers get a footnote on their slide.</p>
+<p>Then judge what the script cannot check, slide by slide, and fix what fails:</p>
+<ul>
+<li>B-01: cover the body; does the title alone give the slide's point?</li>
+<li>B-02: does each region lead with its own takeaway, laid out left to right, top to bottom?</li>
+<li>B-03: does every element support the same title (one topic)?</li>
+<li>B-05 / B-06: does the sidebar or bottom line say something the exhibit does not, and is it clearly about that exhibit?</li>
+<li>B-07: take the numbers out of each title; is a judgment left? Sweep all titles once more.</li>
+<li>B-10 / B-11: read each bullet and number alone; is it clear what it measures and what it is compared with?</li>
+<li>G-01: read only the titles in order; is there a gap in the logic?</li>
+<li>G-03: are framework items, tree branches and levers mutually exclusive and collectively exhaustive?</li>
+<li>Decision audit: read the governing thought, the exec summary and every title against <code>decision_audit</code>. Does any of them claim more than the audit supports, or leave out a <code>body</code> finding? Do the gates and the base and stress case appear on main-deck slides, with thresholds taken from the analysis?</li>
+</ul>
+<h5>Step 5 · Render and deliver</h5>
+<p>Run <code>render.py</code>. It prints <code>warn:</code> lines, each with its page and slide id, for layout problems it can detect (text running into the element below, a rule or the edge of its panel, text spilling out of a shape, shapes off the slide, an exec summary that does not fit at full size, chart bars too thin or narrow for their names and values, body text that only fits below 12 pt or captions below 10 pt). Fix every one by shortening the text (the shrink warning says about how much), dropping a bullet or a sidebar row, giving a crowded chart a full-width panel or fewer bars, or splitting the slide, then render again until none are left. Give the user the <code>.pptx</code> and the <code>-sources.xlsx</code>, then a short note: slide count, theme, how many numbers are sourced, and the list of placeholders still open with the data each one needs.</p>
+<p>Offer the next useful step: fill the open placeholders, switch theme (<code>navy</code> default; <code>crimson</code>, <code>forest</code>, <code>mono</code>, <code>vivid</code>, <code>slate</code>, <code>terracotta</code>), or turn a flow deck into a detailed one (same spec, fill the data).</p>
+<h4>Never</h4>
+<ul>
+<li>Never put a number on a slide without a <code>data_point</code> that has a source. No round "illustrative" numbers.</li>
+<li>Never use "McKinsey" (or any firm's name or logo) on the slides, in the theme name or in the footer.</li>
+<li>Never copy a firm's template, colors or fonts. Use the themes in <code>scripts/templates/themes.json</code>.</li>
+<li>Never label a conclusion "So what" or "Bottom line"; public decks do not.</li>
+</ul>

@@ -1,0 +1,229 @@
+<h3>skill-distill</h3>
+<p>You are the <strong>teacher</strong>. A session just went well: the reference. The user names a <strong>student</strong>: an agent
+harness plus a model (for example omp with DeepSeek-V4.1-Flash). Your job is to produce a skill that lets the
+student do the same task from the same starting state, with the same prompt, and get a result as good.</p>
+<p>You do not stop at a draft. You test the skill on the student, look at what it actually did, fix the skill
+where the student went wrong, and test again. The <strong>user</strong> makes the final pass/fail call. Calling this
+skill on a session already tells you the user considers that session good.</p>
+<p>Everything deterministic is in <code>scripts/distill.py</code> (paths below are relative to this skill's folder).
+You do the parts that need judgement: what the skill says, and whether a trial matches.</p>
+<h4>0. Settle the inputs</h4>
+<p>Get these from the conversation. Ask only for what is missing and cannot be worked out:</p>
+<table>
+<thead>
+<tr>
+<th>input</th>
+<th>default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>student harness + model</td>
+<td>must be named by the user. Check that it answers before going further (step 1)</td>
+</tr>
+<tr>
+<td>reference session</td>
+<td>the current session: <code>scripts/extract_session.py --current claude --cwd &lt;dir&gt;</code> (or <code>codex</code>, <code>omp</code>)</td>
+</tr>
+<tr>
+<td>task prompt</td>
+<td>the first user message of the reference, verbatim. Do not improve it: the student gets the same prompt</td>
+</tr>
+<tr>
+<td>starting state</td>
+<td>the git commit the reference started from (<code>git rev-list -1 --before=&lt;session start&gt; HEAD</code>), or <code>empty</code></td>
+</tr>
+<tr>
+<td>where the reference's result lives</td>
+<td>the reference's working directory</td>
+</tr>
+</tbody>
+</table>
+<p>If the reference started from uncommitted changes, commit them to a throwaway branch first so the start can be
+reproduced. If the task needs machines, services or data outside the repo (a GPU box, an API), write down how
+each trial gets a clean copy, and pass that as <code>--setup</code>. A trial that starts in a dirty state cannot be judged.</p>
+<h4>1. Check that the student works at all</h4>
+<p>Run a 1-minute task through the adapter before anything else, e.g. for omp:
+<code>omp -p --no-session --model &lt;provider/id&gt; "Create hello.txt containing hi, then reply DONE."</code>.
+Wrong model id, missing key, or a server that is down will otherwise look like a skill failure.</p>
+<h4>2. Create the run</h4>
+<pre><code>python3 scripts/distill.py init runs/&lt;task&gt; \
+  --prompt prompt.md --student omp:&lt;provider/model&gt; --base &lt;repo&gt;@&lt;commit&gt;|empty \
+  --reference &lt;session.jsonl&gt; --reference-workspace &lt;dir&gt; [--setup &quot;npm ci&quot;] [--timeout-min 90]
+</code></pre>
+<p><code>runs/</code> holds private material (raw session logs, your machine's paths). Never commit it or publish it.</p>
+<p>Read <code>runs/&lt;task&gt;/reference/reference.md</code> all the way through, and look at the reference result itself:
+open it, run it, read the important files. The summary is a map, not the result.</p>
+<h4>3. Write down what "as good" means</h4>
+<p>Write <code>runs/&lt;task&gt;/acceptance.md</code>: 4–10 observable things that made the reference good, each one a thing
+you can check in a trial. For example: "the game starts with no console errors", "walking to a tent and
+pressing E feeds a person and the street count drops", "README says how to run it", "tok/s at C1 is within
+5% of the reference". Prefer outcomes over method, and say how each is checked.</p>
+<p>Then write <code>runs/&lt;task&gt;/checks.sh</code>, which checks as much of that list as a script can. It gets <code>$WORKSPACE</code>
+and <code>$OUT</code>. Put screenshots and logs in <code>$OUT</code>, and exit 0 only when every scripted check passes.
+For web apps, call <code>scripts/capture_web.py</code>. Run it on the reference first:</p>
+<pre><code>python3 scripts/distill.py evidence runs/&lt;task&gt; --reference
+</code></pre>
+<p><strong>The checks must pass on the reference.</strong> If they don't, the checks are wrong. Fix them before you judge any trial.</p>
+<h4>4. Write the first version of the student skill</h4>
+<p>Edit <code>runs/&lt;task&gt;/skill/SKILL.md</code> (it starts from <code>templates/student-skill/SKILL.md</code>). The student is
+weaker than you, often has a shorter usable context, and follows text literally. Write for that reader:</p>
+<ul>
+<li><strong>Order matters.</strong> Number the steps in the order the reference did the work that mattered (skip its
+  dead ends). Each step says what to do, the exact command or file, and what the student should see if it
+  worked. Add "if you see X instead, do Y" where the reference hit trouble.</li>
+<li><strong>Pass on the decisions, with reasons.</strong> These are the choices the reference made that shaped the result:
+  structure, libraries and versions, file layout, the mechanics or numbers that matter. Give the reason in
+  one clause, so the student can adapt when its situation is slightly different.</li>
+<li><strong>List the traps.</strong> Every dead end the reference hit, and every one you see the student hit, becomes a
+  "don't do X, because Y" line.</li>
+<li><strong>Verification goes in the skill.</strong> End with the exact checks the student must run before it says it is
+  done, and what passing looks like. Open models often stop early or report success without checking.</li>
+<li><strong>Harness notes.</strong> Add what this harness and model get wrong: long-running servers that block the tool
+  call (start them in the background, kill them after), tools the model misuses, output it truncates.</li>
+<li><strong>Scripts beat prose.</strong> If the student keeps fumbling a mechanical step (a build command, a check, a
+  data conversion), write a script into <code>skill/scripts/</code> and tell the student to run it.</li>
+<li><strong>Do not hand over the answer.</strong> The skill must not contain the reference's finished output, or a script
+  that writes it. Short snippets (≤ ~40 lines) are fine for the few parts the student cannot get right
+  otherwise; say in the ledger note why each one was needed. The point is a skill that makes the student
+  able to do the task, not an installer.</li>
+<li><strong>Keep SKILL.md short</strong>: under ~250 lines. Move long reference material to <code>skill/references/*.md</code> and
+  link it from the step that needs it.</li>
+</ul>
+<h4>5. Run the student</h4>
+<pre><code>python3 scripts/distill.py trial runs/&lt;task&gt; -k 3        # iteration N, 3 trials in tmux
+python3 scripts/distill.py status runs/&lt;task&gt;            # tmux attach -t distill-&lt;task&gt; to watch
+python3 scripts/distill.py wait runs/&lt;task&gt; --timeout 540 # repeat until all trials exit
+</code></pre>
+<p>Each trial gets a fresh copy of the starting state, a frozen copy of the skill in <code>.skill/&lt;name&gt;/</code>, and the
+original prompt plus one line pointing at the skill. Nothing else. Use 3 trials per iteration: open models
+are noisy, and one lucky run proves nothing. Keep working while trials run (prepare the next checks,
+re-read the reference); check back every few minutes. Don't sit idle, and don't stop trials early unless
+they are clearly stuck (same error repeating for 10+ minutes); if you do, say so in the verdict.</p>
+<h4>6. Judge each trial</h4>
+<pre><code>python3 scripts/distill.py evidence runs/&lt;task&gt;
+</code></pre>
+<p>For each trial, read <code>evidence/trace.md</code> (what the student did), <code>evidence/checks.log</code>, and the screenshots,
+and open the result yourself when the checks can't capture it. Compare it item by item with <code>acceptance.md</code>
+and with the reference. Then find the <strong>first divergence</strong>: the earliest point where the student's path went
+wrong in a way that explains the gap. Fixing a later symptom usually fails. Record it:</p>
+<pre><code>python3 scripts/distill.py verdict runs/&lt;task&gt; --iter N --trial K \
+  --verdict match|close|miss|broken --score 0-10 \
+  --divergence &quot;step 4: started vite in the foreground, tool call hung for 20 min&quot; \
+  --note &quot;what it got right / wrong&quot; --fix &quot;what you will change&quot;
+</code></pre>
+<p><code>match</code> means you would show this to the user as equal to the reference. Be strict: if you'd hesitate, it's <code>close</code>.</p>
+<p>How to judge well (learned on real runs):</p>
+<ul>
+<li><strong>Judge craft at full resolution, side by side.</strong> Feature parity is not "as good". In the pilot, all
+  three trials had every feature and matched at thumbnail size; I scored them 8.5–9 and the user rejected
+  them at once ("not even close in quality"). Up close the student worlds were sparse and plain. Capture both at
+  2× scale, look at the same region of each, and list concrete craft gaps (detail per object, density,
+  typography, motion) before you score.</li>
+<li><strong>The student often cannot see.</strong> Give it a number it can check for each visual property you care about.
+  In the pilot, "share of screen cells with visible detail" separated the reference (56%) from rejected
+  trials (33–40%); the student skill got a script that prints it with a map of the empty regions.</li>
+<li><strong>The student's final message is not evidence.</strong> Students routinely say "verified, all tests pass".
+  Run the result yourself: the checks, then drive it by hand the way a user would (walk up, press the key,
+  click the button) and look at the frame.</li>
+<li><strong>Probe the state, not only the first screen.</strong> If the task has a core loop, check it at three points:
+  start, middle and end. For apps with saved state, build a mid-way and a finished state with the student's own
+  code, inject it before the page's scripts run (Playwright <code>add_init_script</code>; setting it and reloading
+  fails because many pages save over it on unload), and check the UI and world show it.</li>
+<li><strong>When a check fails, suspect the check first.</strong> Rerun it on the reference. In the pilot, three of four
+  "failures" were probe bugs: a guessed storage key, Escape opening a pause menu, a dismiss click that missed.</li>
+<li>Compare like with like: whatever you do to a trial (live drive, injected state), do to the reference
+  too, and put both in the report.</li>
+</ul>
+<h4>7. Fix the skill, then run again</h4>
+<p>Choose the fix from the kind of failure:</p>
+<table>
+<thead>
+<tr>
+<th>what happened</th>
+<th>fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skipped or never read a step</td>
+<td>move it earlier, make it shorter, add a "stop and check" gate</td>
+</tr>
+<tr>
+<td>misread a step</td>
+<td>rewrite it concretely; add an example of the expected result</td>
+</tr>
+<tr>
+<td>harness/tool misuse (blocking server, wrong tool, giant output)</td>
+<td>harness note at the top, with the exact command to use</td>
+</tr>
+<tr>
+<td>could not do a hard part even when told what to do</td>
+<td>give a short snippet, or a script in <code>skill/scripts/</code></td>
+</tr>
+<tr>
+<td>declared done without checking, or stopped early</td>
+<td>make the verification step mandatory, with the exact command and the expected output</td>
+</tr>
+<tr>
+<td>lost the thread in a long run (context)</td>
+<td>cut prose; split into <code>references/</code> files read only at the step that needs them</td>
+</tr>
+<tr>
+<td>the trial's environment was broken</td>
+<td>fix <code>--setup</code> or <code>checks.sh</code>, not the skill; rerun and don't count the trial</td>
+</tr>
+</tbody>
+</table>
+<p>Make the changes for the failures you saw, in one edit, and say what each change targets in the verdict's
+<code>--fix</code>. If the next iteration scores worse, revert the change that caused it rather than piling more on top.
+Then start the next iteration (step 5).</p>
+<p><strong>When to stop looping:</strong></p>
+<ul>
+<li>all 3 trials of an iteration are <code>match</code> → go to step 8;</li>
+<li>8 iterations, or 3 in a row with no improvement in the best score → stop, go to step 8 anyway, and tell
+  the user what the student still cannot do and what you tried. That is a useful result too.</li>
+</ul>
+<h4>8. The user decides</h4>
+<pre><code>python3 scripts/distill.py report runs/&lt;task&gt;   # report.html: reference vs trials, ledger, the skill
+</code></pre>
+<p>Show the user the report (publish it as a private page if your environment can, otherwise open the file)
+and point them at the best trial's workspace so they can run it themselves. Ask: is this session as good as
+the reference? Record the answer:</p>
+<pre><code>python3 scripts/distill.py accept runs/&lt;task&gt; --iter N --decision pass|fail --note &quot;&lt;their words&gt;&quot;
+</code></pre>
+<p>On <code>fail</code>, the user's note is the most important evidence you have. Add it to <code>acceptance.md</code> and go back to
+step 7. On <code>pass</code>, the skill is copied to <code>runs/&lt;task&gt;/final/&lt;name&gt;/</code>.</p>
+<h4>9. Deliver</h4>
+<p>Before handing over, add a short "Tested with" line at the end of the final SKILL.md (harness, model,
+iterations, how many of the last trials matched), then check the skill contains no secrets, private
+hostnames, or personal data copied from the reference. Install it where the student harness looks for skills,
+if the user wants that:</p>
+<table>
+<thead>
+<tr>
+<th>harness</th>
+<th>user skills folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>omp</td>
+<td><code>~/.omp/agent/skills/&lt;name&gt;/</code></td>
+</tr>
+<tr>
+<td>pi</td>
+<td><code>~/.pi/agent/skills/&lt;name&gt;/</code> or <code>--skill &lt;dir&gt;</code></td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>~/.claude/skills/&lt;name&gt;/</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>~/.agents/skills/&lt;name&gt;/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Report: the skill's path, the pass rate per iteration (from <code>distill.py ledger</code>), what changed between versions
+and why, and anything the student still does worse than the reference.</p>

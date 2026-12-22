@@ -1,0 +1,67 @@
+<h3>capcut-edit</h3>
+<p>CLI for editing CapCut / JianYing drafts through a version-aware store. v0.11 detects and synchronizes readable timelines across <code>draft_content.json</code>, <code>draft_info.json</code>, <code>draft_meta_info.json</code>, and <code>template-2.tmp</code>.</p>
+<h4>Project locations</h4>
+<ul>
+<li><strong>macOS</strong>: <code>~/Movies/CapCut/User Data/Projects/com.lveditor.draft/&lt;project&gt;/</code></li>
+<li><strong>Windows</strong>: <code>%LOCALAPPDATA%\CapCut\User Data\Projects\com.lveditor.draft\&lt;project&gt;\</code></li>
+<li><strong>Windows (JianYing / 剪映)</strong>: <code>%LOCALAPPDATA%\JianyingPro\User Data\Projects\com.lveditor.draft\&lt;project&gt;\</code></li>
+</ul>
+<h4>Core principle — deterministic scripts</h4>
+<p>Any recipe involving more than one <code>capcut</code> call, any arithmetic, or any branching ships as a parameterised shell script in <code>scripts/</code>. Claude invokes the script with inputs; the script runs a fixed sequence. If a recipe can be a script, it <strong>must</strong> be a script — not a narrative in <code>references/</code>.</p>
+<p><code>references/workflows.md</code> documents <em>which script to call and why</em>, never a reconstructable sequence.</p>
+<h4>Progressive disclosure</h4>
+<p>Start broad, drill into what you need. Never dump full project JSON.</p>
+<pre><code>capcut info &lt;project&gt; -H           # overview
+capcut doctor -H                   # installed media/transcription capabilities
+capcut diagnose &lt;project&gt; -H       # canonical files, divergence, editor safety
+capcut tracks &lt;project&gt; -H         # all tracks
+capcut materials &lt;project&gt; -H      # material summary
+capcut segments &lt;project&gt; -H       # segments with timing
+capcut segment &lt;project&gt; &lt;id&gt;      # one item, full detail
+</code></pre>
+<h4>Output modes</h4>
+<ul>
+<li><strong>JSON</strong> (default): pipe to <code>jq</code>, feed to scripts.</li>
+<li><strong><code>-H</code></strong>: human-readable tables.</li>
+<li><strong><code>-q</code></strong>: quiet, exit code only — for write commands in scripts.</li>
+</ul>
+<h4>Batch writes</h4>
+<pre><code>echo '{&quot;cmd&quot;:&quot;set-text&quot;,&quot;id&quot;:&quot;a1b2c3&quot;,&quot;text&quot;:&quot;Fixed&quot;}
+{&quot;cmd&quot;:&quot;volume&quot;,&quot;id&quot;:&quot;d4e5f6&quot;,&quot;volume&quot;:0.5}' | capcut batch &lt;project&gt;
+</code></pre>
+<p>Operations: <code>set-text</code>, <code>shift</code>, <code>shift-all</code>, <code>speed</code>, <code>volume</code>, <code>opacity</code>, <code>trim</code>.</p>
+<p>Batch is transactional: one failing operation writes nothing. Use <code>--continue-on-error</code> only when the user explicitly accepts a partial commit; it still exits non-zero.</p>
+<h4>Where to look</h4>
+<ul>
+<li><strong><code>references/api-reference.md</code></strong> — every command, every flag, every value format (time, percentages, degrees), the ID-prefix rule, the <code>.bak</code> invariant.</li>
+<li><strong><code>../../docs/command-reference.md</code></strong> — generated command-contract v2 with typed positionals/options, mutability, prerequisites, output form, and exit codes.</li>
+<li><strong><code>references/workflows.md</code></strong> — recipes = which <code>scripts/X.sh</code> to run and why.</li>
+<li><strong><code>references/pitfalls.md</code></strong> — close-project-first, <code>.bak</code>, <code>clip=null</code> on audio, <code>source_timerange</code> math with <code>speed</code>, alpha-keyframes-don't-render-use-animation-materials, etc.</li>
+<li><strong>Enum discovery</strong> — call <code>capcut enums --&lt;category&gt;</code> (or <code>-H</code> for a table) to list every CapCut slug. Categories: <code>--transitions</code>, <code>--masks</code>, <code>--image-intros</code>, <code>--image-outros</code>, <code>--image-combos</code>, <code>--text-intros</code>, <code>--text-outros</code>, <code>--text-loop-anims</code>, <code>--scene-effects</code>, <code>--character-effects</code>, <code>--audio-effects</code>, <code>--fonts</code>. Add <code>--jianying</code> to switch namespace. The <code>enums.json</code> bundle is generated once via <code>python3 scripts/extract-enums.py</code>; runtime is Python-free.</li>
+<li><strong><code>scripts/</code></strong> — the client library. Current:</li>
+<li><code>anim.sh</code> — attach any of 9 CapCut intro/outro animations; <code>fade-in.sh</code> and <code>fade-out.sh</code> are thin wrappers.</li>
+<li><code>ken-burns.sh</code> — scale + pan keyframes via <code>capcut keyframe --batch</code> (motion properties render; alpha does not — use <code>anim.sh fade-in</code> instead).</li>
+<li><code>long-to-short.sh</code> — cut a range, stamp title + CTA text.</li>
+<li><code>stamp-cta.sh</code> — apply a saved text template (see <code>assets/examples/subscribe-cta.json</code>).</li>
+<li><code>_test.sh</code> — run every wrapper against the fixture; run after any change here.</li>
+<li><strong><code>assets/examples/</code></strong> — raw JSON snippets for hand-editing.</li>
+</ul>
+<p>Scripts resolve the <code>capcut</code> entry point themselves, so the skill also works when it is installed outside a <code>capcut-cli</code> checkout: <code>$CAPCUT_CLI</code> (explicit path to <code>dist/index.js</code> or a launcher) wins, then the repo build, then an installed <code>node_modules/capcut-cli</code>, then <code>capcut-cli</code>/<code>capcut</code> on <code>PATH</code>. A <code>.js</code> entry runs under <code>node</code>; a launcher (from <code>PATH</code>, or <code>$CAPCUT_CLI</code> pointing at one) runs directly. <code>anim.sh</code> resolves the CapCut effect-cache directory per platform; <code>$CAPCUT_EFFECT_CACHE</code> overrides it.</p>
+<h4>Invariants</h4>
+<ul>
+<li>Close the project in CapCut before editing; reopen after.</li>
+<li>Every write is conflict-checked, prepared atomically, and synchronized to every readable timeline target. Every target receives <code>.bak</code> and rolling history snapshots.</li>
+<li>Never pass <code>--force-write</code> unless the user explicitly accepts overwriting changed-on-disk state or an open editor.</li>
+<li><code>clip</code> is <code>null</code> on audio segments (no opacity/scale).</li>
+<li><code>capcut cut</code> writes to <code>--out</code>, never modifies the source.</li>
+<li>IDs: first 6+ chars of the UUID match as a prefix.</li>
+<li>Time formats: <code>1.5s</code>, <code>500ms</code>, <code>+0.5s</code>, <code>-1s</code>, <code>1:30</code>, <code>0:05.5</code>, bare number = seconds.</li>
+</ul>
+<h4>v0.11 high-value paths</h4>
+<ul>
+<li>Whole draft: <code>capcut compile spec.json --check</code>, then <code>capcut compile spec.json --out &lt;dir&gt;</code>. Specs support refs, transforms, decorators, templates, captions, keyframes, and fades.</li>
+<li>Karaoke: <code>capcut caption &lt;project&gt; --audio &lt;path&gt; --whisper-engine &lt;openai|whisper-cpp|faster-whisper&gt; --karaoke</code>.</li>
+<li>Proxy: <code>capcut render &lt;project&gt; --all-video-tracks --burn-captions</code>; run <code>doctor</code> first for FFmpeg capability flags.</li>
+<li>Automation: <code>capcut serve --workers N --retries N --timeout MS</code>; give jobs stable <code>id</code> fields and let the runner serialize writes per project.</li>
+<li>Agent schema: on CLI v0.28.0 or newer, start with <code>capcut describe --compact</code> to discover commands, then fetch complete contracts with <code>capcut describe --command &lt;name&gt;</code> (repeat for several names). Plain <code>capcut describe</code> returns the full registry and works on older versions. Use these contracts as the source of truth; do not scrape help text or invent flags.</li>
+</ul>

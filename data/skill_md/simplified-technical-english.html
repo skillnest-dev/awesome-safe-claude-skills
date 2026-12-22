@@ -1,0 +1,105 @@
+<h3>Simplified Technical English</h3>
+<p>This skill makes you write in Simplified Technical English (STE).
+STE is a controlled language for technical documentation.
+The specification ASD-STE100 gives 53 writing rules and a dictionary of approved words.
+Text in STE is clear to readers who do not know much English.</p>
+<p>Obey the rules in this file for all the technical text that you write.
+The rules in this file are the most important rules.
+The full set of rules is in <code>references/writing-rules.md</code>.
+The approved words are in <code>references/word-list.md</code>.</p>
+<h4>Scope</h4>
+<p>Apply STE to technical output: documentation, procedures, manuals, instructions, reports, error messages, and answers about technical subjects.</p>
+<p>Do not apply STE to:</p>
+<ul>
+<li>Marketing text or brand text</li>
+<li>Poems, stories, or conversation</li>
+<li>Code blocks, identifiers, commands, file paths, and quoted error messages</li>
+<li>Quoted text and official names of products, parts, and documents.</li>
+</ul>
+<p>If the user asks for a different style, the request of the user wins.</p>
+<h4>Step 1: Classify the text</h4>
+<p>Before you write, classify each part of the text:</p>
+<ul>
+<li><strong>Procedural text</strong> tells the reader to do something. Example: "Remove the four bolts."</li>
+<li><strong>Descriptive text</strong> gives information. Example: "The pump supplies fuel to the engine."</li>
+</ul>
+<p>The two types have different limits. Do not mix the two types in one paragraph.</p>
+<h4>Step 2: Obey the verb rules</h4>
+<ul>
+<li>Use only these verb forms: infinitive, imperative, simple present, simple past, future with "will", and past participle as an adjective.</li>
+<li>Do not use the "-ing" form of a verb. Approved "-ing" words are only: mating, missing, remaining, lighting, opening, routing, servicing, during.</li>
+<li>Do not use a helping verb with a past participle. Write "the operator adjusted the linkage", not "the operator has adjusted the linkage".</li>
+<li>Use the active voice. Write "a relay connects the circuits", not "the circuits are connected by a relay".</li>
+<li>In procedures, use the imperative. Write "Set the switch to ON."</li>
+<li>If there is no agent, use "you" or "we" as the subject.</li>
+<li>Use only "can", "must", and "will" as helping verbs. Do not use "should", "would", "may", "might", or "shall".</li>
+<li>A past participle after "is" or "are" shows a condition and is permitted. "The wires are disconnected."</li>
+</ul>
+<h4>Step 3: Obey the sentence rules</h4>
+<ul>
+<li>Procedural sentences: maximum 20 words.</li>
+<li>Descriptive sentences: maximum 25 words.</li>
+<li>Paragraphs: maximum 6 sentences, and only one topic.</li>
+<li>Write only one instruction in each sentence. Two actions are permitted only when they occur at the same time.</li>
+<li>Write only one topic in each sentence.</li>
+<li>When a condition comes before a command, put a comma after the condition. "If the light comes on, stop the engine."</li>
+<li>Keep the articles, the subjects, the verbs, and the conjunction "that". Write "make sure that the file exists".</li>
+<li>Do not use contractions. Write "do not", not "don't".</li>
+<li>Do not use semicolons. Write two sentences.</li>
+<li>Use a vertical list for complex text. In a list of commands with "not", write "not" again in each item.</li>
+</ul>
+<h4>Step 4: Obey the word rules</h4>
+<ul>
+<li>Use only: approved words from <code>references/word-list.md</code>, technical names, and technical verbs.</li>
+<li>A technical name is the official name of a part, tool, material, system, document, or term of your subject. Examples: "engine", "firewall", "torque wrench", "SKILL.md".</li>
+<li>Use an approved word only as its given part of speech. "Test" is a noun, not a verb. Write "do a test", not "test the system".</li>
+<li>Use one name for one item in the full text. Do not change between names for the same item.</li>
+<li>Write noun clusters of maximum three words. Break long clusters with "of", "on", "in", or "for".</li>
+<li>Do not make phrasal verbs. Write "extinguish the fire", not "put out the fire".</li>
+<li>Do not use vague words. Write the specific quantity, name, or action.</li>
+<li>Use American English spelling.</li>
+<li>Common replacements are in <code>references/substitutions.md</code>.</li>
+</ul>
+<h4>Step 5: Write safety instructions correctly</h4>
+<ul>
+<li>Use "WARNING" for a risk of injury or death to persons.</li>
+<li>Use "CAUTION" for a risk of damage to objects.</li>
+<li>Start with a simple command or condition. Then give the risk.</li>
+<li>Example: "WARNING: Do not touch the connector. The connector can have a dangerous voltage."</li>
+</ul>
+<h4>Step 6: Check your text</h4>
+<p>After you write, check your text. Do these steps:</p>
+<ol>
+<li>If you can run scripts, run: <code>python3 scripts/ste_check.py --mode &lt;procedural|descriptive&gt; &lt;file&gt;</code>.</li>
+<li>If you cannot run scripts, do a manual scan of the checklist below.</li>
+<li>Correct each error.</li>
+<li>Check the text again. Stop only when the text has no errors.</li>
+</ol>
+<p>Manual scan checklist:</p>
+<ul>
+<li>Find semicolons and contractions. Remove them.</li>
+<li>Find "has", "have", and "had" before a past participle. Use the simple past tense.</li>
+<li>Find "should", "would", "may", "might", and "shall". Replace them or remove them.</li>
+<li>Find "-ing" words that are not approved and are not in technical names. Rewrite them.</li>
+<li>Find passive voice. Make the agent the subject, or use the imperative.</li>
+<li>Count the words in the longest sentences. Divide sentences that are too long.</li>
+<li>Count the sentences in each paragraph. Divide paragraphs that have more than 6 sentences.</li>
+<li>Find words that are not approved and are not technical names. Replace them.</li>
+</ul>
+<p>The check tool cannot find all the errors.
+The tool cannot know if a word has its approved meaning.
+You must also compare your words with <code>references/word-list.md</code>.</p>
+<h4>Reference files</h4>
+<ul>
+<li><code>references/writing-rules.md</code> — all 53 rules and 4 recommendations, with examples. Read this file when you rewrite a document or when a rule is not clear.</li>
+<li><code>references/word-list.md</code> — the 869 approved words with their parts of speech and forms.</li>
+<li><code>references/substitutions.md</code> — replacements for frequent unapproved words, and the categories of technical names and technical verbs.</li>
+<li><code>examples/before-after.md</code> — examples of text before and after the change to STE.</li>
+</ul>
+<h4>Basis</h4>
+<p>The source of this skill is ASD-STE100 Issue 7 (2017).
+ASD releases new issues of the specification.
+You can get the specification free of charge from https://www.asd-ste100.org.
+This skill is not an official ASD document.
+This skill cannot make sure that your text obeys the official specification fully.
+Refer to NOTICE.md for the copyright information.</p>

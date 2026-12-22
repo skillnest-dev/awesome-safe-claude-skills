@@ -1,0 +1,278 @@
+<h3>Sprite Gen</h3>
+<p>Generation entry points: <strong>make sprites</strong>, <strong>make an image</strong>, or <strong>animate a still into a video</strong>. Existing generation, extraction and export tools do the work; the user chooses the result and provider. For <strong>repeat a background</strong>, <strong>project a shadow</strong>, <strong>inspect motion</strong> or <strong>compose a scene</strong>, use the independent routes below directly with existing assets.</p>
+<h4>Start every generation request here</h4>
+<p>For a standalone video clip, read <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video.md" rel="nofollow noopener">video</a> and use <code>sprite-gen video</code>.
+This route works from any agent engine and delivers a verified MP4 plus report.
+For sprites or ordinary images, use the guides below.</p>
+<p>Read <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/user-workflow.md" rel="nofollow noopener">user-workflow</a>, then run the appropriate read-only guide:</p>
+<pre><code>$SPRITE_GEN_ROOT/.venv/bin/sprite-gen workflow --kind sprite
+$SPRITE_GEN_ROOT/.venv/bin/sprite-gen workflow --kind image
+</code></pre>
+<h4>When codex cannot run — exit 75</h4>
+<p>A call that names no provider (<code>gen</code>, <code>logo</code>, <code>gen-set</code>, <code>video-set</code>'s mid-step redraw) runs on codex. When codex cannot run here — not signed in, or the codex usage of the account used up — and the user's choice for that is to ask (the default), or no provider of the order they saved can run, the command generates nothing, prints one stderr line starting <code>sprite-gen ask codex-unavailable:</code> followed by JSON, and ends with <strong>exit 75</strong>. A named <code>--provider codex</code> whose usage is used up asks the same way (it is never switched to another provider). When Kuma Studio's account pool is active, sprite-gen first runs on an account with room and moves once on its own if refused, so exit 75 means every account in the pool is used up. That is a question for the user, not a failure: never answer it yourself, never retry without the answer, never switch provider on your own.</p>
+<p>Ask it in these words, with the reason from the line's <code>cause</code> (<code>login</code>: "로그인이 없어요", <code>usage-limit</code>: "사용량을 다 썼어요"):</p>
+<blockquote>
+<p>지피티(codex)를 지금 쓸 수 없어요 — {이유}. 어떻게 할까요?
+1. OpenAI API 로 만들기 (호출당 과금)
+2. 그록으로 만들기
+3. 안티그래비티로 만들기 (<code>agy</code> 로그인)
+4. 멈추기</p>
+</blockquote>
+<p>When the line has <code>tried</code> (the user saved a provider order and none of it could run), say which could not and why, and offer only the line's <code>choices</code>.</p>
+<h4>Cloud Animator Mode (<code>--provider cloud</code>, Optional)</h4>
+<p>Use <code>--provider cloud</code> only when the user asks for it: they want no local setup (no <code>ffmpeg</code>, <code>img2webp</code>, RIFE or provider login), want to look at and approve animations on the visual 2D Animator Board, or hold a SpriteGen coupon. It spends SpriteGen credits. The local providers (<code>codex</code>, <code>grok</code>, <code>openai</code>, <code>higgsfield</code>, <code>antigravity</code>, <code>gemini</code>) are unchanged and stay the default: never move a request to the cloud on your own. No other section of this skill reads the cloud sign-in or calls the cloud. Contract: <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/cloud.md" rel="nofollow noopener">cloud</a>.</p>
+<h5>Deterministic 5-Command Flow</h5>
+<p>Steps 2 and 3 spend credits. Run each first with <code>--dry-run</code> in place of <code>--yes</code>, tell the user the price it prints, and run it with <code>--yes</code> once they agree.</p>
+<ol>
+<li>Check the sign-in once: <code>sprite-gen whoami --json</code>. Signed out (exit 1, <code>"signed_in": false</code>), have the user run <code>sprite-gen login</code> (or <code>sprite-gen login --coupon &lt;CODE&gt;</code>); it opens their browser.</li>
+<li>Base character still: <code>sprite-gen gen --provider cloud --character &lt;slug&gt; --prompt "..." --transparent --out &lt;path&gt; --yes --json</code> (add <code>--chroma-key magenta</code> for a green character, <code>--direction &lt;view&gt;</code> for another view than <code>side</code>). The cloud draws it on a chroma background and <code>--transparent</code> keys it on this machine. The character's first still is its standing still; keep <code>&lt;path&gt;.cloud.json</code> beside the picture, which names it for <code>--still</code>.</li>
+<li>Motion, every clip on MAGI-2 (<code>--model magi_2</code>, the default and the one model; <code>--duration 4</code> by default, up to 30), each with the motion in words (<code>--prompt</code>, required):
+   - State: <code>sprite-gen anim --provider cloud --character &lt;slug&gt; --state &lt;Idle|Run|Attack1|Roll&gt; --prompt "&lt;motion&gt;" --model magi_2 --duration 4 --yes --json</code> (from the standing still; <code>--still &lt;path&gt;</code> for another cloud still)
+   - Bridge, once both its states have frames: <code>sprite-gen anim --provider cloud --character &lt;slug&gt; --bridge &lt;Turn|IdleToRun&gt; --from &lt;State:anchor&gt; --to &lt;State:anchor&gt; --prompt "&lt;motion&gt;" --model magi_2 --duration 4 --yes --json</code> (<code>--from Idle:first --to Idle:mirror:first</code> is a turn)
+   - Several at one price: <code>sprite-gen anim --provider cloud --character &lt;slug&gt; --spec &lt;plan.json&gt; --yes --json</code> (a <code>prompt</code> on every clip)</li>
+<li>Open the Web 2D Animator Board for the user's review and approval: <code>sprite-gen open --character &lt;slug&gt;</code>. <strong>Stop and wait for the user to exclude bad frames, check the foot baseline and the effect timing, and confirm on the board.</strong></li>
+<li>Pull the approved frames into the game project: <code>sprite-gen pull --character &lt;slug&gt; --out &lt;unity-anim-dir&gt; --sprites-out &lt;unity-sprites-dir&gt; --only-approved --with-normals --json</code>. It keeps Unity's own files in the folder (<code>.meta</code>, the clips it built) and draws the normal maps on this machine.</li>
+</ol>
+<h5>Guardrails</h5>
+<ul>
+<li>No silent spend. Run the paid command with <code>--dry-run</code> first, tell the user the price and the balance, and pass <code>--yes</code> only after they agree. Without <code>--yes</code> an agent's run exits <strong>2</strong> having sent nothing: that is a question for the user, not a failure.</li>
+<li>Never retry a paid command blind. A run that got no answer names its <code>--idempotency-key</code>; run the same command again with that key, which buys nothing twice.</li>
+<li>Never answer a refused cloud run by switching to a local provider, or a local one by switching to the cloud, without asking.</li>
+<li>Never use remote chat or MCP for this when the local <code>sprite-gen</code> CLI is available.</li>
+</ul>
+<h4>Side-view facing</h4>
+<p>Keep the side still, canvas placement and motion prompt facing the same direction.
+<code>video-set</code> observes each side input once before canvas placement and uses the requested
+<code>--facing</code> for both the canvas and clip prompt. Observation is record-only by default;
+it never changes the requested direction. Image correction requires explicit opt-in.</p>
+<p>Direction is requested through the generation and motion prompts, which cannot guarantee model compliance.
+The detector can be wrong even at high confidence: review the still before choosing <code>mirror</code> or <code>regen</code>.
+Generation reports record direction, model, requested direction, model-reported confidence and correction
+under <code>extra.facing</code>; video reports and batch items use <code>facing</code>. <code>final_direction</code> is an observation
+or a value derived from it, not independent verification; <code>final_direction_source</code> identifies which.
+An uncertain or failed inspection records <code>unknown</code> and its reason and continues without correction;
+front-facing observations also remain unchanged. Mirroring does not preserve left/right accessory handedness.</p>
+<h4>Execution routes</h4>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Entry</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT image sprites</td>
+<td><code>prepare</code>, <code>gen-set --provider codex</code>, <code>extract</code>, compose and QA</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/atlas-workflow.md" rel="nofollow noopener">atlas-workflow</a></td>
+</tr>
+<tr>
+<td>Standalone video / animate a still, pin a last frame, reference images</td>
+<td><code>video</code> (<code>--image</code>, <code>--last-frame</code>, <code>--reference</code>); on Higgsfield <code>--provider higgsfield</code> (its CLI login first; without one its API key, <strong>billed per call</strong>)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video.md" rel="nofollow noopener">video</a>, <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video.md#higgsfield" rel="nofollow noopener">Higgsfield</a></td>
+</tr>
+<tr>
+<td>Continue or edit an existing clip</td>
+<td><code>video-extend</code>, <code>video-edit</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video.md" rel="nofollow noopener">video</a></td>
+</tr>
+<tr>
+<td>A clip run left unfinished (its line or report names a <code>request_id</code>): ask for it again, never submit it again</td>
+<td><code>video-resume --request-id &lt;id&gt;</code> (<code>--provider higgsfield</code> when the line says so)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video.md#sprite-gen-video-resume--ask-again-for-an-unfinished-generation" rel="nofollow noopener">video</a></td>
+</tr>
+<tr>
+<td>Grok video sprites (or Higgsfield clips: <code>--video-provider higgsfield --duration 4</code>)</td>
+<td><code>video-set</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>A soft part of a walk loop or cycle frames sways with the body (the Sway layer): an ellipse after <code>video-cycle-align</code>, <code>--read-on &lt;sha256&gt;</code> for a cut, <code>--stretch-floor D</code> for least area, <code>--frames</code> for full frames, <code>--breathe</code> for the breath drive, a flat share to move a region whole, <code>--gain-across</code> for across gain, and <code>--reference</code> for a way in or out of a loop</td>
+<td><code>video-sway</code> (old name <code>video-follow</code>)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#6-the-sway-layer--video-sway" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>Where an ellipse is carried in every other cell, and what the move changes there (an arm crossing a chest moves with it; the stretch, the bend and the seam): a record and boards of every cell, nothing moved; a seam under a third moving region is not counted</td>
+<td><code>video-sway-inspect</code> (old name <code>video-follow-inspect</code>)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#inspecting-a-sway--video-sway-inspect" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>A set's directions on one sheet, standing on one ground line (a 3×3 board, an engine import)</td>
+<td><code>video-set-sheet</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#7-one-sheet-for-a-set--video-set-sheet" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>A walk or run that stops, from the clip's own start played backwards</td>
+<td><code>video-stop</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#8-a-walk-or-run-that-stops--video-stop" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>Pieces of keyed clips on one canvas played as one move, at the time the caller gives</td>
+<td><code>video-chain</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#9-pieces-of-clips-played-as-one-move-video-chain" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>Build a talking lower-face pack anchored to every frame of body motions from a reference and keyed clips.</td>
+<td><code>video-face</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/face-parts.md" rel="nofollow noopener">face-parts</a></td>
+</tr>
+<tr>
+<td>Bake a voice and the pack's face layer onto body frames, optionally after a clip's own mouth and sound.</td>
+<td><code>face-bake</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/face-parts.md#face-bake" rel="nofollow noopener">face-parts</a></td>
+</tr>
+<tr>
+<td>A finished loop shows the background-colour cast a video model laid over the subject (white and grey come back pink beside the still): take it off its colours alone, cells, beat and GIF/WebP as they were</td>
+<td><code>video-loop-spill --loop-dir … --name … --reference &lt;still&gt; --key …</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#a-finished-loop--video-loop-spill" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>Compare the currently displayed loop with a final candidate, including after follow-through</td>
+<td><code>video-loop-compare</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-comparison.md" rel="nofollow noopener">loop-comparison</a></td>
+</tr>
+<tr>
+<td>Restore post-processing damage in the current cut from its exact source times, preserving normal cells and playback</td>
+<td><code>video-source-manifest</code> → <code>video-loop-repair</code> → <code>video-loop-compare</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-comparison.md#restoring-the-active-cut-from-source" rel="nofollow noopener">source restoration</a></td>
+</tr>
+<tr>
+<td>Video sprites from a clip your agent makes with a connected video MCP (ZCRE, 지크)</td>
+<td><code>video-canvas</code>, <code>video-prompt --no-last-frame</code>, the agent's own MCP tools (quote, user approval, generate, save the mp4), then <code>video-frames</code> and <code>video-loop</code>, and for a walk or run cut in two or more directions <code>video-cycle-align --view …</code> over their loop directories. sprite-gen never calls the MCP.</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#a-clip-from-a-video-mcp-on-your-agent--zcre" rel="nofollow noopener">video-pipeline</a></td>
+</tr>
+<tr>
+<td>Typography logo, wordmark or title lettering (로고, 타이포그래피, 타이틀 글자): the title lettered into a title screen or poster first, then only its lettering redrawn on a key and cut out with its glow; the text is read back and a misspelt logo refused</td>
+<td><code>logo --text … --style …</code> (<code>--mood</code> to start from a picture you have, <code>--lettering</code> to cut again for nothing)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/logo.md" rel="nofollow noopener">logo</a></td>
+</tr>
+<tr>
+<td>Ordinary image or edit</td>
+<td><code>gen --provider codex</code> or <code>gen --provider grok</code> (the subscription login first; without one grok uses <code>XAI_API_KEY</code>, and a codex signed in with an API key bills it — both per call, said on stderr)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Image on Higgsfield (GPT Image 2.6 and the other models of the <code>higgsfield</code> CLI)</td>
+<td><code>gen --provider higgsfield [--model &lt;job type&gt;]</code> — the <code>higgsfield</code> CLI login first (<code>higgsfield auth login</code>); without one <code>HF_API_KEY_ID</code> + <code>HF_API_KEY_SECRET</code>, <strong>billed per call</strong>, said on stderr; no vision call, so no facing check with <code>--ref</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#higgsfield--its-cli-login-first-its-api-key-without-one" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Image or edit on Antigravity (안티그래비티, <code>agy</code>)</td>
+<td><code>gen --provider antigravity [--ref …]</code> (up to three) — the official <code>agy</code> CLI on its own login only (run <code>agy</code> to sign in); no key, no clips (<code>video</code> refuses it), no vision call. Google's terms permit it and its FAQ does not match: read <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#antigravity--the-agy-cli-login" rel="nofollow noopener">Terms</a> before using it with an account</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#antigravity--the-agy-cli-login" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Image or edit with Nano Banana 3 on the Gemini API</td>
+<td><code>gen --provider gemini</code> on <code>GEMINI_API_KEY</code>, <strong>billed per call</strong>, only when the user chose it; no vision call</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#gemini-api--nano-banana-3" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Change one part of a picture and keep the rest (inpainting, 인페인팅, 마스크)</td>
+<td><code>gen --ref BASE.png [--ref …] --mask MASK.png</code>: white may change, black is kept. <code>--provider gemini</code>, or <code>--provider higgsfield --model nano_banana_3</code>; on openai the mask is only guidance; the others refuse it</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#--mask--what-of-the-first-reference-may-change" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Pixel art the model draws directly as a grid, 8–48 px, on your Claude subscription (<code>claude</code> signed in), or without one on <code>ANTHROPIC_API_KEY</code>, <strong>billed per call</strong></td>
+<td><code>pixel-draw</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/pixel-draw.md" rel="nofollow noopener">pixel-draw</a></td>
+</tr>
+<tr>
+<td>Image generation with no login available (server, container, SaaS)</td>
+<td><code>gen --provider openai</code> — server/SaaS route on <code>OPENAI_API_KEY</code>, <strong>billed per call</strong>, never the hard default; it runs only when named, when the user chose it for a codex that cannot run, or when the user made it their own default (<code>SPRITE_GEN_DEFAULT_PROVIDER=openai</code>, a saved image provider). <code>--size WIDTHxHEIGHT</code> asks it for an exact size, up to <code>3840x2160</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#subscription-first--openai-runs-only-when-you-chose-it" rel="nofollow noopener">gen</a></td>
+</tr>
+<tr>
+<td>Stills and motion clips on the SpriteGen cloud with no local setup, <strong>billed in SpriteGen credits</strong>, never a default: only when the user asks for the cloud</td>
+<td><code>login</code>, <code>gen --provider cloud</code>, <code>anim --provider cloud</code>, <code>open</code>, <code>pull --with-normals</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/cloud.md" rel="nofollow noopener">cloud</a></td>
+</tr>
+<tr>
+<td>Base and direction anchors</td>
+<td><code>anchor</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/directional-anchor-workflow.md" rel="nofollow noopener">directional-anchor-workflow</a></td>
+</tr>
+<tr>
+<td>Curation view or existing image candidates</td>
+<td><code>curation</code>, <code>unpack-atlas --pngs-dir</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/curation.md" rel="nofollow noopener">curation</a></td>
+</tr>
+<tr>
+<td>Uniform background removal or imported sheets</td>
+<td><code>cutout</code>, <code>slice-sheet</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/sheet-slicing.md" rel="nofollow noopener">sheet-slicing</a></td>
+</tr>
+<tr>
+<td>Palette swap</td>
+<td><code>sprite-gen recolor-palette</code>, <code>sprite-gen recolor</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/recolor.md" rel="nofollow noopener">recolor</a></td>
+</tr>
+<tr>
+<td>Idle breathing as a post-processing layer (the Breathe layer): pixel (default, pixel art) or smooth (large illustrations, video frames: head fixed, chest breathes, shoulders follow; facing values for a turned body); smooth can choose a beat that misses the hands with <code>--avoid-region</code>, and a way in or out of a loop carries on its breath with <code>--loop-cells</code>, <code>--start-cell</code> and <code>--reference</code>; pixel can breathe round from the chest with the arms moving sideways (<code>--chest-round</code>, <code>--arms-x</code>), cells held still (<code>--hold-mask</code>), what the arms hold moving whole with them (<code>--props-mask</code>), what the arms hold behind the body (a shield hung at the back) moves the same way with the body staying in front (<code>--props-behind-mask</code>), and pieces painted one colour move together (<code>--props-groups colour</code>, so a sword's reflection follows the sword)</td>
+<td>curation sidecar, baked by compose; or <code>sprite-gen breathe &lt;frames&gt; &lt;out&gt;</code> on a folder of loop frames</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/breathing.md" rel="nofollow noopener">breathing</a></td>
+</tr>
+<tr>
+<td>Engine exports</td>
+<td><code>export-aseprite</code>, <code>export-pngs</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/engine-export.md" rel="nofollow noopener">engine-export</a></td>
+</tr>
+<tr>
+<td>Background recipe or repeating tile</td>
+<td>existing <code>gen</code> / <code>cutout</code>, then optional <code>background-tile</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/asset-tools.md#background-recipe" rel="nofollow noopener">asset-tools</a></td>
+</tr>
+<tr>
+<td>Props or icons on a transparent sheet</td>
+<td><code>slice-sheet --chroma-key none --alpha-floor 64</code>, props with <code>--scale sheet --fit contain</code>, icons with <code>--fit contain</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/sheet-slicing.md#props-and-icons-sheet-scale-and-contain-fit" rel="nofollow noopener">sheet-slicing</a></td>
+</tr>
+<tr>
+<td>Standalone projected shadow</td>
+<td><code>shadow</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/asset-tools.md#projected-shadows" rel="nofollow noopener">asset-tools</a></td>
+</tr>
+<tr>
+<td>Duplicate poses, foot contact and stride measurement</td>
+<td><code>inspect-motion</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/asset-tools.md#motion-and-contact-evidence" rel="nofollow noopener">asset-tools</a></td>
+</tr>
+<tr>
+<td>Read a delivery for frames that show a figure's picture again and name them against hold lists</td>
+<td><code>inspect-holds</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/asset-tools.md#frames-shown-again" rel="nofollow noopener">asset-tools</a></td>
+</tr>
+<tr>
+<td>Optional scene placement, lighting, camera and render</td>
+<td><code>scene-render</code>, <code>scene-inspect</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/scene.md" rel="nofollow noopener">scene</a></td>
+</tr>
+<tr>
+<td>What the engine can do, for an agent or a tool to read once: every verb and argument, the providers each may call and be billed by (one JSON line, a quarter of every <code>--help</code>); a sandbox that reaches the providers through a relay: <code>SPRITE_GEN_&lt;PROVIDER&gt;_BASE_URL</code> (<code>OPENAI</code>, <code>XAI</code>, <code>ANTHROPIC</code>, <code>HIGGSFIELD</code>, <code>GEMINI</code>) moves a provider's calls and the files it hands back, <code>SPRITE_GEN_LOGINS=off</code> runs every call on its API key</td>
+<td><code>capabilities</code></td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/capabilities.md" rel="nofollow noopener">capabilities</a>, <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#provider-addresses" rel="nofollow noopener">provider addresses</a></td>
+</tr>
+<tr>
+<td>Defaults</td>
+<td><code>defaults show</code>, <code>defaults save</code> (<code>--codex-unavailable ask\|grok\|openai\|antigravity</code>: what to do when codex cannot run; or <code>--provider-order codex,antigravity,…</code>: what a call that names no provider tries in turn, asking after the last — <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/gen.md#provider-order" rel="nofollow noopener">gen</a>; <code>--codex-model</code> / <code>--codex-effort</code>: the model a codex generation runs on, built in <code>gpt-6.1-terra</code> at <code>medium</code>, <code>--model</code> wins for one call), <code>defaults clear</code> (<code>--kind</code>, or <code>--setting codex_model</code>)</td>
+<td><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/user-workflow.md#one-settings-owner" rel="nofollow noopener">user-workflow</a></td>
+</tr>
+</tbody>
+</table>
+<p>Say a thing once: what an option says, leave out of the prompt. <code>--direction</code>, <code>--facing</code>, <code>--handed</code>, the key background and <code>video --direction side</code> each add their own sentence after your text, in one place. Your prompt carries the subject, its design and its pose. Text that says the opposite of an option ("facing left" with <code>--facing right</code>, the item on the other wrist) is sent as written with a warning (<code>extra.prompt_notes</code>, <code>video-prompt</code>'s <code>warnings</code>): fix the prompt, do not send it — <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/prompt-assembly.md" rel="nofollow noopener">prompt-assembly</a>.</p>
+<p>Use existing automatic pipeline stages for background removal, extraction, alignment and export. Do not ask users to select each script. For a direct utility request, run that utility; no unrelated generation questions are needed. Preserve the row pipeline and component extraction for image sprites. One-shot grid generation and fixed cell cutting are not an alternative sprite-generation route.</p>
+<p>For attack repeat coverage, observed one-shot returns and structured loop failure reports, follow <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#one-shot-actions----cycle-autoperiodicone-shot" rel="nofollow noopener">video-pipeline</a>.</p>
+<p>Every cut is read for held cells (neighbour cells showing the same picture), and by default they are filled with RIFE's frames between and the cut read again once its repairs have run (<code>video-loop --fill-held auto</code>; <code>off</code> cuts as filmed, with no read again). A loop is read as a ring: a run that ends on its last cell, or a last cell that shows its first cell's picture, is filled too, the first cell kept. A hold the motion means (a run longer than three cells, a cut drawn on twos or threes, the opening and closing pose of a cut played once) stays as filmed and is listed in the strip's <code>holds</code>. Tell the user each motion's poses over cells in one line from <code>held_fill</code> (<code>poses/cells</code>, before and after, e.g. <code>24/27</code> to <code>27/27</code>); for a set it aligns, that is the loop as delivered, filled at the end of the alignment. A run whose frames between were all refused stays as filmed and is named in a <code>warning:</code> line: say so with its poses over cells. An effect's lifetime, a Grok clip and <code>face-bake</code> are read and warned, not filled: pass the warning on. A cut wanted above its clip's rate is given with <code>--out-fps</code>, frames between, never repeats. Details in <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-repair.md#7-held-cells-a-picture-shown-again-and-a-cut-at-a-higher-rate" rel="nofollow noopener">loop repair</a>.</p>
+<p>Two rules. When an asset will be shown at a fixed display rate above its clip's (a 60 fps game or scene), give it at that rate with <code>--out-fps</code> (<code>video-cycle-align --out-fps</code> for an aligned set) instead of letting a cell show over several frames. Before delivering clips joined one after another, or a render made from them, run <code>sprite-gen inspect-holds</code> on it (with <code>--log</code> and <code>--log-figure</code> where the renderer draws figures at a new scale or sub-pixel place each frame, and the strips' <code>holds</code> as <code>--holds</code>) and tell the user any unlisted hold; <code>--gate</code> exits 1 where any hold is on no list.</p>
+<p>A move played once (a jump, a vault: <code>once</code>, <code>once-return</code>, <code>one-shot</code>) carries its root motion in the strip sidecar by default, the cells unchanged: <code>root_motion</code> gives each cell's root (the body's mass centre, cell px), what it stands on, and each air's take-off, landing, seconds and apex; a game reads <code>root</code> to place each cell and moves the body on its own physics. A move cut out of a longer motion is named with <code>video-loop --cycle once --start S --length L</code>, a hand on something the clip does not draw with <code>--contact hand=A:B</code>, metres with <code>--meters-per-px</code>; a jump whose body crosses the canvas is named the same way, because it never comes back to a pose it left: the one-shot cut refuses it and its line names the closest return (<code>the closest return, frames A-B, is R of its departure away</code>), whose frames are where to start the range. To give the air its own length, gravity and speed, <code>--air-retime gravity=G,air=T,speed=V</code> redraws it on that parabola with RIFE's frames between; contacts and the take-off and landing stay as filmed. Tell the user each air in one line, its seconds and its apex (the summary's <code>air</code>, e.g. <code>air 0.42 s, apex 0.21 m</code>). Details in <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#root-motion--a-cut-played-once-where-the-body-is-what-it-stands-on-its-air" rel="nofollow noopener">video-pipeline</a>.</p>
+<p>For a move over an obstacle that clears a low wall (such as a vault or a jump), paint a flat magenta plate on the green key with <code>video-canvas --prop-plate</code> (which requires <code>--report</code>), then pass that canvas report to <code>video-frames --prop-plate &lt;canvas report json&gt;</code> to erase the plate from keyed frames. The plate box and colour (<code>prop_plate.rgb</code>) live in the canvas report, with no second copy; <code>video-frames</code> starts from the box and finds the plate again in every frame along with any shaded side or top a model drew on it, so a plate the camera carried off, turned, or thickened into a box is erased too, and the edge pass learns the subject's colours without it. Read the three warning lines a run can print: frames where no plate was found keep whatever of it they show, and in frames where the plate or its shaded side or top meets the subject, look at the subject's edge there; tell the user what any of the three names. Details in <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#prop-plate---prop-plate" rel="nofollow noopener">video-pipeline</a>.</p>
+<p>Look at keyed video frames next to the still they were made from. When the video model laid the background colour over the character as a cast (white or grey clothes come back pink or green, the still's colours tinted with them), key the same clip again with <code>video-frames --spill reference --reference &lt;the still&gt;</code> (<code>video-set --spill reference</code>), which takes the cast off and keeps the still's strong colours; <code>auto</code> never does this on its own. Do not ask for it where the clip adds a pale pink or green surface or light the still does not show (a cloak, a glow): that is read as cast too. Limits and the report are in <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/video-pipeline.md#3a-spill--key-colour-the-model-painted-into-the-subject" rel="nofollow noopener">video-pipeline</a>.</p>
+<p>A pinned idle or attack whose last frame the video model drew again has its wrap blended by default (<code>video-loop --wrap-blend auto</code>, a redraw only; <code>off</code> cuts as filmed), with details in <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-repair.md#6-the-redrawn-wrap-a-pinned-clip-whose-last-frame-the-model-drew-again" rel="nofollow noopener">loop repair</a>.</p>
+<p>Scene creation consumes finished assets and remains optional. Asset metadata owns frames, native durations and anchors; scene specs own placement, scale, playback rate, planes, camera and light. Measure stride only with declared same-foot contact and an isolated foot ROI; unknown contact stays unverified. Apply only a verified report for the exact selected asset with an explicit scene direction. Never infer walking direction from the bottommost silhouette, reverse frames or change source assets to make a scene work.</p>
+<h4>실행 인터프리터</h4>
+<p><code>SPRITE_GEN_ROOT</code> is the absolute installed repository path. Use <code>$SPRITE_GEN_ROOT/.venv/bin/sprite-gen</code> or <code>$SPRITE_GEN_ROOT/.venv/bin/python</code>; do not assume an activated shell. <strong>폴백 금지</strong>: create a missing venv or report the failure, never use an arbitrary global Python. <strong>NumPy 가 없는 인터프리터</strong> fails at package import. Setup and diagnosis: <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/interpreter.md" rel="nofollow noopener">interpreter</a>.</p>
+<h4>RIFE for walk and run loops</h4>
+<p>RIFE is rife-v4.25 with no augmentation by default. <code>SPRITE_GEN_RIFE_MODEL_NAME=rife-v4.6</code> runs the model of 3.14.0 and before, with <code>-x -z</code>, to make a cut again as it was made then; a <code>--between-cache</code> never hands one model's frames to the other.</p>
+<p>Without RIFE, tell the user which loops went unrepaired, which motions' held cells were not filled (<code>held_fill.unmade</code>, or <code>--out-fps</code> not met) and which airs were not retimed (<code>air_retime.why</code>), and offer the install; after it, cut those loops again and run <code>video-cycle-align</code>. <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-repair.md" rel="nofollow noopener">loop-repair</a>.</p>
+<h4>Contracts and advanced tools</h4>
+<p><a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/run-contract.md" rel="nofollow noopener">run-contract</a> owns numeric requests, run layout, atomic publication and curated exports. <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/architecture.md" rel="nofollow noopener">architecture</a> explains domain ownership. <a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/README.md" rel="nofollow noopener">docs index</a> lists every specialized feature and QA procedure. <code>sprite-gen --help</code> derives the command map from the package catalog. Never replace an engine stage — extraction, the loop cut, set alignment, loop repair — with a script of your own while presenting the result as a pipeline output. Where a stage's result is wrong, use the engine's own options first, keep the engine's result as the comparison, report the defect against the engine, and name in the delivery each stage done by hand and why. A new clip is for what no stage can reach: the drawing, the motion itself, a clip that holds no whole cycle (<a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-review.md" rel="nofollow noopener">loop-review</a>) — and a clip the engine names for one: when the alignment report's <code>retake</code> lists a loop (reason <code>held-drawings</code>: the cycle cut from its clip shows each drawing for two or three frames, the set's length leaves it at under 13 drawings a second, and frames between its drawings could not be made, so the loop halts there; or <code>filmed-ghost</code>: a filmed ghost frame has filmed ghosts on both sides, so no clean frame stands there and the loop shows it — <code>reasons</code> lists both where both apply), run the engine verbs first as above, then film that direction again and align the set anew rather than hand-painting the gap; tell the user what the reason was and that a new take usually fixes it (<a href="https://github.com/aldegad/sprite-gen/blob/HEAD/docs/loop-repair.md" rel="nofollow noopener">loop-repair</a> section 4).</p>

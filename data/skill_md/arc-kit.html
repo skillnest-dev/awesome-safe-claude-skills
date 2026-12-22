@@ -1,0 +1,138 @@
+<h3>Auto Memory Management</h3>
+<p>Use persistent auto memory to retain project knowledge across Claude Code sessions. The memory directory (<code>~/.claude/projects/&lt;path&gt;/memory/</code>) stores a concise index file (<code>MEMORY.md</code>) and detailed topic files, creating a structured knowledge base that grows with the project.</p>
+<h4>Core Architecture</h4>
+<pre><code>~/.claude/projects/&lt;project-path&gt;/memory/
+├── MEMORY.md          # Always loaded into system prompt (~200 lines max)
+├── architecture.md    # Topic file: system architecture decisions
+├── patterns.md        # Topic file: code patterns and conventions
+├── debugging.md       # Topic file: debugging insights
+├── workflows.md       # Topic file: development workflows
+└── known-issues.md    # Topic file: bug tracking
+</code></pre>
+<h5>Two-Tier Design</h5>
+<ol>
+<li><strong>MEMORY.md</strong> (always in context): Concise index with key facts, quick reference tables, and links to topic files. Lines after 200 are truncated — keep it tight.</li>
+<li><strong>Topic files</strong> (consulted as needed): Detailed reference organized by domain. No size limit, but keep each file focused on one topic.</li>
+</ol>
+<h4>What to Save</h4>
+<h5>Save These</h5>
+<ul>
+<li><strong>Stable patterns</strong> confirmed across multiple interactions (naming conventions, file organization, coding style)</li>
+<li><strong>Architectural decisions</strong> and their rationale</li>
+<li><strong>Important file paths</strong> and project structure</li>
+<li><strong>User preferences</strong> for workflow, tools, and communication style</li>
+<li><strong>Solutions to recurring problems</strong> and debugging insights</li>
+<li><strong>Critical gotchas</strong> that cause repeated mistakes</li>
+<li><strong>Explicit user requests</strong> ("always use bun", "never auto-commit") — save immediately, no need to wait for confirmation across sessions</li>
+</ul>
+<h5>Do NOT Save</h5>
+<ul>
+<li><strong>Session-specific context</strong> (current task details, in-progress work, temporary state)</li>
+<li><strong>Unverified information</strong> — verify against project docs before writing</li>
+<li><strong>Duplicates of CLAUDE.md</strong> — memory supplements project instructions, never contradicts them</li>
+<li><strong>Speculative conclusions</strong> from reading a single file</li>
+<li><strong>Rapidly changing values</strong> (exact line numbers, temporary feature flags)</li>
+</ul>
+<h4>Setting Up Auto Memory</h4>
+<h5>Step 1: Create the Memory Directory</h5>
+<p>The directory is created automatically by Claude Code, but to initialize manually:</p>
+<pre><code>mkdir -p ~/.claude/projects/&lt;project-path&gt;/memory/
+</code></pre>
+<p>The <code>&lt;project-path&gt;</code> typically mirrors the working directory with slashes replaced by dashes (e.g., <code>/workspaces/my-app</code> becomes <code>-workspaces-my-app</code>).</p>
+<h5>Step 2: Create MEMORY.md</h5>
+<p>Start with a minimal index and expand as patterns emerge. Include:</p>
+<ul>
+<li><strong>Project overview</strong>: Key architectural facts (2-3 bullet points)</li>
+<li><strong>Quick reference</strong>: Counts, paths, conventions that come up repeatedly</li>
+<li><strong>Critical gotchas</strong>: Hard-won lessons that prevent repeated mistakes</li>
+<li><strong>Topic file index</strong>: Table linking to detailed files with "when to consult" guidance</li>
+</ul>
+<p>See <a href="https://github.com/tractorjuice/arc-kit/blob/HEAD/.claude/skills/auto-memory/examples/MEMORY.md" rel="nofollow noopener">examples/MEMORY.md</a> for a starter template.</p>
+<h5>Step 3: Create Topic Files as Needed</h5>
+<p>Create topic files only when a domain accumulates enough detail to warrant its own file. Common topic files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>architecture.md</code></td>
+<td>System design decisions, component relationships</td>
+</tr>
+<tr>
+<td><code>patterns.md</code></td>
+<td>Code conventions, naming, file organization</td>
+</tr>
+<tr>
+<td><code>debugging.md</code></td>
+<td>Solutions to recurring problems</td>
+</tr>
+<tr>
+<td><code>workflows.md</code></td>
+<td>Build, test, deploy procedures</td>
+</tr>
+<tr>
+<td><code>known-issues.md</code></td>
+<td>Bug tracking, open/fixed issues</td>
+</tr>
+<tr>
+<td><code>release-process.md</code></td>
+<td>Version management, release checklists</td>
+</tr>
+<tr>
+<td><code>dependencies.md</code></td>
+<td>Package versions, compatibility notes</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="https://github.com/tractorjuice/arc-kit/blob/HEAD/.claude/skills/auto-memory/examples/topic-file.md" rel="nofollow noopener">examples/topic-file.md</a> for the recommended structure.</p>
+<h4>Organization Principles</h4>
+<h5>Semantic Over Chronological</h5>
+<p>Organize by topic, not by date. "Architecture decisions" is better than "Session notes 2026-02-15". When new information arrives, integrate it into the appropriate topic rather than appending chronologically.</p>
+<h5>Concise Index, Detailed Topics</h5>
+<p>MEMORY.md answers "what do I need to know right now?" Topic files answer "what are all the details about X?" Keep the index scannable — use bullet points, tables, and bold for key terms.</p>
+<h5>Topic File Index Table</h5>
+<p>Always include a table in MEMORY.md linking to topic files with guidance on when to consult each:</p>
+<pre><code>#### Topic Files
+
+| File | When to consult |
+|------|----------------|
+| `architecture.md` | Working on system design, component changes |
+| `patterns.md` | Writing new code, reviewing conventions |
+| `debugging.md` | Investigating bugs, error messages |
+</code></pre>
+<h5>One Topic Per File</h5>
+<p>Each file covers one domain. If a file grows beyond ~5,000 words or covers multiple unrelated topics, split it. A file named <code>misc.md</code> or <code>notes.md</code> is a sign of poor organization.</p>
+<h4>Maintenance</h4>
+<h5>When to Update</h5>
+<ul>
+<li>After discovering a mistake that could recur</li>
+<li>When a pattern is confirmed across 2+ interactions</li>
+<li>When the user explicitly asks to remember something</li>
+<li>After resolving a tricky bug worth documenting</li>
+<li>When project structure changes significantly</li>
+</ul>
+<h5>When to Remove or Edit</h5>
+<ul>
+<li>When stored information becomes outdated (version bumps, removed features)</li>
+<li>When a gotcha is fixed and no longer relevant</li>
+<li>When the user asks to forget something</li>
+<li>When MEMORY.md exceeds ~200 lines — prune or move detail to topic files</li>
+</ul>
+<h5>Avoiding Drift</h5>
+<p>Periodically review memory files against the actual project state. Stale entries (wrong counts, outdated paths, fixed bugs still listed as open) erode trust in the memory system. Mark fixed issues as fixed rather than deleting them — the history of what went wrong is itself valuable.</p>
+<h4>Additional Resources</h4>
+<h5>Reference Files</h5>
+<p>For detailed patterns, anti-patterns, and advanced techniques:</p>
+<ul>
+<li><strong><a href="https://github.com/tractorjuice/arc-kit/blob/HEAD/.claude/skills/auto-memory/references/patterns.md" rel="nofollow noopener">references/patterns.md</a></strong> — Writing style guide, MEMORY.md structure patterns, topic file patterns, common anti-patterns</li>
+</ul>
+<h5>Example Files</h5>
+<p>Working examples ready to adapt:</p>
+<ul>
+<li><strong><a href="https://github.com/tractorjuice/arc-kit/blob/HEAD/.claude/skills/auto-memory/examples/MEMORY.md" rel="nofollow noopener">examples/MEMORY.md</a></strong> — Starter MEMORY.md template</li>
+<li><strong><a href="https://github.com/tractorjuice/arc-kit/blob/HEAD/.claude/skills/auto-memory/examples/topic-file.md" rel="nofollow noopener">examples/topic-file.md</a></strong> — Topic file template with recommended structure</li>
+</ul>

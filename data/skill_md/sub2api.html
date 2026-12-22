@@ -1,0 +1,37 @@
+<h3>Sub2API Admin</h3>
+<p>Use the bundled CLI instead of ad hoc <code>curl</code>. Run examples from this skill directory.</p>
+<pre><code>export SUB2API_BASE_URL='https://your-sub2api-host'
+export SUB2API_ADMIN_API_KEY='&lt;admin api key&gt;'
+### Or, when the deployment uses admin JWT login instead of an admin API key:
+### export SUB2API_JWT='&lt;admin access_token&gt;'
+node scripts/sub2api-admin.js accounts list
+</code></pre>
+<p>For all commands and payload examples, read <a href="https://github.com/Wei-Shaw/sub2api/blob/HEAD/skills/sub2api-admin/references/admin-cli.md" rel="nofollow noopener">references/admin-cli.md</a>.</p>
+<h4>Workflow</h4>
+<ol>
+<li>Reuse <code>SUB2API_BASE_URL</code> and either <code>SUB2API_ADMIN_API_KEY</code> or <code>SUB2API_JWT</code> from the environment.</li>
+<li>Run read-only commands first: <code>accounts list</code>, <code>accounts get &lt;id&gt;</code>, <code>groups all</code>, or <code>proxies all</code>.</li>
+<li>Before destructive or bulk writes, print the target account names and IDs.</li>
+<li>Execute the write command only after the target set is clear.</li>
+<li>Run a follow-up read command to verify the result.</li>
+</ol>
+<h4>Common Commands</h4>
+<pre><code>node scripts/sub2api-admin.js accounts list --page-size 20
+node scripts/sub2api-admin.js accounts get 40
+node scripts/sub2api-admin.js accounts usage 40
+node scripts/sub2api-admin.js accounts set-schedulable 40 true
+node scripts/sub2api-admin.js accounts bulk-update --ids 40,39 --json '{&quot;concurrency&quot;:10}'
+node scripts/sub2api-admin.js redeem-codes list --page-size 20
+node scripts/sub2api-admin.js redeem-codes generate --json '{&quot;count&quot;:1,&quot;type&quot;:&quot;balance&quot;,&quot;value&quot;:10}' --idempotency-key redeem-$(date +%s)
+node scripts/sub2api-admin.js redeem-codes create-and-redeem --json '{&quot;code&quot;:&quot;order_123&quot;,&quot;type&quot;:&quot;balance&quot;,&quot;value&quot;:10,&quot;user_id&quot;:123}' --idempotency-key order-123
+node scripts/sub2api-admin.js error-rules list
+node scripts/sub2api-admin.js tls-profiles list
+</code></pre>
+<h4>Safety Notes</h4>
+<ul>
+<li>Authentication uses <code>x-api-key</code> from <code>SUB2API_ADMIN_API_KEY</code> first, then falls back to <code>Authorization: Bearer &lt;jwt&gt;</code> from <code>SUB2API_JWT</code>.</li>
+<li>If the API returns <code>INVALID_ADMIN_KEY</code>, ask the user to regenerate the admin API key. If using JWT, log in as an admin user and copy the <code>access_token</code> from <code>POST /api/v1/auth/login</code>.</li>
+<li><code>accounts export</code> includes credentials and tokens. Prefer <code>--file</code> and avoid printing exports in chat.</li>
+<li>Redeem code create/redeem commands should use <code>--idempotency-key</code> for payment or recharge workflows.</li>
+<li>For uncertain or newly added backend APIs, use <code>api &lt;METHOD&gt; &lt;admin-path&gt;</code> after a read-only check.</li>
+</ul>

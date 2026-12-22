@@ -1,0 +1,31 @@
+<h3>agy ask</h3>
+<p>The quick mode: one question in, one answer out, ~2–3 seconds on the default <code>gemini-4-hydrogen-low</code>. Zero tools by design (restricted profile, question-only prompt), so it needs no setup and works on a fresh install — run it first as the smoke test: <code>ask --prompt "reply with OK"</code>.</p>
+<p>ask is the only persona that runs in the foreground: the call blocks, records an <code>ask-...</code> job ID (emitted on stderr as <code>job=ask-...</code> and listed by <code>status</code>), and returns the answer on stdout. staffer, researcher, reviewer, and implementer instead return a background job id (see the jobs skill, <code>../jobs/SKILL.md</code>).</p>
+<p>&lt;!-- BEGIN SHARED PERSONA RULES --&gt;
+&lt;!-- Generated from templates/persona-skill-rules.md; run npm run generate:skills. Do not edit this block. --&gt;</p>
+<h4>Dispatch</h4>
+<ul>
+<li>Continue a completed job with <code>continue --job &lt;id&gt; --prompt "..."</code> when the task and persona are the same and prior context helps, even if the user does not say "continue". Keep each job ID with its assignment; if the target is unclear, check known jobs before asking the user.</li>
+<li>Start fresh for a different task or persona, an independent opinion, or an explicit fresh start. Carry relevant findings and artifact paths into the new brief.</li>
+<li>Pass the user's task and explicit authorizations verbatim. On follow-up, add decisions and constraints from the host chat that the worker has not seen. Continuation does not expand authorization.</li>
+<li>Run the companion unsandboxed; in Codex, request escalated execution. Follow <code>../jobs/SKILL.md</code> for collection and recovery, and keep <code>.agy-staff/</code> intact during workspace cleanup. After an execution timeout, obtain explicit user confirmation before continuing or restarting.
+&lt;!-- END SHARED PERSONA RULES --&gt;</li>
+</ul>
+<h4>Locating the companion</h4>
+<p>This skill file lives at <code>&lt;plugin-root&gt;/skills/ask/SKILL.md</code>; resolve the companion path relative to this skill directory:</p>
+<pre><code>node &quot;&lt;skill-dir&gt;/../../companion/agy-companion.mjs&quot; ask [flags] --prompt &quot;question&quot;
+</code></pre>
+<h4>Flags (all optional)</h4>
+<ul>
+<li><code>--prompt &lt;text&gt;</code> / <code>--prompt-file &lt;path&gt;</code> / <code>--stdin</code> — the question, from exactly one of these three sources. Use file/stdin for a long question.</li>
+<li><code>--model &lt;id&gt;</code> or <code>--effort low|medium|high|xhigh</code> — default model is <code>gemini-4-hydrogen-low</code>; <code>--model</code> also accepts family aliases <code>hydrogen</code> (<code>gemini-4-hydrogen</code>), <code>neon</code> (<code>gemini-4-neon</code>), <code>carbon</code> (<code>gemini-4-carbon</code>), <code>argon</code> (<code>gemini-4-argon</code>), <code>helium</code> (<code>gemini-helium</code>), <code>flash</code> (<code>gemini-3.8-flash</code>), and <code>pro</code> (<code>gemini-3.1-pro</code>).</li>
+<li><code>--timeout &lt;dur&gt;</code> — default 2m.</li>
+</ul>
+<p>For a follow-up to an earlier <code>ask</code> run, use <code>continue --job &lt;id&gt; --prompt "question"</code> with the <code>ask-...</code> job ID recorded on stderr (or listed by <code>status</code>). A continued <code>ask</code> job stays synchronous in the foreground.</p>
+<p>ask is always restricted (it is tool-free, so there is nothing to unrestrict); <code>--unrestricted</code> is ignored with a note on stderr. That is fixed for ask alone — the tool-using personas default to unrestricted, where <code>--restricted</code> is an opt-in hardening flag. Execution style is likewise fixed per mode and no flag changes it.</p>
+<h4>Rules</h4>
+<ul>
+<li>Pass the user's question through verbatim and return the answer verbatim. The <code>[agy-staff]</code> telemetry line arrives on stderr and is metadata for you, the calling agent — do not show it to the user; mention the follow-up ability in natural language when relevant, and give model/duration/token numbers only if asked.</li>
+<li>If the answer says "not sure", relay it as-is; do not silently substitute your own answer.</li>
+<li>Exit 5 means a resumable response timeout: explain it and ask whether the user wants to continue with the suggested timeout or stop. Continue only after explicit user confirmation, using <code>continue --job &lt;id&gt; --timeout &lt;dur&gt;</code> with the recorded <code>ask-...</code> job ID. For other companion errors, quote the error and add a concise diagnosis. Full failure protocol: <code>../jobs/SKILL.md</code>.</li>
+</ul>

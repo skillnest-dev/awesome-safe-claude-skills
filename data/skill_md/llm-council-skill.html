@@ -1,0 +1,74 @@
+<h3>LLM Council</h3>
+<p>Consult multiple AI models (ChatGPT and Gemini) for their perspectives before presenting implementation plans to users.</p>
+<h4>Workflow</h4>
+<p>When user requests consultation with other AI models, use phrases like:</p>
+<ul>
+<li>"Consult with ChatGPT and Gemini about..."</li>
+<li>"Ask other AI models what they think about..."</li>
+<li>"Get perspectives from the council on..."</li>
+<li>"Consult the LLM council: [your question]"</li>
+</ul>
+<p><strong>Process:</strong></p>
+<ol>
+<li><strong>Query external LLMs</strong>: Run <code>scripts/query_llms.py</code> with the user's prompt to get perspectives from both ChatGPT and Gemini</li>
+<li><strong>Analyze responses</strong>: Review what each model suggests, identifying valuable insights, alternative approaches, and potential concerns</li>
+<li><strong>Synthesize plan</strong>: Create an implementation plan that incorporates the best ideas from all three models (Claude's own analysis + ChatGPT + Gemini)</li>
+<li><strong>Present to user</strong>: Show the final plan along with a brief summary of key contributions from each model</li>
+</ol>
+<h4>Setup Requirements</h4>
+<p>The skill requires API keys and optional model configuration stored in a <code>.env</code> file in the working directory:</p>
+<pre><code>OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=...
+
+### Optional: Specify which models to use (defaults shown below)
+OPENAI_MODEL=gpt-5-nano
+GEMINI_MODEL=gemini-3-flash-preview
+</code></pre>
+<p><strong>Default Models:</strong></p>
+<ul>
+<li>ChatGPT: <code>gpt-5-nano</code> (fastest, most cost-efficient - $0.05/1M input, $0.40/1M output)</li>
+<li>Gemini: <code>gemini-3-flash-preview</code> (balanced speed and intelligence)</li>
+</ul>
+<p><strong>Upgrade Options for Better Collaboration:</strong></p>
+<p><em>OpenAI models (ordered by capability and cost):</em></p>
+<ul>
+<li><code>gpt-5-nano</code> - Fastest, most cost-efficient ($0.05/1M in, $0.40/1M out) - <strong>DEFAULT</strong></li>
+<li><code>gpt-5-mini</code> - Faster, cost-efficient for well-defined tasks ($0.25/1M in, $2.00/1M out)</li>
+<li><code>gpt-5.2</code> - Best for coding and agentic tasks ($1.75/1M in, $14.00/1M out)</li>
+<li><code>gpt-5.2-pro</code> - Smarter, more precise for complex problems ($21.00/1M in, $168.00/1M out)</li>
+</ul>
+<p>All models support reasoning tokens, 400K context window, and image input.</p>
+<p><em>Gemini models (ordered by capability):</em></p>
+<ul>
+<li><code>gemini-2.5-flash-lite</code> - Ultra-fast, optimized for throughput</li>
+<li><code>gemini-2.5-flash</code> - Best price-performance, large-scale processing</li>
+<li><code>gemini-3-flash-preview</code> - Balanced speed and frontier intelligence (default)</li>
+<li><code>gemini-3-pro-preview</code> - Most intelligent multimodal model, best for complex reasoning</li>
+</ul>
+<p>Higher-tier models provide more sophisticated analysis but cost more per API call.</p>
+<p>If the <code>.env</code> file doesn't exist or keys are missing, inform the user and provide setup instructions.</p>
+<h4>Usage Example</h4>
+<p><strong>User input:</strong> "Consult the council: How should I architect a real-time data pipeline for IoT sensors?"</p>
+<p><strong>Claude's process:</strong></p>
+<ol>
+<li>Execute: <code>python3 scripts/query_llms.py "How should I architect a real-time data pipeline for IoT sensors?"</code></li>
+<li>Parse JSON responses from ChatGPT and Gemini</li>
+<li>Analyze their suggestions (e.g., ChatGPT suggests Kafka, Gemini recommends considering edge computing)</li>
+<li>Synthesize final plan incorporating valuable insights from all models</li>
+<li>Present the adapted plan to user with attribution</li>
+</ol>
+<h4>Output Format</h4>
+<p>Present the final implementation plan naturally, mentioning key insights from other models inline where relevant. For example:</p>
+<p>"Based on consultation with ChatGPT and Gemini, here's the recommended architecture:</p>
+<p>[Implementation plan with inline references like "ChatGPT highlighted the importance of..." or "Gemini suggested..."]</p>
+<p>Key contributions:</p>
+<ul>
+<li>ChatGPT: [brief summary]</li>
+<li>Gemini: [brief summary]"</li>
+</ul>
+<h4>Error Handling</h4>
+<ul>
+<li>If API keys are missing, inform user and provide setup instructions</li>
+<li>If an API call fails, note which model's perspective is unavailable and proceed with available responses</li>
+<li>If both APIs fail, inform user and offer to provide Claude's own analysis without external consultation</li>
+</ul>

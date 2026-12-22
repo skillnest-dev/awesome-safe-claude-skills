@@ -1,0 +1,932 @@
+<h3>gpt-image2-ppt -- 用 gpt-image-2 生成 PPT</h3>
+<p>把一份 markdown 大纲（或 <code>slides_plan.json</code>）+ 一种视觉风格，直接喂给 OpenAI 官方 Images API（<code>gpt-image-2</code>），逐页出图，最后打包成 16:9 .pptx。</p>
+<h4>可用风格</h4>
+<table>
+<thead>
+<tr>
+<th>风格 ID</th>
+<th>一句话定位</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gradient-glass</code></td>
+<td>Apple Vision OS / Spatial Glass</td>
+<td>AI 产品发布、技术分享、创意提案</td>
+</tr>
+<tr>
+<td><code>clean-tech-blue</code></td>
+<td>Stripe / Linear 级蓝白</td>
+<td>融资路演、商业计划书、企业战略</td>
+</tr>
+<tr>
+<td><code>vector-illustration</code></td>
+<td>复古矢量插画 + 黑描边</td>
+<td>教育培训、品牌故事、社区分享</td>
+</tr>
+<tr>
+<td><code>editorial-mono</code></td>
+<td>Kinfolk / Monocle 编辑设计</td>
+<td>品牌发布、文化访谈、读书分享</td>
+</tr>
+<tr>
+<td><code>dark-aurora</code></td>
+<td>Linear / Vercel 深色霓虹</td>
+<td>AI 产品、开发者工具、技术分享</td>
+</tr>
+<tr>
+<td><code>risograph</code></td>
+<td>Riso 双套色印刷 + 网点纹理</td>
+<td>创意工作室、文创品牌、独立 zine</td>
+</tr>
+<tr>
+<td><code>japanese-wabi</code></td>
+<td>无印 / 原研哉式侘寂</td>
+<td>茶道、生活方式、奢侈品、文化讲座</td>
+</tr>
+<tr>
+<td><code>swiss-grid</code></td>
+<td>Bauhaus / Vignelli 国际主义网格</td>
+<td>学术报告、博物馆展陈、严肃汇报</td>
+</tr>
+<tr>
+<td><code>hand-sketch</code></td>
+<td>Sketchnote / 白板手绘</td>
+<td>工作坊、产品 brainstorming、培训</td>
+</tr>
+<tr>
+<td><code>y2k-chrome</code></td>
+<td>Y2K 千禧液态金属 + 蝴蝶贴纸</td>
+<td>潮牌、文娱、品牌联名、Z 世代营销</td>
+</tr>
+<tr>
+<td><code>abstract-art-showcase</code></td>
+<td>黑白极简、艺术展览感、超大字体和抽象画面并置</td>
+<td>艺术策展、作品集、品牌调性展示</td>
+</tr>
+<tr>
+<td><code>coal-industry-business-company-profile</code></td>
+<td>工业棕黑、粗重标题、结构线和硬朗图标</td>
+<td>能源、制造业、重资产公司介绍</td>
+</tr>
+<tr>
+<td><code>college-candy-aesthetics-infographics</code></td>
+<td>糖果色、校园感、圆润信息图和轻快装饰</td>
+<td>教育、校园活动、轻量数据科普</td>
+</tr>
+<tr>
+<td><code>creative-agency</code></td>
+<td>创意机构气质、强视觉拼贴、鲜明版式节奏</td>
+<td>Agency 提案、品牌方案、创意汇报</td>
+</tr>
+<tr>
+<td><code>culinary-innovation</code></td>
+<td>餐饮创新感、食材摄影、暖色块和杂志式排版</td>
+<td>餐饮品牌、食品创新、菜单/新品发布</td>
+</tr>
+<tr>
+<td><code>data-science-consulting</code></td>
+<td>数据咨询蓝灰、模块化布局、图表和技术感信息层级</td>
+<td>数据分析、AI 咨询、企业数字化</td>
+</tr>
+<tr>
+<td><code>mindfulness-in-the-classroom-breathing-techniques</code></td>
+<td>柔和心理健康配色、留白、圆角块和安静插画感</td>
+<td>心理健康、课堂活动、呼吸训练课程</td>
+</tr>
+<tr>
+<td><code>mind-maps-workshop-professional</code></td>
+<td>专业工作坊风、思维导图节点、清晰流程结构</td>
+<td>培训工作坊、方法论、团队共创</td>
+</tr>
+<tr>
+<td><code>meeting-agenda</code></td>
+<td>会议议程感、干净网格、强信息分组和商务标题</td>
+<td>例会、项目同步、管理层汇报</td>
+</tr>
+<tr>
+<td><code>investment-company-business-plan</code></td>
+<td>投资机构质感、深浅对比、稳重商务版式</td>
+<td>投资计划、基金介绍、商业计划书</td>
+</tr>
+<tr>
+<td><code>indigenous-cultures</code></td>
+<td>文化纹样、自然色、手工质感和叙事型构图</td>
+<td>文化课程、历史主题、公益教育</td>
+</tr>
+<tr>
+<td><code>health-disparities-and-social-determinants-of-health-doctor-of-philosophy-phd-in-health-behavior-and-health-education</code></td>
+<td>公共健康学术风、理性网格、柔和医疗色和论文感层级</td>
+<td>医学论文答辩、公共健康报告、教育研究</td>
+</tr>
+<tr>
+<td><code>geometric-duotone-thesis</code></td>
+<td>双色几何、论文答辩感、斜切图形和强标题</td>
+<td>学术答辩、研究报告、章节型内容</td>
+</tr>
+<tr>
+<td><code>geometric-clinical-case</code></td>
+<td>几何医疗风、冷静配色、病例卡片和清晰分栏</td>
+<td>临床病例、医疗培训、诊疗汇报</td>
+</tr>
+<tr>
+<td><code>geometric-business</code></td>
+<td>商务几何块、稳健蓝绿调、简洁图表语言</td>
+<td>商业计划、团队汇报、产品策略</td>
+</tr>
+<tr>
+<td><code>formal-lavender-portfolio</code></td>
+<td>淡紫正式感、作品集留白、优雅细线和柔和版式</td>
+<td>个人作品集、设计简历、专业展示</td>
+</tr>
+<tr>
+<td><code>flowery</code></td>
+<td>花卉装饰、柔和色块、浪漫但有秩序的排版</td>
+<td>生活方式、女性品牌、活动介绍</td>
+</tr>
+<tr>
+<td><code>first-impressions</code></td>
+<td>第一印象主题、强封面视觉、人物/标题的戏剧化关系</td>
+<td>面试培训、个人品牌、沟通课程</td>
+</tr>
+<tr>
+<td><code>final-year-project-thesis-defense</code></td>
+<td>毕业设计答辩、学院派网格、清晰章节与数据页</td>
+<td>毕业答辩、项目结题、研究展示</td>
+</tr>
+<tr>
+<td><code>fashion-business-consulting-toolkit-aesthetic</code></td>
+<td>时尚咨询感、高级拼贴、杂志排版和中性色</td>
+<td>时尚商业、品牌咨询、趋势报告</td>
+</tr>
+<tr>
+<td><code>economic-impact-of-coronavirus</code></td>
+<td>经济影响报告风、严肃信息图、冷静色彩和数据叙事</td>
+<td>宏观经济、政策分析、风险报告</td>
+</tr>
+<tr>
+<td><code>eco-green-business-plan</code></td>
+<td>鼠尾草绿、自然材质摄影、环保商务与极简分屏</td>
+<td>可持续商业、环保品牌、健康生活方式</td>
+</tr>
+</tbody>
+</table>
+<p>所有可用风格都统一放在 <code>styles/</code> 下并按来源分组，使用方式完全相同：<code>initial/</code> 收录初始 10 套，<code>featured/</code> 收录精选 22 套，<code>xiamulingzi/</code> 收录设计师 @夏目玲子 提供的 233 套。目录索引见 <code>styles/README.md</code>；精选风格封面展示见 <code>docs/distilled-styles.md</code>。</p>
+<blockquote>
+<p>风格选择原则：先根据内容场景在 <code>styles/</code> 里选择最贴近的一套。技术类可优先看 <code>dark-aurora</code> / <code>gradient-glass</code> / <code>data-science-consulting</code>，商务类可优先看 <code>clean-tech-blue</code> / <code>editorial-mono</code> / <code>eco-green-business-plan</code> / <code>investment-company-business-plan</code>，文化生活类可优先看 <code>japanese-wabi</code> / <code>vector-illustration</code> / <code>culinary-innovation</code> / <code>flowery</code>，学术类可优先看 <code>swiss-grid</code> / <code>geometric-duotone-thesis</code> / <code>final-year-project-thesis-defense</code>，工作坊与培训类可优先看 <code>hand-sketch</code> / <code>mind-maps-workshop-professional</code> / <code>mindfulness-in-the-classroom-breathing-techniques</code>。</p>
+</blockquote>
+<h4>场景 recipes（可选起步模板）</h4>
+<p><code>examples/</code> 不是新的 skill，也不是运行时必须输入；它是当前 skill 的场景起步模板库，用来在用户只给出模糊需求时，帮助 agent 更快写出第一版 <code>slides_plan.md</code>。</p>
+<p>触发规则：</p>
+<ul>
+<li>用户已经提供完整大纲 / 完整 <code>slides_plan.md</code> / 完整 <code>slides_plan.json</code> 时，不要套 recipe，直接按用户内容走生成流程。</li>
+<li>用户只说“做一份产品发布 PPT / 融资路演 / 周报 / 课程课件 / 论文答辩 / 读书分享”等常见场景，且没有给清晰页结构时，先查看 <code>examples/</code> 是否有匹配 recipe。</li>
+<li>recipe 只作为结构参考：读取 <code>examples/&lt;id&gt;/recipe.md</code> 了解场景、推荐风格和注意事项，再参考 <code>examples/&lt;id&gt;/slides_plan.md</code> 的页序结构，改写成用户自己的主题与内容。</li>
+<li>不要把示例里的虚构产品、公司、项目、数据直接当成用户成品；必须替换为用户提供的信息，或明确标注为占位内容并等待用户确认。</li>
+<li>如果用户给了真实图片、logo、截图、论文图表或产品 UI，仍按“外部真实图片贴入”规则处理；recipe 只负责内容结构，不替代素材保真流程。</li>
+</ul>
+<p>当前内置 recipes：</p>
+<table>
+<thead>
+<tr>
+<th>用户场景</th>
+<th>recipe 目录</th>
+<th>推荐风格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品发布、新功能发布、AI 产品介绍</td>
+<td><code>examples/product-launch/</code></td>
+<td><code>gradient-glass</code></td>
+</tr>
+<tr>
+<td>融资路演、商业计划书、投资人汇报</td>
+<td><code>examples/investor-pitch/</code></td>
+<td><code>clean-tech-blue</code></td>
+</tr>
+<tr>
+<td>项目周报、月报、例会同步</td>
+<td><code>examples/weekly-report/</code></td>
+<td><code>meeting-agenda</code></td>
+</tr>
+<tr>
+<td>课程课件、培训、知识科普</td>
+<td><code>examples/courseware/</code></td>
+<td><code>vector-illustration</code></td>
+</tr>
+<tr>
+<td>论文答辩、毕设答辩、结题展示</td>
+<td><code>examples/thesis-defense/</code></td>
+<td><code>final-year-project-thesis-defense</code></td>
+</tr>
+<tr>
+<td>读书分享、文化访谈、观点分享</td>
+<td><code>examples/book-sharing/</code></td>
+<td><code>editorial-mono</code></td>
+</tr>
+</tbody>
+</table>
+<p>使用方式：</p>
+<ol>
+<li>判断用户需求是否命中某个 recipe。</li>
+<li>读取对应 <code>recipe.md</code> 和 <code>slides_plan.md</code>。</li>
+<li>基于用户主题改写一份新的 <code>slides_plan.md</code>，不要直接改 recipe 源文件。</li>
+<li>与用户确认页数、每页标题和关键内容。</li>
+<li>用户确认后再执行 <code>md_to_plan.py</code> 转 json，并继续下面的指定风格或模板克隆流程。</li>
+</ol>
+<h5>内置风格的 layout bank sidecar（唯一运行格式）</h5>
+<p>内置风格采用“MD 给人看，JSON 给机器用”的双文件结构：</p>
+<pre><code>styles/&lt;collection&gt;/&lt;style-id&gt;.md            # 风格说明、设计令牌、基础提示词
+styles/&lt;collection&gt;/&lt;style-id&gt;.layouts.json  # 必需；每页 layout bank，供自动分配页面形态
+</code></pre>
+<p><code>generate_ppt.py</code> 会把同名 <code>.layouts.json</code> 作为无 reference image 的 RuntimeProfile 使用：通过 <code>assign_layouts()</code> 分配不同 layout，把 <code>visual_signature</code> / <code>content_capacity</code> / <code>best_for</code> / <code>avoid_for</code> / <code>variation_tags</code> 写入 prompt，并把命中的 layout 精简信息写入 <code>metadata.json</code>。</p>
+<p>当前所有 <code>styles/**/*.md</code> 都必须配套同目录、同名的 <code>.layouts.json</code>。只有 Markdown、缺少 sidecar 的旧风格会在出图前直接报错，不再静默走旧 Prompt；先把它迁移为配对格式。以后蒸馏公开模板或新增内置风格时，必须同时产出 JSON sidecar；不要把多页 layout 只压缩进单个 MD 的“布局系统”文字段落。</p>
+<h5>统一 RuntimeProfile 运行内核</h5>
+<p>严格模板克隆和结构化 style sidecar 都先编译成同一种 RuntimeProfile，再统一经过 <code>assign_layouts()</code>、页面 Profile 附着、prompt 编译和 metadata 记录。入口适配器只保留必要差异：</p>
+<ul>
+<li><code>template-clone</code>：来自 <code>--template-profile</code> 或模板 vision 分析；layout 可携带 <code>reference_image</code>，只有 <code>--template-strict</code> 才实际传入生图。</li>
+<li><code>distilled-style</code>：来自 <code>&lt;style&gt;.md</code> + <code>&lt;style&gt;.layouts.json</code>；使用内容路由和多布局，不依赖原模板图片。</li>
+</ul>
+<p>RuntimeProfile 统一记录 <code>source_kind</code>、固定的 <code>prompt_strategy=layout-fields</code>、<code>layouts</code> 和 <code>capabilities</code>（routing / evidence / reference / portability）。优先级固定为：有效模板 Profile &gt; style RuntimeProfile；模板分析没有 layouts 时必须真正回退到结构化 style，而不是只打印提示。运行时不再包含 <code>legacy-freeform</code> 或 synthetic layout 分支。</p>
+<h4>模板克隆模式</h4>
+<p>直接给 skill 一个 .pptx 模板，后续所有页都仿这个模板。</p>
+<pre><code>### 一行：自动渲染 + 模板分析 + 出图。需本机有可用 PPTX 渲染后端
+python3 scripts/generate_ppt.py \
+  --plan slides_plan.json \
+  --template-pptx ./company-template.pptx \
+  --template-strict
+</code></pre>
+<p><code>--template-strict</code> 表示每页都把模板对应页作为 image reference 喂给 gpt-image-2，仿真度最高。</p>
+<h5>模板渲染：本机不需要操作 PowerPoint</h5>
+<p>skill 自带 <code>render_template.py</code>，把 .pptx 自动渲染成每页 PNG，存到 <code>&lt;cwd&gt;/template_renders/&lt;stem&gt;/page-NN.png</code>。</p>
+<h5>Agent 前置检查（模板克隆时必须做）</h5>
+<p><strong>在跑任何 --template-pptx 命令之前，你必须先检查本机是否有可用 PPTX 渲染后端。</strong></p>
+<p>检查方式：</p>
+<ul>
+<li>首选：在 skill 目录运行 <code>python3 scripts/render_template.py --check</code>。它会验证后端是否真的可执行，而不是只看路径是否存在。</li>
+<li>macOS：优先检查 <code>/Applications/Keynote.app</code> 且 AppleScript 可执行；否则检查 <code>libreoffice --version || soffice --version</code></li>
+<li>Windows：优先检查本机 PowerPoint COM 可启动；否则检查 <code>libreoffice --version</code> / <code>soffice --version</code></li>
+<li>Linux / 兼容层：检查 <code>libreoffice --version || soffice --version</code>，不要只用 <code>which</code></li>
+</ul>
+<p>注意：鸿蒙 / Termux / 容器 / 特殊架构环境可能看起来像 Linux，但不能假设 Linux aarch64 的 LibreOffice 二进制可运行；必须以 <code>render_template.py --check</code> 或 <code>soffice --version</code> 的实际执行结果为准。不要把 <code>aspose-slides</code> 当默认兜底，它在很多移动/特殊 Python 环境没有可安装 wheel。</p>
+<p>如果都没有可用后端，先告知用户模板渲染需要安装可执行的 LibreOffice，或让用户在桌面端手动把模板每页导出为 <code>page-01.png</code>、<code>page-02.png</code> 后通过 <code>--template-images</code> 传入。可选安装命令：</p>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>安装命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>winget install LibreOffice.LibreOffice</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>brew install --cask libreoffice</code></td>
+</tr>
+<tr>
+<td>Linux (Debian/Ubuntu)</td>
+<td><code>sudo apt-get install -y libreoffice</code></td>
+</tr>
+<tr>
+<td>Linux (Fedora/RHEL)</td>
+<td><code>sudo dnf install -y libreoffice</code></td>
+</tr>
+<tr>
+<td>Linux (Arch)</td>
+<td><code>sudo pacman -S --noconfirm libreoffice-fresh</code></td>
+</tr>
+</tbody>
+</table>
+<p>装完再次检查，确认存在可用渲染后端再继续后续流程。</p>
+<blockquote>
+<p>注意：Windows 上 <code>winget</code> 是 Win10/11 自带，会弹 UAC 确认框，需要用户点确认；macOS 上 <code>brew</code> 需要先安装 Homebrew。</p>
+</blockquote>
+<p><code>render_template.py</code> 的渲染后端按优先级自动挑：</p>
+<ol>
+<li><strong>Windows</strong>：PowerPoint COM（本机有 Office 时优先，直出 PNG，跳过 PDF 步骤）&gt; LibreOffice</li>
+<li><strong>macOS</strong>：Keynote AppleScript（本机有 Keynote 时优先，直出 PNG）&gt; LibreOffice</li>
+<li><strong>Linux / 兼容层</strong>：通过 <code>--version</code> 探测确认可运行的 LibreOffice / soffice 命令</li>
+<li>PDF -&gt; PNG 走 <code>pymupdf</code>（已在 requirements）；没装就用 <code>pdf2image</code> + poppler</li>
+</ol>
+<p>跑 <code>generate_ppt.py --template-pptx ...</code> 时如果省略 <code>--template-images</code> 会自动调一次渲染；也可以手动先跑一次：</p>
+<pre><code>python3 scripts/render_template.py company-template.pptx
+### -&gt; &lt;cwd&gt;/template_renders/company_template/page-01.png ... page-NN.png
+</code></pre>
+<h5>仿模板的两层缓存</h5>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模板每页 PNG</td>
+<td><code>&lt;cwd&gt;/template_renders/&lt;stem&gt;/page-NN.png</code></td>
+<td>本机渲染后端一次渲染长期复用</td>
+</tr>
+<tr>
+<td>模板风格分析</td>
+<td><code>&lt;cwd&gt;/template_cache/&lt;sha256&gt;.json</code> 或手写 <code>template_profile.json</code></td>
+<td>多模态 agent 自己看图生成；纯文本 agent 才需要外挂 vision</td>
+</tr>
+<tr>
+<td>生成产物</td>
+<td><code>&lt;cwd&gt;/outputs/&lt;timestamp&gt;/</code></td>
+<td>每次新跑都新目录</td>
+</tr>
+</tbody>
+</table>
+<p>三者都在调用者 cwd 下，与项目自然同进退；建议把 <code>template_renders/</code>、<code>template_cache/</code>、<code>outputs/</code> 加进项目的 <code>.gitignore</code>。</p>
+<p><strong>模板看图分析（让 agent 自己判断要不要配 <code>VISION_*</code>）</strong>：</p>
+<ul>
+<li><strong>当前 code agent 本身是多模态模型</strong>（例如 Claude Code 的多模态 Claude、Codex 的多模态 GPT）：不需要额外配置 <code>VISION_*</code>。agent 直接读取 <code>template_renders/&lt;stem&gt;/page-*.png</code>，按 <code>template_analyzer.py</code> 的 <code>TemplateProfile</code> 结构生成 <code>template_profile.json</code>，再用 <code>--template-profile template_profile.json</code> 传给 <code>generate_ppt.py</code>。如果要配合 <code>--template-strict</code>，每个 layout 里要写 <code>reference_image</code>（模板 PNG 的绝对路径或可访问路径）。</li>
+<li><strong>当前 code agent 是纯文本模型</strong>（例如只接入 DeepSeek 文本模型）：它看不了模板截图，需要额外配置 <code>VISION_BASE_URL</code> / <code>VISION_API_KEY</code> / <code>VISION_MODEL_NAME</code>，让 <code>template_analyzer.py</code> 调一个独立的 OpenAI 兼容多模态端点做模板分析。</li>
+</ul>
+<p>vision 分析与图片生成的 <code>gpt-image-2</code> 永远解耦——换 vision provider 不影响出图路径。</p>
+<h4>安装</h4>
+<pre><code>git clone git@github.com:JuneYaooo/gpt-image2-ppt-skills.git
+cd gpt-image2-ppt-skills
+bash install_as_skill.sh --target claude   # Claude Code
+### 或
+bash install_as_skill.sh --target codex    # Codex
+### API 直连所需密钥优先通过 agent 配置 / 系统环境变量注入
+</code></pre>
+<h4>环境变量注入（API 直连时）</h4>
+<p>不要把本 skill 的密钥写进调用者业务项目根目录的 <code>.env</code>，也不要为了出图去读取用户项目里的通用 <code>.env</code>。环境变量建议按 agent 框架的标准方式注入：</p>
+<ul>
+<li><strong>通用 / CI / 服务器</strong>：用系统环境变量、Docker Compose <code>environment</code> / <code>env_file</code>、Kubernetes Secret、CI Secret 等注入。</li>
+<li><strong>Claude Code</strong>：用用户级 <code>~/.claude/settings.json</code> 或项目级 <code>.claude/settings.local.json</code> 注入环境变量；命令行环境变量优先级最高。</li>
+<li><strong>OpenClaw / 自定义 Agent</strong>：用框架配置里的 <code>apiKey</code> / env reference 引用系统环境变量，避免把 key 明文写进项目配置。</li>
+<li><strong>本地 standalone CLI fallback</strong>：可以设置 <code>GPT_IMAGE2_PPT_ENV=/path/to/private.env</code>，或使用 skill 安装目录下的 <code>.env</code>；这只是备用方式，不是业务项目 <code>.env</code>。</li>
+</ul>
+<p>API 直连需要这些变量：</p>
+<pre><code>OPENAI_BASE_URL=https://api.openai.com    # 或任意 OpenAI 兼容中转站
+OPENAI_API_KEY=sk-...
+GPT_IMAGE_MODEL_NAME=gpt-image-2
+GPT_IMAGE_QUALITY=high                     # low / medium / high / auto
+
+### 可选：模板克隆模式的 vision 分析 backend。
+### 多模态 agent / 原生 Codex 可自己看图生成 --template-profile，不需要下面这组。
+### 只有纯文本 agent（如 DeepSeek 文本模型）才需要外挂下面这组。
+### 不内置默认 endpoint，请填你自己信任的服务，否则就别填。
+### VISION_BASE_URL=https://your-openai-compatible-relay.example.com/v1
+### VISION_API_KEY=sk-...
+### VISION_MODEL_NAME=gemini-3.1-pro-preview   # 或 gpt-4o / claude-3.5-sonnet 等任意多模态 SKU
+</code></pre>
+<p>配置优先级固定为：当前进程环境变量 &gt; 平台注入的 <code>gpt-image2-ppt_*</code> 变量 &gt; <code>GPT_IMAGE2_PPT_ENV</code> / skill 目录下的 <code>.env</code>；<code>JULING_GPT_IMAGE2_*</code> 只作为没有对应 <code>OPENAI_*</code> 配置时的兼容 fallback，不会覆盖显式配置。</p>
+<blockquote>
+<p><strong>安全提示</strong>：脚本只读取当前进程环境、平台注入的 <code>gpt-image2-ppt_*</code> 变量、显式 <code>GPT_IMAGE2_PPT_ENV</code>，以及 skill 安装目录下的 <code>.env</code> fallback。脚本<strong>不会</strong>向上递归读取调用者项目目录里的 <code>.env</code>，避免误吃业务项目密钥。<code>python3 scripts/render_template.py --check</code> 会执行一个最小真实转换来验证回渲染后端。</p>
+</blockquote>
+<h4>如果你就是 Codex agent（原生 image_generation 出图 — 推荐）</h4>
+<p><strong>如果你自己就是 Codex</strong>（正在运行本 skill 的 agent 就是 Codex CLI / Codex TUI），并且当前环境提供 <code>image_generation</code> tool 和 ChatGPT 登录态，此时<strong>不要用 <code>generate_ppt.py</code> 或 <code>--backend codex</code> 负责出图</strong>，直接用原生工具生成图片，最后只复用本仓库的 md 转换 / PPTX 打包逻辑即可。</p>
+<p>关键边界：Python 脚本运行在子进程里，拿不到当前 agent 会话里的原生 tool。<code>generate_ppt.py --backend codex</code> 能做的只有再启动一个 <code>codex exec</code> 子进程，让另一个 Codex 去出图；它不是“复用当前 Codex 的 image_generation tool”。所以当前 agent 已经能原生出图时，出图动作必须由 agent 本身完成，而不是交给 <code>generate_ppt.py</code>。</p>
+<h5>如何判断</h5>
+<p>你能访问 <code>image_generation</code> tool，并且不需要手动配 <code>OPENAI_API_KEY</code> 就能出图——满足这两个条件就走原生路径。若当前 Codex 会话没有这个 tool，就按普通 agent 处理：走 API 直连、<code>--backend codex</code> 备用后端，或让用户补齐环境。</p>
+<h5>出图流程（Codex 原生路径）</h5>
+<p><strong>1. 准备 slides 数据</strong></p>
+<p>如果还没有 <code>slides_plan.json</code>，先按下面「生成流程」第 2-3 步写 <code>slides_plan.md</code> → <code>python3 scripts/md_to_plan.py ...</code> 转 json。</p>
+<p><strong>2. 用统一运行时准备 prompt</strong></p>
+<p>不要手工复刻 <code>generate_prompt()</code>。运行 <code>--prepare-only</code>，让 API 直连和 Codex 原生路径共享同一个 RuntimeProfile、layout routing 和 prompt compiler：</p>
+<pre><code>python3 scripts/generate_ppt.py \
+  --plan slides_plan.json \
+  --style styles/&lt;collection&gt;/&lt;id&gt;.md \
+  --prepare-only \
+  --output outputs/&lt;timestamp&gt;
+</code></pre>
+<p>该命令不调用图片 API，也不打包 PPTX；它会生成 <code>prompts.json</code>、逐页 prompt 文本和 <code>metadata.json</code>。只做单页冒烟时同时传 <code>--slides 1</code>。</p>
+<p><strong>3. 读取每页编译结果</strong></p>
+<p>从 <code>outputs/&lt;timestamp&gt;/prompts.json</code> 读取每页 <code>prompt</code>、<code>reference_image</code>、<code>asset_reference_image</code> 和 <code>layout_id</code>。不要根据 Markdown 重新拼一份 Prompt，否则会绕过结构化 layout bank。</p>
+<p><strong>4. 调 image_generation tool 出图</strong></p>
+<p>对每页调你的 <code>image_generation</code> tool：</p>
+<ul>
+<li><code>prompt</code>: <code>prompts.json</code> 中该页已经编译好的完整 prompt</li>
+<li><code>output_format</code>: <code>png</code></li>
+<li>如果记录了 <code>reference_image</code> / <code>asset_reference_image</code>，按原顺序作为图片 reference 传入</li>
+<li>将返回的图片保存到 <code>outputs/&lt;timestamp&gt;/images/slide-NN.png</code>（NN 为两位页码）</li>
+</ul>
+<p>可以并发（建议 ≤4 并发，避免限流）。</p>
+<p><strong>5. 打包 PPTX</strong></p>
+<p>如果本 deck 没有外部真实图片对象，可以用下面的简易整页 PNG 打包。<strong>如果任一页有 <code>external_image</code> / <code>image_overlay</code> / <code>external_image_placeholder</code> 且指向真实图片，不能用这个简易打包片段</strong>，否则真实图片会被合进整页背景 PNG，用户无法在 PowerPoint 里单独选中拖动。此时必须走 <code>generate_ppt.py</code> 的标准打包逻辑，或在已有 session 中调用 <code>generate_pptx(..., metadata=metadata)</code>，让真实图片作为独立 picture object 叠在背景上。</p>
+<pre><code>python3 -c &quot;
+from pptx import Presentation
+from pptx.util import Inches
+prs = Presentation()
+prs.slide_width = Inches(13.333)
+prs.slide_height = Inches(7.5)
+blank = prs.slide_layouts[6]
+import os, glob
+for p in sorted(glob.glob('outputs/&lt;timestamp&gt;/images/slide-*.png')):
+    slide = prs.slides.add_slide(blank)
+    slide.shapes.add_picture(p, 0, 0, width=prs.slide_width, height=prs.slide_height)
+prs.save('outputs/&lt;timestamp&gt;/&lt;title&gt;.pptx')
+print('done')
+&quot;
+</code></pre>
+<p>外部真实图片页的正确 PPTX 结构应是：</p>
+<ul>
+<li>第 1 层：<code>images/slide-XX.png</code> 作为整页背景图（包含模型生成的背景和文字）。</li>
+<li>第 2 层：<code>source</code> 指向的真实图片作为独立 PPT picture object，按 <code>slide_spec</code> 坐标贴在背景上，可在 PowerPoint 里选中、拖动、缩放。</li>
+</ul>
+<h5>模板克隆模式（Codex 原生路径）</h5>
+<p>你自己就是多模态 agent——直接 <code>Read</code> 模板每页 PNG 抽取视觉风格，写成 <code>template_profile.json</code>（schema 见 <code>template_analyzer.py</code> 里的 <code>TemplateProfile</code>，每个 layout 写上 <code>reference_image</code>），再用 <code>--template-profile template_profile.json --template-strict --prepare-only</code> 编译每页 Prompt 和 reference；不要手工选择另一套 Prompt 拼接逻辑。</p>
+<p><strong>不需要配 <code>VISION_*</code></strong>——你就是 vision。</p>
+<h5>与下面「--backend codex」的区别</h5>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>原生路径（本节）</th>
+<th>--backend codex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适用场景</td>
+<td><strong>你就是</strong> Codex agent</td>
+<td>你是 Claude Code / 其他 agent，借用本机 codex CLI</td>
+</tr>
+<tr>
+<td>调用方式</td>
+<td>直接调 <code>image_generation</code> tool</td>
+<td>spawn <code>codex exec --full-auto</code> 子进程</td>
+</tr>
+<tr>
+<td>出图层数</td>
+<td>1 层</td>
+<td>2 层（agent → python → codex exec）</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>几秒/张</td>
+<td>30-60s/张</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>tool 参数精确</td>
+<td>自然语言 relay，偶发失败</td>
+</tr>
+<tr>
+<td>需要 API Key</td>
+<td>不需要</td>
+<td>不需要</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>可选：走 codex CLI 出图（--backend codex，非 Codex caller 用）</h4>
+<blockquote>
+<p><strong>如果你就是 Codex agent，不要走这条路——用上一节的「原生路径」代替。</strong></p>
+</blockquote>
+<p>当你用 Claude Code / OpenClaw / 其他 agent 运行本 skill，但本机装了 codex CLI 且已登录（<code>codex login</code>），可以借用它的凭据出图，省掉配 <code>OPENAI_API_KEY</code>：</p>
+<pre><code>python3 scripts/generate_ppt.py --plan slides_plan.json --style styles/initial/editorial-mono.md --backend codex
+</code></pre>
+<p>默认后端仍是 <code>openai</code>（直调 API，快、并发稳、每页 3-10s）。<code>--backend codex</code> 是逃生口，适合"只跑 1-2 张图试水、不想配 key"的场景。</p>
+<p><strong>Tradeoffs</strong>：</p>
+<ul>
+<li>✅ 不需要在本 skill 配 <code>OPENAI_API_KEY</code></li>
+<li>⚠️ 慢：每页多一层 agent loop，单页 30-60s+，10 页可能 5-10 分钟</li>
+<li>⚠️ 计费不变：gpt-image-2 是按图计费，不在 ChatGPT 订阅内，codex 只是代你刷额度</li>
+<li>⚠️ 可控性差：aspect_ratio / quality / reference_image 靠自然语言指令让 codex 转发，偶发失败</li>
+</ul>
+<p>相关 env（都可选）：</p>
+<pre><code>CODEX_CMD=&quot;codex exec --full-auto&quot;   # 覆盖 codex 调用方式（默认这串）
+CODEX_IMAGE_MODEL=gpt-image-2        # 传给 codex 的目标模型
+CODEX_TIMEOUT_SECS=900               # 单页超时
+GPT_IMAGE_BACKEND=codex              # 不想每次敲 --backend 就设这个
+</code></pre>
+<p>模板克隆的 vision 分析同理——当 caller agent 自己是多模态时（Claude Code / 多模态 codex），可以直接 <code>Read</code> 模板 PNG 抽取风格，不用配 <code>VISION_*</code>；只有 caller agent 是纯文本模型时才需要外挂 vision provider。</p>
+<h4>生成流程（指定风格）</h4>
+<p><strong>先 md 后 json</strong>：md 给人看、方便 diff / review / 改文案；json 由 md 派生，喂给 <code>generate_ppt.py</code>，标为 generated，不手改。</p>
+<ol>
+<li>用户给一份大纲 / 已有的 slides_plan.json；如果用户只给常见场景和主题，先按上方“场景 recipes”选择一个 <code>examples/&lt;id&gt;/</code> 作为结构参考</li>
+<li>Agent 按下面 md 规范写一份新的 <code>slides_plan.md</code>，与用户确认文案：
+   ````markdown</li>
+</ol>
+<hr>
+<p>title: MediWise Health Suite 商业计划书</p>
+<hr>
+<p>## 1. [cover] MediWise Health Suite
+   副标题：家庭健康管理智能平台
+   年份：2026</p>
+<p>## 2. [content] 市场痛点：健康管理的两类割裂
+   痛点一：高频无深度
+   ...</p>
+<p>## 6. [data] 效率对比：使用 MediWise 前后
+   ...
+   <code>`
+   - h2 格式：`## N. [page_type, layout=layout-05] 本页标题行`
+   - `N.` 可省（按出现顺序自动编号）；`[page_type]` 可省（默认 `content`）；`layout=` 只在模板克隆模式需要
+   - `page_type`: `cover` / `agenda` / `section` / `content` / `data` / `quote` / `closing` / `other`
+   - h2 标题行 → json 里 `content` 的第一行；下面的正文 → 正文
+3. 用户 OK 后，转 json：</code>bash
+   python3 scripts/md_to_plan.py slides_plan.md -o slides_plan.json
+   <code>4. 选风格：从 `styles/initial/`、`styles/featured/` 或 `styles/xiamulingzi/` 里挑一个，对应 `styles/&lt;collection&gt;/&lt;id&gt;.md`；如果使用了 recipe，优先采用 `recipe.md` / frontmatter 里的 `recommended_style`，需要视觉预览时先看 `docs/distilled-styles.md`
+5. **构造 slide_spec**（Agent 步骤）：读 `styles/&lt;collection&gt;/&lt;id&gt;.md` 的视觉规范，为 `slides_plan.json` 每页构造 `slide_spec`（每个元素的 type、content、position、style），写入每页的 `slide_spec` 字段。格式见下方"指哪改哪"章节
+6. 调脚本：</code>bash
+   python3 scripts/generate_ppt.py --plan slides_plan.json --style styles/initial/editorial-mono.md
+   <code>``
+7. 产物在</code>&lt;cwd&gt;/outputs/&lt;timestamp&gt;/<code>：
+   -</code>images/slide-XX.png<code>-- 每页 PNG（16:9，1536x864）
+   -</code>prompts.json<code>-- 每页用到的完整 prompt（便于复盘 / 二次微调）
+   -</code>metadata.json<code>-- slide_spec 版本历史（支持精确编辑和回滚）
+   -</code>&lt;title&gt;.pptx<code>-- 16:9 PPTX；默认背景与文字是整页图片，通过</code>external_image` 放入的真实图片会作为独立 PPT 图片对象叠加</p>
+<h4>可编辑模式（默认关闭）</h4>
+<p>普通模式仍优先保证 gpt-image-2 的整页审美，输出背景和文字为整页图片。只有用户明确要求“可编辑 PPTX / 文字可以改 / 元素可拆 / 图片可移动 / 原生形状”时，才启用可编辑模式；不要根据内容类型自行默认开启。</p>
+<h5>核心原则</h5>
+<p><strong>不要禁止 gpt-image-2 在初始视觉稿中生成标题、正文、数字、表格、Logo 或关键图表。</strong> 模型仍先生成完整成品页，以保留整体构图、材质、光效和文字与视觉之间的关系；可编辑模式是生成后的重建步骤。</p>
+<h5>效果优先与轮次控制</h5>
+<p>可编辑模式以最终视觉效果和对象级可编辑质量为首要目标，不强制单轮完成；但必须区分低成本检查轮次与高成本生成轮次：</p>
+<ul>
+<li><strong>检查轮次可以多轮</strong>：scene schema、字体可用性、文字溢出、对象越界、图片比例、黑白底边缘、对象移动、PPTX 回渲染和人工看图都可以重复执行，不因追求少轮而跳过。</li>
+<li><strong>生成轮次逐级升级</strong>：优先调整字体、坐标、裁切、圆角、层级等确定性参数；其次走 A1 原像素提取和 A2 遮挡补全；再只对失败的复杂素材做 B AI 分离/重生成；只有整体构图、视觉层级或风格明显不合格时，才允许重生整页。</li>
+<li><strong>局部问题只修局部</strong>：一个图层、一个文本框或一个槽位失败时，不得默认重新生成已经通过检查的其它内容。</li>
+<li><strong>每轮保留当前最佳版本</strong>：在 <code>quality-report.json</code> 记录本轮问题、修复范围、所用路由和结果；新版本没有带来可见提升时停止，不要为了“多试一次”让版式随机漂移。</li>
+<li><strong>真实素材仍以保真为先</strong>：Logo、产品 UI、医学影像、论文图表、财务数据和证据截图不得为了减少轮次而改走 AI 重绘。</li>
+</ul>
+<p>推荐顺序：</p>
+<pre><code>完整视觉稿 / 用户参考图
+  -&gt; 一次性 scene 规划与对象分层
+  -&gt; 原生对象重建 + A1/A2 素材处理
+  -&gt; 多轮低成本预检与回渲染
+  -&gt; 仅对失败范围做局部修复或 B 路由
+  -&gt; 只有结构性失败才重生整页
+  -&gt; 选择历史最佳版本交付
+</code></pre>
+<h5>可编辑模式的回渲染前置检查（必须）</h5>
+<p>可编辑 PPTX 必须能被重新渲染成图片，供多模态 agent 逐页读取并人工验收；要求与模板克隆模式相同。<strong>在跑任何 <code>--editable</code> 命令之前，必须先检查本机是否有可执行的 PPTX 渲染后端：</strong></p>
+<pre><code>python3 scripts/render_template.py --check
+</code></pre>
+<ul>
+<li>Windows：PowerPoint COM &gt; LibreOffice</li>
+<li>macOS：Keynote AppleScript &gt; LibreOffice</li>
+<li>Linux / 兼容层：实际可执行的 LibreOffice / <code>soffice</code></li>
+</ul>
+<p>不能只检查文件路径或安装包是否存在，必须以 <code>--check</code>、PowerPoint COM 启动、Keynote AppleScript 探测或 <code>libreoffice --version</code> 的实际结果为准。鸿蒙、Termux、容器和特殊架构同样不得假设 LibreOffice 可运行。</p>
+<p>如果没有可用后端，停止可编辑模式并告知用户安装 PowerPoint、Keynote 或 LibreOffice；不得生成一个未经回渲染检查的 <code>-editable.pptx</code> 并声称成功。安装方式与上方“模板克隆模式”的渲染后端说明相同。</p>
+<p><code>generate_ppt.py --editable</code> 会在开始生成前执行同等预检；构建完成后自动把 <code>-editable.pptx</code> 回渲染到 <code>&lt;session&gt;/editable_renders/page-XX.png</code>。agent 必须逐页读取这些 PNG，检查字体替换、换行、对象错位、边缘和视觉差异。纯文本 agent 无法完成这一步时，必须明确要求用户或另一个多模态 agent 看图验收，不能把自动报告当作人工验收。</p>
+<p>用户明确要求可编辑时，agent 必须：</p>
+<ol>
+<li>先运行 <code>python3 scripts/render_template.py --check</code>，确认回渲染后端真实可用；</li>
+<li>正常完成 <code>slides_plan.md</code> → <code>slides_plan.json</code> 和单页视觉冒烟；</li>
+<li>保存每页完整视觉稿为 <code>visual-master</code>；</li>
+<li>为每页建立 <code>slide-XX.scene.json</code>、clean plate、独立素材和质检证据；</li>
+<li>调用显式的 <code>--editable</code> 模式；</li>
+<li>读取 <code>&lt;session&gt;/editable_renders/page-XX.png</code> 逐页人工检查，不能只看自动报告。</li>
+</ol>
+<pre><code>python3 scripts/generate_ppt.py \
+  --plan slides_plan.json \
+  --style styles/initial/dark-aurora.md \
+  --editable \
+  --editable-scenes editable_scenes/
+</code></pre>
+<ul>
+<li><code>--editable</code> 默认关闭；未传时，现有生成、编辑、回滚和普通 PPTX 打包行为不变。</li>
+<li><code>--editable-scenes</code> 指向包含 <code>slide-01.scene.json</code>、<code>slide-02.scene.json</code> 等文件的目录。</li>
+<li>省略 <code>--editable-scenes</code> 时，会尝试 <code>&lt;session&gt;/editable_scenes/</code>。</li>
+<li>CLI 会在生成前拒绝不可用的回渲染环境，并在构建后自动生成 <code>&lt;session&gt;/editable_renders/page-XX.png</code>。</li>
+<li>scene 缺页、素材丢失或格式错误时，<strong>不得静默</strong>退化成整页图片并声称可编辑；应保留普通 PPTX 和中间证据，然后明确失败。</li>
+<li>成功时同时保留 <code>&lt;title&gt;.pptx</code> 和 <code>&lt;title&gt;-editable.pptx</code>。</li>
+</ul>
+<h5>Scene 元素</h5>
+<p>每个 scene 使用真实像素画布坐标，至少声明 <code>slide_number</code>、<code>canvas</code>、<code>clean_plate</code> 和按 <code>z_index</code> 排序的 <code>elements</code>。支持：</p>
+<table>
+<thead>
+<tr>
+<th>type</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>native_text</code></td>
+<td>标题、正文、日期、数字、标签、徽章文字；输出 PowerPoint 原生文本框</td>
+</tr>
+<tr>
+<td><code>image_layer</code></td>
+<td>照片、主视觉、插画、复杂纹理和无法合理转成 shape 的对象；输出独立图片层</td>
+</tr>
+<tr>
+<td><code>native_shape</code></td>
+<td>矩形、圆角矩形、圆、五角星和线条；输出原生 PowerPoint shape</td>
+</tr>
+<tr>
+<td><code>connector</code></td>
+<td>架构图、流程图的直线连接线和箭头</td>
+</tr>
+</tbody>
+</table>
+<p>scene 中的路径优先写相对于 scene JSON 的相对路径，便于示例和 session 整体移动。完整示例见 <code>examples/editable-pptx/case05-summer-poster/slide-01.scene.json</code>。</p>
+<h5>重叠素材的 A1 → A2 → B 路由</h5>
+<ol>
+<li><strong>A1 原像素直接提取（默认）</strong>：轮廓完整、遮挡少、边缘干净时直接从完整视觉稿提取。多个彼此重叠的素材默认作为一个连接组合层提取，不强行拆成残缺对象。</li>
+<li><strong>A2 原像素 + 遮挡补全</strong>：保留可见原像素，对对象背面或对象移走后暴露的 clean plate 做补全。</li>
+<li><strong>B AI 分离或重生成</strong>：仅当 A1/A2 的毛发、毛绒、半透明、玻璃、白色主体、复杂水彩边缘或遮挡补全效果不合格，或用户明确要求设计模式时启用。</li>
+</ol>
+<p>不要因为 B 更方便就跳过 A1。每次升级必须在 <code>quality-report.json</code> 记录原因。Case 05 的毛绒角色、白色冰淇淋与水彩云混合，A1/A2 边缘不稳定，因此使用 B 生成单色键背景的组合素材，再本地去背景。</p>
+<h5>Clean plate 与页面类型</h5>
+<ul>
+<li>保存 <code>visual-master.png</code>，不要覆盖原始成品页。</li>
+<li>文字和独立图片对象必须从 <code>clean-plate.png</code> 中移除；移动对象后不能露出第二份相同对象。</li>
+<li>API edit 只能在显式 repair mask 内合成，mask 外像素必须锁定。</li>
+<li>简单渐变、霓虹光带、纯色卡片可使用确定性插值；出现幽灵字、色块、暗圆或明显补丁时必须拒绝。</li>
+<li>数据页把标题、标签和数字分别建立 <code>native_text</code>，不要把整张数据卡当成不可编辑截图。</li>
+<li>架构图、流程图和规则信息图优先重建为 <code>native_shape</code> + <code>native_text</code> + <code>connector</code>，不要仅在截图上覆盖文字。</li>
+</ul>
+<h5>交付门槛</h5>
+<p>每页至少保留：</p>
+<pre><code>editable/slide-XX/
+├── visual-master.png
+├── clean-plate.png
+├── repair-mask.png          # 使用局部修复时
+├── layers/*.png
+├── edge-check-white.png     # 有透明图片层时
+├── edge-check-black.png
+└── quality-report.json
+</code></pre>
+<p>交付前必须检查：scene schema、PPTX 对象名称与数量、mask 外像素变化、黑/白底边缘、文字修改、图片移动、<code>editable_renders/page-XX.png</code> 以及人工视觉效果。初始报告状态为 <code>rendered_pending_manual_review</code>；只有多模态 agent 或用户逐页目测后才能判定通过。</p>
+<p>向用户报告普通 PPTX、<code>-editable.pptx</code>、输出目录和 <code>editable_renders/</code> 路径，并说明哪些视觉仍作为独立图片层存在。</p>
+<h4>外部真实图片贴入（推荐精确流程）</h4>
+<p>默认规则：用户提供真实图时，优先按原图保真后贴，不要让 <code>gpt-image-2</code> 重画这张图。使用 <code>slide_spec</code> 声明外部图片槽位：</p>
+<p>这套流程只在元素声明了 <code>type: "external_image"</code> / <code>image_overlay</code> / <code>external_image_placeholder</code> 且 <code>source</code> 能解析到真实本地图片文件时启用。没有真实图片 source 的普通生成、模板克隆、纯占位布局和老的自由风格生成不受影响。</p>
+<p>如果用户明确说“更重视画面融合效果，不需要一定贴原图 / 可以重绘 / 可以图生图”，可以走参考图模式：把图片作为 generation reference 输入给模型，而不是最终独立后贴。此时版面通常更融合，但不保证像素级保真，PPT 里也不会有可单独选中的原图对象。</p>
+<p>参考图模式可用 <code>type: "image_reference"</code>，或在 <code>external_image</code> 上显式写 <code>render_mode: "reference"</code> / <code>preserve_original: false</code>：</p>
+<pre><code>{
+  &quot;elements&quot;: {
+    &quot;mood_reference&quot;: {
+      &quot;type&quot;: &quot;image_reference&quot;,
+      &quot;source&quot;: &quot;/absolute/path/to/photo.png&quot;,
+      &quot;purpose&quot;: &quot;只作为视觉参考，允许模型融合重绘，不作为独立 PPT 图片对象后贴&quot;
+    }
+  }
+}
+</code></pre>
+<p>不要对高精度素材使用参考图重绘：医疗影像、病理图、诊断依据、实验/工程读数、财务表格、论文图表、法律证据截图、产品 UI 精确截图等都应默认走 <code>external_image</code> 保真后贴，并在交付前提示用户核对。</p>
+<pre><code>{
+  &quot;elements&quot;: {
+    &quot;hero_photo&quot;: {
+      &quot;type&quot;: &quot;external_image&quot;,
+      &quot;source&quot;: &quot;/absolute/path/to/photo.png&quot;,
+      &quot;layout_intent&quot;: &quot;auto&quot;,
+      &quot;tailor_to_asset&quot;: true,
+      &quot;slot_strategy&quot;: &quot;fit-within&quot;,
+      &quot;fit&quot;: &quot;contain&quot;,
+      &quot;slot&quot;: {
+        &quot;padding&quot;: 0.012,
+        &quot;bleed&quot;: 0,
+        &quot;fill&quot;: &quot;#F7F7F5&quot;,
+        &quot;mask_placeholder&quot;: false,
+        &quot;sanitize_background&quot;: false,
+        &quot;draw_frame&quot;: false,
+        &quot;outline_width&quot;: 0,
+        &quot;skeleton_canvas_fill&quot;: &quot;transparent&quot;,
+        &quot;skeleton_fill&quot;: &quot;transparent&quot;,
+        &quot;skeleton_shape&quot;: &quot;corners&quot;,
+        &quot;skeleton_outline&quot;: &quot;#000000&quot;,
+        &quot;skeleton_outline_width&quot;: 2,
+        &quot;skeleton_ticks&quot;: false
+      }
+    }
+  }
+}
+</code></pre>
+<p>生成时脚本会自动做四件事：</p>
+<ol>
+<li><strong>先规划槽位，再生成 skeleton</strong>。脚本会优先读取模板 profile 里的 <code>external_image_slots</code>，或根据模板摘要推断“左图右文 / 右图左文 / 底部图表 / 中央主视觉”等候选区域；然后结合本页文字量、标题长度、真实图片数量、真实图片宽高比和素材分类（照片 / 图表 / 文档 / 架构图等）打分选位，先产出 <code>position</code> / <code>computed_bbox</code> / <code>auto_layout_reason</code> / <code>layout_planning_profile</code>。skeleton 只是把这个规划结果画给模型看，不负责临时想位置。</li>
+<li>读取 <code>source</code> 真实图片尺寸。如果声明了 <code>tailor_to_asset: true</code> 或 <code>slot_strategy: "fit-within"</code>，脚本会把 <code>position</code> 当作“可用区域”，按真实图片宽高比在其中计算 <code>computed_bbox</code>；这个 bbox 会同时用于 prompt、骨架参考图和最终 PPTX 贴图。这样不是生成后再临时缩放，而是在 <code>gpt-image-2</code> 出图前就量体裁衣。</li>
+<li>在 <code>outputs/&lt;timestamp&gt;/references/slide-XX-asset-skeleton.png</code> 生成一张透明画布的角标骨架参考图，把最终真实图会覆盖的 <code>final_image_rect_px</code> 标出来，并作为 reference image 传给 <code>gpt-image-2</code>。这只用于引导模型不要把关键信息放进该区域；<strong>每页只调用一次 <code>gpt-image-2</code>，不是先生成一张再用骨架二次重生。</strong></li>
+<li>打包 PPTX 时，按同一个 bbox 用 <code>python-pptx</code> 把 <code>source</code> 指向的真实图片作为独立图片对象贴入。默认不画额外框，也不铺遮罩；也不会默认清理 <code>gpt-image-2</code> 生成图。真实图片不应被合成进 <code>images/slide-XX.png</code>，否则用户无法在 PPT 里单独拖动。</li>
+</ol>
+<p>如果生成后发现真实图片槽位压到大面积文字或图形，优先按下面两种方式处理：</p>
+<ol>
+<li><strong>预生成前微调槽位</strong>：改 <code>slide_spec.elements.&lt;id&gt;.position</code>（或 <code>anchor</code> / <code>padding</code>），让真实素材移动到更干净的区域，再重新生成该页。只要槽位位置变了，就必须重新生成背景；不要只在 PPTX 里移动最终图片，否则背景内容仍可能压住新位置。</li>
+<li><strong>二次版式修复</strong>：当第一页整体风格已经满意，只是局部内容压入槽位时，用 <code>--edit SLIDE --external-slot-repair</code>。该模式会同时把当前页和新的 <code>asset-skeleton</code> 作为 reference image 传入，要求模型保持原风格但重排文字/图形，让槽位空出来。</li>
+</ol>
+<p>示例：把真实图区域右移并重排当前页：</p>
+<pre><code>python3 scripts/generate_ppt.py \
+  --session outputs/20260529_120000 \
+  --edit 3 \
+  --external-slot-repair \
+  --element-updates '{&quot;hero_photo&quot;:{&quot;position&quot;:[0.60,0.16,0.32,0.60],&quot;anchor&quot;:&quot;center&quot;}}'
+</code></pre>
+<p>同时，每个包含外部真实图片的页面都会在 <code>outputs/&lt;timestamp&gt;/external_image_trace/slide-XX/</code> 记录完整中间链路：</p>
+<ul>
+<li><code>step1-real-on-blank.png</code>：把真实图片按最终坐标和大小先贴到空白页上，用来确认“真实图最终应该出现在这里”。</li>
+<li><code>step2-reference-outline-blank.png</code>：去掉真实图片，只保留给 <code>gpt-image-2</code> 的角标定位参考图；默认透明画布，不铺白底。定位区域使用 <code>final_image_rect_px</code>，也就是最终真实图实际会覆盖的像素矩形，而不是外层 slot。这张图同时会复制到 <code>references/slide-XX-asset-skeleton.png</code> 并作为 image reference 输入。</li>
+<li><code>step3-generated-background.png</code>：<code>gpt-image-2</code> 根据 step2 reference 生成的背景图，尚未贴入真实图片。</li>
+<li><code>step3-image2-raw.png</code> / <code>step3-sanitized-background.png</code>：只有显式设置 <code>sanitize_background: true</code> 时才会出现，用于兜底清理模型已经画出的占位块；默认不启用。</li>
+<li><code>step4-final-overlay-preview.png</code>：在 step3 上按 step1 同一坐标贴回真实图片的预览图，用来和 PPTX 最终效果对照。</li>
+<li><code>manifest.json</code>：记录每个外部图片的 <code>source</code>、<code>slot_bbox_norm</code>、<code>inner_rect_norm</code>、<code>reference_rect_px</code>、<code>final_image_rect_px</code>、padding、bleed、素材尺寸和比例。</li>
+</ul>
+<p>关键原则：</p>
+<ul>
+<li>reference skeleton 负责“告诉模型哪里不要放关键信息”，不是要求模型画白色空框。</li>
+<li>模板克隆 / <code>--template-strict</code> 与外部真实图片槽位同时存在时，生成阶段会同时传入两张 reference：模板页用于学习风格，<code>asset-skeleton</code> 用于标记后贴图片覆盖区；不要二选一，否则模型只看模板页时不会知道最终图片位置。</li>
+<li>外部真实图片页不能简单堆叠“模板照片/图片区 prompt”和“留空 prompt”。构造 prompt 前必须先消解冲突：模板只提供配色、字体、网格、节奏和装饰语言；模板里的照片区、图片框、全幅图、裁切图等都视为已被真实图片槽位替代。</li>
+<li>构造 <code>slide_spec</code> 时，<code>position</code> 不能随便选，也不要默认固定右侧。模板克隆模式下，优先让模板 profile 提供 <code>external_image_slots</code>，或从模板布局摘要推断候选图片区，再根据本页文字量、真实图片数量、真实图片比例和页面类型打分：文字多时优先保证标题/正文阅读区；图片多或比例极端时优先用模板原有分栏/上下布局；无法共存时减少装饰和假视觉主体，而不是让真实图压内容。</li>
+<li>推荐先写 <code>layout_intent: "auto"</code>，不手写 <code>position</code>。脚本会读取模板候选槽位、真实图尺寸、文字量、图片数量和比例来选择位置，写入 <code>position</code> / <code>computed_bbox</code> / <code>auto_layout_reason</code>；只有自动规划不理想时才用人工 <code>position</code> 覆盖。</li>
+<li>使用 <code>layout_intent: "auto"</code> 时，<code>slide_spec.layout</code> 尽量写清图片区方向和结构，例如"左文右图 / right image / right landscape photo / 底部图片 / portrait rail"。自动规划会优先从这些方向性描述和模板候选槽位推断真实图区域；描述过泛时，重文本页可能退化到保守的小图槽位。</li>
+<li><code>position</code> 默认可作为“允许使用的区域”；<code>computed_bbox</code> 才是脚本算出的最终真实图片槽位。</li>
+<li>如果你想完全固定坐标，不要量体裁衣，直接写 <code>bbox</code>，或设置 <code>slot_strategy: "exact"</code> / <code>tailor_to_asset: false</code>。</li>
+<li>最终精度由 <code>python-pptx</code> 坐标保证，不由模型画框保证。</li>
+<li><code>skeleton_outline_width</code> 只控制给模型看的骨架参考图；<code>outline_width</code> / <code>draw_frame</code> 才控制最终 PPT 里是否出现可见框。</li>
+<li>prompt 中不写归一化坐标；位置通过透明角标 reference 图控制，避免模型错误解释数值坐标，也避免闭合框被理解成真实图片框。</li>
+<li><code>skeleton_canvas_fill</code> / <code>skeleton_fill</code> / <code>skeleton_outline</code> / <code>skeleton_outline_width</code> / <code>skeleton_shape</code> 只影响参考骨架图。默认 <code>skeleton_canvas_fill: "transparent"</code> 且 <code>skeleton_shape: "corners"</code>，只在 <code>final_image_rect_px</code> 四角画短角标，不画闭合矩形、不铺白底，避免模型把 reference 理解成真实图片框或白色占位块。需要旧行为时显式设 <code>skeleton_shape: "outline"</code>。</li>
+<li><code>sanitize_background</code> / <code>mask_placeholder</code> 不是推荐路径；它们只适合清掉极轻微的占位痕迹，不适合解决文字或图形大面积压住槽位的问题。遇到压内容，按“微调槽位并重生”或“二次版式修复”处理。</li>
+<li>默认最终不画外框、不插入任何底色矩形，只贴真实图片；<code>mask_placeholder</code> 会被忽略，避免在真实图下方产生可拖动白底。只有显式设置 <code>draw_frame: true</code> 且 <code>outline_width &gt; 0</code> 时，才会额外画无填充边框。</li>
+<li>推荐默认：<code>tailor_to_asset: true</code> + <code>slot_strategy: "fit-within"</code> + <code>fit: "contain"</code> + 少量 <code>padding</code>。这会完整保留原图，并让骨架图从一开始就是按素材比例预留的。</li>
+<li><code>fit: "contain"</code> 保留完整图片；<code>fit: "cover"</code> 会居中裁剪图片来铺满槽位。</li>
+<li>如果要“严丝合缝”无白边，使用 <code>fit: "cover"</code>、<code>padding: 0</code>、<code>outline_width: 0</code>，并设置很小的 <code>bleed</code>（例如 <code>0.0015</code>-<code>0.003</code>）让图片比槽位多铺出约 1-3px，抵消 PowerPoint / Quick Look 渲染取整和抗锯齿缝隙。</li>
+<li>如果想“预留一点但不要莫名空隙”，不要靠后期 <code>contain</code> 硬塞进一个比例不匹配的大框；应使用 <code>fit-within</code> 先算好比例匹配的槽位，再用很小的 <code>padding</code> 做设计留白。</li>
+<li>交付前必须抽查 <code>external_image_trace/slide-XX/manifest.json</code>：重点看 <code>final_image_rect_px</code> 是否符合视觉预期，<code>auto_layout_reason</code> 是否选中了正确的左右/上下区域。若横图被算成小缩略图、竖图过窄或位置压内容，先补清楚 <code>slide_spec.layout</code> 的方向意图，或显式设置 <code>position</code>，再重新生成该页背景并重新打包 PPTX。</li>
+</ul>
+<p>整体原理图保存于 <code>docs/external_image_overlay_logic.txt</code>；修改外部真实图片链路时，先对照这张图确认顺序仍是“模板/页面/素材画像 -&gt; 候选槽位打分 -&gt; 透明 skeleton -&gt; 背景生成 -&gt; 后贴真实图 -&gt; 质检/有限修复”。</p>
+<h4>生成流程（模板克隆）</h4>
+<ol>
+<li><strong>拿到模板 .pptx</strong>（用户提供 / 内部模板库 / 网络下载）</li>
+<li><strong>（可选）先单独渲染并人工挑选</strong>----大模板（&gt;15 页）建议先 <code>python3 scripts/render_template.py xxx.pptx</code>，再从 <code>template_renders/&lt;stem&gt;/</code> 里挑 8-12 张代表页复制到 <code>template_renders/&lt;stem&gt;_curated/</code>，供 vision 分析。页数越精，layout 命中越准</li>
+<li><strong>生成 slides_plan.md → 转 slides_plan.json</strong>（见指定风格流程第 2-3 步）。每页 <code>slide_number</code> / <code>page_type</code> (<code>cover</code> / <code>agenda</code> / <code>section</code> / <code>content</code> / <code>data</code> / <code>quote</code> / <code>closing</code> / <code>other</code>) / <code>content</code>；想精准对位时在 h2 里加 <code>layout=layout-NN</code>（NN = 模板第 N 页 / 你期望对应的模板页编号）</li>
+<li><strong>出图冒烟</strong>。API 直连 / 非 Codex 原生路径跑 <code>generate_ppt.py</code>：
+   <code>bash
+   python3 scripts/generate_ppt.py \
+     --plan slides_plan.json \
+     --template-pptx xxx.pptx \
+     --template-images template_renders/xxx_curated \
+     --template-strict --slides 1</code>
+   如果当前 agent 自己是多模态模型，也可以先看模板 PNG 写出 <code>template_profile.json</code>，再这样跑，完全不需要 <code>VISION_*</code>：
+   <code>bash
+   python3 scripts/generate_ppt.py \
+     --plan slides_plan.json \
+     --template-profile template_profile.json \
+     --template-strict --slides 1</code>
+   先 <code>--slides 1</code> 出封面冒烟，效果 OK 再跑全量。</li>
+</ol>
+<p>如果当前 agent 就是带原生出图能力的 Codex，不要用上面的 <code>generate_ppt.py</code> 命令负责出图；先生成 / 读取 <code>template_profile.json</code>，再按“Codex 原生路径”直接调当前会话的图片生成 tool 输出第 1 页 PNG，用户确认后再生成全量页面并打包。
+5. <strong>告知用户产物路径</strong></p>
+<h5>模板页面挑选 / 复用原则</h5>
+<p><strong>核心原则：尽量做到 1 page : 1 layout</strong>----同一份 deck 里每个 slide 用不同的模板页作 reference，观众会觉得每页都是新内容；如果同一个独特 layout 出现 2-3 次，观众下意识会想"为什么又是这页"。</p>
+<p>vision 分析时会给每个 layout 标 <code>reuse_friendly</code>：</p>
+<p>TemplateProfile 每个 layout 除了 <code>id</code> / <code>page_type</code> / <code>summary</code> / <code>json_schema</code> / <code>reference_image</code>，还会尽量保存：</p>
+<ul>
+<li><code>visual_signature</code>：这页最明显的视觉差异点，例如"右图左文"、"编号时间线"、"三卡片网格"。</li>
+<li><code>content_capacity</code>：适合承载的信息密度，避免把长文塞进强视觉页。</li>
+<li><code>best_for</code> / <code>avoid_for</code>：适合或不适合的内容结构。</li>
+<li><code>variation_tags</code>：英文短标签，用来帮助比较和错开 layout 形态。</li>
+</ul>
+<p>生成时会用 <code>assign_layouts()</code> 优先分配未使用 layout；即使 plan 没有手写 <code>slide_spec</code>，命中的模板 layout 也会以精简版 <code>template_layout_profile</code> 写进 <code>metadata.json</code>，便于后续编辑、贴图槽位规划和复盘。</p>
+<table>
+<thead>
+<tr>
+<th>reuse_friendly</th>
+<th>典型 layout</th>
+<th>多次使用的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code>（不可复用，(!) 强警告）</td>
+<td>封面、3 个具名角色插画页、独特场景图（雪山/广播塔/复古收音机）、5 步骤 zigzag 各步独有图标、novelty 数据中央装置</td>
+<td>视觉重复非常明显，观众会困惑</td>
+</tr>
+<tr>
+<td><code>true</code>（可复用，但仍建议错开，(i) 弱提示）</td>
+<td>纯文字、卡片网格、通用列表、章节小节标题</td>
+<td>不致命，但平白浪费模板里的其它好版式</td>
+</tr>
+</tbody>
+</table>
+<p>Agent 在搭 plan 时的执行策略：</p>
+<ol>
+<li><strong>优先把模板里 N 个不同 layout 分配给 N 页 slide</strong>（N 不够就在 SKILL 里看 reuse_friendly=true 的部分挑能复用的）</li>
+<li><strong>如果 plan 里某页内容结构非常相似（比如多个"5 步骤流程"），先尝试改写内容用不同 layout 表达</strong>（4 步骤 + 5 步骤分别用不同流程页），而不是同一个 zigzag 用两次</li>
+<li><strong>冒烟跑完后，看 <code>Layout 复用检测</code> 那段输出</strong>：(!) 必须改，(i) 看情况改；改 plan 里相应 slide 的 <code>layout_id</code> 即可</li>
+<li><strong>看完 profile JSON 选 layout</strong>：<code>cat &lt;cwd&gt;/template_cache/&lt;sha256&gt;.json | jq '.layouts[] | {id, page_type, reuse_friendly, visual_signature, content_capacity, summary}'</code>；如果是多模态 agent 自己生成的 <code>template_profile.json</code>，就读取那个文件。</li>
+</ol>
+<p><code>generate_ppt.py</code> 在派发任务前会自动跑一次复用检测，把警告打到终端，不阻塞执行。</p>
+<h4>Skill 调用规范</h4>
+<p>当用户说"做一份 PPT" / "生成幻灯片"时：</p>
+<ol>
+<li><strong>先问三件事</strong>（不要直接动手）：
+   - 内容 / 页数 / 观众是谁？
+   - 风格偏好？按 <code>styles/</code> 和 <code>docs/distilled-styles.md</code> 的场景类目映射推荐 1-2 个；<strong>或者用户上传自己的 .pptx 模板</strong>（走 <code>--template-pptx</code>，自动渲染）
+   - 是否需要单页测试一张图先看效果（API 直连用 <code>--slides 1</code>；Codex 原生路径直接生成第 1 页 PNG）</li>
+<li><strong>先写 slides_plan.md</strong> 给用户确认文案（md 是 source of truth，人审阅友好）</li>
+<li><strong>转 slides_plan.json</strong>：<code>python3 scripts/md_to_plan.py slides_plan.md -o slides_plan.json</code>（json 标为 generated，不手改；要改文案回到 md 改再转）</li>
+<li><strong>构造 slide_spec</strong>（Agent 步骤）：读 <code>styles/&lt;collection&gt;/&lt;id&gt;.md</code> 了解视觉规范，然后为 <code>slides_plan.json</code> 每页构造 <code>slide_spec</code>，写入每页的 <code>slide_spec</code> 字段（格式见"指哪改哪"章节）。这一步让后续修改能精确到每个元素</li>
+<li><strong>出图冒烟</strong>：
+   - API 直连 / 非 Codex 原生路径：跑 <code>generate_ppt.py --slides 1</code> 出封面冒烟，效果 OK 再跑全量
+   - 当前 agent 就是带原生出图能力的 Codex：按上方“Codex 原生路径”直接调当前会话的 <code>image_generation</code> tool 生成 <code>outputs/&lt;timestamp&gt;/images/slide-01.png</code>；不要用 <code>generate_ppt.py --backend codex</code></li>
+<li><strong>告知用户产物路径</strong>，产物在 <code>outputs/&lt;timestamp&gt;/</code>，<code>&lt;title&gt;.pptx</code> 可直接打开</li>
+</ol>
+<h5>面向用户的表达规范</h5>
+<p>对普通用户汇报时，默认不要解释 <code>slide_spec</code>、<code>metadata.json</code>、<code>element-updates</code>、JSON Schema、pytest 命令等内部实现，除非用户明确问技术细节。</p>
+<p>用户最关心的是：</p>
+<ol>
+<li>做出来的 PPT 是否好看、能不能直接用。</li>
+<li>哪些场景稳定，哪些场景需要人工验收。</li>
+<li>是否只改了指定页 / 指定内容。</li>
+<li>最终输出目录和 PPTX 文件在哪里。</li>
+<li>当前不足是什么，例如背景/文字仍是整页图片、数字小字需复核；真实 logo/产品图需提供素材，才能作为独立图片对象放入。</li>
+</ol>
+<p>如果需要介绍修改能力，优先引用 <code>docs/edit_guide.md</code> 的场景分级、before / after 案例和当前不足，不要把实现链路放在用户前面。</p>
+<p>当用户说"改第 X 页的 XX"时：</p>
+<ol>
+<li><strong>找到 session</strong>：先用 <code>--list-sessions</code> 列出现有 session，确定要编辑的是哪个</li>
+<li><strong>读 metadata.json</strong>：查看对应 slide 的 slide_spec，找到目标元素</li>
+<li><strong>确认修改内容</strong>：告知用户当前内容，询问新内容</li>
+<li><strong>构造编辑指令</strong>：用 <code>--element-updates</code> 指定要改的元素和新内容</li>
+<li><strong>执行 --edit</strong>：<code>python3 scripts/generate_ppt.py --edit X --session &lt;ts&gt; --element-updates '{"elem_id": {"content": "new"}}'</code></li>
+<li><strong>告知结果</strong>：新版本已生成，PPTX 已更新</li>
+</ol>
+<h4>仅生成部分页</h4>
+<pre><code>python3 scripts/generate_ppt.py --plan my_plan.json --style styles/initial/dark-aurora.md --slides 1,3,5
+</code></pre>
+<p>跑过的页有同名 PNG 时会自动跳过，方便逐页迭代。</p>
+<h4>"指哪改哪" PPT 编辑工作流</h4>
+<p>本节只保留 agent 执行所需信息；完整结构、版本链和数据安全细节见 <code>docs/workflow.md</code>。向普通用户解释能力时看 <code>docs/edit_guide.md</code>。</p>
+<h5>生成时的结构化要求</h5>
+<p>生成新 PPT 时，agent 应为每页写入简洁的 <code>slide_spec</code>，方便后续按标题、副标题、卡片、指标等元素精确修改。最低要求：</p>
+<ul>
+<li><code>layout</code>: 一句话描述版式</li>
+<li><code>elements</code>: 语义化元素字典</li>
+<li>常用元素 ID：<code>title</code>、<code>subtitle</code>、<code>card_1</code>、<code>card_2</code>、<code>metric_1</code>、<code>date_line</code>、<code>footer</code></li>
+<li>元素字段优先写 <code>type</code>、<code>content</code> 或 <code>heading/body</code>、<code>position</code>、<code>style</code>、<code>color</code></li>
+</ul>
+<p>不要为了追求完整而写很长的 spec；能让后续定位和编辑即可。</p>
+<h5>修改已有幻灯片</h5>
+<ol>
+<li>用 <code>--list-sessions</code> 找到目标 session。</li>
+<li>读目标 session 的 <code>metadata.json</code>，定位页号和元素 ID。</li>
+<li>如果用户没给新内容，先问一句“当前是 X，要改成什么？”</li>
+<li>用 <code>--element-updates</code> 描述修改；需要更强约束时加 <code>--edit-instruction</code>，明确“其他内容、布局、配色不要动”。</li>
+<li>执行 <code>--edit</code> 后检查目标页图片，重建后的 PPTX 会同步更新。</li>
+</ol>
+<p>常用命令：</p>
+<pre><code>python3 scripts/generate_ppt.py \
+  --edit 3 \
+  --session 20240523_143052 \
+  --element-updates '{&quot;subtitle&quot;: {&quot;content&quot;: &quot;医疗数据碎片化&quot;}}' \
+  --edit-instruction &quot;将副标题从'健康管理的两类割裂'改为'医疗数据碎片化'&quot;
+
+python3 scripts/generate_ppt.py \
+  --edit 3 \
+  --session 20240523_143052 \
+  --edit-prompt &quot;在参考图基础上，只修改标题下方副标题的文字，从'健康管理的两类割裂'改为'医疗数据碎片化'，保持位置、字体、颜色、大小完全不变。&quot; \
+  --element-updates '{&quot;subtitle&quot;: {&quot;content&quot;: &quot;医疗数据碎片化&quot;}}'
+</code></pre>
+<h5>外部 PPTX 摄取后修改</h5>
+<p>外部 PPTX 可先摄取为图片 session，再由多模态 agent 看图补齐每页的 <code>slide_spec</code>。没有补 spec 前，不要承诺“精确改某个对象”。</p>
+<pre><code>python3 scripts/generate_ppt.py --ingest-pptx path/to/deck.pptx
+python3 scripts/generate_ppt.py --ingest-pptx path/to/deck.pptx --session my_deck_2024
+</code></pre>
+<h5>回滚和 session 列表</h5>
+<pre><code>python3 scripts/generate_ppt.py \
+  --rollback 3 \
+  --to-version 1 \
+  --session 20240523_143052
+
+python3 scripts/generate_ppt.py --list-sessions
+</code></pre>
+<h4>文件结构</h4>
+<pre><code>gpt-image2-ppt-skills/
+|---- SKILL.md                # 本文件（Claude Code skill 入口）
+|---- AGENTS.md               # codex / aider / cursor 等 agent 的薄索引，指向本文件
+|---- README.md               # 项目说明
+|---- scripts/                # 所有 Python 脚本
+|   |---- generate_ppt.py         # 主入口（CLI）
+|   |---- runtime_profile.py      # 模板克隆 / 结构化 style sidecar 的统一运行时适配器
+|   |---- md_to_plan.py           # slides_plan.md -&gt; slides_plan.json 转换器（CLI）
+|   |---- render_template.py      # PPTX -&gt; 每页 PNG 的辅助脚本（CLI + library）
+|   |---- image_generator.py      # gpt-image-2 wrapper（支持 reference image，openai backend）
+|   |---- codex_backend.py        # 可选：走 codex CLI 出图（--backend codex）
+|   \---- template_analyzer.py    # PPT 模板剖析器（vision + 缓存）
+|---- styles/                 # 所有可用风格，每个 .md 配同名 .layouts.json
+|   |---- initial/            # 初始 10 套
+|   |---- featured/           # 精选 22 套
+|   |---- xiamulingzi/        # 设计师 @夏目玲子 提供的 233 套
+|   \---- README.md           # 目录说明与调用示例
+|---- examples/               # 场景 recipes：常见 PPT 的 slides_plan.md 起步模板
+|   |---- product-launch/             investor-pitch/
+|   |---- weekly-report/              courseware/
+|   |---- thesis-defense/             book-sharing/
+|---- docs/README.en.md       # 英文 README
+|---- install_as_skill.sh     # 一键安装到 agent skills 目录
+|---- requirements.txt        # requests + python-dotenv + python-pptx + jsonschema + pymupdf
+\---- .env.example
+</code></pre>
+<p>调用时产生的运行时目录都在 <code>&lt;cwd&gt;</code> 下：</p>
+<pre><code>&lt;your-project&gt;/
+|---- template_renders/&lt;stem&gt;/page-NN.png   # PPTX 渲染（render_template.py）
+|---- template_cache/&lt;sha256&gt;.json          # 外挂 vision 风格分析缓存（纯文本 agent 路径）
+|---- template_profile.json                 # 多模态 agent 可手写/生成的模板 profile（可选）
+\---- outputs/&lt;timestamp&gt;/                  # 每次生成产物
+</code></pre>
+<h4>License</h4>
+<p>Apache License 2.0.</p>

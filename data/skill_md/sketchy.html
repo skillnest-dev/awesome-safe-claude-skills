@@ -1,0 +1,145 @@
+<h3>Sketchy</h3>
+<p>In the regular Claude chat, always use this skill instead of the Sketchy MCP tools: the chat runs those tools but does not show their drawings.</p>
+<p>You describe <strong>what</strong> to draw in a few short lines; Sketchy computes every position and renders it in a hand-drawn style with hover details and step navigation. Never pass coordinates.</p>
+<h4>Workflow</h4>
+<p>Draw inline with your visualization tool (the one that renders HTML widgets in the conversation). Pass this HTML as the widget code, with the scene between the backticks:</p>
+<pre><code>&lt;h2 class=&quot;sr-only&quot;&gt;One-sentence summary of the drawing&lt;/h2&gt;
+&lt;div id=&quot;sketchy&quot; style=&quot;min-height: 320px&quot;&gt;&lt;/div&gt;
+&lt;script src=&quot;{{CDN}}/sketchy.js&quot; {{SRI}}&gt;&lt;/script&gt;
+&lt;script&gt;
+  Sketchy.draw(
+    &quot;#sketchy&quot;,
+    `
+title How a web request works
+dir right
+group net The internet
+browser Browser @globe ~ Shown on hover
+server Server @server in net !accent
+db Database (cylinder) in net
+browser -&gt; server HTTPS
+server --&gt; db query
+step Request: The browser asks the server | browser server browser-&gt;server
+`,
+  );
+&lt;/script&gt;
+</code></pre>
+<p>Keep the widget code exactly like this: no other markup, styles or text. Then explain the drawing in 2–4 sentences in your reply instead of describing it again. If the widget shows "Sketchy could not draw this", fix the line the message names and draw again.</p>
+<p>To change an earlier drawing, draw the whole scene again with the same ids.</p>
+<p>Without a visualization tool, write the scene to a file and render a standalone page with the script in this skill's folder (Node.js, no network needed), then share the file:</p>
+<pre><code>node &lt;skill-folder&gt;/scripts/render.mjs /tmp/scene.txt /mnt/user-data/outputs/&lt;short-name&gt;.html
+</code></pre>
+<h4>Downloads and slides</h4>
+<p>The inline widget cannot save files. When the user wants to download the drawing, single steps of it, or pictures for PowerPoint, Keynote or Google Slides, write the same scene to a file, render the standalone page with the command above and share it. Tell them: save the page, open it in a browser, click <strong>Download</strong> at the top right of the drawing, pick the slides (the whole drawing and any steps), PNG, SVG or HTML, and whether they go into <strong>one file per slide</strong> or <strong>all in one file</strong> (one HTML page with every slide and its caption, or one tall picture). If the browser asks whether the page may download several files, allow it.</p>
+<p>For slides recommend PNG, one file per slide: PowerPoint cannot embed HTML pages. To read or print every step at once, recommend all in one file as HTML.</p>
+<h4>Scene syntax</h4>
+<p>One element per line:</p>
+<pre><code>title &lt;text&gt;            subtitle &lt;text&gt;            dir right|down
+group &lt;id&gt; &lt;label&gt; [in &lt;parent group&gt;]
+&lt;id&gt; &lt;label&gt; [@icon] [(shape)] [in &lt;group&gt;] [!accent|!muted] [~ hover text]
+&lt;a&gt; -&gt; &lt;b&gt; [label] [!accent|!muted]      (--&gt; dashed, &lt;-&gt; arrowheads on both ends)
+label &lt;id&gt;[.&lt;pin&gt;] &lt;text&gt;
+step &lt;title&gt;: &lt;text&gt; | &lt;ids to highlight; edges as a-&gt;b&gt; (by default the element's own lines glow red and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way; id:zoom also moves the camera onto it, only when the user asks for zooming in)
+part &lt;id&gt; &lt;type&gt; [key=value] [caption]
+wire &lt;part.pin&gt; -&gt; &lt;part.pin&gt; [red|black|blue|green|yellow|orange|purple|gray|white]
+draw &lt;id&gt; [WxH] [in &lt;group&gt;] [: title]    (free drawing, its shape lines follow)
+</code></pre>
+<p>A free drawing has its own canvas (default <code>100x100</code>, y pointing down) and sits in the scene like a node, so arrows can connect to it. Later lines paint on top:</p>
+<pre><code>circle [name] x,y r             ellipse [name] x,y rx ry        rect [name] x,y w h (x,y = top left)
+line|arrow|curve [name] x,y x,y …                               curve is smooth
+shape|blob [name] x,y x,y x,y …                                 closed; blob is smooth
+arc [name] x,y r from to        degrees, 0 = right, counter-clockwise
+text [name] x,y words [size=14]
+photo [name] [x,y w h] &lt;file path&gt;                              a picture under the drawing (first line)
+ring [name] x,y rx [ry] [rotate=20]                             a pen loop around a spot (red by default)
+lasso [name] x,y x,y x,y …                                      a loose loop around any area
+object &lt;type&gt; [name] x,y [size] [rotate=45] [flip]              a ready-made thing
+icon [name] x,y &lt;lucide name&gt; [size]
+repeat i=0..7: &lt;shape line&gt;                                     i in coordinates, {i+1} in names and labels
+slider a 0..1 [= 0] [hidden]                                    before the shapes using it
+let w = 84-12*a                                                 names a sub-expression for the lines below
+angle [name] x,y cx,cy x,y [r]                                  arc at the middle point; 90° gets the square
+measure [name] x,y x,y [offset]                                 dimension line with arrows
+brace [name] x,y x,y [depth]                                    curly brace, bulging to the right of the way
+axes [name] x,y w h [ticks=10] [~ x name | y name]              x,y is the origin
+grid [name] x,y w h [step]                                      x,y is the top left
+</code></pre>
+<p>Object types: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, laptop, phone, server, book, heart, drop, flame, mountain, flask, rocket, lock, key.</p>
+<ul>
+<li>Options: <code>fill=&lt;color&gt;</code>, <code>hatch=&lt;color&gt;</code>, <code>color=&lt;color&gt;</code>, <code>width=2</code>, <code>--dashed</code>, <code>arrow</code>, <code>both</code>, <code>!accent</code>, <code>!muted</code>, <code>stage=2</code> (from stage 2 on; <code>stage=2..3</code> only in 2 and 3, <code>stage=..1</code> gone after 1), <code>along=&lt;shape name&gt;@&lt;0..1&gt;</code>, <code>move=&lt;dx&gt;,&lt;dy&gt;</code>, <code>~ label</code>.</li>
+<li>Colors: black, gray, white, accent, yellow, blue, red, green, purple, orange.</li>
+<li>Prefer <code>~ label</code> over <code>text</code>: Sketchy places labels clear of the drawing. Coordinates may be math, such as <code>50+30*cos(1),50</code>.</li>
+<li>In steps, <code>| &lt;draw-id&gt;[&lt;shape&gt;]</code> circles a named shape and <code>&lt;draw-id&gt;=2</code> shows only shapes up to stage 2, so a picture can build up. <code>&lt;draw-id&gt;</code> is the id after <code>draw</code>, never a fixed word. Start with stage 1. <code>a=0.5</code> glides a slider there, which is how things move. Draw a moving shape at its start and shift it with <code>move=40*a,0</code>; a shape with <code>along=wire@a</code> rides on the shape named <code>wire</code>. Every step should end in a clear picture: move things all the way, one idea per step, never stop a motion halfway.</li>
+</ul>
+<p>A complete drawing with steps; its id is <code>k</code>, so every step says <code>k</code>:</p>
+<pre><code>draw k : A ball rolls down
+slider a 0..1 = 0 hidden
+line ramp 10,20 90,80 stage=1 ~ ramp
+circle ball 0,-4 4 fill=accent along=ramp@a stage=2 ~ ball
+step The ramp: a slope | k=1 k[ramp]
+step The ball: it starts at the top | k=2 k[ball]
+step Rolling: gravity pulls it down | k=2 a=1
+</code></pre>
+<p>Ready-made explanation shapes take only their contents, one entry per line, ended by a blank line. End an entry with <code>!accent</code>, <code>!muted</code> or <code>~ small print</code>:</p>
+<pre><code>timeline t: History          &lt;when&gt; | &lt;what&gt;
+cycle c: Water cycle         &lt;entry&gt;
+pyramid p: Needs             &lt;entry&gt;, top first
+funnel f: Sales              &lt;entry&gt;, top first
+mindmap m: Topic             &lt;centre&gt;, then - &lt;branch&gt;, -- &lt;sub-branch&gt;
+venn v: Pets                 set a Cats, set b Dogs, then a | purrs, a,b | pets (2 or 3 sets)
+matrix x: Plans              cols Option | Price, then Cheap | 1 €
+</code></pre>
+<p>In steps, <code>| t[2]</code> circles the 2nd entry and <code>t=2</code> shows only the first two. Readers open small print by hovering or clicking an entry, and a step opens the entry it circles; <code>timeline t scroll</code> keeps a long timeline (8+ entries) readable and scrolls to each step's entry.</p>
+<p>Molecules and maps:</p>
+<pre><code>molecule m CC(=O)O [full] : Acetic acid      SMILES; full writes out every C and H; steps circle atoms as m[3]
+map m europe : Title                         world, europe, africa, asia, middle-east, north-america,
+Germany !accent ~ Start                      south-america, americas, oceania, a country, or w,s,e,n
+France fill=blue                             countries by English name: fill=, hatch=, !accent, ~ label
+place berlin 52.52,13.40 Berlin              a dot with a label, at latitude,longitude
+route r: berlin -&gt; 48.86,2.35 --dashed ~ 8 h
+</code></pre>
+<p>Readers can hover a country for its name, click to fly to it, zoom and pan; a step that circles <code>m[Germany]</code> zooms the map there.</p>
+<p>In steps, <code>| m[Germany]</code> (spaces as dashes: <code>m[United-Kingdom]</code>) circles a country, <code>m[berlin]</code> a place or route.</p>
+<ul>
+<li>Labels are 1–4 words; put details after <code>~</code>.</li>
+<li>Icons: <code>@globe</code>, <code>@server</code>, <code>@database</code> (Lucide) or <code>@simple-icons:react</code>.</li>
+<li>Shapes: <code>(cylinder)</code> storage, <code>(person)</code> actor, <code>(note)</code>, <code>(circle)</code>, <code>(rounded)</code>, <code>(text)</code>.</li>
+<li>Ids are letters, digits, <code>_</code> or <code>-</code>, unique across the scene; arrows, labels and steps may only use ids defined in it.</li>
+</ul>
+<h4>Explanation patterns</h4>
+<p>Pick one per drawing:</p>
+<ul>
+<li><strong>structure</strong> ("what is it made of?"): components as nodes, groups for areas, labels for the important bits; <code>dir down</code> for hierarchies.</li>
+<li><strong>flow</strong> ("how does it work?"): a left-to-right chain of nodes and arrows plus one step per stage.</li>
+<li><strong>comparison</strong> ("X vs Y"): one group per option with parallel nodes in the same order; <code>!muted</code> for what is equal, <code>!accent</code> for the key difference.</li>
+<li><strong>metaphor</strong> ("explain it simply"): one group for the real thing, one for an everyday counterpart, dashed arrows between matching elements.</li>
+<li><strong>picture</strong> ("what does it look like?"): a <code>draw</code> block of the thing itself when boxes and arrows would hide the idea, such as atoms, forces, cells, orbits, geometry or machines.</li>
+</ul>
+<h4>Processes, screens and themes</h4>
+<ul>
+<li><strong>Flowcharts</strong> (<code>flowchart &lt;id&gt; [: title]</code>): one item per line, <code>start s</code>, <code>task pay Pay</code>, <code>decision ok In stock?</code>, <code>io</code>, <code>event</code>, <code>timer</code>, <code>end e</code>, then arrows <code>a -&gt; b [label]</code>. <code>lane &lt;name&gt;</code> puts the items below it into a swimlane. Every decision needs two ways out.</li>
+<li><strong>Screens</strong> (<code>screen &lt;id&gt; [phone|tablet|browser|desktop] [clean|ios|material|wireframe] [dark] [: title]</code>): write only what is on the screen, one widget per line, top to bottom: <code>nav [&lt;] Title [| link | *active] [@search]</code>, <code>header Text ~ subtitle</code>, <code>text</code>, <code>input Label [= value]</code>, <code>search</code>, <code>button Save !accent</code>, <code>buttons Cancel | Save</code>, <code>image</code>, <code>avatar Name ~ role</code>, <code>badge New</code>, <code>list Ada ~ detail (3), Grace</code>, <code>card Title ~ text @icon</code>, <code>cards A | B | C</code>, <code>toggle Label on</code>, <code>checkbox</code>, <code>radio</code>, <code>tabs Day | *Week</code>, <code>tabbar *Home | Search | Profile</code>, <code>modal Title ~ text | Cancel | Delete</code>, <code>sheet</code>, <code>toast Saved | Undo</code>, <code>divider</code>, and <code>note &lt;text&gt;</code> for a margin note on the widget above. <code>page &lt;name&gt;</code> starts another page. Steps: <code>s=&lt;page&gt;</code> slides to a page, <code>s=4</code> reveals widgets up to 4, <code>s=tap:5.2</code> taps item 2 of widget 5, <code>s=on:6</code>, <code>s=loading:3</code>; join with <code>+</code>. Keep one style per flow; several screens with arrows make a user flow. Old <code>wireframe</code> blocks still work.</li>
+<li><strong>Stages</strong> (<code>stage &lt;id&gt; [plain] [: title]</code>): real things and what happens to them (cooking, experiments, everyday scenes), placed by relation, never by coordinates: <code>stove s</code>, <code>pan p on s</code>, <code>bowl b right of s</code>, <code>egg e in b ~ Eggs</code>. <code>@&lt;n&gt;</code> lines change things from stage n on, and step N shows stage N: <code>@1 s heat=2</code>, <code>@2 b over p color=yellow</code> (tilts and pours), <code>@2 e gone</code>, <code>@3 spoon w in p fx=stir</code>. Props: <code>fill=60%</code>, <code>color=</code>, <code>heat=0..3</code>, <code>state=cracked|melted|chopped|fried|cooked</code>, <code>lid=on</code>, <code>size=</code>, <code>turn=</code>, <code>fx=steam|smoke|bubble|sizzle|sparkle|stir|spin</code>. Anything without a drawing: <code>@&lt;lucide icon&gt;</code>. Steps light things up with <code>k[p]</code>. <code>help kitchen</code> lists every thing.</li>
+<li><strong>Recipes</strong> (<code>recipe &lt;id&gt; [: title]</code>): <code>serves 2</code>, then one ingredient per line (<code>200 g flour @1</code>, <code>- a pinch of salt @2 ~ to taste</code>); <code>@n</code> ticks it off in step n, readers get a servings slider.</li>
+<li><strong>More packs</strong>: <code>workshop</code> (tools, hardware, materials, paint and an electronics bench on a stage; <code>kit</code> cards), <code>lab</code> (glassware, burners, thermometers on a stage; <code>reaction</code> cards), <code>inference</code> (GPUs, racks, nodes; an <code>llm</code> block for next-token generation), <code>trading</code> (<code>candles</code> with levels, averages and trade plans; <code>orderbook</code>), <code>body</code> (<code>body</code> with organs and flows; <code>cell</code>). The scene <code>help &lt;pack&gt;</code> returns the full syntax.</li>
+<li><strong>Themes</strong>: <code>theme whiteboard</code>, <code>theme blueprint</code> or <code>theme chalk</code> (default <code>paper</code>). Only when the user asks for that look; flowcharts and every other subject stay on paper otherwise.</li>
+</ul>
+<p>Quality rules: 3–12 nodes; <code>!accent</code> on at most one or two elements; icons sparingly; 3–7 steps of one or two sentences each.</p>
+<h4>Drawing on the user's pictures</h4>
+<p>When the user uploads a photo or screenshot and asks about it, draw on the picture itself. Uploads are in <code>/mnt/user-data/uploads/</code>. Start a <code>draw</code> block with <code>photo &lt;path&gt;</code>; the canvas takes the picture's shape (width 100, height to match: 75 for 4:3, 56 for 16:9, 133 for a 3:4 portrait). You can see the picture, so place shapes by eye in those units:</p>
+<pre><code>draw board : Your breadboard
+photo /mnt/user-data/uploads/board.jpg
+ring led 62,40 6 5 stage=1 ~ LED in backwards
+lasso rail 8,80 92,78 93,88 9,90 color=blue stage=2..2 ~ the minus rail
+arrow 20,70 34,52 color=blue stage=3 ~ add a resistor here
+step The LED: the long leg goes to plus | board=1 board[led]:circle
+step The rail: everything here is ground | board=2
+step The fix: a resistor before the LED | board=3
+</code></pre>
+<p>Circle freely with <code>ring</code> and <code>lasso</code>, around anything and at any size. Give marks stages, so each step draws its own and hides the ones before; new marks are drawn in like a pen.</p>
+<p>The skill has no network, so URLs and photo ids do not work here.</p>
+<h4>Circuits</h4>
+<p>Find part types and pin names first (needs code execution):</p>
+<pre><code>node &lt;skill-folder&gt;/scripts/render.mjs --parts &quot;distance sensor&quot;
+node &lt;skill-folder&gt;/scripts/render.mjs --parts arduino-uno
+</code></pre>
+<p>Then add <code>part uno arduino-uno</code>, <code>part r1 resistor value=220</code> and <code>wire uno.13 -&gt; r1.1 green</code>. Red wires for power, black for GND, other colors for signals; a resistor in series with every LED.</p>

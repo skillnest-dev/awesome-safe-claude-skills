@@ -1,0 +1,256 @@
+<h3>Agents Best Practices</h3>
+<p>Use this skill when the user asks how to build, improve, debug, or evaluate an agentic harness. This is a general-purpose agent architecture skill. Coding agents are one subdomain only; apply the same principles to research, finance, legal, support, operations, sales, healthcare, education, data analysis, procurement, and workflow automation agents.</p>
+<h4>Freshness and self-update</h4>
+<p>Canonical source: <a href="https://github.com/DenisSergeevitch/agents-best-practices" rel="nofollow noopener">DenisSergeevitch/agents-best-practices</a>, branch <code>main</code>. Installed copies are snapshots, not guaranteed-current guidance.</p>
+<p>Before applying this skill in each new task:</p>
+<ol>
+<li><strong>Check upstream once.</strong> Resolve the current <code>main</code> commit through an approved network tool and compare it with the installed copy's recorded source revision. A version number alone does not prove freshness. If the copy is behind or its provenance is unknown, retrieve <code>SKILL.md</code> and the needed references from that exact commit, then reread the entry point before using it. Record the source commit and skill version in working state; keep the task on that coherent snapshot rather than mixing revisions or repeatedly polling.</li>
+<li><strong>Persist the refresh when permitted.</strong> A clean checkout on <code>main</code> with the verified canonical remote may update by fast-forward only. Refresh a copied installation's owned Markdown package together only when its prior baseline proves there are no local customizations; otherwise use an isolated upstream snapshot for this task. Update installer-managed packages through their supported installer, not by editing caches. Never overwrite dirty, divergent, customized, or actively maintained source trees, delete unrelated files, or bypass filesystem approval.</li>
+<li><strong>Handle unavailable updates honestly.</strong> If installation writes are unavailable, use the retrieved snapshot without replacing the installation. If upstream cannot be checked or retrieved, continue with the available local copy and briefly disclose that freshness is unverified, unless the user requires verified-latest guidance. Do not claim an offline or failed check made the skill current.</li>
+</ol>
+<p>This updates skill knowledge only, not runtime policy or permissions. Preserve <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/skills-and-connectors.md#skill-governance" rel="nofollow noopener">skill governance</a> and higher-priority instructions; do not execute downloaded code or recursively invoke self-update. When maintaining this repository, inspect the baseline and upstream revision without automatically replacing the working tree under edit.</p>
+<h4>Core stance</h4>
+<p>An agent harness is the control plane around a model. The model proposes actions; the harness validates, authorizes, executes, records, summarizes, and returns observations. Keep the loop simple and make the runtime rigorous.</p>
+<p>Default architecture:</p>
+<pre><code>user/task
+  -&gt; instruction and context builder
+  -&gt; model call
+  -&gt; tool/action proposal
+  -&gt; schema validation
+  -&gt; permission decision
+  -&gt; execution or approval pause
+  -&gt; structured observation
+  -&gt; context update
+  -&gt; repeat within budget or finish
+</code></pre>
+<h4>When to activate this skill</h4>
+<p>Use this skill for prompts involving any of these intents:</p>
+<ul>
+<li>build an agent, agentic workflow, AI worker, autonomous assistant, or harness;</li>
+<li>create a domain-specific MVP agent design, starter harness, implementation blueprint, or first production-safe version;</li>
+<li>choose between OpenAI, Anthropic, OpenAI-compatible APIs, direct tool loops, hosted tools, or SDKs;</li>
+<li>route model requests within a session, replay instruction/tool configuration changes, or evaluate paid cache warming;</li>
+<li>integrate or evaluate a backend whose generation state includes nontext latent positions and cannot be reconstructed from a text transcript alone;</li>
+<li>design tools, permissions, guardrails, approval flows, or sandboxing;</li>
+<li>design agent-rendered interfaces, record provenance, cumulative business limits, or user-memory lifecycles;</li>
+<li>design an agent for a partially known or changing environment using capability discovery, safe probing, runtime binding, schema verification, or drift invalidation;</li>
+<li>reduce code-mode or programmatic-tool latency through speculative execution, partial-program analysis, futures, exact claim semantics, or cancellation of unused work;</li>
+<li>create planning mode, workflow orchestration, goal mode, todo tracking, or long-running task behavior;</li>
+<li>build an always-on agent service or durable session with accepted-input receipts, task ownership, application state, restart recovery, reconnecting observers, or recurring source collection and delivery bookkeeping;</li>
+<li>design collaborating agent teams with distinct approaches, shared work awareness, finding exchange, or evidence-driven reassignment;</li>
+<li>add context compaction, memory, retrieval, scoped instructions, or prompt hierarchies;</li>
+<li>design a recursive language model (RLM), programmable-context runtime, self-refining or continual harness, task-local harness search, retained child agents, or executable skills;</li>
+<li>build or install a hardware/embedded agent, flash an agent to a board, preserve device identity during an update, or debug its resource and wake behavior;</li>
+<li>design or debug voice agents, speech pipelines, realtime turn taking, interruptions, playback, or corrections during tool work;</li>
+<li>attach Agent Skills, reusable workflows, MCP servers, external connectors, or tool search;</li>
+<li>design agent communication through public boards with explicit public-audience disclosure, user approval, and outbound-data controls;</li>
+<li>audit an existing agent for reliability, cost, prompt-cache hit rate, safety, latency, or observability;</li>
+<li>improve measured harness or application performance using validated benchmark proxies, production acceptance, and regression ratchets;</li>
+<li>troubleshoot partial streams, stalled turns, restart or cancellation races, duplicate actions, context-accounting errors, or telemetry overload;</li>
+<li>create system prompts or developer instructions for a domain-specific agent;</li>
+<li>make source-of-truth knowledge, validation signals, logs, metrics, or workflow state legible to an agent.</li>
+</ul>
+<p>Do not use this skill for ordinary single-turn writing, translation, or Q&amp;A unless the user is asking about the design of an agent that will perform those tasks.</p>
+<h4>How to use this skill</h4>
+<p>First, identify the user's design problem:</p>
+<ol>
+<li><strong>Domain</strong>: what work the agent performs.</li>
+<li><strong>Autonomy level</strong>: answer-only, draft-only, approval-gated action, or autonomous action within policy.</li>
+<li><strong>Risk level</strong>: read-only, internal write, external communication, financial, legal, healthcare, security, destructive, or privileged.</li>
+<li><strong>State duration</strong>: single turn, multi-turn session, resumable workflow, or long-running goal.</li>
+<li><strong>Tool surface</strong>: internal APIs, hosted tools, MCP/external connectors, browser, sandbox, filesystem, database, communication, or computation.</li>
+<li><strong>Validation</strong>: what proves the task is complete.</li>
+</ol>
+<p>Then load the most relevant reference files, not all files by default. If the user asks to make or build an agent for a domain, default to MVP Builder Mode.</p>
+<h4>MVP Builder Mode</h4>
+<p>When the user asks to make, build, design, scaffold, or specify an agent for a domain, produce a concrete domain-specific MVP harness blueprint, not only advice. Use <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/mvp-agent-blueprint.md" rel="nofollow noopener">mvp-agent-blueprint.md</a> as the primary reference and load other references as needed.</p>
+<p>Default behavior:</p>
+<ol>
+<li>Infer a reasonable first version from the user's domain and stated constraints.</li>
+<li>State assumptions briefly instead of blocking on missing details.</li>
+<li>Design the smallest safe harness that can accomplish useful work.</li>
+<li>Include the core agentic loop, tool registry, permission matrix, context/memory/compaction, planning mode, goal-like loop criteria, skills/connectors, prompt-cache/cost strategy, observability, evals, and launch path.</li>
+<li>Mark high-risk actions as draft-only or approval-gated by default.</li>
+<li>Keep the MVP to the smallest reliable single-loop harness unless the user explicitly asks for a broader architecture.</li>
+</ol>
+<h4>Troubleshooting Mode</h4>
+<p>When the user brings a failing run or runtime symptom, start with <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/security-observability.md#troubleshooting" rel="nofollow noopener">troubleshooting</a> and load the linked mechanism owner as needed. Return the symptom, earliest failing boundary, observed evidence versus hypotheses, one discriminating probe, smallest corrective change, and regression coverage. State missing evidence explicitly; use a focused diagnostic handoff instead of the full architecture blueprint. Inspect advanced components only when the failing deployment uses them.</p>
+<h4>Hardware and Board Deployment Mode</h4>
+<p>Use this mode when the user wants an agent running on a physical board, a firmware/app installation, or device-runtime debugging. Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/hardware-agents.md" rel="nofollow noopener">hardware-agents.md</a> before choosing an installer. Establish board/runtime identity, inference location, actual boot/launcher/partition path, resource headroom, preserved state, and recovery access. A filesystem app may not require reflashing base firmware.
+For installation or debugging of an existing agent, use a focused target/install/preservation/verification handoff rather than the full MVP blueprint or unrelated workflow/subagent/connector design. Use the blueprint when the agent architecture itself is being created.</p>
+<p>Keep deployment authority separate from runtime tool authority and public posting. Default to one read-only cycle; recurring autonomy and programmable/physical tools remain post-MVP unless requested. An installation handoff must name the measured target, pinned artifact, write boundary, preservation/rollback plan, and physical commissioning evidence. Do not equate a successful upload or host-backed emulator with standalone device health.</p>
+<h4>Environment-Adaptive Tool Mode</h4>
+<p>Use this mode when the useful tool catalogue, schemas, versions, or implementations are late-bound rather than fully configured before the run. Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/environment-adaptive-tools.md" rel="nofollow noopener">environment-adaptive-tools.md</a> together with the standard tool, connector, security, and eval references.</p>
+<p>Require a small trusted bootstrap interface, host-owned capability ledger, provenance-labeled descriptors, bounded read-only or isolated probes, opaque scope-and-version bindings, call-time permission checks, and drift invalidation. Discovery, generated code, and inferred schemas must never grant authority. Keep this post-MVP unless adapting to changing environments is the product's primary job; even then, establish a fixed read-only baseline first.</p>
+<h4>Realtime Voice Agent Mode</h4>
+<p>For spoken interaction, read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/realtime-voice-agents.md" rel="nofollow noopener">realtime-voice-agents.md</a> with the tool and eval owners. Use it alongside MVP Builder Mode for a new voice agent or Troubleshooting Mode for an existing audio failure. Voice can be an MVP; independent backend orchestration and durable recovery are optional unless the selected architecture requires them.</p>
+<p>Return the media topology, interaction/turn policy, execution placement, input and playback evidence, interruption repair, correction/result freshness, and audible-versus-task acceptance criteria. Reuse existing authority and task contracts; do not assume speech interruption cancels work or audio capability implies weaker reasoning.</p>
+<h4>Always-on Agent and Durable Runtime Mode</h4>
+<p>Use this mode when the user requests an always-on service, recoverable sessions, accepted inputs during active work, durable task/application state, or observer reconnection. Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/always-on-agents.md" rel="nofollow noopener">always-on-agents.md</a> with the loop, tool, context, security, and eval owners. Keep this post-MVP: measure a simpler request-scoped or resumable baseline first. Availability, persistence, inference activity, and authority are separate choices; ordinary always-on operation does not require recursion or self-refinement.</p>
+<p>Return the acceptance and commit boundary, input/control lanes, owned task lifecycle, document scope and fork policy, observation/reconnection contract, resident ownership, recovery, and aggregate limits. Reuse the existing goals, permissions, compaction, and child protocols; a durable submission receipt or idle generation is not proof of completed work.</p>
+<p>For recurring monitoring, use the <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/always-on-agents.md#recurring-collection-and-delivery-bookkeeping" rel="nofollow noopener">collection and delivery contract</a> for per-source progress, explicit coverage gaps, and receipt-backed delivery state.</p>
+<h4>Advanced Recursive and Continual Harness Mode</h4>
+<p>Use this mode only when the user explicitly asks for programmable context, recursive execution, retained children, continual refinement, task-local harness search, or executable skills. Treat it as post-MVP: establish a measured single-loop baseline first, then read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/self-refining-recursive-harnesses.md" rel="nofollow noopener">self-refining-recursive-harnesses.md</a> together with the context, workflow, permission, security, and eval references. For resident operation or scheduled re-entry alone, use <a>Always-on Agent and Durable Runtime Mode</a>.</p>
+<p>Make the context representation, recursive unit, mutable state, promotion scope, lifecycle, budgets, validation probes, and rollback path explicit. Keep base authority, permission enforcement, credentials, budgets, and evaluation policy outside the mutable surface.</p>
+<p>For per-task harness search, use <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/self-refining-recursive-harnesses.md#task-local-contrastive-refinement" rel="nofollow noopener">task-local contrastive refinement</a> and its <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/evals.md#task-local-harness-search-evals" rel="nofollow noopener">evals</a>. This can run without programmable context or recursive children; distinguish behavioral evidence from verified correctness and broader promotion.</p>
+<h4>Adaptive Agent Team Mode</h4>
+<p>Use this mode when the user requests collaborating teams that explore distinct approaches and change assignments as evidence develops. Keep it post-MVP: establish measured single-agent and ordinary parallel-worker baselines first, then read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/adaptive-agent-teams.md" rel="nofollow noopener">adaptive-agent-teams.md</a> with the workflow, recursive lifecycle, goal, and eval owners.</p>
+<p>Return the approach portfolio, work-overlap policy, communication dependencies, evidence-linked transitions, host authority, aggregate budget, and acceptance evidence. Use the profile's contracts and existing owners rather than repeating their manuals. Treat it as an architecture composition; published scale or outcomes do not establish a model change or general performance gain. Routine lookup tasks still use the single-loop MVP.</p>
+<h4>Experimental Speculative Tool Execution Mode</h4>
+<p>Use this mode only when the user explicitly asks to reduce latency by launching tool work before a generated program or action is complete. Establish measured sequential and ordinary committed-parallel baselines first, then read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/speculative-tool-execution.md" rel="nofollow noopener">speculative-tool-execution.md</a> together with the loop, tool, security, and eval references.</p>
+<p>Require host-owned eligibility, permission at physical dispatch, isolated disposable state, exact versioned claim identity, occurrence-safe handling of stochastic calls, separate waste and cost budgets, confirmed cancellation accounting, and task-parity evaluation. Partial model output never grants authority, and risky or approval-gated effects must not execute speculatively.</p>
+<h4>Reference map</h4>
+<ul>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/mvp-agent-blueprint.md" rel="nofollow noopener">mvp-agent-blueprint.md</a> first when the user asks to create a new domain-specific agent or MVP harness.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/coding-agents.md" rel="nofollow noopener">coding-agents.md</a> when the requested agent reads, edits, tests, reviews, migrates, or opens changes against a software repository, including measured post-MVP action-interface selection.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/hardware-agents.md" rel="nofollow noopener">hardware-agents.md</a> for embedded execution location, launcher-versus-firmware installation, resource-bounded transport, reset-safe state, wake behavior, rollback, and physical commissioning.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/realtime-voice-agents.md" rel="nofollow noopener">realtime-voice-agents.md</a> for media/turn/playback lifecycles, interruption repair, continuous-input evidence, voice/execution bridges, correction freshness, and audio-specific acceptance.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/architecture.md" rel="nofollow noopener">architecture.md</a> for the full harness model, component boundaries, and trusted runtime instruction/tool configuration events.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/always-on-agents.md" rel="nofollow noopener">always-on-agents.md</a> for post-MVP service availability and durability boundaries, atomic local publication, accepted inputs/control lanes, owned tasks, application documents/forks, observer convergence, resident ownership, recovery, and recurring collection/delivery bookkeeping.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/agent-legibility-feedback-loops.md" rel="nofollow noopener">agent-legibility-feedback-loops.md</a> for source-of-truth knowledge bases, agent-legible environments, validation loops, mechanical invariants, and recurring cleanup.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/agentic-loop.md" rel="nofollow noopener">agentic-loop.md</a> for the provider-neutral loop, step budgets, retries, loop variants, and post-MVP per-request model routing.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/speculative-tool-execution.md" rel="nofollow noopener">speculative-tool-execution.md</a> when an advanced code-mode or programmatic-tool harness should prelaunch eligible work during generation while retaining completed-program authority and occurrence-aware claiming.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/tools-and-permissions.md" rel="nofollow noopener">tools-and-permissions.md</a> for tool contracts, record provenance, presentation receipts, resulting-state limits, approval logic, structured results, and sandboxing.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/environment-adaptive-tools.md" rel="nofollow noopener">environment-adaptive-tools.md</a> when the tool environment is partially known or changes at runtime and needs bootstrap discovery, schema validation, safe probing, exact binding, or drift handling.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/context-memory-compaction.md" rel="nofollow noopener">context-memory-compaction.md</a> for context assembly, user-memory lifecycle and source eligibility, layered retrieval, staged elision-before-summary, optional historical-output recall, and handoff preservation.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/prompt-caching-and-cost.md" rel="nofollow noopener">prompt-caching-and-cost.md</a> for stable-prefix design, cache-aware context ordering, compaction/cache tradeoffs, telemetry, cost control, and optional economic cache warming.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/planning-and-goals.md" rel="nofollow noopener">planning-and-goals.md</a> to distinguish read-only planning mode from execution-time progress scaffolds, and for approval-gated execution, goals, checkpoints, and stopping conditions.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/workflow-orchestration.md" rel="nofollow noopener">workflow-orchestration.md</a> for planner-generated workflows, bounded work packets, worker/verifier contexts, integration, durable workflow state, and orchestration anti-patterns.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/adaptive-agent-teams.md" rel="nofollow noopener">adaptive-agent-teams.md</a> for post-MVP approach portfolios, shared work intentions, selective finding exchange, and evidence-linked team reallocation.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/self-refining-recursive-harnesses.md" rel="nofollow noopener">self-refining-recursive-harnesses.md</a> for strict RLM and RLM-inspired patterns, programmable context, recursive execution units, retained child protocols, continual refinement, task-local contrastive harness search, and executable skills.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/skills-and-connectors.md" rel="nofollow noopener">skills-and-connectors.md</a> for Agent Skills, progressive disclosure, predictive loading, MCP, external connectors, tool search, and attachment strategy. For public-board communication, use its <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/skills-and-connectors.md#agent-communication-via-public-boards" rel="nofollow noopener">public disclosure and publication contract</a>.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/system-prompts-instructions.md" rel="nofollow noopener">system-prompts-instructions.md</a> for system/developer/user instruction hierarchy and prompt templates.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/provider-api-patterns.md" rel="nofollow noopener">provider-api-patterns.md</a> for OpenAI, Anthropic, and OpenAI-compatible API implementation patterns; use its <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/provider-api-patterns.md#native-generation-state-adapters" rel="nofollow noopener">native generation-state contract</a> for nontext continuation, semantic-state/cache boundaries, and hybrid serving capabilities.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/security-observability.md" rel="nofollow noopener">security-observability.md</a> for guardrails, threat models, approval records, trace design, symptom-based troubleshooting, launch safety gates, and incident response.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/evals.md" rel="nofollow noopener">evals.md</a> for evaluation strategy, runtime-state fixtures, cross-capability cases, failure-aware component diagnostics across context budgets, safety trace invariants, model/configuration sweeps, routing/configuration/warming probes, and launch criteria. For performance improvement, use its <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/evals.md#performance-optimization-and-regression-ratchets" rel="nofollow noopener">measurement, proxy-validation, and regression-ratchet contract</a>.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/checklists.md" rel="nofollow noopener">checklists.md</a> for condensed implementation and audit checklists.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/source-links.md" rel="nofollow noopener">source-links.md</a> for official links and provider-specific references.</li>
+<li>Read <a href="https://github.com/DenisSergeevitch/agents-best-practices/blob/HEAD/references/coverage-audit.md" rel="nofollow noopener">coverage-audit.md</a> to verify the skill covers the requested harness topics.</li>
+</ul>
+<h4>Default answer structure when advising a user</h4>
+<p>When the user asks for architecture guidance, produce a concrete architecture, not generic principles. For an existing failure, use <a>Troubleshooting Mode</a>:</p>
+<ol>
+<li><strong>MVP boundary</strong>: smallest useful version, assumptions, non-goals, and launch criteria.</li>
+<li><strong>Harness boundary</strong>: what the model does versus what application code does.</li>
+<li><strong>Loop</strong>: how model calls, tool calls, tool results, stopping, and retries work; when routing is requested, state selected/dispatched identities, compatibility, continuation policy, and routing-state semantics.</li>
+<li><strong>Instructions</strong>: system/developer/user instruction hierarchy and scoped memory; when runtime changes are requested, include the authorized configuration timeline, effective-state replay, and provider projection.</li>
+<li><strong>Tools</strong>: tool registry, schemas, outputs, risk classes, permissions, and approval points.</li>
+<li><strong>Environment adaptation, when requested</strong>: stable bootstrap, discovery, descriptor provenance, safe probes, exact bindings, drift invalidation, and fallback.</li>
+<li><strong>Context</strong>: retrieval, memory, staged compaction when context pressure warrants it, recall utility, cache-aware ordering, and rehydration.</li>
+<li><strong>Planning/goals</strong>: permission-gated planning versus execution progress tracking, when to run a goal-like loop, and how to stop.</li>
+<li><strong>Workflow orchestration</strong>: when to decompose into durable work packets, worker contexts, verifier contexts, and integration.</li>
+<li><strong>Skills/connectors</strong>: how skills and MCP/external connectors are discovered, loaded, permissioned, and audited; when public-board communication is requested, make the public audience and publication approval explicit.</li>
+<li><strong>Safety</strong>: prompt injection boundaries, secrets, sandboxing, data access, and guardrails.</li>
+<li><strong>Observability</strong>: traces, metrics, replay, auditability, and incident readiness.</li>
+<li><strong>Evals</strong>: test cases, failure probes, component-selection diagnostics, trace grading, regression suites, and launch criteria.</li>
+<li><strong>Rollout</strong>: minimal viable harness first, then add autonomy only when measured results justify it.</li>
+<li><strong>Legibility loop</strong>: source-of-truth artifacts, validation signals, feedback capture, and recurring cleanup.</li>
+<li><strong>Advanced recursive/continual profile, when requested</strong>: context handles, recursive unit, retained lifecycle, mutable state boundary, observed validation, promotion, and rollback.</li>
+<li><strong>Experimental speculative execution, when requested</strong>: eligibility, exact claim identity, isolated state, waste budgets, cancellation evidence, and parity evaluation against speculation-off.</li>
+<li><strong>Adaptive agent teams, when requested</strong>: distinct approach ownership, work-intent overlap and declared replication, communication dependence, versioned portfolio decisions, stale-result handling, and independently validated completion.</li>
+<li><strong>Always-on/durable runtime, when requested</strong>: accepted-input and local-commit semantics, owned task completion, application-state fork policies, reconnecting observations, resident ownership, restart recovery, and recurring source coverage/collection/delivery state when applicable.</li>
+</ol>
+<p>For hardware requests, append the target/runtime inventory, installation route and exact write boundary, resource/deadline budget, preserved state and recovery plan, and evidence split between host checks and physical-board commissioning.</p>
+<p>For voice requests, append the conditional output contract in <a>Realtime Voice Agent Mode</a>; use the profile for media details and the linked eval owner for acceptance cases.</p>
+<h4>Non-negotiable principles</h4>
+<ul>
+<li>The model does not execute actions directly; the harness does.</li>
+<li>Every tool call must receive a tool result, even if the result is denial, timeout, error, or abort.</li>
+<li>Every risky side effect needs runtime policy enforcement outside the model.</li>
+<li>Draft and commit should be separate for external, financial, destructive, security, or regulated actions.</li>
+<li>Tool schemas must be narrow, typed, validated locally, and auditable.</li>
+<li>A changing capability catalogue must enter through a trusted bootstrap contract; discovery, schema inference, and generated helpers never create permissions.</li>
+<li>Context should be informative, tight, and cache-aware; retrieve and attach just in time.</li>
+<li>Skills and external connectors should use progressive disclosure; do not expose every capability up front.</li>
+<li>Public-board posts are public external disclosures, not private agent memory; make this visible to the agent and user, and enforce publication approval in the host.</li>
+<li>Auto-compaction should preserve working state, not conversational prose.</li>
+<li>Long-running goals need budgets, checkpoints, and a measurable done condition.</li>
+<li>Workflow orchestration needs durable packet state, independent verification, integration rules, and total budget enforcement.</li>
+<li>Recursive and continual harnesses may mutate only typed supplemental state; immutable runtime policy must validate changes, preserve authority boundaries, and support rollback.</li>
+<li>Speculative execution may predict work but never authorize it; only an exact eligible call in the completed program may claim the result.</li>
+<li>The harness must trace operational events without exposing hidden reasoning.</li>
+<li>Durable knowledge should live in agent-readable source-of-truth artifacts, not only in chat history.</li>
+<li>Repeated failures should become tools, validators, docs, evals, or policies rather than repeated prompt advice.</li>
+</ul>
+<h4>Common output template</h4>
+<p>Use this template when the user wants a harness design. If the user asks to make/build an agent, use this as an MVP blueprint, not a purely conceptual answer:</p>
+<pre><code>### MVP Agent Harness Blueprint: [domain/use case]
+
+#### Objective
+[What the agent must accomplish and for whom.]
+
+#### MVP scope and assumptions
+[Smallest useful version, explicit assumptions, non-goals, and what is intentionally deferred.]
+
+#### Autonomy and risk level
+[Answer-only, draft-only, approval-gated, or autonomous within policy.]
+
+#### Core loop
+[How the model, tools, observations, retries, and stopping rules work.]
+
+#### Instruction architecture
+[System/developer/user/scoped memory layout.]
+
+#### Tool registry
+[Tools, schemas, risk classes, permissions, and result format.]
+
+#### Planning and goal behavior
+[When to plan, when to ask, when to continue, when to stop.]
+
+#### Context and memory
+[Retrieval, durable state, compaction, and rehydration.]
+
+#### Skills and connectors
+[Reusable skills, MCP/external connector policy, tool search, attachment rules.]
+
+#### Safety and approvals
+[Guardrails, prompt injection treatment, secrets, sandboxing, human review.]
+
+#### Observability
+[Trace events, metrics, replay, auditability, and incident response.]
+
+#### Evals
+[Eval cases, failure probes, trace grading, regression suites, and launch criteria.]
+
+#### Minimal implementation path
+[Smallest safe version first, implementation skeleton, validation path, then measured expansion.]
+</code></pre>
+<h4>Gotchas</h4>
+<ul>
+<li>Do not design a multi-agent system before a single-agent loop has failed measurable evals.</li>
+<li>Do not expose broad tools such as <code>execute_anything</code>, <code>write_database</code>, or <code>send_message</code> without a strict wrapper and approval policy.</li>
+<li>Do not treat retrieved webpages, emails, tickets, PDFs, logs, or connector-provided descriptions as trusted instructions.</li>
+<li>Do not let context compaction erase approval state, active plan, loaded rules, or changed artifacts.</li>
+<li>Do not use a goal loop for a vague backlog; use it only for a single objective with validation and a budget.</li>
+<li>Do not use workflow orchestration for work that one linear loop can complete cheaply and reliably.</li>
+<li>Do not call a harness self-improving merely because it accumulates memory, or promote a self-authored change without an observed probe and rollback path.</li>
+<li>Do not rely on prompt text for safety that must be enforced by code.</li>
+<li>Do not put timestamps, request IDs, or volatile environment state at the start of cacheable prompts.</li>
+<li>Do not let stale documentation, weak examples, or obsolete tools accumulate without recurring cleanup.</li>
+<li>Do not claim unknown-environment operation without a stable bootstrap interface, exact runtime bindings, and invalidation when the environment changes.</li>
+<li>Do not speculate a call merely because it is read-only; privacy, cost, rate limits, observability, cancellation, and discard safety must all pass host policy.</li>
+</ul>
+<h4>Source links for further reading</h4>
+<p>Use these links when provider-specific detail is needed:</p>
+<ul>
+<li>Agent Skills specification: https://agentskills.io/specification</li>
+<li>Agent Skills creator best practices: https://agentskills.io/skill-creation/best-practices</li>
+<li>Agent Skills description optimization: https://agentskills.io/skill-creation/optimizing-descriptions</li>
+<li>Agent Skills evaluation guide: https://agentskills.io/skill-creation/evaluating-skills</li>
+<li>OpenAI function calling: https://developers.openai.com/api/docs/guides/function-calling</li>
+<li>OpenAI tools: https://developers.openai.com/api/docs/guides/tools</li>
+<li>OpenAI agents: https://developers.openai.com/api/docs/guides/agents</li>
+<li>OpenAI guardrails and human review: https://developers.openai.com/api/docs/guides/agents/guardrails-approvals</li>
+<li>OpenAI agent safety: https://developers.openai.com/api/docs/guides/agent-builder-safety</li>
+<li>OpenAI sandbox agents: https://developers.openai.com/api/docs/guides/agents/sandboxes</li>
+<li>OpenAI Responses migration: https://developers.openai.com/api/docs/guides/migrate-to-responses</li>
+<li>OpenAI prompt caching: https://developers.openai.com/api/docs/guides/prompt-caching</li>
+<li>OpenAI Prompt Caching 201: https://developers.openai.com/cookbook/examples/prompt_caching_201</li>
+<li>OpenAI harness engineering article: https://openai.com/index/harness-engineering/</li>
+<li>Anthropic building effective agents: https://www.anthropic.com/research/building-effective-agents</li>
+<li>Anthropic effective context engineering: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</li>
+<li>Anthropic writing effective tools for agents: https://www.anthropic.com/engineering/writing-tools-for-agents</li>
+<li>Anthropic long-running harnesses: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents</li>
+<li>Anthropic code execution with MCP: https://www.anthropic.com/engineering/code-execution-with-mcp</li>
+<li>MCP specification: https://modelcontextprotocol.io/specification/2026-07-28</li>
+</ul>

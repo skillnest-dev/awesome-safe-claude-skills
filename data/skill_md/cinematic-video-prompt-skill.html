@@ -1,0 +1,624 @@
+<h3>Cinematic Video Prompt — skill bổ trợ tạo video/ảnh AI</h3>
+<p>Skill này là "từ điển kỹ thuật quay phim" để AI hiểu đúng ý về ánh sáng, góc máy, chuyển động. Dùng kèm với skill/pipeline tạo video khác (video truyện, video sản phẩm, video đào tạo...). Prompt cuối cùng luôn viết bằng <strong>tiếng Anh</strong>, thuật ngữ giữ nguyên như bảng dưới.</p>
+<p>Cần tra sâu hơn (700+ thuật ngữ có giải thích): xem thư mục <code>references/</code>.</p>
+<h4>1. Cách làm việc</h4>
+<ol>
+<li>Hỏi (hoặc suy ra từ ngữ cảnh) 3 thứ: <strong>cảnh gì</strong> (chủ thể + hành động), <strong>cảm xúc muốn có</strong>, <strong>dùng cho tool nào</strong> (video hay ảnh tĩnh).</li>
+<li>Ghép prompt theo công thức mục 2. Mỗi khối chọn <strong>1–2 từ khóa</strong>, không nhồi.</li>
+<li>Kiểm tra bằng checklist mục 6 rồi mới đưa prompt.</li>
+<li>Nếu người dùng chỉ đưa ý tưởng mơ hồ ("cảnh buồn buồn", "cho ngầu hơn"), tra mục 5 (cảm xúc → combo) để đề xuất.</li>
+<li>Trước khi viết prompt phức tạp (nhiều nhịp, loài vật lạ, sự kiện, cảm xúc dồn), đọc lại mục 8 — những điều model AI hay làm sai.</li>
+</ol>
+<h4>2. Công thức ghép prompt</h4>
+<p><strong>Video (5–10 giây/clip):</strong></p>
+<pre><code>[Shot size + Angle], [Chủ thể + ngoại hình], [Hành động cụ thể], [Bối cảnh + thời tiết], [Ánh sáng], [Camera movement], [Style + màu], [Mood], [Kỹ thuật]
+</code></pre>
+<p>Ví dụ: <code>Medium close-up, low angle, a young woman in a red áo dài walks slowly through a rainy Saigon alley at night, neon signs reflecting on wet asphalt, rim lighting from city lights, slow dolly in, cinematic, teal and orange grading, melancholic mood, shallow depth of field, 35mm film grain</code></p>
+<p><strong>Ảnh tĩnh:</strong> bỏ khối Camera movement, thêm Composition và Lens.</p>
+<p>Nguyên tắc:</p>
+<ul>
+<li>Mỗi clip video chỉ <strong>1 chuyển động camera</strong> và <strong>1 hành động chính</strong>. Muốn nhiều hơn → tách clip.</li>
+<li>Chủ thể + hành động đứng trước; thuật ngữ kỹ thuật đứng sau.</li>
+<li>Thời tiết/ánh sáng phải khớp nhau (không "golden hour" + "heavy downpour").</li>
+<li>Với video truyện: tả nhân vật nhất quán ở mọi clip (tuổi, tóc, trang phục, màu chủ đạo) rồi mới đổi hành động.</li>
+</ul>
+<h4>3. Bảng từ khóa rút gọn</h4>
+<h5>3.1 Shot size &amp; góc máy (Angles)</h5>
+<table>
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Dùng khi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extreme wide shot / Establishing shot</td>
+<td>Mở cảnh, giới thiệu bối cảnh, chủ thể rất nhỏ</td>
+</tr>
+<tr>
+<td>Wide shot / Full body shot</td>
+<td>Thấy toàn thân + môi trường</td>
+</tr>
+<tr>
+<td>Medium shot</td>
+<td>Từ thắt lưng lên, đối thoại thường</td>
+</tr>
+<tr>
+<td>Medium close-up (MCU)</td>
+<td>Từ vai lên, biểu cảm</td>
+</tr>
+<tr>
+<td>Close-up / Reaction shot</td>
+<td>Gương mặt, cảm xúc mạnh</td>
+</tr>
+<tr>
+<td>Extreme close-up / Macro</td>
+<td>Mắt, tay, chi tiết kết cấu</td>
+</tr>
+<tr>
+<td>Eye-level</td>
+<td>Trung lập, tự nhiên</td>
+</tr>
+<tr>
+<td>Low angle / Hero shot</td>
+<td>Chủ thể mạnh mẽ, quyền lực</td>
+</tr>
+<tr>
+<td>High angle</td>
+<td>Chủ thể nhỏ bé, yếu thế</td>
+</tr>
+<tr>
+<td>Worm's-eye view</td>
+<td>Từ sát đất hất lên, hùng vĩ</td>
+</tr>
+<tr>
+<td>Bird's-eye / Top-down / Overhead flat lay</td>
+<td>Nhìn thẳng từ trên xuống; flat lay cho ẩm thực, sản phẩm</td>
+</tr>
+<tr>
+<td>Dutch tilt / Canted angle</td>
+<td>Bất ổn, căng thẳng</td>
+</tr>
+<tr>
+<td>Over-the-shoulder</td>
+<td>Đối thoại, góc nhìn theo nhân vật</td>
+</tr>
+<tr>
+<td>POV shot</td>
+<td>Góc nhìn thứ nhất</td>
+</tr>
+<tr>
+<td>Three-quarter view</td>
+<td>Chân dung nịnh mắt nhất</td>
+</tr>
+<tr>
+<td>Side profile</td>
+<td>Nhìn nghiêng 90°, bí ẩn/trang trọng</td>
+</tr>
+</tbody>
+</table>
+<h5>3.2 Chuyển động camera (video)</h5>
+<table>
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Cảm giác / dùng khi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static shot / Locked-off</td>
+<td>Tĩnh, trang trọng, talking head</td>
+</tr>
+<tr>
+<td>Slow dolly in</td>
+<td>Tiến gần: tập trung, nhận ra điều gì, thân mật</td>
+</tr>
+<tr>
+<td>Slow dolly out / pull back to reveal</td>
+<td>Lùi ra: cô đơn, kết cảnh, lộ bối cảnh</td>
+</tr>
+<tr>
+<td>Slow pan left/right</td>
+<td>Quét phong cảnh, dõi theo ánh mắt</td>
+</tr>
+<tr>
+<td>Tilt up / Tilt down</td>
+<td>Ngước lên: tôn vinh, to lớn; cúi xuống: yếu thế</td>
+</tr>
+<tr>
+<td>Tracking shot / Side tracking</td>
+<td>Đi song song chủ thể đang di chuyển</td>
+</tr>
+<tr>
+<td>Following shot / Leading shot</td>
+<td>Theo sau lưng / đi lùi trước mặt</td>
+</tr>
+<tr>
+<td>Arc shot / 360 orbit</td>
+<td>Xoay quanh chủ thể: hero moment, thời trang, lãng mạn</td>
+</tr>
+<tr>
+<td>Crane shot up / Jib up</td>
+<td>Nâng từ thấp lên cao, hùng vĩ, kết cảnh</td>
+</tr>
+<tr>
+<td>Slow zoom in/out</td>
+<td>Ống kính zoom, không gian phẳng hơn dolly</td>
+</tr>
+<tr>
+<td>Crash zoom / Snap zoom</td>
+<td>Zoom cực nhanh: hài, sốc, hành động</td>
+</tr>
+<tr>
+<td>Dolly zoom / Vertigo effect</td>
+<td>Choáng váng, nhận thức đột ngột</td>
+</tr>
+<tr>
+<td>Whip pan</td>
+<td>Chuyển cảnh nhanh, hỗn loạn</td>
+</tr>
+<tr>
+<td>Handheld, slight shake</td>
+<td>Chân thực, tài liệu, cãi vã</td>
+</tr>
+<tr>
+<td>Shaky cam</td>
+<td>Hỗn loạn, cháy nổ</td>
+</tr>
+<tr>
+<td>Steadicam / Gimbal smooth</td>
+<td>Mượt như bay: MV, thời trang, mơ</td>
+</tr>
+<tr>
+<td>FPV drone / Aerial flyover</td>
+<td>Bay tốc độ cao, du lịch, mạo hiểm</td>
+</tr>
+<tr>
+<td>Drone dive / Nosedive</td>
+<td>Lao từ trời xuống, chuyển toàn → cận</td>
+</tr>
+<tr>
+<td>Fly-through gap</td>
+<td>Bay xuyên qua cửa sổ, khe hẹp</td>
+</tr>
+<tr>
+<td>Top-down tracking</td>
+<td>Nhìn thẳng từ trên, theo nhân vật</td>
+</tr>
+<tr>
+<td>Hyperlapse</td>
+<td>Tua nhanh thời gian + di chuyển</td>
+</tr>
+<tr>
+<td>Bullet time</td>
+<td>Thời gian ngưng, camera xoay quanh</td>
+</tr>
+<tr>
+<td>Underwater drift / Floating camera</td>
+<td>Bồng bềnh, mộng mơ</td>
+</tr>
+<tr>
+<td>Reveal shot, sliding past foreground object</td>
+<td>Lướt qua vật tiền cảnh để lộ cảnh chính</td>
+</tr>
+<tr>
+<td>Continuous long take</td>
+<td>Một cú máy liền mạch</td>
+</tr>
+</tbody>
+</table>
+<h5>3.3 Ánh sáng (Lighting)</h5>
+<table>
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Cảm giác</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Golden hour / Magic hour</td>
+<td>Ấm, thơ mộng</td>
+</tr>
+<tr>
+<td>Blue hour</td>
+<td>Xanh huyền ảo, chạng vạng</td>
+</tr>
+<tr>
+<td>Soft light / Window light / Softbox</td>
+<td>Mềm, tình cảm, chân dung</td>
+</tr>
+<tr>
+<td>Hard light / Direct midday sun</td>
+<td>Gắt, bóng sắc, kịch tính</td>
+</tr>
+<tr>
+<td>Rim lighting / Edge lighting</td>
+<td>Viền sáng tách chủ thể khỏi nền</td>
+</tr>
+<tr>
+<td>Backlighting + lens flare</td>
+<td>Ngược sáng, điện ảnh</td>
+</tr>
+<tr>
+<td>Volumetric lighting / God rays / Crepuscular rays</td>
+<td>Tia sáng thấy rõ trong không khí</td>
+</tr>
+<tr>
+<td>Rembrandt lighting</td>
+<td>Chân dung cổ điển, tam giác sáng dưới mắt</td>
+</tr>
+<tr>
+<td>Chiaroscuro / Low-key lighting</td>
+<td>Tương phản cực mạnh, u tối</td>
+</tr>
+<tr>
+<td>High-key lighting</td>
+<td>Sáng, sạch, tươi</td>
+</tr>
+<tr>
+<td>Neon glow / Neon lights</td>
+<td>Cyberpunk, đêm phố</td>
+</tr>
+<tr>
+<td>Practical lighting (lamp, candle, screen)</td>
+<td>Nguồn sáng trong cảnh, chân thực</td>
+</tr>
+<tr>
+<td>Light from a single candle</td>
+<td>Cổ kính, bí ẩn, tương phản tối đa</td>
+</tr>
+<tr>
+<td>Dappled light</td>
+<td>Nắng lốm đốm qua tán lá</td>
+</tr>
+<tr>
+<td>Silhouette</td>
+<td>Bóng đen trên nền sáng</td>
+</tr>
+<tr>
+<td>Under-lighting</td>
+<td>Rùng rợn, ma quái</td>
+</tr>
+<tr>
+<td>Gobo lighting / Window shadow pattern</td>
+<td>Bóng hoa văn đổ lên tường</td>
+</tr>
+<tr>
+<td>Street lamp glare / Light halos</td>
+<td>Đêm đô thị, quầng sáng</td>
+</tr>
+<tr>
+<td>Overcast / Flat light</td>
+<td>Không bóng đổ, màu trung thực</td>
+</tr>
+<tr>
+<td>Tungsten (2700K) / Daylight (6500K)</td>
+<td>Ấm vàng / trắng trung tính</td>
+</tr>
+<tr>
+<td>Teal key with warm fill</td>
+<td>Phối lạnh-ấm kiểu điện ảnh</td>
+</tr>
+<tr>
+<td>Screen light on face</td>
+<td>Bối cảnh công nghệ, đêm khuya</td>
+</tr>
+</tbody>
+</table>
+<h5>3.4 Bố cục (Composition) — chủ yếu cho ảnh tĩnh &amp; khung đầu clip</h5>
+<p>rule of thirds · centered composition · symmetry (hoặc broken symmetry) · leading lines · S-curve · diagonal lines · negative space · framing within a frame · foreground interest · depth layers (foreground/midground/background) · rule of odds · fill the frame · isolation of subject · look space / lead room · low horizon (nhấn trời) / high horizon (nhấn đất) · vanishing point · repoussoir (vật tối tiền cảnh đẩy sâu) · juxtaposition (đối lập ý tưởng).</p>
+<h5>3.5 Ống kính &amp; kỹ thuật (Lens &amp; Technical)</h5>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Từ khóa hay dùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiêu cự</td>
+<td>24mm (rộng, méo nhẹ), 35mm (đường phố, kể chuyện), 50mm (tự nhiên), 85mm (chân dung), telephoto compression (nén không gian)</td>
+</tr>
+<tr>
+<td>Xóa phông</td>
+<td>shallow depth of field, f/1.4, bokeh, anamorphic oval bokeh</td>
+</tr>
+<tr>
+<td>Sâu nét</td>
+<td>deep focus, hyperfocal, f/11</td>
+</tr>
+<tr>
+<td>Chuyển động</td>
+<td>motion blur, long exposure light trails, shutter angle 180°, 1/8000s freeze action</td>
+</tr>
+<tr>
+<td>Flare</td>
+<td>lens flare, anamorphic lens flare (vệt ngang xanh), sun star effect</td>
+</tr>
+<tr>
+<td>Chất phim</td>
+<td>35mm film grain, Kodak Portra 400, CineStill 800T, Super 8, VHS look, black and white high contrast</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>Black Pro Mist (mềm, quầng sáng), polarizer, halation</td>
+</tr>
+<tr>
+<td>Máy</td>
+<td>Shot on Arri Alexa / RED, Sony A7, iPhone mobile photography style</td>
+</tr>
+<tr>
+<td>Chất lượng</td>
+<td>8K, hyperdetailed, photorealistic, Unreal Engine 5 render, IMAX quality</td>
+</tr>
+<tr>
+<td>Khung hình</td>
+<td>2.35:1 cinemascope, 16:9, 9:16 vertical (TikTok/Reels), 1:1</td>
+</tr>
+<tr>
+<td>Hiệu ứng</td>
+<td>tilt-shift miniature, double exposure, fisheye, rack focus, split diopter, dolly zoom</td>
+</tr>
+</tbody>
+</table>
+<h5>3.6 Phong cách nghệ thuật (Style)</h5>
+<p><strong>Ảnh thật:</strong> cinematic · hyperrealistic · photorealistic · street photography · documentary · food photography · film noir · authentic mobile phone photography.
+<strong>Vẽ/hoạt hình:</strong> anime style · Ghibli style · watercolor · ink wash painting (thủy mặc) · concept art · cel shading · line art · pencil sketch · pixel art · vector art · claymation · stop-motion · low poly · book illustration.
+<strong>Trường phái:</strong> fantasy art · surrealism · minimalism · pop art · art deco · art nouveau · baroque · renaissance painting · ukiyo-e · expressionism · bauhaus.
+<strong>Thẩm mỹ:</strong> cyberpunk · steampunk · synthwave · vaporwave · neon noir · glitch art · isometric · infographic · blueprint · cross-section / exploded view (kỹ thuật, giải thích).</p>
+<h5>3.7 Màu sắc (Color)</h5>
+<table>
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Cảm giác</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teal and orange grading</td>
+<td>Điện ảnh Hollywood</td>
+</tr>
+<tr>
+<td>Warm palette / Cool palette</td>
+<td>Ấm áp, năng lượng / tĩnh, buồn, bí ẩn</td>
+</tr>
+<tr>
+<td>Muted / Desaturated</td>
+<td>Trầm, hoài cổ, nghiêm túc</td>
+</tr>
+<tr>
+<td>Vibrant / Hyper-saturated</td>
+<td>Rực rỡ, vui, quảng cáo</td>
+</tr>
+<tr>
+<td>Pastel colors</td>
+<td>Nhẹ nhàng, ngọt, thuần khiết</td>
+</tr>
+<tr>
+<td>Monochromatic</td>
+<td>Một màu nhiều sắc độ, nghệ thuật</td>
+</tr>
+<tr>
+<td>Monochrome with spot color</td>
+<td>Đen trắng + 1 màu nổi bật</td>
+</tr>
+<tr>
+<td>Earth tones</td>
+<td>Mộc mạc, tự nhiên</td>
+</tr>
+<tr>
+<td>Jewel tones</td>
+<td>Sang trọng, đậm đà</td>
+</tr>
+<tr>
+<td>Neon palette (pink/cyan)</td>
+<td>Cyberpunk, đêm</td>
+</tr>
+<tr>
+<td>Sepia / Faded film colors</td>
+<td>Ảnh cũ, ký ức</td>
+</tr>
+<tr>
+<td>Golden hues</td>
+<td>Sang trọng, cổ điển, linh thiêng</td>
+</tr>
+<tr>
+<td>Lifted blacks</td>
+<td>Vùng tối bị nâng, cảm giác phim mờ</td>
+</tr>
+<tr>
+<td>Duotone</td>
+<td>Đồ họa, poster</td>
+</tr>
+<tr>
+<td>Complementary / Analogous colors</td>
+<td>Tương phản mạnh / hài hòa êm</td>
+</tr>
+</tbody>
+</table>
+<h5>3.8 Cảm xúc (Mood) — mỗi prompt 1–2 từ</h5>
+<p>serene · peaceful · melancholic · nostalgic · joyful · energetic · mysterious · ominous · eerie · tense · suspenseful · dramatic · intense · hopeful · triumphant · majestic · awe · intimate · romantic · cozy · lonely / isolation · dreamy · surreal · whimsical · solemn · gloomy · menacing · contemplative · playful · ethereal · haunting · urgent · liberating · claustrophobic · spiritual.</p>
+<h5>3.9 Thời tiết &amp; không khí (Weather &amp; Atmosphere)</h5>
+<p>foggy / misty · ground fog · heavy downpour · drizzle · rainy night, wet asphalt reflections, puddles · snowing · blizzard · overcast · stormy sky, lightning · sun-drenched · heat haze · dust storm · morning dew · sea mist · starry night · moonlit night · aurora · smoke-filled air · God rays through dusty air · cloud inversion · calm before the storm · monsoon rain · red sunset dust.</p>
+<h5>3.10 Chất liệu &amp; bề mặt (Materials) — khi cần tả sản phẩm/chi tiết</h5>
+<p>matte · glossy · brushed metal · chrome · polished wood · aged wood grain · worn leather · velvet · silk (flowing fabric) · frosted glass · translucent · iridescent · holographic · polished marble · rusted iron · cracked earth · wet slick surface · subsurface scattering (da, sáp) · PBR materials · condensation droplets · carbon fiber · hammered metal · mother of pearl.</p>
+<h5>3.11 Tư thế (Pose) — cho nhân vật</h5>
+<p><strong>Tĩnh/cảm xúc:</strong> contemplative pose · looking away pensive · looking over shoulder · leaning against wall · hands in pockets · sitting on floor · hugging self · head resting on hand · looking down at hands · arms crossed · hands clasped (lo lắng) · cowering (sợ).
+<strong>Mạnh/động:</strong> power pose · hands on hips · action pose · mid-action · striding · running towards camera · jumping suspended · arms outstretched · reaching out · defiant pose · leaning into wind.
+<strong>Chân dung/thời trang:</strong> S-curve pose · weight shift · three-quarter turn · direct gaze · candid pose · walking away · silhouette pose · tucking hair behind ear · slight smile.</p>
+<h4>4. Combo sẵn theo loại video</h4>
+<table>
+<thead>
+<tr>
+<th>Loại video</th>
+<th>Combo gợi ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video kể truyện (cảm xúc, hồi tưởng)</td>
+<td>Medium close-up · soft window light hoặc golden hour · slow dolly in · muted warm palette, lifted blacks · melancholic/nostalgic · 35mm film grain, shallow DOF</td>
+</tr>
+<tr>
+<td>Truyện kinh dị / huyền bí</td>
+<td>Low angle hoặc Dutch tilt · single candle / under-lighting / fog · slow pan hoặc handheld slight shake · cool desaturated, deep shadows · eerie, ominous · ground fog</td>
+</tr>
+<tr>
+<td>Truyện cổ trang / tu tiên</td>
+<td>Wide establishing shot · God rays, dappled light · crane shot up / arc shot · ink wash painting hoặc cinematic fantasy art · majestic, ethereal · mist, mountain clouds</td>
+</tr>
+<tr>
+<td>Video sản phẩm (e-commerce)</td>
+<td>Product on clean surface · softbox / studio lighting, specular highlights · slow 360 orbit hoặc slow dolly in · vibrant, clean, high-key · macro detail shot cho chất liệu</td>
+</tr>
+<tr>
+<td>Video ẩm thực</td>
+<td>Overhead flat lay + close-up · warm window light, steam visible · slow pan hoặc slow push in · warm palette, food photography · cozy, appetizing</td>
+</tr>
+<tr>
+<td>Video đào tạo / talking head</td>
+<td>Medium shot, eye-level · two-point lighting hoặc softbox · static / locked-off, thỉnh thoảng slow zoom in · neutral color, clean · professional, calm · 16:9</td>
+</tr>
+<tr>
+<td>Video đường phố / đô thị đêm</td>
+<td>Low angle · neon glow, wet reflections, rim light from city lights · side tracking shot · neon noir, teal &amp; magenta · confident, mysterious · rainy night</td>
+</tr>
+<tr>
+<td>Phong cảnh / du lịch</td>
+<td>Extreme wide shot, low horizon · golden hour hoặc blue hour · FPV drone / aerial flyover / hyperlapse · vibrant HDR · awe, majestic</td>
+</tr>
+<tr>
+<td>Hành động</td>
+<td>Wide → close-up cắt nhanh · hard light, high contrast · tracking shot, whip pan, crash zoom · teal &amp; orange · intense · motion blur, shutter angle 180°</td>
+</tr>
+<tr>
+<td>Reels/TikTok dọc</td>
+<td>9:16 vertical · practical lighting tự nhiên · handheld slight shake · authentic mobile phone photography style · candid</td>
+</tr>
+</tbody>
+</table>
+<h4>5. Cảm xúc → combo nhanh</h4>
+<table>
+<thead>
+<tr>
+<th>Muốn cảm giác</th>
+<th>Góc máy</th>
+<th>Ánh sáng</th>
+<th>Camera</th>
+<th>Màu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buồn, cô đơn</td>
+<td>high angle, wide, chủ thể nhỏ</td>
+<td>overcast, blue hour</td>
+<td>slow dolly out</td>
+<td>cool, desaturated</td>
+</tr>
+<tr>
+<td>Mạnh mẽ, quyền lực</td>
+<td>low angle, hero shot</td>
+<td>rim light, hard light</td>
+<td>slow dolly in hoặc arc shot</td>
+<td>high contrast</td>
+</tr>
+<tr>
+<td>Ấm áp, hoài niệm</td>
+<td>medium shot</td>
+<td>golden hour, dappled light</td>
+<td>static hoặc slow pan</td>
+<td>warm, faded film</td>
+</tr>
+<tr>
+<td>Bí ẩn, sợ</td>
+<td>Dutch tilt, low angle</td>
+<td>low-key, single source, fog</td>
+<td>handheld, slow push in</td>
+<td>cool, deep shadows</td>
+</tr>
+<tr>
+<td>Hùng vĩ, kinh ngạc</td>
+<td>worm's-eye, extreme wide</td>
+<td>God rays, volumetric</td>
+<td>crane up, drone flyover</td>
+<td>vibrant HDR</td>
+</tr>
+<tr>
+<td>Thân mật, lãng mạn</td>
+<td>close-up, over-the-shoulder</td>
+<td>soft light, candle, bokeh</td>
+<td>slow dolly in</td>
+<td>warm pastel</td>
+</tr>
+<tr>
+<td>Năng động, vui</td>
+<td>eye-level, medium</td>
+<td>sun-drenched, high-key</td>
+<td>tracking, whip pan</td>
+<td>vibrant, saturated</td>
+</tr>
+<tr>
+<td>Mơ màng, siêu thực</td>
+<td>any + soft focus</td>
+<td>backlit, haze</td>
+<td>floating camera, slow</td>
+<td>pastel, dreamy glow</td>
+</tr>
+</tbody>
+</table>
+<h4>6. Checklist trước khi đưa prompt</h4>
+<ul>
+<li>[ ] Có chủ thể + hành động cụ thể (không chỉ toàn thuật ngữ)?</li>
+<li>[ ] Chỉ 1 chuyển động camera và 1 shot size cho mỗi clip?</li>
+<li>[ ] Ánh sáng ↔ thời tiết ↔ thời điểm trong ngày không mâu thuẫn?</li>
+<li>[ ] Style ↔ màu ↔ mood cùng hướng (không "Ghibli" + "hyperrealistic")?</li>
+<li>[ ] Tối đa ~8 từ khóa kỹ thuật; bỏ từ trùng nghĩa?</li>
+<li>[ ] Tỷ lệ khung hình phù hợp nền tảng (9:16 dọc / 16:9 ngang)?</li>
+<li>[ ] Video truyện: mô tả nhân vật giống hệt các clip trước?</li>
+<li>[ ] Clip nhiều nhịp: đã chia khối theo mốc giây và giữ <strong>≤3–5 nhịp</strong>? (mục 8.1, 8.3)</li>
+<li>[ ] Muốn liền mạch → có ghi <code>single continuous shot, no cuts</code>? Muốn cắt → có ghi rõ <strong>số shot</strong> + tổng giây? (mục 8.2)</li>
+<li>[ ] Loài vật / vật thể / phong cách lạ: đã <strong>tả từng bộ phận</strong>, không chỉ gọi tên? (mục 8.7)</li>
+<li>[ ] Cảm xúc mạnh: có viết thành <strong>chuỗi nhịp theo thứ tự</strong> + câu cấm để model khỏi diễn quá tay? (mục 8.6)</li>
+<li>[ ] Cần hình sạch: đã ghi <code>no subtitles, no on-screen text, no watermark</code>? (mục 8.9)</li>
+<li>[ ] Cần negative prompt (nếu tool hỗ trợ): <code>blurry, distorted face, extra fingers, text, watermark, low quality</code>?</li>
+</ul>
+<h4>7. Định dạng trả lời</h4>
+<p>Khi được nhờ viết prompt, trả về:</p>
+<ol>
+<li><strong>Prompt tiếng Anh</strong> trong code block (copy được ngay).</li>
+<li>Một dòng tiếng Việt giải thích các lựa chọn chính (góc máy, ánh sáng, chuyển động → tạo cảm giác gì).</li>
+<li>Nếu là chuỗi clip: đánh số từng clip, ghi rõ khối nào giữ nguyên (nhân vật, style, màu) và khối nào đổi (hành động, camera).</li>
+</ol>
+<h4>8. Bài học thực chiến — điều model AI hay làm sai (và cách chống)</h4>
+<p>Đây là những điều rút ra khi <strong>xem video kết quả</strong> đặt cạnh prompt gốc (đối chiếu ~1100 prompt + 65 video mẫu của các model video AI đời mới: Seedance, Veo, Kling, Sora...). Mức độ khác nhau tùy model, nhưng hầu hết đúng chung. Cứ gen thử 1 clip ngắn để kiểm trước khi làm hàng loạt.</p>
+<h5>Cấu trúc prompt</h5>
+<p><strong>8.1 — Chia khối theo mốc giây là cách bám kịch bản tốt nhất.</strong> Với clip có nhiều nhịp, viết theo mốc giây, mỗi khối ghi: cỡ cảnh + hành động + biểu cảm (+ âm thanh nếu tool tự sinh tiếng). Model lệch khoảng 1–3 giây, chấp nhận được. Khuôn cho clip 10 giây:</p>
+<pre><code>{STYLE}. {CHARACTER}.
+0-4s: &lt;shot size + angle&gt;, &lt;hành động 1&gt;, &lt;chuyển động nền: gió / cánh hoa / tàn lửa&gt;.
+4-10s: &lt;hành động 2 hoặc reveal&gt;, camera &lt;1 chuyển động&gt;.
+No subtitles, no on-screen text, no watermark.
+</code></pre>
+<p><strong>8.2 — Muốn mấy shot thì ghi rõ SỐ shot + tổng giây.</strong> <code>8 hard-cut shots, total 20s</code> ra đúng 8 shot đúng thứ tự. Ngược lại, muốn một cú máy liền mạch thì phải ghi thẳng <code>single continuous shot, no cuts</code> — nếu không, tả kiểu "máy đi qua cửa rồi kéo lên" dễ bị model tự cắt thành nhiều shot.</p>
+<p><strong>8.3 — Đừng nhồi.</strong> Danh sách 11 món model chỉ hiện 4–5; 9 cảnh trong 18 giây thì rớt mất cảnh. Clip 10 giây: <strong>tối đa 3–5 nhịp</strong>. Muốn nhiều hơn → tách clip.</p>
+<p><strong>8.4 — Thông số kỹ thuật bằng số thường bị bỏ qua.</strong> Ghi "24 seconds" ra 30 giây; ghi "no slow motion" vẫn có đoạn gần như đứng hình. Đừng tốn chữ vào mấy con số này. <strong>Ngoại lệ có ích:</strong> ghi <strong>giờ cụ thể trong ngày</strong> ("3:40 PM–4:10 PM") giúp giữ ánh sáng đều qua nhiều shot.</p>
+<h5>Nhân vật &amp; cảm xúc</h5>
+<p><strong>8.5 — Mặt nhân vật hay "trôi" khi đổi bối cảnh hoặc đổi ánh sáng.</strong> Đây là lỗi phổ biến nhất. Cách chống: <strong>mỗi clip một bối cảnh</strong>, nhắc lại khối mô tả ngoại hình trong từng clip, hoặc dùng ảnh tham chiếu (nếu tool hỗ trợ).</p>
+<p><strong>8.6 — Cận mặt diễn cảm xúc là điểm mạnh, nhưng model hay đẩy quá tay.</strong> Viết cảm xúc thành <strong>chuỗi nhịp theo thứ tự</strong> (ngỡ ngàng → ngấn lệ → một giọt rơi → cười nhẹ) thì diễn đúng trình tự. Nhưng ghi "ngấn lệ mà cố không cho rơi" thì model vẫn có thể cho khóc rồi cười toe. Muốn kìm phải ghi <strong>câu cấm cụ thể</strong>: <code>tears stay in her eyes and never fall, no crying, no clapping, no smiling</code>.</p>
+<p><strong>8.7 — Chữ không giữ được loài vật, giải phẫu, hay phong cách lạ.</strong> Ghi "gecko" ra như con cóc; "black dragon" ra con trăn. Muốn đúng hình phải <strong>tả từng bộ phận</strong> (rồng: sừng hươu, râu dài, thân rắn có vảy, bốn chân có vuốt) hoặc dùng ảnh tham chiếu. Con ngươi dọc, hoa "có mặt người"... đều phải tả rõ, đừng gọi tên rồi tin.</p>
+<h5>Phong cách, chữ, sự kiện</h5>
+<p><strong>8.8 — Phong cách khai báo một lần sẽ trôi khi gặp chủ thể lạ.</strong> Cảnh hiện đại chèn vào giữa clip cổ trang dễ bị trôi sang kiểu khác. <strong>Nhắc lại phong cách trong từng khối quan trọng.</strong> Danh sách <code>NOT... / NO...</code> viết hoa giúp kéo model ra khỏi kiểu ảnh thật khi muốn phong cách vẽ.</p>
+<p><strong>8.9 — Chữ trên hình gần như không tin được.</strong> Chữ ngắn trong ngoặc kép ("SALE") thì OK, kể cả tiếng Trung; nhưng slogan dài, biển hiệu neon, chữ tiếng Nhật → toàn chữ giả, model tự viết lại. <strong>Tiêu đề, phụ đề, chữ Hán karaoke làm ở hậu kỳ.</strong> Cần hình sạch thì ghi <code>no subtitles, no captions, no on-screen text</code>.</p>
+<p><strong>8.10 — Sự kiện (kinh dị, hành động) phải chỉ rõ VỊ TRÍ + THỜI ĐIỂM + KẾT QUẢ nhìn thấy được.</strong> Prompt một câu "cửa tự mở, máy trôi vào bóng tối" ra đúng không khí nhưng cửa gần như không mở. Viết kiểu: <code>at 4s the second door on the left swings fully open, revealing pitch darkness</code>. Và luôn viết điều mình <strong>muốn thấy</strong>, thay vì chỉ viết điều cấm ("không thấy dầu" hay bị bỏ qua).</p>
+<p><strong>8.11 — Cú máy dài liền mạch làm rất đẹp nếu tả theo lộ trình.</strong> Từng chặng bằng động từ cụ thể + luật "một chiều, không quay lại". Hợp cho đoạn mở MV sơn thủy, cảnh chuyển. Khuôn flycam:</p>
+<pre><code>First-person FPV drone, single continuous shot without cuts, always flying forward, never turning back.
+Route: &lt;chặng 1 + động từ&gt; → &lt;chặng 2&gt; → &lt;chặng 3, điểm kết&gt;.
+&lt;giờ cụ thể trong ngày&gt;. Negative: no cuts, no black frames, no people looking at camera.
+</code></pre>
+<h5>Bản quyền</h5>
+<p>Đừng gọi thẳng tên phim / game / studio / nhân vật có bản quyền trong prompt (dễ bị model trượt về hình giống IP đó, và rủi ro pháp lý). Làm MV fan-made hay phim truyện thì <strong>tả thiết kế của riêng mình</strong>.</p>

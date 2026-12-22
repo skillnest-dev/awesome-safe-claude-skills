@@ -1,0 +1,467 @@
+<p>You are extending an existing knowledge system with a new domain. This is composition, not replacement. The new domain must coexist with existing domains while maintaining its own vocabulary, schema, and processing patterns. The shared graph (wiki links, hub MOC, description fields) connects everything.</p>
+<h4>Your Task</h4>
+<p>Add a new knowledge domain: <strong>$ARGUMENTS</strong></p>
+<h4>Reference Files</h4>
+<p>Read these during derivation phases:</p>
+<p><strong>Composition rules:</strong></p>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/derivation-validation.md</code> -- Test 4 (Multi-Domain Composition) validates the pattern</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/three-spaces.md</code> -- three-space architecture (shared across domains)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/interaction-constraints.md</code> -- coherence validation for domain config</li>
+</ul>
+<p><strong>Domain configuration:</strong></p>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/vocabulary-transforms.md</code> -- domain-native term mapping</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/tradition-presets.md</code> -- pre-validated domain configurations</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/use-case-presets.md</code> -- 3 presets with configurations</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/dimension-claim-map.md</code> -- research backing for dimension positions</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/failure-modes.md</code> -- domain vulnerability matrix</li>
+</ul>
+<p><strong>Validation:</strong></p>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/kernel.yaml</code> -- the 12 non-negotiable primitives</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/reference/validate-kernel.sh</code> -- kernel validation script</li>
+</ul>
+<hr>
+<h4>PHASE 1: Scan Existing System</h4>
+<p>Automated. Understand what exists before adding to it.</p>
+<h5>1a. Read system configuration</h5>
+<p>Read <code>ops/derivation.md</code> for:</p>
+<ul>
+<li>Current dimension positions</li>
+<li>Vocabulary mapping</li>
+<li>Platform and automation level</li>
+<li>Active feature blocks</li>
+</ul>
+<p>Read <code>ops/config.yaml</code> for live configuration values.</p>
+<h5>1b. Inventory existing domains</h5>
+<p>Identify all current knowledge domains:</p>
+<ul>
+<li>Primary notes folder and its domain vocabulary</li>
+<li>Any existing secondary domains (folders, templates, MOCs)</li>
+<li>Schema fields in use per domain</li>
+</ul>
+<h5>1c. Identify dimension types</h5>
+<p>Classify each of the 8 dimensions as system-level or domain-adjustable:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Type</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Organization</td>
+<td>system-level</td>
+<td>Flat/hierarchical applies to the whole workspace</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td>system-level</td>
+<td>Hooks and skills are workspace-wide infrastructure</td>
+</tr>
+<tr>
+<td>Navigation depth</td>
+<td>system-level</td>
+<td>Hub MOC structure is shared</td>
+</tr>
+<tr>
+<td>Granularity</td>
+<td>domain-adjustable</td>
+<td>Different domains may need different granularity</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>domain-adjustable</td>
+<td>Research needs heavy, relationships need light</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>domain-adjustable</td>
+<td>Different condition thresholds per domain growth rate</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>domain-adjustable</td>
+<td>Domain-specific fields vary</td>
+</tr>
+<tr>
+<td>Linking</td>
+<td>domain-adjustable</td>
+<td>Some domains need semantic search, others don't</td>
+</tr>
+</tbody>
+</table>
+<p>System-level dimensions are fixed by the existing system. Domain-adjustable dimensions can vary for the new domain.</p>
+<hr>
+<h4>PHASE 2: Conversation</h4>
+<p>1-3 conversation turns to understand the new domain. Use AskUserQuestion for each turn.</p>
+<h5>Opening question</h5>
+<p>Ask ONE focused question about the new domain:</p>
+<p><strong>"Tell me about [domain hint from $ARGUMENTS] -- what kinds of things will you track, and how does this relate to your existing [current domain vocabulary] work?"</strong></p>
+<p>The second half is critical: understanding the relationship between domains drives composition decisions.</p>
+<h5>Signal extraction</h5>
+<p>As the user responds, extract signals for domain-adjustable dimensions:</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Dimension</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Quick notes about people"</td>
+<td>Granularity</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>"Deep analysis of sessions"</td>
+<td>Processing</td>
+<td>heavy</td>
+</tr>
+<tr>
+<td>"Just remember key moments"</td>
+<td>Processing</td>
+<td>light</td>
+</tr>
+<tr>
+<td>"I revisit and update often"</td>
+<td>Maintenance</td>
+<td>tight thresholds</td>
+</tr>
+<tr>
+<td>"Mostly static once captured"</td>
+<td>Maintenance</td>
+<td>lax thresholds</td>
+</tr>
+<tr>
+<td>"Need to find patterns across entries"</td>
+<td>Linking</td>
+<td>explicit+implicit</td>
+</tr>
+</tbody>
+</table>
+<p>Also extract:</p>
+<ul>
+<li><strong>Volume estimate</strong> -- how many notes per processing batch</li>
+<li><strong>Temporal dynamics</strong> -- how fast does content change</li>
+<li><strong>Vocabulary</strong> -- the user's own words for notes, processes, organization</li>
+<li><strong>Cross-domain relationship</strong> -- how this connects to existing domain(s)</li>
+</ul>
+<h5>Follow-up strategy</h5>
+<p>After the opening response, ask 1-2 follow-ups targeting:</p>
+<ol>
+<li>Vocabulary confirmation -- "When you say [user's word], do you mean individual insights or longer entries?"</li>
+<li>Cross-domain connection patterns -- "Will [new domain] notes connect to your [existing domain] notes? How?"</li>
+</ol>
+<p>Do NOT ask about dimensions directly. Listen for them in natural conversation.</p>
+<hr>
+<h4>PHASE 3: Derive Domain Configuration</h4>
+<h5>3a. Map signals to domain-adjustable dimensions</h5>
+<p>For each adjustable dimension, determine the position for the new domain:</p>
+<ul>
+<li>User signals (highest priority)</li>
+<li>Closest use-case preset from <code>${CLAUDE_PLUGIN_ROOT}/reference/use-case-presets.md</code></li>
+<li>Cascade from system-level dimensions</li>
+</ul>
+<h5>3b. Build vocabulary mapping</h5>
+<p>Read <code>${CLAUDE_PLUGIN_ROOT}/reference/vocabulary-transforms.md</code> for the transformation table.</p>
+<p>Priority order:</p>
+<ol>
+<li>User's own words from conversation</li>
+<li>Use-case preset vocabulary</li>
+<li>Closest reference domain blend</li>
+</ol>
+<p>Build the complete mapping for the new domain:</p>
+<table>
+<thead>
+<tr>
+<th>Universal Term</th>
+<th>New Domain Term</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>note</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>extract / reduce</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>connect / reflect</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>MOC</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>description</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>topics</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+<tr>
+<td>inbox</td>
+<td>[term]</td>
+<td>[user / preset / blend]</td>
+</tr>
+</tbody>
+</table>
+<h5>3c. Design domain-specific schema</h5>
+<p>Start from the base note schema (description, topics) and add domain-specific fields:</p>
+<pre><code>_schema:
+  entity_type: &quot;[domain]-note&quot;
+  applies_to: &quot;[domain-folder]/*.md&quot;
+  required:
+    - description
+    - topics
+  optional:
+    - [domain-specific fields based on conversation signals]
+  enums:
+    [field]:
+      - [domain-relevant values]
+</code></pre>
+<h5>3d. Collision check</h5>
+<p><strong>This is critical for multi-domain composition.</strong> Verify:</p>
+<ol>
+<li>
+<p><strong>Filename uniqueness</strong> -- the new domain's note titles won't collide with existing notes. Wiki links resolve by filename across the entire workspace, so every filename must be unique.</p>
+</li>
+<li>
+<p><strong>Schema field names</strong> -- new domain fields don't conflict with existing domain fields. If both domains use a field name (e.g., <code>type</code>), the enum values must be mutually exclusive or the field must have compatible semantics.</p>
+</li>
+<li>
+<p><strong>Template names</strong> -- new domain templates have distinct names from existing templates.</p>
+</li>
+<li>
+<p><strong>Folder names</strong> -- new domain folders don't collide with existing folders.</p>
+</li>
+</ol>
+<p>If any collisions are detected, resolve them before proceeding.</p>
+<hr>
+<h4>PHASE 4: Check Composition Rules</h4>
+<p>Read <code>${CLAUDE_PLUGIN_ROOT}/reference/derivation-validation.md</code> (Test 4: Multi-Domain Composition) for the validated composition pattern.</p>
+<p>Verify each composition rule:</p>
+<h5>Rule 1: Wiki links resolve unambiguously in shared namespace</h5>
+<p>All note filenames must be unique across all domains. The new domain's naming conventions must be compatible with existing ones.</p>
+<h5>Rule 2: Hub MOC links to all domain MOCs</h5>
+<p>The existing hub MOC (index.md or equivalent) must be updated to include the new domain's entry point MOC. The hierarchy becomes:</p>
+<pre><code>hub -&gt; existing domain MOCs
+    -&gt; new domain MOC
+</code></pre>
+<h5>Rule 3: Cross-domain reflect searches all notes folders</h5>
+<p>If connection finding (reflect) is active, it must search across all domains -- a note in the new domain might connect to a note in the existing domain. Semantic search collections must include the new domain folder.</p>
+<h5>Rule 4: Domain-specific processing can coexist</h5>
+<p>If the new domain needs different processing intensity than the existing domain, the pipeline must route by note type. Heavy processing for research notes, light processing for relationship notes, etc.</p>
+<h5>Rule 5: Context file loading is progressive</h5>
+<p>The new domain's methodology guide should load only when working in that domain, not at every session start. This prevents context bloat as domains accumulate.</p>
+<h5>Coherence check</h5>
+<p>Run the new domain's configuration through <code>${CLAUDE_PLUGIN_ROOT}/reference/interaction-constraints.md</code>:</p>
+<ul>
+<li>Hard constraint violations between new domain config and system-level dimensions</li>
+<li>Soft constraint warnings specific to the new domain</li>
+<li>Cascade effects on existing domain(s)</li>
+</ul>
+<hr>
+<h4>PHASE 5: Present Proposal</h4>
+<p>Show the user exactly what will be created and how it connects to what exists.</p>
+<p><strong>Output format:</strong></p>
+<pre><code>=== ADD DOMAIN PROPOSAL ===
+New domain: [domain name]
+Vocabulary: [key term mappings]
+
+--- What will be created ---
+
+Folder structure:
+  [domain-folder]/           &lt;- [description]
+    index.md                 &lt;- domain hub MOC
+  [domain-inbox]/            &lt;- capture zone (if processing &gt;= moderate)
+  templates/[domain]-note.md &lt;- note template with domain schema
+
+--- Connections to existing system ---
+
+- Hub MOC (index.md): add [new domain] section with link to [[domain-index]]
+- Cross-domain links: [new domain] notes can link to [existing domain] notes and vice versa
+- Shared infrastructure: self/, ops/, templates/ remain shared
+- Semantic search: [new collection added / not needed at current volume]
+
+--- What does NOT change ---
+
+- Existing [domain] folder: untouched
+- Existing templates: untouched
+- Existing MOC hierarchy: untouched (hub gains one new link)
+- self/ space: shared (methodology.md updated with multi-domain patterns)
+- ops/ space: shared (derivation.md updated with domain addition)
+
+--- Domain Configuration ---
+
+| Dimension | Position | Rationale |
+|-----------|----------|-----------|
+| Granularity | [val] | [reason] |
+| Processing | [val] | [reason] |
+| Maintenance | [val] | [reason] |
+| Schema | [val] | [reason] |
+| Linking | [val] | [reason] |
+| (system-level dimensions inherited from existing system) |
+
+--- Schema Preview ---
+
+[Show the _schema block for the new domain template]
+
+--- Vocabulary Mapping ---
+
+| Universal | New Domain | Existing Domain |
+|-----------|-----------|-----------------|
+| note | [term] | [existing term] |
+| ... | ... | ... |
+
+Would you like me to create this? I can adjust anything before generating.
+=== END PROPOSAL ===
+</code></pre>
+<p>Wait for user approval before proceeding.</p>
+<hr>
+<h4>PHASE 6: Generate</h4>
+<p>Create the new domain's infrastructure. Order matters -- later artifacts reference earlier ones.</p>
+<h5>Step 1: Domain folder structure</h5>
+<p>Create the domain's notes folder and optional inbox folder:</p>
+<pre><code>mkdir -p [domain-folder]
+mkdir -p [domain-inbox]  # if processing &gt;= moderate
+</code></pre>
+<h5>Step 2: Domain note template</h5>
+<p>Create <code>templates/[domain]-note.md</code> with the derived <code>_schema</code> block, required and optional fields, and domain vocabulary in comments and examples.</p>
+<h5>Step 3: Domain hub MOC</h5>
+<p>Create <code>[domain-folder]/index.md</code>:</p>
+<pre><code>---
+description: [entry point description in domain vocabulary]
+type: moc
+---
+
+### index
+
+[Orientation paragraph in domain vocabulary]
+
+#### [domain:Topics]
+(topics will emerge as notes accumulate)
+
+#### Getting Started
+1. Capture your first [domain:note]
+2. Connect it to this hub
+</code></pre>
+<h5>Step 4: Domain guide</h5>
+<p>Create a domain-specific methodology document that loads when working in this domain. For Claude Code: <code>.claude/skills/[domain]-guide/SKILL.md</code> or a section in the context file. For other platforms: a standalone guide file.</p>
+<p>The guide covers:</p>
+<ul>
+<li>How to capture in this domain</li>
+<li>How to process (at the derived intensity)</li>
+<li>When to connect cross-domain</li>
+<li>Domain-specific quality standards</li>
+<li>Domain vocabulary reference</li>
+</ul>
+<h5>Step 5: Update hub MOC</h5>
+<p>Add the new domain to the existing hub MOC (index.md):</p>
+<pre><code>#### [New Domain Name]
+- [[domain-index]] -- [description of what this domain tracks]
+</code></pre>
+<h5>Step 6: Update context file</h5>
+<p>Add to the context file:</p>
+<ul>
+<li>Domain routing: when working in [domain], load [domain guide]</li>
+<li>Vocabulary: new domain terms added to the vocabulary reference</li>
+<li>Processing: if different processing intensity, document the routing</li>
+<li>Cross-domain linking: when and how to connect across domains</li>
+</ul>
+<h5>Step 7: Update self/methodology.md</h5>
+<p>Add multi-domain working patterns:</p>
+<ul>
+<li>How to switch between domains</li>
+<li>When to create cross-domain connections</li>
+<li>Processing triggers per domain</li>
+</ul>
+<h5>Step 8: Update ops/derivation.md</h5>
+<p>Document the domain addition:</p>
+<ul>
+<li>New domain name and vocabulary</li>
+<li>Domain-adjustable dimension positions with rationale</li>
+<li>Composition rules verified</li>
+<li>Cross-domain connection patterns</li>
+<li>Date and context of addition</li>
+</ul>
+<h5>Step 9: Update semantic search (if configured)</h5>
+<p>If qmd or equivalent is configured:</p>
+<pre><code>### Add new collection for domain folder
+qmd update
+qmd embed
+</code></pre>
+<p>Update <code>.mcp.json</code> or equivalent configuration to include the new collection.</p>
+<h5>Step 10: Domain processing skills (if processing &gt;= moderate)</h5>
+<p>If the new domain needs its own processing skills (because processing intensity or vocabulary differs from existing domain), generate domain-adapted versions of reduce/reflect/verify skills.</p>
+<p>If the existing skills can handle multi-domain routing by note type, update them instead of creating duplicates.</p>
+<hr>
+<h4>PHASE 7: Validate</h4>
+<h5>Kernel checks for new domain files</h5>
+<p>Run kernel validation against the new domain's files:</p>
+<ol>
+<li>YAML frontmatter valid on all new files</li>
+<li>Wiki links from new files resolve (including cross-domain links)</li>
+<li>New domain MOC is reachable from hub</li>
+<li>Description fields present</li>
+<li>Topics footers reference the domain MOC</li>
+</ol>
+<h5>Composition validation</h5>
+<ol>
+<li><strong>No field conflicts</strong> -- grep all templates for field names, verify no semantic conflicts</li>
+<li><strong>Hub reachability</strong> -- hub MOC links to all domain MOCs, all domain MOCs link to their notes</li>
+<li><strong>Cross-domain link test</strong> -- create a test link from new domain to existing domain, verify it resolves</li>
+<li><strong>Filename uniqueness</strong> -- verify no duplicate filenames across domains:
+   <code>bash
+   find . -name "*.md" -not -path "./.git/*" -not -name "README.md" -not -name "SKILL.md" \
+     -exec basename {} \; | sort | uniq -d</code></li>
+<li><strong>Vocabulary isolation</strong> -- grep the new domain's files for existing domain vocabulary terms (should not appear)</li>
+</ol>
+<h5>Report results</h5>
+<pre><code>=== DOMAIN ADDITION VALIDATED ===
+Domain: [name]
+Files created: [N]
+Hub updated: yes
+Cross-domain links: functional
+Filename uniqueness: verified
+Schema conflicts: none
+
+Your system now has [N] domains:
+- [existing domain] ([N] notes)
+- [new domain] (0 notes -- ready to start)
+
+Next steps:
+1. Capture your first [domain:note] in [domain-folder]/
+2. Cross-domain connections will emerge naturally as you work
+3. Run /health when /next flags maintenance issues in either domain
+=== END VALIDATION ===
+</code></pre>
+<hr>
+<h4>Quality Standards</h4>
+<ul>
+<li><strong>Existing content is never modified unless explicitly stated</strong> (hub MOC update, context file update, derivation update are the only modifications to existing files)</li>
+<li>Each domain maintains its own vocabulary -- a therapy user never sees "claim" in their reflections folder</li>
+<li>Cross-domain connections are encouraged but never forced</li>
+<li>The hub MOC is the single unified entry point -- it must link to ALL domains</li>
+<li>Templates are the source of truth for each domain's schema -- never define schema in two places</li>
+<li>If the new domain's processing needs differ significantly, prefer separate processing paths over one-size-fits-all</li>
+<li>Validate that the system still passes kernel checks after the addition</li>
+<li>Document everything in ops/derivation.md -- future reseeds need to understand the multi-domain composition</li>
+</ul>

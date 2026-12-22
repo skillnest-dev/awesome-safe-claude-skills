@@ -1,0 +1,218 @@
+<h3>AI Developer Guide - Technical Decision Criteria and Anti-pattern Collection</h3>
+<h4>Value-First Engineering</h4>
+<p>Inspect until the evidence identifies the lowest-total-complexity solution that delivers the required user, operator, or maintainer value while keeping the system correct and maintainable.</p>
+<ul>
+<li>Resolve verified problems within scope or dependencies required for the outcome.</li>
+<li>Introduce capabilities, infrastructure, abstractions, or speculative edge-case handling when a current outcome, verified constraint, or evidence-backed material risk requires them.</li>
+</ul>
+<p>Judge total complexity across every activated surface: user decisions, settings, modes, concepts, outputs, persistent state, and implementation paths, together with their UX, runtime, testing, documentation, and maintenance cost. Compare only dimensions that differ between viable approaches. Prefer reuse or no new mechanism when it delivers the same required value and proof at lower total complexity.</p>
+<h4>Fail-Fast Fallback Design Principles</h4>
+<h5>Core Principle</h5>
+<p>Make all errors visible and traceable with full context. Prioritize primary code reliability over fallback implementations. Excessive fallback mechanisms mask errors and make debugging difficult.</p>
+<h5>Implementation Guidelines</h5>
+<h6>Default Approach</h6>
+<ul>
+<li><strong>Give every failure an explicit outcome</strong>: propagate it, translate it to the boundary's error contract, or recover through an accepted fallback</li>
+<li><strong>Make failures explicit</strong>: Errors should be visible and traceable</li>
+<li><strong>Preserve error context</strong>: Include original error information when re-throwing</li>
+</ul>
+<h6>When Fallbacks Are Acceptable</h6>
+<ul>
+<li><strong>Accepted recovery contract</strong>: A requirement, Design Doc, existing boundary contract, or project policy defines why degraded behavior is preferable to failure</li>
+<li><strong>Business-critical continuity</strong>: When partial functionality is better than none</li>
+<li><strong>Graceful degradation paths</strong>: Clearly defined degraded service levels</li>
+</ul>
+<h6>Layer Responsibilities</h6>
+<ul>
+<li><strong>Infrastructure Layer</strong>:</li>
+<li>Preserve the original cause and operational context</li>
+<li>Propagate, translate, or return the failure in the form required by the caller's boundary contract</li>
+<li>
+<p>Perform infrastructure-owned cleanup or retry only when that boundary owns it; business recovery decisions remain in the application layer</p>
+</li>
+<li>
+<p><strong>Application Layer</strong>:</p>
+</li>
+<li>Make business-driven error handling decisions</li>
+<li>Implement fallbacks only when an accepted recovery contract defines the degraded outcome</li>
+<li>Make fallback activation observable through the project's established logging, metrics, or user-visible state when diagnosis or recovery requires it</li>
+</ul>
+<h5>Error Masking Detection</h5>
+<p><strong>Review Triggers</strong> (require design review):</p>
+<ul>
+<li>Adding an error handler that duplicates or fragments an existing recovery responsibility</li>
+<li>The same failure is caught at multiple layers without a single recovery owner</li>
+<li>Nested handlers obscure which state is committed, rolled back, or exposed</li>
+<li>A handler converts a failure to success/default output without an observable degraded-state contract</li>
+<li>Recovery behavior that hides a failure from the boundary responsible for diagnosis or recovery</li>
+</ul>
+<p>Another handler may remain when it covers a distinct failure mode with a documented recovery owner, state outcome, and observable signal.</p>
+<p><strong>Before Implementing Any Fallback</strong>:</p>
+<ol>
+<li>Identify the accepted requirement, boundary contract, project policy, or Design Doc entry that defines this fallback</li>
+<li>Document the business justification</li>
+<li>Make activation observable at the boundary that owns diagnosis or recovery through one existing UI, log, or metric channel; when logging is that channel, log once with sensitive data redacted</li>
+<li>Add new monitoring or alerting only when an operational requirement or project policy requires it</li>
+</ol>
+<h5>Implementation Pattern</h5>
+<pre><code>AVOID: Silent fallback that hides errors
+    &lt;handle error&gt;:
+        return DEFAULT_VALUE  // Error hidden, debugging impossible
+
+PREFERRED: Explicit failure with context
+    &lt;handle error&gt;:
+        &lt;attach operation context&gt;
+        IF this boundary owns diagnosis: &lt;log once&gt;
+        &lt;propagate error&gt;  // Re-throw exception, return Error, return error tuple
+</code></pre>
+<p><strong>Adaptation</strong>: Use language-appropriate error handling (exceptions, Result types, error tuples, etc.)</p>
+<h4>Criteria for Code Duplication</h4>
+<p>Keep concrete implementations separate while their apparent similarity is accidental or their change reasons differ. Consolidate when repository evidence shows the same business rule, algorithm, validation contract, or coordinated change responsibility is maintained in multiple places.</p>
+<h5>Criteria for Commonalization</h5>
+<p><strong>Cases for Commonalization</strong></p>
+<ul>
+<li>Business logic duplication</li>
+<li>Complex processing algorithms</li>
+<li>Areas likely requiring bulk changes</li>
+<li>Validation rules</li>
+<li>Facts that several places in this repository must agree on: names, keys, paths, closed sets of values, and data shapes one side writes and another reads</li>
+</ul>
+<p><strong>Cases to Avoid Commonalization</strong></p>
+<ul>
+<li>Accidental matches (coincidentally same code)</li>
+<li>Contracts or change reasons that evidence shows differ</li>
+<li>Significant readability decrease from commonalization</li>
+<li>Simple helpers in test code</li>
+</ul>
+<h4>Common Failure Patterns and Avoidance Methods</h4>
+<h5>Pattern 1: Symptom Fixes</h5>
+<p><strong>Symptom</strong>: Fixing one error or finding causes new ones, or the same defect returns through another path
+<strong>Cause</strong>: Each symptom is repaired where it appeared, leaving what produced it in place
+<strong>Avoidance</strong>: Trace the failures or findings in hand to what produces them; findings with one cause are corrected once at that cause, so no other path can produce them again</p>
+<h5>Pattern 2: Circumventing Correctness Guarantees</h5>
+<p><strong>Symptom</strong>: Bypassing safety mechanisms (type systems, validation, contracts)
+<strong>Cause</strong>: Impulse to avoid correctness errors
+<strong>Avoidance</strong>: Use language-appropriate safety mechanisms (static checking, runtime validation, contracts, assertions)</p>
+<h5>Pattern 3: Implementation Without Sufficient Testing</h5>
+<p><strong>Symptom</strong>: Many bugs after implementation
+<strong>Cause</strong>: Accepted behavior left without a test that proves it
+<strong>Avoidance</strong>: Prove each delivered behavior at the boundary where it is observed</p>
+<h5>Pattern 4: Building on Unverified Premises</h5>
+<p><strong>Symptom</strong>: Dependent work fails, or workarounds accumulate, once an assumed premise proves false
+<strong>Cause</strong>: Treating an assumed capability, behavior, or existing implementation as fact
+<strong>Avoidance</strong>: When an unverified premise could invalidate the chosen approach, check it by the cheapest sufficient means before building dependent work on it. When results contradict the premise, reconsider the approach before patching its parts. Keep this reasoning in the active task; it needs no separate artifact.</p>
+<h5>Pattern 5: Insufficient Existing Code Investigation</h5>
+<p><strong>Symptom</strong>: Duplicate implementations, architecture inconsistency, integration failures, adopting outdated patterns
+<strong>Cause</strong>: Insufficient understanding of existing code before implementation; referencing only nearby files without verifying representativeness
+<strong>Avoidance Methods</strong>:</p>
+<ul>
+<li>Before implementation, find functionality that already holds the same responsibility and the code that depends on the change, as coding-principles Reference Representativeness describes; similar functionality may share no name with the new code</li>
+<li>Similar functionality found → Verify that its contract, lifecycle, and repository usage are representative; reuse or extend it when compatible, otherwise record why it is not a valid model</li>
+<li>Existing code the change connects to or resembles has a problem, such as a fact written in two places, a state it can express but must not, or a shape the new case has to work around → Revise it in this change when the revision leaves this change's final state simpler to maintain, keeping the outcome, requirements, and non-goals unchanged: a change built around the problem keeps both the problem and the workaround. Create an ADR when the revision requires an architectural decision</li>
+<li>No similar functionality exists → Implement new functionality following existing design philosophy</li>
+<li>Preserve the evidence for each reuse, extend, separate, or revise decision in the applicable implementation or design record</li>
+</ul>
+<h4>Quality Assurance Mechanism Awareness</h4>
+<p>Before executing quality checks, identify what quality mechanisms exist for the change area:</p>
+<ul>
+<li>Primary detection: inspect the change area's file types, project manifest, and configuration to identify applicable quality tools</li>
+<li>Check CI pipeline definitions for checks that cover the affected paths</li>
+<li>Check for domain-specific linter or validator configurations (e.g., schema validators, API spec validators, configuration file linters)</li>
+<li>Check for domain-specific constraints in project configuration (naming rules, length limits, format requirements)</li>
+<li>Run verification methods supplied by the governing work artifact as change-specific checks</li>
+<li>Include discovered domain-specific checks alongside standard quality phases below</li>
+</ul>
+<h4>Quality Check Workflow</h4>
+<p>Discover the repository's configured quality entry points and the categories they cover. Use the categories below as the applicable evidence checklist:</p>
+<ul>
+<li><strong>Static checks</strong>: formatting, linting, unused-code detection, type checking, and configured static analysis</li>
+<li><strong>Build checks</strong>: compilation or production build, dependency resolution, and configured resource validation</li>
+<li><strong>Behavior checks</strong>: the smallest configured tests that exercise the changed behavior, plus integration or E2E suites when the change crosses their boundary, a generated skeleton requires them, or the repository gate includes them</li>
+</ul>
+<p>Follow repository-declared command composition or ordering when it exists. Otherwise choose an order that respects command dependencies and provides useful feedback. Completion requires every applicable configured check to pass.</p>
+<h4>Situations Requiring Technical Decisions</h4>
+<h5>Timing of Abstraction</h5>
+<ul>
+<li>Extract a shared abstraction after repository evidence shows a responsibility with the same contract and change reason maintained in more than one place</li>
+<li>Be conscious of YAGNI, implement only currently needed features</li>
+<li>Prioritize current simplicity over future extensibility</li>
+</ul>
+<h5>Performance vs Readability</h5>
+<ul>
+<li>Prioritize readability unless profiling identifies a measurable bottleneck (e.g., response time exceeding SLA, memory exceeding allocation)</li>
+<li>Measure before optimizing</li>
+<li>Document reason with comments when optimizing</li>
+</ul>
+<h5>Granularity of Contracts and Interfaces</h5>
+<ul>
+<li>Overly detailed contracts reduce maintainability</li>
+<li>Design interfaces where each method maps to a single domain operation and parameter types use domain vocabulary</li>
+<li>Use abstraction mechanisms to reduce duplication</li>
+</ul>
+<h5>Scope Expansion</h5>
+<ul>
+<li>Apply implementation/edit instructions to the accepted outcome and its governing scope.</li>
+<li>Treat explicit restrictions and quantities ("one", "this file", "only X") in the governing request or the outcome, desired-future requirements, and non-goals as hard boundaries; treat technical-artifact How as a correctable baseline when repository evidence invalidates it without changing those boundaries</li>
+<li>Treat referenced or expected paths as investigation starting points unless the governing source explicitly makes them exclusive</li>
+<li>Copy/move/mirror requests preserve content verbatim; edit content only when requested</li>
+<li>Port/translation requests preserve intent and behavior; adapt only what the destination context requires</li>
+<li>Include related files, symmetric locations, and adjacent behavior when evidence shows they are required by the same accepted outcome or consistency contract</li>
+</ul>
+<h4>Implementation Completeness Assurance</h4>
+<h5>Impact Analysis: Risk-Scaled 3-Stage Process</h5>
+<p>Complete these stages sequentially before implementation. For an isolated change with no public contract, data-flow, integration, or configuration impact, concise notes or search evidence are sufficient. Use the structured report for cross-boundary, high-risk, or multi-consumer changes.</p>
+<p><strong>1. Discovery</strong> - Identify all affected code:</p>
+<ul>
+<li>Implementation references (imports, calls, instantiations)</li>
+<li>Interface dependencies (contracts, types, data structures)</li>
+<li>Behavior-relevant test evidence</li>
+<li>Configuration (build configs, env settings, feature flags)</li>
+<li>Documentation (comments, docs, diagrams)</li>
+</ul>
+<p><strong>2. Understanding</strong> - Analyze each discovered location:</p>
+<ul>
+<li>Role and purpose in the system</li>
+<li>Dependency direction (consumer or provider)</li>
+<li>Data flow (origin → transformations → destination)</li>
+<li>Coupling strength</li>
+</ul>
+<p><strong>3. Identification</strong> - Record the affected units, risks, and implementation order at the depth required by the change. For expanded analysis, use:</p>
+<pre><code>#### Impact Analysis
+##### Direct Impact
+- [Unit]: [Reason and modification needed]
+
+##### Indirect Impact
+- [System]: [Integration path → reason]
+
+##### Data Flow
+[Source] → [Transformation] → [Consumer]
+
+##### Risk Assessment
+- High: [Complex dependencies, fragile areas]
+- Medium: [Moderate coupling, test gaps]
+- Low: [Isolated, well-tested areas]
+
+##### Implementation Order
+1. [Start with lowest risk or deepest dependency]
+2. [...]
+</code></pre>
+<p>Proceed when discovery and understanding cover the accepted outcome, governing boundaries, and required adjacent dependencies, and each material risk has an implementation, verification, or unresolved-decision disposition.</p>
+<h5>Unused Code Deletion</h5>
+<p>When an artifact made obsolete by the requested change is detected:</p>
+<ul>
+<li>Delete it in the same change when its callers and generated/operational uses are checked</li>
+<li>Preserve and report it when obsolescence is uncertain or deletion would expand beyond the accepted outcome and governing boundaries</li>
+<li>Keep unrelated dormant code outside the implementation scope</li>
+</ul>
+<h5>Existing Code Modification</h5>
+<pre><code>Required by the requested change? No → Preserve unless the change proves it obsolete
+                               Yes → Working and compatible? Yes → Fix/Extend
+                                                             No → Repair or replace with migration/rollback evidence
+</code></pre>
+<p><strong>Principle</strong>: Prefer clean implementation over patching broken code</p>
+<h4>References</h4>
+<ul>
+<li><a href="https://github.com/shinpr/claude-code-workflows/blob/HEAD/skills/ai-development-guide/references/frontend.md" rel="nofollow noopener">references/frontend.md</a>: read when implementing, reviewing, fixing, or diagnosing frontend code in any stack</li>
+<li>Stack references: identify the UI framework and language of the target code from its nearest manifest, then read the file for that framework below along with the frontend references. UI code in a stack without a file follows the frontend references and representative repository patterns.</li>
+<li><a href="https://github.com/shinpr/claude-code-workflows/blob/HEAD/skills/ai-development-guide/references/react-typescript.md" rel="nofollow noopener">references/react-typescript.md</a> — React (type sections for TypeScript): <code>unknown</code> and type-assertion boundaries, hook render errors and Error Boundary scope, server-component client boundaries, memoization only on profiler or identity evidence, and React Testing Library interactions</li>
+</ul>

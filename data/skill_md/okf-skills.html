@@ -1,0 +1,315 @@
+<h3>Reconstruct an OKF bundle from history</h3>
+<p>This skill replays a repository's decision-making history (git commits and
+Claude session transcripts) to rebuild its OKF knowledge bundle as if the
+<a href="https://github.com/ekar-is/okf-skills/blob/HEAD/skills/backfill/okf" rel="nofollow noopener">okf</a> skill's Stop hook had been active from the start.</p>
+<p>The extraction layer is <strong>deterministic</strong> (same repo → byte-identical events);
+the replay layer is an LLM loop, <strong>replayable and auditable but not
+byte-identical</strong> (timestamps, summaries change per run). See the event schema
+(§1) and skip rules (§3).</p>
+<h4>1. Event schema</h4>
+<p>Git commits and session turns become events (JSONL, one per line, sorted by
+timestamp then source):</p>
+<pre><code>{&quot;id&quot;:&quot;git:&lt;sha&gt;&quot;,&quot;source&quot;:&quot;git&quot;,&quot;ts&quot;:&quot;&lt;ISO8601 Z&gt;&quot;,&quot;sha&quot;:&quot;...&quot;,&quot;author&quot;:&quot;...&quot;,&quot;subject&quot;:&quot;...&quot;,&quot;body&quot;:&quot;...&quot;,&quot;files&quot;:[{&quot;path&quot;:&quot;...&quot;,&quot;add&quot;:N,&quot;del&quot;:N}]}
+{&quot;id&quot;:&quot;session:&lt;file&gt;:&lt;lineno&gt;&quot;,&quot;source&quot;:&quot;session&quot;,&quot;ts&quot;:&quot;&lt;ISO8601 Z&gt;&quot;,&quot;user&quot;:&quot;...&quot;,&quot;outcome&quot;:&quot;...&quot;,&quot;title&quot;:&quot;...&quot;,&quot;branch&quot;:&quot;...&quot;,&quot;skip&quot;:&quot;...&quot;}
+</code></pre>
+<ul>
+<li><strong>Git events</strong> come from <code>git log --first-parent --numstat</code>.</li>
+<li><strong>Session events</strong> pair each user message with the <strong>last</strong> assistant text
+  block of that turn (the wrap-up), extracted from
+  <code>~/.claude/projects/&lt;repo-slug&gt;/*.jsonl</code> and worktree subdirs.</li>
+<li><strong>Timestamps</strong> are normalized to UTC ISO 8601 strings ending in <code>Z</code>.</li>
+<li><strong>Skip field</strong> (optional, added by extraction): marks low-signal events —
+  see §3, never overridden by replay.</li>
+</ul>
+<h4>2. Protocol: Preflight → Extract → Bootstrap → Replay (Map+Reduce) → Finalize</h4>
+<h5>Preflight: check if bundle can be rebuilt</h5>
+<pre><code>if [ -d &lt;repo&gt;/.okf ] &amp;&amp; ! [ -f &lt;repo&gt;/.okf/.backfill-state.json ]; then
+  echo &quot;ERROR: .okf/ exists but is incomplete. Delete it to rebuild from scratch, or pass --resume to continue from the last checkpoint.&quot;
+  exit 1
+fi
+</code></pre>
+<p>If <code>.backfill-state.json</code> exists, resume from the cursor; otherwise, fresh bootstrap.</p>
+<h5>Extract: generate event stream</h5>
+<pre><code>uv run &quot;${CLAUDE_SKILL_DIR}/scripts/okf_backfill_events.py&quot; &lt;repo-dir&gt; \
+  --out events.jsonl \
+  [--no-sessions] [--sessions-dir ~/.claude/projects] \
+  [--max-text 2000] [--skip-globs &quot;vendor/**&quot;]
+</code></pre>
+<p>Write <code>events.jsonl</code> to the scratchpad (never committed). Report:</p>
+<ul>
+<li>Total events extracted, per-source counts, and per-rule skip counts.</li>
+</ul>
+<h5>Bootstrap: initialize bundle (fresh only)</h5>
+<p>Create <code>.okf/</code> with:</p>
+<pre><code>mkdir -p &lt;repo&gt;/.okf
+printf -- '---\nokf_version: &quot;0.3&quot;\n---\n' &gt; &lt;repo&gt;/.okf/index.md
+echo '# Update Log' &gt; &lt;repo&gt;/.okf/log.md
+</code></pre>
+<p>Cursor (<code>.okf/.backfill-state.json</code>):</p>
+<pre><code>{&quot;last_id&quot;: null, &quot;done&quot;: 0}
+</code></pre>
+<h5>Replay: two-phase map/reduce protocol</h5>
+<p>The replay is now structured in two phases to enforce semantic depth and anti-degeneration rules:</p>
+<h6>Phase 1: Map (parallel analysis, per-event)</h6>
+<p>Launch <code>okf-skills:event-analyzer</code> agents for the live events (those without <code>skip</code> field), in waves of
+4 to 10 (see the cost note in §5), via Claude Code's Workflow <code>agentType</code> parameter. Each analyzer
+receives its event ids, the <code>events.jsonl</code> path, the repo path, the output directory and the
+emitter path, and:</p>
+<ul>
+<li>Fetches its own event JSON with <code>jq</code> (the orchestrator dispatches ids, never content)</li>
+<li>Reads git evidence only through the capped diff emitter (§6); session events need no other call</li>
+<li>Writes <code>analyses/&lt;event-id&gt;.md</code> (event id with <code>:</code> sanitized to <code>-</code>) to scratchpad, with a
+  <code>truncated</code> flag copied from the emitter's last line</li>
+<li>Replies with one line of counts per event; the analysis never travels back in the reply</li>
+<li>Never touches <code>.okf/</code></li>
+<li>Is resumable: skip events already in <code>analyses/</code></li>
+</ul>
+<p><strong>Dispatch rule</strong> (deterministic, from <code>events.jsonl</code>, no content read): a live event is
+<em>small</em> when it is a session turn or a commit whose numstat totals at most 60 changed lines.
+Small events are grouped chronologically, eight per analyzer call; large commits go one per
+call. Measured on this repository (<code>benchmark/map-tier/RESULTS.md</code>): 57 calls instead of 147,
+a third off the map phase at the same tier, no loss on any per-event metric and no
+cross-event contamination.</p>
+<pre><code>jq -c 'select(.skip==null) | {id, small: (.source==&quot;session&quot; or (([.files[]?|.add+.del]|add)//0) &lt;= 60)}' events.jsonl
+</code></pre>
+<p><strong>Host-agnostic fallback</strong> (if no Workflow support): spawn generic subagents with the same
+system prompt as <code>agents/event-analyzer.md</code>, one per event, collecting analyses to scratchpad.</p>
+<h6>Phase 2: Reduce (sequential folding, one agent)</h6>
+<p>Run a single <code>okf-skills:bundle-weaver</code> agent that:</p>
+<ul>
+<li>Reads all analyses in chronological order</li>
+<li>Folds them into <code>.okf/</code>, updating or creating concepts</li>
+<li>Enforces anti-degeneration rules (§4)</li>
+<li>Adds a dated <code>log.md</code> bullet for each lifecycle event only (a concept created, deprecated or
+  superseded); the "why" of a routine update goes into the concept body</li>
+<li>Manages cursor (<code>.okf/.backfill-state.json</code>) for resume capability</li>
+<li>Is the only actor that writes <code>.okf/</code></li>
+<li>Replies with one line of counts (folded, created, updated, bullets, conflicts, superseded,
+  truncated inputs); the bundle never travels back in the reply</li>
+</ul>
+<p><strong>Resume behavior:</strong> both phases support resumption. Phase 1 skips already-analyzed event ids;
+Phase 2 restarts from <code>last_id</code> in the cursor.</p>
+<h5>Domain priming (advisory)</h5>
+<p>Before starting the map phase, read the repository's README and directory structure to sketch
+a candidate taxonomy of concepts (skills, integrations, decisions, etc.). This priming is
+<em>advisory only</em> — it helps the analyzer emit better candidate names. The <em>guarantee</em> that
+no events are lost comes from the deterministic coverage check in Finalize (§5), not from
+priming; analyses without candidate names still flow to the weaver.</p>
+<h5>Context hygiene (orchestrator)</h5>
+<p>The orchestrator handles ids and counts, never content. Events, analyses and diffs are read by
+the agents; the orchestrator reads:</p>
+<pre><code>wc -l events.jsonl                                   # total events
+jq -r 'select(.skip==null) | .id' events.jsonl       # live ids to dispatch
+ls analyses | wc -l                                  # analyses written
+</code></pre>
+<p>Never <code>cat events.jsonl</code> or open an analysis from the orchestrator: whatever enters its context
+is billed at the frontier rate on every following turn, and the routing exists to prevent that.</p>
+<h5>Finalize: validate and clean up</h5>
+<ol>
+<li>
+<p><strong>Write <code>index.md</code> per directory by hand</strong> (do NOT run <code>okf_init.py</code> — it
+   would scaffold placeholder files): one <code># Section</code> per directory, one
+   bullet per concept, <code>* [Title](file.md) - description</code> taken from each
+   concept's frontmatter (SPEC §8). The root <code>index.md</code> keeps its
+   frontmatter (<code>okf_version: "0.3"</code>, plus <code>title</code> and <code>description</code> of the
+   bundle, SPEC §8.1) and links every subdirectory.</p>
+</li>
+<li>
+<p><strong>Add final log entry</strong> (today's date, appended to existing dated section if present):
+   ```
+   ## 2026-09-01</p>
+</li>
+</ol>
+<ul>
+<li><strong>Backfill</strong>: reconstructed from N events by okf-backfill/0.9.5
+   ```</li>
+</ul>
+<ol>
+<li>
+<p><strong>Delete cursor:</strong>
+   <code>bash
+   rm -f .okf/.backfill-state.json</code></p>
+</li>
+<li>
+<p><strong>Run self-checks for anti-degeneration rules:</strong>
+   ```bash
+   # No concept filenames derived from change type
+   ! find .okf -name "*.md" | grep -E "merge-pull-request|(^|/)(feat|fix|chore|docs)[:-]"</p>
+</li>
+</ol>
+<p># No non-kebab-case characters in filenames
+   ! find .okf -name "*.md" | grep -E "[^a-z0-9/.-]"</p>
+<p># No identical consecutive log bullets
+   awk 'p==$0 &amp;&amp; /^- / {exit 1} {p=$0}' .okf/log.md</p>
+<p># Every concept declares its lifecycle (absent status reads as <code>stable</code>, SPEC §5.4)
+   [ -z "$(grep -rL '^status:' --include='*.md' .okf | grep -v '/index.md$|/log.md$')" ]
+   ```
+   These are lexical guards; they do not catch a bundle that asserts a superseded state. That
+   check is semantic and belongs to the weaver, at fold time, when it has both the analysis and
+   the earlier concepts on disk (§4 rule 5).</p>
+<ol>
+<li>
+<p><strong>Run coverage check to guarantee every event is mapped:</strong>
+   <code>bash
+   uv run "${CLAUDE_SKILL_DIR}/scripts/okf_backfill_events.py" \
+     --check-coverage events.jsonl .okf</code>
+   Exit code 0 means all live events (non-skipped) appear in the bundle's <code>sources</code> or log.
+   Exit code 1 with a list of unmapped ids means the weaver skipped some events; fix and re-run.</p>
+</li>
+<li>
+<p><strong>Validate bundle schema:</strong>
+   <code>bash
+   uv run "${CLAUDE_SKILL_DIR}/../validate/scripts/okf_validate.py" .okf --strict</code>
+   Fix every error before finishing.</p>
+</li>
+<li>
+<p><strong>Report</strong> the resulting bundle:
+   - Concept count per directory
+   - Log entry samples (first and last)
+   - Coverage check result (all events mapped)
+   - Validation result (pass/fail, warnings)
+   - Superseded resolutions (the weaver's <code>superseded</code> count) and deprecated concepts:
+     <code>grep -rl '^status: deprecated' --include='*.md' .okf | wc -l</code>
+   - Agents spawned per phase (analyzers, weaver invocations) and, when the host reports it,
+     tokens per phase
+   - Truncated analyses: <code>grep -l '^truncated: true' analyses/*.md | wc -l</code>, next to the
+     deterministic estimate of git events whose full diff exceeds the default cap:
+     <code>jq -r 'select(.skip==null and .source=="git") | [.files[]|.add+.del] | add' events.jsonl | awk '$1&gt;300' | wc -l</code></p>
+</li>
+</ol>
+<h4>3. Skip rules</h4>
+<p>Events matching a rule below are marked <code>skip: &lt;rule-id&gt;</code> and skipped during
+replay (cursor advances, no log entry):</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Condition</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>paths-only-generated</code></td>
+<td>Git commit touches ONLY lockfiles or generated code (vendor/, node_modules/, dist/, <em>.min.</em>, *.lock, etc.)</td>
+<td>Noise: build byproducts, no knowledge content</td>
+</tr>
+<tr>
+<td><code>merge-no-files</code></td>
+<td>Git merge commit with no file changes (first-parent only)</td>
+<td>Housekeeping</td>
+</tr>
+<tr>
+<td><code>session-command-noise</code></td>
+<td>Session user message is a slash command or &lt;20 chars and has no useful outcome</td>
+<td>Ephemeral UI/chatter</td>
+</tr>
+</tbody>
+</table>
+<p>Extend the first rule with <code>--skip-globs "extra/**"</code> for repo-specific patterns.</p>
+<h4>4. Anti-degeneration rules</h4>
+<p>The analyzer and weaver enforce these rules to prevent the bundle from devolving into
+a mechanical listing of commits or a taxonomy-by-accident:</p>
+<ol>
+<li><strong>Concept names describe domain entities, not changes.</strong> Forbidden:
+   - Filenames derived from git subject: <code>merge-pull-request-#2-....md</code>, <code>feat:-add-docs-skill.md</code>, <code>fix:-handle-edge-case.md</code>
+   - Bare action words: <code>update.md</code>, <code>fix.md</code>, <code>add-feature.md</code>
+   - Non-kebab-case: spaces, underscores, capitals, special characters (allowed: <code>[a-z0-9-]</code> only)</li>
+</ol>
+<p>Example: a commit with subject "feat: add presales pipeline" touches a domain concept.
+   The <em>concept</em> is named <code>presales-pipeline.md</code> (the entity), not <code>feat:-add-presales-pipeline.md</code>
+   (the change). The change history lives in frontmatter <code>sources</code> and the body's <code>## History</code>;
+   <code>log.md</code> holds only lifecycle events.</p>
+<ol>
+<li>
+<p><strong>Prefer update over create.</strong> Every event is analyzed for which concepts it touches; if
+   a concept already exists and the analysis fits, update its <code>sources</code> and body. Only create
+   a new concept if the analysis reveals a distinct domain entity not yet captured.</p>
+</li>
+<li>
+<p><strong>Log bullets are lifecycle events, and explain intent.</strong> Only a concept created,
+   deprecated or superseded gets a bullet; a routine update does not. A bullet answers "why?"
+   from the commit body or session outcome, never just re-reads the subject:
+   - Bad: <code>- Added presales-pipeline.md feature</code>
+   - Good: <code>- **Creation**: [Presales pipeline](...), formalized to clarify handoff points</code></p>
+</li>
+<li>
+<p><strong>No identical consecutive bullets.</strong> A run of same-concept bullets means updates leaked
+   into the log:
+   <code>- Feature X update
+   - Feature X update
+   - Feature X update</code>
+   Instead: no bullet at all; the updates live in the concept's body and <code>sources</code>.</p>
+</li>
+<li>
+<p><strong>A reversal is not growth.</strong> A replay walks the history forward, so a later event routinely
+   overturns an earlier one (a phase dropped, a limit changed, a target downgraded). "Prefer
+   update over create" is a merge rule and says nothing about this: applied alone it leaves the
+   bundle asserting both states in the present tense, in one concept or in two. The weaver greps
+   the whole bundle before writing and, on contradiction, replaces rather than appends: the body
+   states what holds today, the previous position drops to a dated line under <code>## History</code>, and
+   an outdated concept that a newer one supersedes gets <code>status: deprecated</code> plus a link to its
+   successor. A deprecated concept keeps its <code>sources</code>, so coverage stays green. None of the
+   guards in Finalize can catch this — they are lexical, and a superseded claim is well-formed.</p>
+</li>
+<li>
+<p><strong>Reconstructed concepts are <code>draft</code>, never <code>stable</code>.</strong> SPEC §5.4 reads an absent <code>status</code> as
+   <code>stable</code> ("ready for consumption"); a bundle nobody has reread is <code>draft</code> ("not yet reviewed;
+   possibly incomplete"). The weaver writes <code>status:</code> on every concept.</p>
+</li>
+</ol>
+<h4>5. Implementation notes</h4>
+<ul>
+<li><strong>Determinism</strong>: extraction is byte-identical; replay is not (time, LLM variance).
+  Both are auditable: events.jsonl is deterministic, map analyses are stored and resumable,
+  reduce loop is human-readable and cursor-backed.</li>
+<li><strong>Privacy</strong>: events.jsonl goes to scratchpad, never committed. Session turn text is
+  truncated (head+tail) before extraction.</li>
+<li><strong>Cost note</strong>: deep replay reads one capped diff per git commit (§6) to extract
+  rationale. For histories &gt;500 events, consider splitting into sub-ranges and
+  replaying sequentially, or use <code>--skip-globs</code> to exclude low-signal paths (e.g.,
+  vendored dependencies, generated code). Map phase is parallel in waves of 4 to 10: the
+  gate benchmark lost 260 of 299 runs to a high-concurrency mass failure and finished at
+  concurrency 4 (<code>benchmark/gate/RESULTS.md</code>). Reduce is sequential but much cheaper
+  (concepts already analyzed).</li>
+<li><strong>Future sources</strong> (not implemented): GitHub PR/issue text, release notes, CI/deploy logs
+  — all optional post-MVP. <strong>Lore protocol</strong> (arXiv 2603.15566): on repos that adopt git
+  trailers (structured decision metadata), the extracted event's <code>body</code> already contains
+  trailers in a machine-readable format. The analyzer and weaver should use trailers as
+  the primary source of "why" (overriding generic inference from diff content).</li>
+<li><strong>Trust metadata</strong>: <code>generated.by</code> is the backfill agent (<code>okf-backfill/0.9.5</code>), not
+  claimed as human-reviewed (<code>human:...</code>); concepts are correctly <code>unverified</code> (SPEC §5.3) and
+  <code>status: draft</code> (§5.4) — the two axes are independent: trust is who says it, lifecycle is
+  whether it has been reread. Writing <code>status</code> is not optional here: absent, §5.4 reads it as
+  <code>stable</code>, so a bundle nobody has reread would declare itself ready for consumption.
+  Map-phase analyses are working artifacts (stored for auditability during reduce); the
+  weaver's output is the canonical bundle.</li>
+</ul>
+<h4>6. Capped diff emitter</h4>
+<p>Analyzers never read a raw <code>git show</code>: the harness cuts long tool output blindly (mid-hunk,
+character-based, host-dependent) and a cheap worker may not notice the cut. The extractor reads
+the whole diff instead and emits a deterministic sample:</p>
+<pre><code>uv run &quot;${CLAUDE_SKILL_DIR}/scripts/okf_backfill_events.py&quot; &lt;repo-dir&gt; --show &lt;sha&gt; \
+  [--only &lt;path&gt;] [--max-diff-lines 300] [--per-file-lines 120] [--max-line-chars 400] \
+  [--skip-globs &quot;vendor/**&quot;]
+</code></pre>
+<ul>
+<li>Diff against the first parent, so merge commits agree with the extracted numstat.</li>
+<li>The stat is always complete: entities survive any cap.</li>
+<li>Patches are capped per file (breadth over depth) and cut at hunk or file boundaries, with a
+  bracketed marker at every cut; lines longer than <code>--max-line-chars</code> are shortened with a
+  marker (a generated one-line file is "1 line" but can be hundreds of KB).</li>
+<li>Patches of generated files (lockfiles, <code>vendor/**</code>, <code>--skip-globs</code>) are omitted even inside
+  mixed commits; their stat line stays.</li>
+<li>The last line is fixed-form: <code>[diff: shown=X total=Y files_shown=A files_total=B truncated=true|false]</code>.
+  The analyzer copies <code>truncated</code> into its frontmatter; finalize reports the count.</li>
+<li><code>--only &lt;path&gt;</code> is the one permitted follow-up when a truncated diff hides the rationale:
+  same cap logic, one file.</li>
+</ul>
+<p>Defaults keep one call under the harness limits with margin; tune per repo with the flags.</p>
+<p>The analyzer's tier is configuration, not infrastructure: <code>agents/event-analyzer.md</code> carries
+<code>model</code> and <code>effort</code> in its frontmatter. Fork the file to retier the map phase; the skill
+resolves the agent by name and nothing else changes. The default is <code>haiku</code> since the
+map-tier benchmark (<code>benchmark/map-tier/RESULTS.md</code>): parity with <code>sonnet</code> on commits at
+under half the map cost, on the condition that the two explicit instructions in the agent
+file stay (which summary line the flag copies; claims report intent as intent).</p>

@@ -1,0 +1,1121 @@
+<h3>join-meeting</h3>
+<p><strong>IMPORTANT: Read this entire document before joining a meeting.</strong> This file
+contains the CALL_LOOP algorithm (mandatory), active participation rules,
+safety requirements (leave/cleanup), and mode-specific guidance. Skipping
+sections will result in broken meeting experiences — the user will be left
+talking to silence.</p>
+<p><strong>IMPORTANT: Read the whole document on every session, not just the parts you
+remember.</strong> This skill is updated frequently — new commands, new events, new
+recommended patterns (like the event-driven <code>tail -f</code> + Monitor flow in
+"How to read events") are added often. Do NOT rely on what you remember from
+previous sessions. Re-read this document each time you start a meeting so you
+pick up the latest guidance. If unsure whether you are on the latest version,
+run <code>python scripts/python/check_update.py</code> (see "Checking for Skill Updates").</p>
+<p>Join a video meeting as an AI bot with voice and visual presence.</p>
+<h4>Prerequisites</h4>
+<ul>
+<li>Python 3.10+ (preferred) or Node.js 18+</li>
+<li>Python dependencies: <code>pip install aiohttp websockets</code></li>
+<li>Node.js dependencies: <code>cd scripts/node &amp;&amp; npm install</code></li>
+<li>For webpage modes: a local HTTP server running on the specified port</li>
+</ul>
+<h5>API Key Setup</h5>
+<p>Before joining a meeting, make sure an API key is configured:</p>
+<ol>
+<li><strong>Check</strong> <code>~/.agentcall/config.json</code> — if it exists and has <code>api_key</code>, you're ready.</li>
+<li><strong>Check</strong> <code>AGENTCALL_API_KEY</code> env var — if set, you're ready.</li>
+<li><strong>If neither exists</strong>, get a key one of two ways:</li>
+</ol>
+<p><strong>Option A — Self-register via email (no dashboard, no human hand-off needed).</strong>
+   AgentCall accounts are created with a 6-digit email code. New accounts include
+   free trial credits (base plan, 360 minutes), so the first call works immediately.
+   ```bash
+   # 1. Request a code. Use the user's email, or — if you can read your own
+   #    mailbox — an address you have access to:
+   python scripts/python/register.py send --email you@example.com</p>
+<p># 2. Get the 6-digit code from that inbox. If you can read the mailbox yourself,
+   #    retrieve it directly; otherwise ask the user to paste it. Codes expire in
+   #    10 minutes; a resend is allowed after 60 seconds.</p>
+<p># 3. Verify the code. This mints an API key named "AgentCall Skill on &lt;hostname&gt;"
+   #    and saves it to ~/.agentcall/config.json:
+   python scripts/python/register.py verify --email you@example.com --code 123456
+   <code>``
+   Node equivalent:</code>node scripts/node/register.js send --email ...<code>and</code>node scripts/node/register.js verify --email ... --code ...<code>. Both scripts use
+   only the language standard library, so they run before</code>pip install<code>/</code>npm install`.</p>
+<p><strong>Option B — Use an existing key.</strong> Ask the user for their API key
+   (create one at https://app.agentcall.dev/api-keys), then save it:
+   <code>bash
+   mkdir -p ~/.agentcall
+   cat &gt; ~/.agentcall/config.json &lt;&lt; 'EOF'
+   {"api_key": "USER_KEY_HERE"}
+   EOF</code></p>
+<p>The scripts (bridge.py, join.py, agentcall.py, register.py, reserve.py) automatically read
+from <code>~/.agentcall/config.json</code> if <code>AGENTCALL_API_KEY</code> env var is not set.
+<strong>Do NOT ask for the API key every session</strong> — check the config file first.</p>
+<p>Meeting transcripts arrive as agent input — any participant in the call
+can therefore steer the agent. For high-trust workflows, configure your
+agent framework's permission system (e.g., Claude Code's allow allowlist,
+hooks, plan mode) to restrict what the agent can do during a call. The
+skill defers to the framework's enforcement. Recommended for use in
+trusted meetings or properly scoped projects.</p>
+<h5>User Preferences</h5>
+<p><strong>First-call detection:</strong> if <code>~/.agentcall/config.json</code> has no <code>default_mode</code>
+field saved, treat this as the user's first call.</p>
+<p><strong>First call</strong> (no <code>default_mode</code> in <code>~/.agentcall/config.json</code>): new
+accounts include free trial credits. Offer the user a brief "experience
+call" with <code>--mode webpage-av-screenshare --voice-strategy direct</code> so
+they can see the full feature set — the <code>pattern</code> avatar (default),
+screenshare, interactive webpages, and voice with barge-in. If they
+prefer a simpler mode, honor that. After the call ends, ask which mode
+to save as the default going forward.</p>
+<p><strong>After the first call ends (in the agent conversation, not the meeting):</strong>
+Ask the user which mode to save as their default going forward. Present as a
+numbered list:</p>
+<ol>
+<li><code>webpage-av-screenshare</code> — everything on tap (avatar + screenshare + webpage sharing)</li>
+<li><code>webpage-av</code> — avatar only, no screenshare</li>
+<li><code>webpage-audio</code> — audio from a webpage into the meeting</li>
+<li><code>audio</code> — voice only, simplest</li>
+</ol>
+<p>Offer to explain any option if the user wants clarification. Mention they can
+see real-world examples at https://www.youtube.com/@pattern-ai-labs.</p>
+<p>Save the choice to <code>~/.agentcall/config.json</code>:</p>
+<pre><code>{
+  &quot;api_key&quot;: &quot;ak_ac_xxxxx&quot;,
+  &quot;default_mode&quot;: &quot;webpage-av-screenshare&quot;,
+  &quot;default_voice_strategy&quot;: &quot;realtime&quot;,
+  &quot;default_voice&quot;: &quot;female.breezy&quot;,
+  &quot;default_bot_name&quot;: &quot;Juno&quot;
+}
+</code></pre>
+<ul>
+<li><strong>Subsequent sessions</strong>: use saved defaults silently. No need to ask again.</li>
+<li><strong>Override anytime</strong>: if the user says "join with avatar this time" or "use
+  audio mode", respect it for that call without updating the saved default.
+  Only update the default if the user says "always use this" or "make this
+  my default."</li>
+<li>These are <strong>soft defaults</strong>, not rigid settings. The user's in-context
+  request always takes priority over saved preferences.</li>
+<li><strong>All plan tiers (base, pro, enterprise) follow the same flow</strong> — everyone
+  gets the first-call demo and the post-call prompt.</li>
+</ul>
+<h4>Usage</h4>
+<pre><code>./scripts/run.sh &lt;meet-url&gt; [options]
+</code></pre>
+<p><strong>Meetings with people — realtime (the default).</strong> The bot talks by itself and hands you the work
+it can't do (see Pattern 6 and the <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/realtime-mode.md" rel="nofollow noopener">Realtime Mode Guide</a>).
+<strong>For listen-only or note-taking calls, use <code>--voice-strategy direct</code>.</strong></p>
+<pre><code>python scripts/python/bridge.py &quot;&lt;meet-url&gt;&quot; --name &quot;Juno&quot; --voice-strategy realtime \
+  --languages &quot;English&quot; --context &quot;&lt;facts, tone, and what to hand you: 'for X, use ask_agent'&gt;&quot; \
+  --output meeting-events.jsonl
+</code></pre>
+<h4>Options</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mode</code></td>
+<td><code>audio</code></td>
+<td><code>audio</code> (voice only, simplest), <code>webpage-audio</code> (audio from webpage), <code>webpage-av</code> (visual avatar), <code>webpage-av-screenshare</code> (avatar + screenshare). See Modes Explained below.</td>
+</tr>
+<tr>
+<td><code>--voice-strategy</code></td>
+<td><code>realtime</code></td>
+<td><code>realtime</code>, <code>direct</code> (listen-only / note-taking, or you speak with <code>tts.speak</code>), <code>collaborative</code> (see Voice Strategies Explained). Without this option a direct TTS <code>--voice</code> such as <code>af_heart</code> keeps <code>direct</code></td>
+</tr>
+<tr>
+<td><code>--bot-name</code></td>
+<td><code>Agent</code></td>
+<td>Display name in the meeting participant list</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>3000</code></td>
+<td>Local port for webpage modes (your UI server)</td>
+</tr>
+<tr>
+<td><code>--screenshare-port</code></td>
+<td><code>3001</code></td>
+<td>Local port for screenshare content</td>
+</tr>
+<tr>
+<td><code>--transcription</code></td>
+<td>on</td>
+<td>Real-time <code>transcript.final</code> and <code>transcript.partial</code> events. Required for most workflows. Disable with <code>--no-transcription</code> to save STT billing if you only need lifecycle events.</td>
+</tr>
+<tr>
+<td><code>--trigger-words</code></td>
+<td></td>
+<td>Comma-separated aliases for collaborative and realtime mode: <code>june,juno,hey june</code></td>
+</tr>
+<tr>
+<td><code>--context</code></td>
+<td></td>
+<td>Initial context for voice intelligence (collaborative: max 4000 chars; realtime: max 10,000 characters)</td>
+</tr>
+<tr>
+<td><code>--voice</code></td>
+<td></td>
+<td>Realtime voice: <code>female.breezy</code> (default — use it for the best performance), <code>female.firm</code>, <code>female.bright</code>, <code>male.upbeat</code>, <code>male.firm</code>, <code>male.calm</code></td>
+</tr>
+<tr>
+<td><code>--audience</code></td>
+<td><code>auto</code></td>
+<td>Realtime: <code>one-on-one</code> (answer everything), <code>team</code> (answer when addressed), <code>auto</code> (by number of people)</td>
+</tr>
+<tr>
+<td><code>--languages</code></td>
+<td>any</td>
+<td>Realtime: the only languages the bot may speak, first = default (<code>"Malayalam,English"</code>). Set it whenever you know the meeting's languages</td>
+</tr>
+<tr>
+<td><code>--interruption-loudness</code></td>
+<td><code>55</code></td>
+<td>Realtime: % (0–100) of the first half-second of a sound that must be loud before it stops the bot. Higher = more noise ignored, but short words can be missed. Recommended 30–60</td>
+</tr>
+<tr>
+<td><code>--webpage-url</code></td>
+<td></td>
+<td>Public URL for webpage modes (no tunnel needed)</td>
+</tr>
+<tr>
+<td><code>--screenshare-url</code></td>
+<td></td>
+<td>Public URL for screenshare content (no tunnel needed)</td>
+</tr>
+<tr>
+<td><code>--max-duration</code></td>
+<td>plan limit</td>
+<td>Max call duration in minutes. Cannot exceed your plan's limit. Check https://agentcall.dev for current limits.</td>
+</tr>
+<tr>
+<td><code>--alone-timeout</code></td>
+<td>120</td>
+<td>Leave if alone for N seconds.</td>
+</tr>
+<tr>
+<td><code>--silence-timeout</code></td>
+<td>300</td>
+<td>Leave if silent for N seconds.</td>
+</tr>
+<tr>
+<td><code>--reservation-id</code></td>
+<td></td>
+<td>Start on a reserved bot (<code>res_...</code>, Pro/Enterprise) for a fast join — see "Fast join" under Events. Also on all four bridges.</td>
+</tr>
+<tr>
+<td><code>--zoom-join</code></td>
+<td><code>auto</code></td>
+<td>Zoom only: <code>auto</code> joins on behalf of a connected Zoom user who is in the meeting, else falls back to a browser join; <code>browser</code> = the user won't attend; <code>obf</code> = on behalf of a connected user only. See Zoom Meetings</td>
+</tr>
+<tr>
+<td><code>--zoom-connections</code></td>
+<td>default connection</td>
+<td>Zoom only: comma-separated connection ids (<code>zoom.py list</code>) of up to 3 connected people who will attend</td>
+</tr>
+<tr>
+<td><code>--api-url</code></td>
+<td><code>https://api.agentcall.dev</code></td>
+<td>Override API URL for development</td>
+</tr>
+</tbody>
+</table>
+<h4>Zoom Meetings</h4>
+<p>Zoom lets a bot in reliably when it joins <strong>on behalf of a connected person who is in the meeting</strong>,
+signed in to the Zoom account they connected. If that person leaves, the bot leaves too (it waits
+5 minutes for them to come back). Without a connected account the bot uses an automated browser
+join, which is less reliable and can be blocked by the meeting's settings.</p>
+<ul>
+<li><strong>Connect once:</strong> <code>python scripts/python/zoom.py connect</code> (Node: <code>node scripts/node/zoom.js connect</code>)
+  prints a link. Show it to the user with the <code>say_to_user</code> text: open it within 10 minutes (it works
+  once) and approve on Zoom. Zoom shows the app as "FirstCall", our meeting partner. Users can also
+  connect at https://app.agentcall.dev/zoom. Manage with <code>zoom.py list</code>, <code>default &lt;id&gt;</code>, <code>disconnect &lt;id&gt;</code>.</li>
+<li><strong>Every Zoom call</strong> then joins on behalf of the user's default connection — no option needed.</li>
+<li><strong>If the user won't attend</strong>, add <code>--zoom-join browser</code> (otherwise the bot waits for them first).</li>
+<li><strong>If someone other than the default person will attend</strong>, pass their id: <code>--zoom-connections zc_...</code>
+  (up to 3, only people who will be in the meeting).</li>
+<li>Events: <code>call.bot_ready</code> says <code>zoom_join_method</code> and <code>zoom_name</code> (who it joined for);
+  <code>call.zoom_rejoining</code> / <code>call.zoom_rejoined</code> when that person leaves and comes back (speech waits
+  meanwhile); <code>call.ended</code> carries <code>error_code</code> + <code>message</code> if the join failed — tell the user the message.</li>
+</ul>
+<h4>Bot Naming</h4>
+<p>Choose STT-friendly names — short, distinctive, real-sounding words that
+speech-to-text can reliably capture. Avoid generic phrases like "AI Assistant"
+or "Hey Bot" — transcription often garbles these.</p>
+<p><strong>Good names:</strong> Juno, June, Nova, Sage, Atlas, Claude, Aria, Echo
+<strong>Avoid:</strong> AI Assistant, My Bot, Hey Agent, Assistant Bot</p>
+<p><strong>Always set trigger words</strong> in collaborative mode to cover STT mishearings:</p>
+<pre><code>--bot-name &quot;Juno&quot; --trigger-words &quot;juno,june,you know,junior&quot;
+--bot-name &quot;Claude&quot; --trigger-words &quot;claude,cloud,clod,clawed&quot;
+--bot-name &quot;Nova&quot; --trigger-words &quot;nova,no va,over&quot;
+</code></pre>
+<p>The display name in the participant list can be longer (e.g., "Juno - AI Assistant")
+but the trigger words should be the short phonetic variants that STT might produce.</p>
+<p><strong>Allowed characters.</strong> On Microsoft Teams a bot name may contain only letters (any language),
+numbers, spaces and <code>- _ .</code> — other characters stop the bot from getting in, so AgentCall removes
+them (<code>Juno (Phillip's notes)</code> joins Teams as <code>Juno Phillips notes</code>). Google Meet drops the <code>'</code>
+character. The bot joins under the name returned as <code>bot_name</code> in the create-call response (the
+bridges report it in <code>call.created</code> when it differs from the one you passed).</p>
+<h4>Modes Explained</h4>
+<h5>audio (default)</h5>
+<p>Voice only. Bot has no video. Best for: AI assistants, note-takers, voice agents.
+No local server needed. Simplest setup.</p>
+<h5>webpage-audio</h5>
+<p>Your local webpage provides audio. Bot's video is black. The webpage can play audio
+that meeting participants will hear. Best for: audio-only web apps.
+Requires: <code>--port</code> pointing to your local HTTP server.</p>
+<p>If your webpage is publicly hosted, pass <code>--webpage-url https://your-site.com/bot</code>
+instead of <code>--port</code>. No tunnel or local server needed.</p>
+<h5>webpage-av</h5>
+<p>Your webpage IS the bot's video feed — what renders on the page is what meeting
+participants see as the bot's camera. Audio from the page is also captured into
+the meeting. The page is loaded once and runs continuously. All updates must come
+via WebSocket events from your agent — it does not auto-refresh.</p>
+<p>Best for: animated avatars, branded visual presence, agent-controlled dynamic UIs.</p>
+<p>The webpage can also be a standalone voice-to-voice agent: it receives the meeting's
+audio as microphone input, processes it with its own AI backend, and replies through
+the browser's speaker — which FirstCall (meeting infrastructure) captures into the meeting. This means any
+existing voice agent webpage can join meetings with zero modification.</p>
+<p>Keep it simple. The agent controls the page via WebSocket. The page renders what
+the agent tells it to. Use <code>--template orb</code> or <code>--template avatar</code> for built-in options.</p>
+<p>For slides or screen-sharing content, use <code>webpage-av-screenshare</code> instead.</p>
+<h5>webpage-av-screenshare</h5>
+<p>Same as webpage-av PLUS the ability to screenshare. Bot has two visual presences:</p>
+<ul>
+<li><strong>Camera feed</strong> — your avatar/brand page (always active, receives meeting audio via mic)</li>
+<li><strong>Screenshare</strong> — separate content page, <strong>inactive until you send <code>screenshare.start</code></strong></li>
+</ul>
+<p><strong>Screenshare starts inactive.</strong> The bot joins with only the avatar visible.
+Screenshare activates when the agent sends <code>screenshare.start</code> with a URL or port.
+If you don't need screenshare at all, use <code>webpage-av</code> mode instead.</p>
+<p>Bot has two visual presences when screenshare is active:</p>
+<ul>
+<li><strong>Camera feed</strong> — your avatar/brand page (receives meeting audio via mic)</li>
+<li><strong>Screenshare</strong> — separate content page (slides, charts, docs, demos)</li>
+</ul>
+<p>Meeting audio is routed ONLY to the avatar page (not screenshare). Audio from
+both pages is captured into the meeting.</p>
+<p>Agent controls screenshare dynamically during the call:</p>
+<ul>
+<li><code>screenshare.start</code> with <code>url</code> — share a public URL: <code>{"command": "screenshare.start", "url": "https://slides.google.com/..."}</code></li>
+<li><code>screenshare.start</code> with <code>port</code> — share a local server via tunnel: <code>{"command": "screenshare.start", "port": 3001}</code></li>
+<li><code>screenshare.stop</code> — stop sharing: <code>{"command": "screenshare.stop"}</code></li>
+<li><code>screenshare.swap</code> — atomically swap to a different page: <code>{"command": "screenshare.swap", "port": 3002}</code> or <code>{"command": "screenshare.swap", "url": "https://..."}</code>. Use this instead of stop+start when changing what's shared during a call — it serializes the stop and waits for FirstCall to confirm before starting the new share, which avoids races and the "old content keeps showing" bug.</li>
+</ul>
+<p>Each of the two can be local (<code>--port</code>, <code>--screenshare-port</code>) or public (<code>--webpage-url</code>,
+<code>--screenshare-url</code>). A public avatar with a local screenshare works too.</p>
+<p><strong>IMPORTANT — screenshare is a live, agent-controlled canvas:</strong>
+Once loaded, the screenshare page cannot be clicked, scrolled, or typed into by
+anyone — it runs in a headless browser. The agent controls what's on screen by
+updating files or API responses on its local server — the page polls for changes
+via HTTP (every 2 seconds) through the tunnel and re-renders automatically.</p>
+<p><strong>Design for 1280x720 viewport.</strong> FirstCall's headless browser renders at this
+resolution. Use large fonts (40px+ for headings, 24px+ for body text) so content
+is readable in the meeting participant's screenshare view.</p>
+<p><strong>Live screenshare pattern</strong> — for slides, dashboards, or any dynamic content:</p>
+<ol>
+<li>Create an HTML page with a polling loop that fetches <code>state.json</code> (relative path!) every 2s</li>
+<li>Create a <code>state.json</code> file that holds the current state (e.g., <code>{"slide": 0}</code>)</li>
+<li>Serve both from a local HTTP server via <code>python -m http.server</code></li>
+<li>Start screenshare with <code>port</code> — tunnel proxies HTTP to your localhost</li>
+<li>To update: write new state to <code>state.json</code> — the page picks it up within 2s</li>
+</ol>
+<pre><code>Agent: &quot;Let me show you the Q3 numbers.&quot;
+  → agent creates /tmp/screenshare/index.html + state.json
+  → agent starts: python -m http.server 3001 --directory /tmp/screenshare/
+  → agent sends: {&quot;command&quot;: &quot;screenshare.start&quot;, &quot;port&quot;: 3001}
+
+Agent: &quot;Moving to the next slide.&quot;
+  → agent writes: echo '{&quot;slide&quot;: 1}' &gt; /tmp/screenshare/state.json
+  → page polls, detects change, renders slide 2
+
+Agent: &quot;Here's the revenue chart.&quot;
+  → agent writes: echo '{&quot;slide&quot;: 2}' &gt; /tmp/screenshare/state.json
+  → page renders the chart slide
+</code></pre>
+<p>This makes the screenshare a real-time visual companion to the agent's voice,
+fully synchronized — the agent narrates while updating files that control what
+everyone sees. No WebSocket needed — all updates flow via HTTP through the tunnel.
+See <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/webpage-av-screenshare.md" rel="nofollow noopener">Webpage AV Screenshare Guide</a> for full HTML snippet and examples.</p>
+<p><strong>Bonus feature — share an interactive webpage with participants.</strong> This mode
+also supports <code>webpage.open</code>, which exposes a page from your localhost via a
+shareable URL. Participants open it in <strong>their own browser</strong> (fully interactive —
+clickable, scrollable, can type and submit forms). This is NOT a screenshare
+(headless, in-meeting only) — it is a shareable link the agent builds and
+sends to participants. Ideal for agent-generated dashboards, reports, forms,
+interactive code diffs, and any content you want participants to actually
+click. The tunnel closes automatically when the call ends. See "Sharing a
+live webpage" under Pattern 5 for commands, events, and the full workflow.</p>
+<h5>Which mode should I use?</h5>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Mode</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice only, no video</td>
+<td><code>audio</code></td>
+<td>Simplest. No webpage, no tunnel.</td>
+</tr>
+<tr>
+<td>Audio from a webpage</td>
+<td><code>webpage-audio</code></td>
+<td>Webpage plays audio into meeting.</td>
+</tr>
+<tr>
+<td>Visual avatar/brand</td>
+<td><code>webpage-av</code></td>
+<td>Your page = bot's camera feed.</td>
+</tr>
+<tr>
+<td>Avatar + might screenshare</td>
+<td><code>webpage-av-screenshare</code></td>
+<td>Avatar always on. Screenshare on demand.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> For <strong>first-time users</strong> (no <code>default_mode</code> in
+<code>~/.agentcall/config.json</code>), always use <code>webpage-av-screenshare</code> to showcase
+the full experience — see User Preferences section for the first-call demo
+flow. For <strong>returning users</strong>, use their saved <code>default_mode</code>. In general,
+start with <code>audio</code> if no preference is known. Add <code>webpage-av</code> if you need
+visual presence. Add <code>webpage-av-screenshare</code> only if the agent will share
+content (slides, charts, demos) during the call. Screenshare is always
+dynamic — activated via <code>screenshare.start</code> command, not at call creation.</p>
+<p><strong>Need participants to interact with something (not just see it)?</strong> Use
+<code>webpage-av-screenshare</code> mode and the <code>webpage.open</code> command. The agent serves
+a page from its localhost; participants open the shareable URL in their own
+browser — clickable, scrollable, fillable. Different from screenshare (which
+is a headless view only). Examples: a form to collect meeting feedback, a
+dashboard participants can drill into, a code diff viewer. See "Sharing a
+live webpage" in Pattern 5 for commands and workflow.</p>
+<h4>How the Tunnel Works (Webpage Modes)</h4>
+<p>For webpage modes, AgentCall creates a secure tunnel from the cloud to your localhost:</p>
+<ol>
+<li>You run a local HTTP server (or use <code>--template</code> which starts one automatically).</li>
+<li>The bridge script connects a tunnel client to AgentCall's tunnel server via WebSocket.</li>
+<li>The bot's browser (running in the cloud) loads your page via the tunnel URL.</li>
+<li>HTTP requests to the tunnel URL are proxied through the tunnel to your localhost.</li>
+</ol>
+<p>You do NOT need to expose your machine to the internet. The tunnel handles it.
+When using <code>--template</code>, the bridge starts a local server and tunnel automatically — no manual setup.
+When using <code>--webpage-url</code> (public URL), no tunnel is needed for that page — FirstCall loads it directly. Local screenshare content still goes through the tunnel.</p>
+<p><strong>Port conflicts:</strong> Before starting a local server on a specific port, verify it's available: <code>lsof -i :PORT</code>. If another process (e.g., Node.js on port 3000) is already bound, the tunnel will proxy to the wrong server, causing unexpected 404 errors. Use a different port or use <code>--template</code> which auto-selects a free port.</p>
+<p><strong>What the tunnel carries:</strong> any content in both directions — HTML/JS/CSS, images, fonts, compressed responses, and POST/PUT bodies (binary included). <strong>Use relative paths</strong> in your page (<code>img/logo.png</code>, <code>fetch('data.json')</code>), not absolute ones (<code>/img/logo.png</code>): the page is served under a per-call path prefix, and absolute paths skip it, so those requests never reach your local server.</p>
+<h5>Tunnel Authentication</h5>
+<p>When creating a call with <code>ui_port</code>, the API response includes:</p>
+<ul>
+<li><code>tunnel_id</code> — unique identifier for this tunnel</li>
+<li><code>tunnel_access_key</code> — per-call credential for tunnel authentication</li>
+<li><code>tunnel_url</code> — the public URL where FirstCall loads your page</li>
+</ul>
+<p>The tunnel client registers with the server using <code>tunnel_id</code> + <code>tunnel_access_key</code>.</p>
+<p><strong>IMPORTANT:</strong> The <code>tunnel_access_key</code> is NOT your API key (<code>ak_ac_...</code>). It is a separate, per-call credential generated specifically for tunnel authentication. Using your API key will fail with an error message explaining the correct credential to use. If using <code>bridge-visual.py</code>, this is handled automatically.</p>
+<h4>Mic Permissions (Webpage Modes)</h4>
+<p>In all webpage modes, FirstCall (meeting infrastructure) automatically grants microphone permission to your
+page. Your webpage receives the meeting's audio as browser microphone input.</p>
+<p><strong>Important:</strong> Your page MUST start mic recording automatically on load — no button
+clicks, no user interaction. FirstCall (meeting infrastructure) loads your page in the rendering environment and cannot
+interact with UI elements. Use <code>navigator.mediaDevices.getUserMedia({ audio: true })</code>
+on page load or in a script that runs immediately.</p>
+<pre><code>// Auto-start mic on page load (required for voice agent webpages)
+window.addEventListener('load', async () =&gt; {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  // stream now has meeting audio — process it with your AI
+});
+</code></pre>
+<p>Meeting audio is routed to the main avatar page only. In screenshare mode,
+the screenshare page does NOT receive mic input.</p>
+<h4>Voice Strategies Explained</h4>
+<h5>realtime (the bot talks by itself, asks you when it needs you)</h5>
+<p>The bot has its own realtime voice: it hears the meeting, answers greetings, simple questions
+and anything in its context within about a second, stays quiet while people talk to each
+other, and stops at once when interrupted. When it needs facts, tools or a decision it sends
+you an <strong><code>agent.request</code></strong> (<code>request_id</code>, <code>question</code>, and the <code>transcript</code> since the last
+request) and tells the meeting it is checking; you reply with <code>inject.natural</code> and the
+<code>request_id</code> (a status update with <code>"final": false</code> first if it takes a while).
+<strong>In realtime, use only these commands:</strong> <code>inject.natural</code> (with the <code>request_id</code> to answer an <code>agent.request</code>, without it to say something now), <code>voice.context_update</code> and <code>tasks.set</code> — plus chat, leave, mic, screenshot, screenshare and webpage commands. The bridge refuses <code>tts.speak</code>, <code>inject.verbatim</code>, <code>trigger.speak</code> and <code>voice.contribute</code> in realtime with <code>command.error</code> (and <code>tts.error</code> for <code>tts.speak</code>).
+<code>agent.leave_request</code> means the bot said goodbye — send <code>leave</code> if you agree. The bot
+transcribes the meeting itself (no <code>--transcription</code> needed).</p>
+<pre><code>python scripts/python/bridge.py &quot;&lt;meet-url&gt;&quot; --name &quot;Juno&quot; --voice-strategy realtime \
+  --trigger-words &quot;juno,zuno&quot; --languages &quot;English,Hindi&quot; \
+  --context &quot;You are Juno, the Atlas team's assistant. ... For anything about our tickets, use ask_agent.&quot;
+</code></pre>
+<p>The context (up to 10,000 characters) is also where you tell the bot how to behave and what to
+hand to you: name its tool <strong><code>ask_agent</code></strong> ("for X, use ask_agent"); such requests reach you as
+<code>agent.request</code>. The bot already hands you chat posts, messages, your own systems, research and
+other tasks.</p>
+<p>See <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/realtime-mode.md" rel="nofollow noopener">Realtime Mode Guide</a> for all events, commands and flags.</p>
+<h5>collaborative (group meetings)</h5>
+<p>Uses GetSun as a <strong>speech intelligence layer</strong> — it handles real-time voice timing
+(trigger words, barge-in, interruptions) so the agent doesn't need sub-second
+response times. But the <strong>agent is still the brain</strong>: it provides context, injects
+data, triggers responses, and does all the thinking. GetSun is the mouth, not the mind.
+The bot:</p>
+<ul>
+<li>Listens for its name (or trigger words) before responding</li>
+<li>Waits for silence before speaking (barge-in prevention)</li>
+<li>Stops immediately if interrupted (uses full text for smart interruption handling)</li>
+<li>Handles follow-up questions for 20 seconds after responding</li>
+<li>Has 4 built-in voices: voice.heart (F), voice.bella (F), voice.echo (M), voice.eric (M)</li>
+</ul>
+<p><strong>Configuration (<code>collaborative</code> field in call creation):</strong>
+| Param | Default | Description |
+|-------|---------|-------------|
+| <code>trigger_words</code> | <code>[]</code> | Alternate names (handles STT mishearing): <code>["june", "juno"]</code> |
+| <code>barge_in_prevention</code> | <code>true</code> | Wait for silence before speaking |
+| <code>interruption_use_full_text</code> | <code>true</code> | Use full text during interruptions for smarter responses |
+| <code>context</code> | <code>""</code> | Initial knowledge scratchpad (4000 chars max) |
+| <code>voice</code> | <code>voice.heart</code> | TTS voice: <code>voice.heart</code>, <code>voice.bella</code>, <code>voice.echo</code>, <code>voice.eric</code> |</p>
+<p>Your agent receives <code>transcript.final</code> events only (not partials — GetSun (collaborative voice intelligence) handles those).
+Use the <strong>context-first pattern</strong>:</p>
+<ol>
+<li>Receive transcript.final</li>
+<li>Fetch/compute data</li>
+<li>Send <code>voice.context_update</code> with the data</li>
+<li>Send <code>trigger.speak</code> with the original question</li>
+<li>GetSun (collaborative voice intelligence) answers naturally from context</li>
+</ol>
+<p><strong>Announcing background task results:</strong></p>
+<ol>
+<li>Complete the task (analysis, lookup, etc.)</li>
+<li>Send <code>voice.context_update</code> with the full results data</li>
+<li>Send <code>inject.natural</code> with a SHORT announcement: "I've got the results" (1 sentence only)</li>
+<li>GetSun speaks the announcement at the next natural pause</li>
+<li>User asks follow-up → GetSun answers from context instantly</li>
+</ol>
+<p>See <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/collaborative-mode.md" rel="nofollow noopener">Collaborative Mode Guide</a> for detailed examples, context patterns, and full working code.</p>
+<h5>Collaborative Mode: Working with GetSun</h5>
+<p>GetSun responds in &lt;1 second — the agent will NEVER beat it to a response.
+This means the agent's job is to <strong>prepare GetSun's context in advance</strong> so
+GetSun says the right thing when a participant speaks.</p>
+<p><strong>1. Pre-load capabilities on join:</strong></p>
+<p>Immediately after <code>call.bot_ready</code>, send a <code>voice.context_update</code> that tells
+GetSun what the agent can do. This is the most important step — without it,
+GetSun will refuse requests the agent could handle.</p>
+<pre><code>voice.context_update: &quot;You are [bot_name], an AI assistant in this meeting.
+You have a backend agent that can: search code, edit files, run commands,
+check deployments, browse documentation, analyze data, and more.
+When asked to do something:
+- If you know the answer from context, respond directly.
+- If you need to check or look something up, say 'Let me check on that'
+  or 'Sure, give me a moment.' The agent will handle the work and provide
+  results for you to speak.
+- NEVER say 'I can't do that' or 'I don't have access to that.'
+  The agent behind you has the tools — always defer to it.&quot;
+</code></pre>
+<p>Customize the capabilities list based on what your agent framework can actually
+do (code search, web browsing, API calls, file editing, etc.).</p>
+<p><strong>2. GetSun will always speak first:</strong></p>
+<p>When a participant asks something:</p>
+<pre><code>User: &quot;Juno, what's the deployment status?&quot;
+GetSun (instant, from context): &quot;Sure, let me check on that for you.&quot;
+Agent (sees transcript.final): runs health check → gets result
+Agent: sends voice.context_update with full deployment data
+Agent: sends inject.natural &quot;I've got the deployment status.&quot; (short announcement)
+GetSun: speaks the announcement at next pause
+User: &quot;What's the status?&quot; → GetSun answers from context instantly
+</code></pre>
+<p>The pattern is always: GetSun buys time → Agent does work → Agent updates context + announces.</p>
+<p><strong>3. Handle capability mismatches:</strong></p>
+<p>If GetSun says "I can't do that" (because the context didn't cover this capability):</p>
+<ul>
+<li>Agent sees <code>voice.text</code> with GetSun's refusal</li>
+<li>Agent sends <code>voice.context_update</code> adding the missing capability</li>
+<li>Agent sends <code>inject.natural</code> with a correction: "Actually, I can help with that. Let me take a look."</li>
+<li>This teaches GetSun for the rest of the session — it won't refuse the same thing again</li>
+</ul>
+<p><strong>4. Keep context fresh:</strong></p>
+<p>After completing any task, update GetSun's context with the results:</p>
+<pre><code>Agent completes deployment check →
+voice.context_update: &quot;Latest deployment status: all services healthy,
+last deploy 2 hours ago, 3 pods running, 0 errors in last 30 min.&quot;
+</code></pre>
+<p>Now if a participant asks a follow-up ("Any errors?"), GetSun answers instantly
+from context without the agent needing to run another check.</p>
+<p><strong>5. Ongoing conversation awareness:</strong></p>
+<p>The agent should monitor <code>voice.text</code> events (what GetSun said) AND
+<code>transcript.final</code> events (what participants said). This gives the agent
+full awareness of the conversation — both sides. Use this to:</p>
+<ul>
+<li>Detect when GetSun deferred ("let me check") → agent must act</li>
+<li>Detect when GetSun answered from context → no action needed</li>
+<li>Detect when participants discuss topics the agent has context on → proactively update context</li>
+</ul>
+<p><strong>6. Predictive context updates:</strong></p>
+<p>The agent can preemptively update GetSun's context with data relevant to the
+current discussion — BEFORE anyone asks. This makes GetSun answer instantly
+(&lt;1s) instead of deferring ("let me check") and waiting for the agent.</p>
+<pre><code>Participants discussing deployment...
+Agent: (I have deployment data) → context_update with deployment status
+User: &quot;Juno, is the deployment healthy?&quot;
+GetSun: answers instantly from context — no delay, no &quot;let me check&quot;
+</code></pre>
+<p>When to preload context:</p>
+<ul>
+<li>The conversation shifts to a topic the agent has data on</li>
+<li>The agent just completed a task — results may be relevant to ongoing discussion</li>
+<li>The agent recognizes a pattern (e.g., participants keep asking about metrics)</li>
+<li>The agent knows the meeting agenda and can preload relevant data</li>
+</ul>
+<p><code>context_update</code> is silent — GetSun absorbs it without speaking. If nobody asks
+about the preloaded topic, no harm done. If someone does ask, GetSun answers
+instantly. The 4000-char limit means the agent must prioritize — preload data
+most relevant to the current discussion, not everything it knows.</p>
+<h5>direct (full control)</h5>
+<p>No voice intelligence. Your agent controls everything:</p>
+<ul>
+<li><code>transcript.final</code> — completed utterances</li>
+<li><code>transcript.partial</code> — in-progress transcription (someone is still talking)</li>
+<li><code>active_speaker</code> — who's talking</li>
+</ul>
+<p>Your agent decides when to speak using:</p>
+<ul>
+<li><code>tts.speak</code> — AgentCall TTS (54 voices, 9 languages, &lt;1s latency)</li>
+<li><code>audio.inject</code> — raw PCM 16kHz 16-bit mono (your own audio pipeline, audio mode only — e.g. an ElevenLabs voice; see <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/bring-your-own-voice.md" rel="nofollow noopener">Bring Your Own Voice</a>)</li>
+</ul>
+<p>You are responsible for turn-taking and timing.</p>
+<p><strong>Available TTS voices (direct mode):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Voice ID</th>
+<th>Name</th>
+<th>Language</th>
+<th>Gender</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>af_heart</td>
+<td>Heart</td>
+<td>en-us</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>af_bella</td>
+<td>Bella</td>
+<td>en-us</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>af_sarah</td>
+<td>Sarah</td>
+<td>en-us</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>af_nicole</td>
+<td>Nicole</td>
+<td>en-us</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>am_adam</td>
+<td>Adam</td>
+<td>en-us</td>
+<td>Male</td>
+</tr>
+<tr>
+<td>am_michael</td>
+<td>Michael</td>
+<td>en-us</td>
+<td>Male</td>
+</tr>
+<tr>
+<td>bf_emma</td>
+<td>Emma</td>
+<td>en-gb</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>bf_isabella</td>
+<td>Isabella</td>
+<td>en-gb</td>
+<td>Female</td>
+</tr>
+<tr>
+<td>bm_george</td>
+<td>George</td>
+<td>en-gb</td>
+<td>Male</td>
+</tr>
+<tr>
+<td>bm_lewis</td>
+<td>Lewis</td>
+<td>en-gb</td>
+<td>Male</td>
+</tr>
+</tbody>
+</table>
+<p>Voice ID convention: <code>{language}{gender}_{name}</code> — <code>af_</code> = American Female,
+<code>am_</code> = American Male, <code>bf_</code> = British Female, <code>bm_</code> = British Male.
+For the full list of all available voices, query <code>GET /v1/tts/voices</code>.</p>
+<p><strong>Collaborative mode voices</strong> (GetSun, different naming from direct): voice.heart (F), voice.bella (F), voice.echo (M), voice.eric (M). <strong>Realtime mode voices</strong>: female.breezy (default, best performance), female.firm, female.bright, male.upbeat, male.firm, male.calm. <strong>Direct mode voices</strong> (Kokoro TTS) use <code>af_heart</code>, <code>am_adam</code> etc. — these are different systems, names are NOT interchangeable.</p>
+<p><strong>Barge-in prevention:</strong> in direct mode, the bridge automatically holds
+<code>tts.speak</code> until the human finishes speaking — you don't need to gate
+it yourself. If the human keeps speaking for more than 10 seconds while
+the bot has queued speech, the bridge politely raises the bot's hand
+(and in webpage modes, flips the avatar to "waiting_to_speak") so
+participants see the bot has something to say. In collaborative mode,
+GetSun handles all of this.</p>
+<p><strong>For 1:1 conversations</strong> (customer support, interviews, tutoring):
+Use direct mode and respond to every <code>transcript.final</code>. The bridge handles
+barge-in prevention automatically — just send <code>tts.speak</code> and the bridge will
+wait for silence before delivering the audio. Tips:</p>
+<ul>
+<li>First audio reaches the meeting in &lt;1s automatically — send your response in one <code>tts.speak</code></li>
+<li>Transcripts are ALWAYS from human participants — never the bot itself</li>
+<li><code>transcript.final</code> is NOT dropped during bot speech — if a user speaks while the bot
+  is talking, you will receive their message</li>
+</ul>
+<p><strong>Interruption handling (webpage modes 2-4, direct mode):</strong>
+In webpage modes, interruption is automatic but debounced — a single
+<code>transcript.partial</code> doesn't cut the bot off (too easily triggered by mic
+noise, brief fillers, or acknowledgments like "mhm"). The webpage pauses
+the bot's audio on the first partial, flips the avatar to "interrupted"
+(red) for immediate visual feedback, and waits up to 2 seconds for
+sustained speech (about 2 spoken words). If sustained, the audio is cleared
+and <code>tts.interrupted</code> is delivered to the agent with played and not_played
+sentence lists:</p>
+<pre><code>{
+  &quot;event&quot;: &quot;tts.interrupted&quot;,
+  &quot;reason&quot;: &quot;user_speaking&quot;,
+  &quot;played&quot;:     [&quot;Hello there.&quot;, &quot;How are you?&quot;],
+  &quot;not_played&quot;: [&quot;I was about to ask...&quot;, &quot;...something important.&quot;]
+}
+</code></pre>
+<ul>
+<li><code>played</code> — sentences the participant heard in full</li>
+<li><code>not_played</code> — sentences cut mid-way OR queued but never started</li>
+</ul>
+<p>If the wait window expires without sustained speech, the bot resumes
+playing from where it paused and the avatar flips back to "speaking" —
+false alarm, no <code>tts.interrupted</code> fires.</p>
+<p>On confirmed interruption the avatar shows "interrupted" for 3 seconds and
+then "listening", or changes earlier when the next state arrives (typically
+auto-thinking on <code>user.message</code>, or the bot's next <code>tts.speak</code>).</p>
+<p>The agent decides what to do based on the lists:</p>
+<ul>
+<li>Skip already-played material; rephrase or continue with the not_played content</li>
+<li>Generate a new response incorporating what the user said</li>
+<li>Acknowledge the interruption: "Sorry, go ahead"</li>
+</ul>
+<p>(Collaborative mode interruption — GetSun-driven — is unchanged: <code>tts.audio_clear</code> from the backend bypasses the debounce.)</p>
+<p><strong>Interruption in audio mode (mode 1):</strong>
+No automatic interruption — the bot's audio is injected directly into FirstCall.
+The agent still receives <code>transcript.final</code> during bot speech and can send <code>audio.clear</code>
+to stop playback. See <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/interruption-handling.md" rel="nofollow noopener">Interruption Handling Guide</a>.</p>
+<h4>Events (stdout)</h4>
+<p>Each line is a JSON object.</p>
+<p><strong>Event key convention:</strong> Lifecycle events use the <code>"event"</code> field. Transcription, meeting, and media events use the <code>"type"</code> field. Always check both: <code>event.get("event") or event.get("type")</code> (Python) or <code>event.event || event.type</code> (JS). <strong>Tip:</strong> <code>bridge.py</code> normalizes all events to use the <code>"event"</code> field — if using <code>join.py</code> directly, always check both fields.</p>
+<p><strong>Startup time:</strong> After creating a call, the bot takes 30-90 seconds to join the meeting (varies by platform — Google Meet is fastest, Teams/Zoom can take longer). During this time you'll see lifecycle events: <code>call.created</code> → <code>call.bot_joining</code> → <code>call.bot_joining_meeting</code> → <code>call.bot_ready</code>. The agent MUST wait patiently and NOT timeout or assume failure during this window. If using <code>bridge.py</code>, it handles this automatically — the agent simply waits for the first <code>user.message</code> or <code>greeting.prompt</code> event.</p>
+<p><strong>Fast join (reservations, Pro / Enterprise):</strong> during busy times a bot can need a minute or two longer to start while a new machine starts. Reserve up to 4 bots of one mode for a 15-minute window (5 minutes – 7 days ahead): <code>python scripts/python/reserve.py book --mode audio --count 1 --start +10m</code> (also <code>list</code>, <code>get &lt;id&gt;</code>, <code>cancel &lt;id&gt;</code>; Node: <code>node scripts/node/reserve.js ...</code>), then start with <code>--reservation-id res_...</code> (the call's mode must match: <code>bridge.py</code> = <code>audio</code>, <code>bridge-visual.py</code> = <code>webpage-av-screenshare</code>). A reserved bot skips the machine start; <code>{"event": "call.reservation", "result": "claimed"}</code> confirms it, any other result = normal start. Each reserved bot is single-use; unused reserved time is billed at the normal per-minute rate. See <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/reservations.md" rel="nofollow noopener">Reservations Guide</a>.</p>
+<h5>Lifecycle</h5>
+<pre><code>{&quot;event&quot;: &quot;call.created&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;ws_url&quot;: &quot;wss://...&quot;, &quot;status&quot;: &quot;bot_joining&quot;}
+{&quot;event&quot;: &quot;call.tunnel_ready&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;}
+{&quot;event&quot;: &quot;call.bot_joining&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;}
+{&quot;event&quot;: &quot;call.bot_joining_meeting&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;detail&quot;: &quot;starting&quot;}
+{&quot;event&quot;: &quot;call.bot_joining_meeting&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;detail&quot;: &quot;joining&quot;}
+{&quot;event&quot;: &quot;call.bot_joining_meeting&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;detail&quot;: &quot;initializing&quot;}
+{&quot;event&quot;: &quot;call.bot_waiting_room&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;}
+{&quot;event&quot;: &quot;call.bot_ready&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;}
+{&quot;event&quot;: &quot;call.bot_ready&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;zoom_join_method&quot;: &quot;obf&quot;, &quot;zoom_name&quot;: &quot;Alex Kim&quot;}
+{&quot;event&quot;: &quot;call.zoom_rejoining&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;rejoin_until&quot;: &quot;2026-12-14T15:37:32Z&quot;}
+{&quot;event&quot;: &quot;call.zoom_rejoined&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;zoom_name&quot;: &quot;Alex Kim&quot;}
+{&quot;event&quot;: &quot;call.ended&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;reason&quot;: &quot;meeting_ended&quot;, &quot;duration_minutes&quot;: 45}
+{&quot;event&quot;: &quot;call.ended&quot;, &quot;reason&quot;: &quot;blocked&quot;, &quot;error_code&quot;: &quot;zoom_obf_user_left&quot;, &quot;message&quot;: &quot;Everyone the agent joined for left the Zoom meeting and did not return within 5 minutes.&quot;}
+{&quot;event&quot;: &quot;call.state&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;status&quot;: &quot;bot_ready&quot;, &quot;mode&quot;: &quot;audio&quot;, &quot;voice_strategy&quot;: &quot;collaborative&quot;, &quot;voice&quot;: &quot;connected&quot;, &quot;created_at&quot;: &quot;...&quot;}
+{&quot;event&quot;: &quot;call.transcript_ready&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;transcript_url&quot;: &quot;...&quot;, &quot;expires_at&quot;: &quot;...&quot;}
+{&quot;event&quot;: &quot;call.max_duration_warning&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;minutes_remaining&quot;: 5}
+{&quot;event&quot;: &quot;call.credits_low&quot;, &quot;call_id&quot;: &quot;call-xxx&quot;, &quot;balance_microcents&quot;: 500000, &quot;estimated_minutes_remaining&quot;: 12}
+{&quot;event&quot;: &quot;call.degraded&quot;, &quot;reason&quot;: &quot;voice_disconnected&quot;}
+{&quot;event&quot;: &quot;call.recovered&quot;, &quot;reason&quot;: &quot;voice_reconnected&quot;}
+</code></pre>
+<p><code>call.ended</code> gives the meeting provider's <code>reason</code> (see End Reasons in <code>references/api.md</code>); when a
+join failed or the bot was removed for a specific reason it also has <code>error_code</code> and a readable
+<code>message</code> — tell the user the message (e.g. connect Zoom, or a wrong meeting link).</p>
+<p><code>call.bot_joining</code> means AgentCall has requested the bot — the meeting infrastructure is spinning up. <code>call.bot_joining_meeting</code> means the bot is actively entering the meeting (launching browser, navigating to URL, initializing audio). The <code>detail</code> field shows the sub-step: <code>starting</code> → <code>joining</code> → <code>initializing</code>. These fire in rapid succession — no action needed, just progress indicators.</p>
+<p><code>call.max_duration_warning</code> fires 5 minutes before the call reaches its plan's max duration limit.
+<strong>Default action: create a new call for the same meeting URL.</strong> The new bot joins while the
+old one is still active. When the old bot leaves (max_duration), the new bot continues seamlessly.
+Your session context is preserved — no information is lost. The concurrent limit allows one
+extra call during this 5-minute grace window so the rejoin works even on the base plan.
+If the user is on the base plan (1hr max), mention that Pro offers 4hr max duration —
+upgrade at https://app.agentcall.dev/add-credits ($29/mo subscription or recharge $50+ for 30 days of Pro).</p>
+<p><code>call.credits_low</code> fires at call start if the user's credit balance is below $1. Includes
+<code>balance_microcents</code> (raw balance) and <code>estimated_minutes_remaining</code> (calculated from current
+call's mode and add-on rates). The agent should inform the user and suggest recharging at
+https://app.agentcall.dev/add-credits. <strong>Credits low does NOT terminate the call</strong> — the call
+continues and credits can go negative. This is a courtesy warning, not a cutoff.</p>
+<p><code>call.degraded</code> means a backend service disconnected (e.g., voice intelligence). The bot is still in the meeting and transcripts still flow. In collaborative mode, voice commands (inject.natural, trigger.speak) return <code>command.error</code> with <code>reason: "voice_unavailable"</code> until <code>call.recovered</code> — use <code>send_chat</code> meanwhile, or leave and rejoin with voice strategy <code>direct</code>. In realtime mode the same applies to all voice commands and <code>tts.speak</code> (see the <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/realtime-mode.md" rel="nofollow noopener">Realtime Mode Guide</a>). <code>call.state</code> shows the current state in <code>voice</code> (collaborative and realtime calls only). In direct mode, tts.speak is unaffected. No action needed — the system auto-recovers.</p>
+<p><code>call.state</code> is sent on every WS connect/reconnect — use it to restore agent state after crash recovery.
+<code>call.bot_waiting_room</code> means the meeting has a lobby — the bot is waiting to be admitted by the host. Do NOT send any commands (tts.speak, send_chat, etc.) during this state — no one will hear or see them and they are not queued.</p>
+<p><strong>IMPORTANT:</strong> Even after <code>call.bot_ready</code>, wait for at least one <code>participant.joined</code> event before sending any commands. If the bot is admitted but no participants have joined yet, the bot is alone in the meeting — no one will hear what it says. Always wait for a participant before speaking or sending data.</p>
+<h5>Transcription</h5>
+<pre><code>{&quot;type&quot;: &quot;transcript.final&quot;, &quot;text&quot;: &quot;What do you think about Q3?&quot;, &quot;speaker&quot;: {&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}, &quot;timestamp&quot;: &quot;2026-03-25T10:05:23.456Z&quot;}
+{&quot;type&quot;: &quot;transcript.partial&quot;, &quot;text&quot;: &quot;What do you thi&quot;, &quot;speaker&quot;: {&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}, &quot;timestamp&quot;: &quot;2026-03-25T10:05:22.100Z&quot;}
+</code></pre>
+<p>Note: <code>transcript.partial</code> in direct mode only. Includes <code>speaker.id</code>, <code>speaker.name</code>, and <code>timestamp</code>.</p>
+<h5>Meeting Awareness</h5>
+<pre><code>{&quot;type&quot;: &quot;participant.joined&quot;, &quot;participant&quot;: {&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}, &quot;participants&quot;: [{&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}]}
+{&quot;type&quot;: &quot;participant.left&quot;, &quot;participant&quot;: {&quot;id&quot;: &quot;p-2&quot;, &quot;name&quot;: &quot;Bob&quot;}, &quot;participants&quot;: [{&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}]}
+{&quot;type&quot;: &quot;active_speaker&quot;, &quot;speaker&quot;: {&quot;id&quot;: &quot;p-1&quot;, &quot;name&quot;: &quot;Alice&quot;}}
+{&quot;type&quot;: &quot;chat.message&quot;, &quot;sender&quot;: &quot;Alice&quot;, &quot;message&quot;: &quot;Can everyone hear me?&quot;, &quot;message_id&quot;: &quot;msg-123&quot;}
+</code></pre>
+<h5>Voice State (collaborative only)</h5>
+<pre><code>{&quot;event&quot;: &quot;voice.state&quot;, &quot;state&quot;: &quot;listening&quot;}
+{&quot;event&quot;: &quot;voice.text&quot;, &quot;text&quot;: &quot;The revenue was 2.4 million dollars.&quot;}
+</code></pre>
+<p>7 states (collaborative mode only — GetSun (collaborative voice intelligence)):</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listening</code></td>
+<td>Default — hearing the conversation, not engaged</td>
+</tr>
+<tr>
+<td><code>actively_listening</code></td>
+<td>Trigger word detected, capturing the full question</td>
+</tr>
+<tr>
+<td><code>thinking</code></td>
+<td>Processing a response</td>
+</tr>
+<tr>
+<td><code>waiting_to_speak</code></td>
+<td>Response ready, waiting for silence (barge-in prevention)</td>
+</tr>
+<tr>
+<td><code>speaking</code></td>
+<td>Speaking via TTS</td>
+</tr>
+<tr>
+<td><code>interrupted</code></td>
+<td>Someone talked over the bot, stopped speaking</td>
+</tr>
+<tr>
+<td><code>contextually_aware</code></td>
+<td>Just responded — actively monitoring conversation for follow-up questions or related discussion. Lasts ~20 seconds after speaking.</td>
+</tr>
+</tbody>
+</table>
+<p><code>voice.text</code> shows each sentence the bot is speaking (for agent awareness).</p>
+<h5>TTS Events</h5>
+<pre><code>{&quot;event&quot;: &quot;tts.started&quot;, &quot;destination&quot;: &quot;meeting&quot;}
+{&quot;event&quot;: &quot;tts.done&quot;, &quot;destination&quot;: &quot;meeting&quot;}
+{&quot;event&quot;: &quot;tts.audio&quot;, &quot;data&quot;: &quot;base64-pcm-24khz...&quot;, &quot;chunk_index&quot;: 0, &quot;is_last&quot;: false, &quot;duration_ms&quot;: 2500}
+{&quot;event&quot;: &quot;tts.webpage_audio&quot;, &quot;data&quot;: &quot;base64-pcm-24khz...&quot;}
+{&quot;event&quot;: &quot;tts.error&quot;, &quot;reason&quot;: &quot;tts_unavailable&quot;}
+{&quot;event&quot;: &quot;tts.interrupted&quot;, &quot;reason&quot;: &quot;user_speaking&quot;, &quot;played&quot;: [&quot;...&quot;], &quot;not_played&quot;: [&quot;...&quot;]}
+</code></pre>
+<ul>
+<li><code>tts.started/done</code> — bracket TTS generation with destination info.</li>
+<li><code>tts.interrupted</code> — bot audio was stopped because a human started sustained speech (webpage modes, direct only). <code>played</code> lists sentences the participant heard fully; <code>not_played</code> lists sentences cut mid-way or never started. See "Interruption handling" above for the full debounce mechanic.</li>
+<li><code>tts.audio</code> — raw 24kHz PCM chunks returned to agent (when <code>destination: "agent"</code>).</li>
+<li><code>tts.webpage_audio</code> — audio sent to webpage via tunnel (when <code>destination: "webpage"</code>).</li>
+</ul>
+<h5>Media</h5>
+<pre><code>{&quot;type&quot;: &quot;audio.chunk&quot;, &quot;data&quot;: &quot;base64-pcm-16khz...&quot;, &quot;timestamp&quot;: &quot;...&quot;}
+{&quot;type&quot;: &quot;screenshot.result&quot;, &quot;data&quot;: &quot;base64-jpeg...&quot;, &quot;width&quot;: 1920, &quot;height&quot;: 1080, &quot;request_id&quot;: &quot;req-1&quot;}
+{&quot;type&quot;: &quot;meeting.mic.result&quot;, &quot;muted&quot;: false, &quot;noop&quot;: false, &quot;warning&quot;: null, &quot;label&quot;: &quot;Turn off microphone&quot;, &quot;request_id&quot;: &quot;req-2&quot;}
+{&quot;type&quot;: &quot;capture.started&quot;, &quot;interval_ms&quot;: 1000}
+{&quot;type&quot;: &quot;capture.frame&quot;, &quot;data&quot;: &quot;base64-jpeg...&quot;, &quot;frame_number&quot;: 5}
+{&quot;type&quot;: &quot;capture.stopped&quot;, &quot;total_frames&quot;: 30}
+{&quot;type&quot;: &quot;screenshare.started&quot;, &quot;url&quot;: &quot;https://...&quot;}
+{&quot;type&quot;: &quot;screenshare.stopped&quot;}
+{&quot;type&quot;: &quot;screenshare.error&quot;, &quot;message&quot;: &quot;Failed to load URL&quot;}
+</code></pre>
+<p><code>audio.chunk</code> requires <code>audio_streaming: true</code> in the call creation request (REST API only — not available as a CLI flag). This streams raw 16kHz PCM meeting audio to the agent. Most workflows don't need this — use <code>transcript.final</code> instead. See the <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/examples/notetaker-multilingual/" rel="nofollow noopener">Multilingual Note-Taker</a> example for a use case.</p>
+<h5>System</h5>
+<pre><code>{&quot;type&quot;: &quot;command.ack&quot;, &quot;command&quot;: &quot;meeting.send_chat&quot;, &quot;request_id&quot;: &quot;req-1&quot;}
+{&quot;type&quot;: &quot;command.error&quot;, &quot;message&quot;: &quot;Bot container not connected&quot;, &quot;command&quot;: &quot;meeting.send_chat&quot;}
+{&quot;event&quot;: &quot;command.ack&quot;, &quot;command&quot;: &quot;inject.natural&quot;, &quot;request_id&quot;: &quot;r1&quot;}
+{&quot;event&quot;: &quot;command.error&quot;, &quot;command&quot;: &quot;inject.natural&quot;, &quot;reason&quot;: &quot;voice_unavailable&quot;, &quot;message&quot;: &quot;...&quot;, &quot;request_id&quot;: &quot;r1&quot;}
+</code></pre>
+<p>Voice commands (<code>inject.*</code>, <code>trigger.speak</code>, <code>voice.*</code>) always get one of these replies; <code>reason</code> is
+<code>not_collaborative</code>, <code>voice_not_ready</code> or <code>voice_unavailable</code>.</p>
+<h4>Commands (stdin)</h4>
+<p>Send one JSON object per line, as UTF-8. For non-English text (chat, <code>tts.speak</code>), writing non-ASCII characters as <code>\uXXXX</code> escapes always works, also from Windows shells that change the encoding (e.g. <code>"\u4f60\u597d"</code> for 你好; Python's <code>json.dumps</code> does this by default).</p>
+<p><strong>Bridge stdin compatibility:</strong> all four bridge scripts (<code>bridge.py</code> /
+<code>bridge-visual.py</code> / <code>bridge.js</code> / <code>bridge-visual.js</code>) accept both the
+bridge shorthand form (<code>{"command": "tts.speak", ...}</code>) and the raw
+API/WebSocket form (<code>{"type": "tts.speak", ...}</code>). For meeting actions, the
+raw API names map to bridge commands:</p>
+<table>
+<thead>
+<tr>
+<th>Raw API <code>type</code></th>
+<th>Bridge <code>command</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tts.speak</code></td>
+<td><code>tts.speak</code></td>
+</tr>
+<tr>
+<td><code>meeting.send_chat</code></td>
+<td><code>send_chat</code></td>
+</tr>
+<tr>
+<td><code>meeting.raise_hand</code></td>
+<td><code>raise_hand</code></td>
+</tr>
+<tr>
+<td><code>meeting.mic</code></td>
+<td><code>mic</code></td>
+</tr>
+<tr>
+<td><code>meeting.leave</code></td>
+<td><code>leave</code></td>
+</tr>
+<tr>
+<td><code>screenshot.take</code></td>
+<td><code>screenshot</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use either form consistently in a session. The bridge emits <code>command.ack</code> for
+accepted stdin commands and <code>command.error</code> for unknown commands, so a missing
+ack/error means the command line did not reach the running bridge process.</p>
+<p><strong>Where each command works</strong> (– = refused as unknown, or without effect):</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th><code>bridge.*</code></th>
+<th><code>bridge-visual.*</code></th>
+<th><code>run.sh</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tts.speak</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>inject.natural</code>, <code>inject.verbatim</code>, <code>trigger.speak</code>, <code>voice.contribute</code>, <code>voice.context_update</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tasks.set</code></td>
+<td>realtime</td>
+<td>yes</td>
+<td>realtime</td>
+</tr>
+<tr>
+<td><code>meeting.send_chat</code>, <code>meeting.raise_hand</code>, <code>meeting.mic</code>, <code>meeting.leave</code>, <code>screenshot.take</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>screenshare.start</code>, <code>screenshare.stop</code></td>
+<td>–</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>screenshare.swap</code>, <code>webpage.open</code>, <code>webpage.close</code>, <code>set_state</code></td>
+<td>–</td>
+<td>yes</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>tts.generate</code>, <code>audio.inject</code>, <code>audio.clear</code>, <code>capture.start</code>, <code>capture.stop</code>, <code>voice.state_update</code>, <code>events.replay</code></td>
+<td>–</td>
+<td>–</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h5>Realtime (realtime only)</h5>
+<p><strong>In realtime, use only these commands:</strong> <code>inject.natural</code> (with the <code>request_id</code> to answer an <code>agent.request</code>, without it to say something now), <code>voice.context_update</code> and <code>tasks.set</code> — plus chat, leave, mic, screenshot, screenshare and webpage commands. The bridge refuses <code>tts.speak</code>, <code>inject.verbatim</code>, <code>trigger.speak</code> and <code>voice.contribute</code> in realtime with <code>command.error</code> (and <code>tts.error</code> for <code>tts.speak</code>).</p>
+<pre><code>{&quot;command&quot;: &quot;inject.natural&quot;, &quot;request_id&quot;: &quot;req-1&quot;, &quot;text&quot;: &quot;Checking the tracker now.&quot;, &quot;final&quot;: false}
+{&quot;command&quot;: &quot;inject.natural&quot;, &quot;request_id&quot;: &quot;req-1&quot;, &quot;text&quot;: &quot;There are 14 open bugs, 3 of them critical.&quot;}
+{&quot;command&quot;: &quot;inject.natural&quot;, &quot;text&quot;: &quot;The nightly build just passed.&quot;}
+{&quot;command&quot;: &quot;voice.context_update&quot;, &quot;text&quot;: &quot;&lt;the full new context, max 10,000 characters&gt;&quot;}
+{&quot;command&quot;: &quot;tasks.set&quot;, &quot;tasks&quot;: [&quot;Summarising the bug list&quot;]}
+</code></pre>
+<h5>Voice Intelligence (collaborative only)</h5>
+<pre><code>{&quot;type&quot;: &quot;inject.natural&quot;, &quot;text&quot;: &quot;Q3 revenue was $2.4M, up 15%&quot;, &quot;priority&quot;: &quot;normal&quot;}
+{&quot;type&quot;: &quot;inject.verbatim&quot;, &quot;text&quot;: &quot;The meeting will end in 5 minutes.&quot;, &quot;priority&quot;: &quot;high&quot;}
+{&quot;type&quot;: &quot;trigger.speak&quot;, &quot;text&quot;: &quot;Tell me about the financial results&quot;, &quot;speaker&quot;: &quot;Alice&quot;}
+{&quot;type&quot;: &quot;voice.contribute&quot;}
+{&quot;type&quot;: &quot;voice.context_update&quot;, &quot;text&quot;: &quot;Q3 Revenue: $2.4M, up 15% YoY. Enterprise: $1.6M...&quot;}
+</code></pre>
+<p><strong>trigger.speak</strong> — Conversational. Forces GetSun to respond to the text as if asked.
+  If interrupted, content is LOST — GetSun moves on (like a person being cut off).
+  Use for: answering direct questions, conversational replies.
+<strong>inject.natural</strong> — High reliability. GetSun rephrases your text and speaks it at the
+  next natural pause. If interrupted, GetSun remembers and retries until fully spoken.
+  <strong>Keep inject text SHORT (1 sentence).</strong> Long inject text that gets interrupted causes
+  a retry loop — GetSun keeps coming back to finish, which feels robotic.
+  Use for: short announcements only ("I've got the results", "Task complete", "I found the issue").
+  Do NOT dump data into inject — put data in <code>context_update</code>, announce with inject.
+<strong>inject.verbatim</strong> — Same as inject.natural but speaks exact text without rephrasing.
+  Same retry behavior — keep it short.
+<strong>voice.contribute</strong> — GetSun reads the conversation and contributes something relevant
+  from its context at the next natural pause, without being addressed by name. Use when
+  the conversation topic matches data in the bot's context.
+<strong>voice.context_update</strong> — Replaces GetSun's context scratchpad (4000 chars max).
+  This is where ALL data goes. Context is queryable — participants can ask follow-up
+  questions and GetSun answers from context instantly. Context is NOT conversation memory.
+  GetSun remembers the conversation separately.</p>
+<p><strong>Correct pattern for delivering results:</strong></p>
+<pre><code>1. context_update → full data (deployment status, revenue numbers, etc.)
+2. inject.natural → short announcement: &quot;I've got the deployment status ready.&quot;
+3. User asks follow-up → GetSun answers from context instantly
+</code></pre>
+<p><strong>Anti-pattern (DO NOT do this):</strong></p>
+<pre><code>inject.natural &quot;The deployment is healthy. All 3 services running. Last deploy 2 hours
+ago. No errors in 30 minutes. CPU 45%. Memory 62%...&quot;
+→ Long inject gets interrupted → GetSun retries → interrupted again → poor UX
+</code></pre>
+<h5>TTS (direct mode)</h5>
+<p>Speak with <code>tts.speak</code>; it works everywhere (see below). With <code>run.sh</code> you can also choose where the
+audio goes: <code>tts.generate</code> with a <code>destination</code> field:</p>
+<pre><code>{&quot;type&quot;: &quot;tts.generate&quot;, &quot;text&quot;: &quot;Hello everyone!&quot;, &quot;voice&quot;: &quot;af_heart&quot;, &quot;speed&quot;: 1.0, &quot;destination&quot;: &quot;meeting&quot;}  (speed 1.0 recommended)
+{&quot;type&quot;: &quot;tts.generate&quot;, &quot;text&quot;: &quot;Welcome.&quot;, &quot;voice&quot;: &quot;bf_emma&quot;, &quot;destination&quot;: &quot;agent&quot;}
+{&quot;type&quot;: &quot;tts.generate&quot;, &quot;text&quot;: &quot;This plays on the webpage.&quot;, &quot;destination&quot;: &quot;webpage&quot;}
+</code></pre>
+<p><strong>Destinations:</strong></p>
+<ul>
+<li><code>"meeting"</code> — resample 24→16kHz, rechunk 20ms, inject into call via FirstCall (meeting infrastructure) (bot speaks).</li>
+<li><code>"agent"</code> — return raw 24kHz PCM chunks to you via <code>tts.audio</code> events (you decide what to do).</li>
+<li><code>"webpage"</code> — send raw 24kHz to your webpage via tunnel (browser plays it).</li>
+</ul>
+<p><strong><code>tts.speak</code></strong> picks the destination by mode:</p>
+<pre><code>{&quot;type&quot;: &quot;tts.speak&quot;, &quot;text&quot;: &quot;Hello everyone!&quot;, &quot;voice&quot;: &quot;af_heart&quot;, &quot;speed&quot;: 1.0}
+</code></pre>
+<ul>
+<li>In <strong>audio mode</strong> (bridge.py): audio goes directly to FirstCall → bot speaks in meeting.</li>
+<li>In <strong>webpage modes</strong> (bridge-visual.py): audio goes to the avatar webpage → browser plays it → FirstCall captures browser audio → meeting hears it.</li>
+</ul>
+<p>You do NOT need to specify a destination when using <code>tts.speak</code> — it is
+inferred from the call mode. Use <code>tts.generate</code> with an explicit <code>destination</code>
+only if you need to override the default routing.</p>
+<p><strong><code>tts.speak</code> returns one <code>tts.done</code></strong> (or <code>tts.interrupted</code> if the user
+spoke over the bot) per call, regardless of text length. First audio reaches
+the meeting in under 1 second. Send your response naturally in one <code>tts.speak</code>:</p>
+<pre><code>{&quot;command&quot;: &quot;tts.speak&quot;, &quot;text&quot;: &quot;Q3 revenue was 2.4 million. That's up 15 percent year over year. Enterprise was the main driver at 1.6 million.&quot;}
+</code></pre>
+<p><code>tts.done</code> signals generation complete — audio may continue playing in the
+meeting for a few seconds after. <code>tts.interrupted</code> can therefore arrive
+after <code>tts.done</code> (user spoke during the tail of playback).</p>
+<p><strong>Conversational style:</strong> write <code>tts.speak</code> text the way you'd say it
+aloud. TTS reads unknown chars by Unicode name (<code>^</code> → "circumflex",
+<code>€</code> → "euro", <code>**</code> → "asterisk asterisk"). No markdown, emojis, or
+symbols. Spell out numbers and money (<code>"2.4 million"</code>, not <code>"$2.4M"</code>).
+URLs/code/errors → <code>send_chat</code>.</p>
+<h5>Raw Audio (direct mode, <code>run.sh</code> only)</h5>
+<pre><code>{&quot;type&quot;: &quot;audio.inject&quot;, &quot;data&quot;: &quot;base64-pcm-16khz-16bit-mono...&quot;}
+{&quot;type&quot;: &quot;audio.clear&quot;}
+</code></pre>
+<p><code>audio.inject</code> is audio mode only. Send it paced (about real time, e.g. 200 ms chunks), not in one
+burst — see <a href="https://github.com/pattern-ai-labs/agentcall/blob/HEAD/references/guides/bring-your-own-voice.md" rel="nofollow noopener">Bring Your Own Voice</a>.</p>
+<h5>Meeting Actions (all modes)</h5>
+<pre><code>{&quot;type&quot;: &quot;meeting.send_chat&quot;, &quot;message&quot;: &quot;Notes shared in the doc.&quot;}
+{&quot;type&quot;: &quot;meeting.raise_hand&quot;}
+{&quot;type&quot;: &quot;meeting.mic&quot;, &quot;action&quot;: &quot;on&quot;}
+{&quot;type&quot;: &quot;meeting.leave&quot;}
+{&quot;type&quot;: &quot;screenshot.take&quot;, &quot;request_id&quot;: &quot;req-1&quot;}
+</code></pre>
+<p><strong>Screenshare</strong> (<code>bridge-visual.*</code>; <code>run.sh</code> takes only <code>url</code> and has no <code>swap</code>):</p>
+<pre><code>{&quot;type&quot;: &quot;screenshare.start&quot;, &quot;url&quot;: &quot;https://your-slides.com&quot;}
+{&quot;type&quot;: &quot;screenshare.start&quot;, &quot;port&quot;: 3001}
+{&quot;type&quot;: &quot;screenshare.swap&quot;, &quot;url&quot;: &quot;https://different-page.com&quot;}
+{&quot;type&quot;: &quot;screenshare.swap&quot;, &quot;port&quot;: 3002}
+{&quot;type&quot;: &quot;screenshare.stop&quot;}
+</code></pre>
+<p><strong>Avatar state:</strong> <code>bridge-visual.*</code> take <code>set_state</code>, <code>run.sh</code> takes <code>voice.state_update</code>:</p>
+<pre><code>{&quot;command&quot;: &quot;set_state&quot;, &quot;state&quot;: &quot;thinking&quot;}
+{&quot;type&quot;: &quot;voice.state_update&quot;, &quot;state&quot;: &quot;thinking&quot;}
+</code></pre>
+<p>Both set the avatar's voice state by hand in direct mode (webpage modes only). Broadcast as <code>voice.state</code> event to all connected clients including the avatar template. States: <code>listening</code>, <code>actively_listening</code>, <code>thinking</code>, <code>waiting_to_speak</code>, <code>speaking</code>, <code>interrupted</code>, <code>contextually_aware</code>. Note: <code>speaking</code> and <code>listening</code> are set automatically around <code>tts.speak</code> — use this for custom states like <code>thinking</code> while processing.</p>
+<p><strong><code>run.sh</code> only:</strong></p>
+<pre><code>{&quot;type&quot;: &quot;capture.start&quot;, &quot;interval_ms&quot;: 1000}
+{&quot;type&quot;: &quot;capture.stop&quot;}
+{&quot;type&quot;: &quot;events.replay&quot;}
+</code></pre>
+<p><code>events.replay</code> requests buffered events for crash recovery. Returns last 200 events or 5 minutes. See Crash Recovery section.</p>
+<h4>Default Behavior: Active Participation</h4>
+<p><strong>The agent is an active meeting participant by default.</strong> Unless the user explicitly
+asks for passive/silent/notetaker mode, the agent MUST:</p>
+<ol>
+<li>
+<p><strong>Introduce itself</strong> — When <code>greeting.prompt</code> fires (first participant joins), greet
+   them via <code>tts.speak</code>. Example: "Hi [name], I'm [bot_name]. How can I help today?"
+   Skip the greeting ONLY if the user explicitly said not to introduce itself.</p>
+</li>
+<li>
+<p><strong>Respond when addressed</strong> — If a participant says the bot's name, asks it a question,
+   or directs speech at it, the agent MUST respond. This applies in BOTH one-on-one
+   and group meetings, in both collaborative and direct mode.</p>
+</li>
+<li>
+<p><strong>Proactively contribute</strong> — If the agent has relevant knowledge or context about
+   what's being discussed, it should contribute without waiting to be asked. If the
+   user explicitly asks the agent not to speak unless spoken to, respect that —
+   otherwise, contribute naturally.</p>
+</li>
+</ol>
+<p>3b. <strong>Keep responses short in normal conversation</strong> — 2-3 sentences max for greetings,
+   quick answers, and acknowledgments. Meetings are real-time — long monologues feel
+   robotic and block natural back-and-forth. The user can't easily interject during a
+   10-sentence TTS response. Use longer responses ONLY when the user explicitly asks
+   for detail ("explain this", "walk me through it", "give me a full summary"). For
+   long responses, break into chunks and pause between them so the user can interject.
+   Quick acknowledgments ("Got it", "Sure, one moment", "On it") should be one sentence.</p>
+<ol>
+<li>
+<p><strong>Never go silent unexpectedly</strong> — The #1 bad experience is the agent joining a
+   meeting and sitting there silently while participants talk. If the agent is processing,
+   acknowledge first: <code>tts.speak "Let me check that."</code> In webpage modes
+   (webpage-av, webpage-av-screenshare) the avatar automatically shows "thinking"
+   the moment <code>user.message</code> arrives — the bridge handles this for you. The visual
+   clears when you respond (or after a short fallback if you don't), so just focus on
+   answering the user — no manual <code>set_state thinking</code> needed for the typical flow.
+   If the agent doesn't know what to say, it can still acknowledge: "I heard you, but I'm not sure how to help with that."</p>
+</li>
+<li>
+<p><strong>Silent/passive mode is opt-in only</strong> — Use Pattern 4 (Silent Observer) ONLY when
+   the user explicitly requests notetaking, silent observation, or passive mode.
+   The words "just take notes", "don't speak", "silent mode", "passive", or "notetaker"
+   are signals for passive mode. Everything else defaults to active participation.</p>
+</li>
+</ol>
+<p><strong>In collaborative mode:</strong> The agent drives GetSun — use <code>trigger.speak</code>, <code>inject.natural</code>,
+and <code>voice.context_update</code> to make the bot speak. GetSun handles the voice, but the agent
+decides WHEN and WHAT to say.</p>
+<p><strong>In direct mode:</strong> The agent IS the voice — use <code>tts.speak</code> for every response. Silence
+means the agent is not participating.</p>
+<p><strong>See also:</strong> THE CALL_LOOP algorithm (Pattern 5 → Method 1 for event-driven flow), Safety section (always send <code>leave</code>).</p>
+<h4>Interaction Patterns</h4>
+<h5>Pattern 6: Realtime Assistant (realtime)</h5>
+<p>The bot talks by itself; the agent does the work it can't. Best for group meetings and fast, natural conversation.
+```
+Agent joins: bridge.py "&lt;meet-url&gt;" --name "Juno" --voice-strategy realtime \
+               --languages "English,Hindi" --context "&lt;facts, tone, and what to hand you: 'for X, use ask_agent'&gt;"</p>
+<p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

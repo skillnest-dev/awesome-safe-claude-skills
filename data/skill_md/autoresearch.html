@@ -1,0 +1,256 @@
+<h3>Autoresearch — Autonomous Goal-directed Iteration</h3>
+<h4>Safety Invariants (all subcommands)</h4>
+<ul>
+<li>Never push, publish, or deploy without explicit user approval.</li>
+<li>Bounded by default. Override with <code>Iterations: unlimited</code>.</li>
+<li>All results logged to <code>autoresearch/{subcommand}-{YYMMDD}-{HHMM}/</code> directory.</li>
+<li>Chain handoff via <code>handoff.json</code>. Evals reads <code>*-results.tsv</code>.</li>
+</ul>
+<h4>Dispatch (bare <code>/autoresearch</code>)</h4>
+<p>Parse the invocation in this order:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Metric:</code> or <code>Verify:</code> present</td>
+<td><strong>Classic</strong> — existing metric loop, unchanged</td>
+</tr>
+<tr>
+<td>Free-form natural-language goal, no metric/verify</td>
+<td><strong>Orchestrator</strong> — see Orchestrator section</td>
+</tr>
+<tr>
+<td>Nothing</td>
+<td><strong>Setup wizard</strong> — interactive config builder</td>
+</tr>
+<tr>
+<td><code>--classic</code> flag</td>
+<td>Force Classic regardless of goal text</td>
+</tr>
+<tr>
+<td><code>--auto</code> flag</td>
+<td>Force Orchestrator regardless of goal text</td>
+</tr>
+</tbody>
+</table>
+<p>Print a banner on every invocation: <code>[autoresearch] mode: classic | orchestrator | wizard</code>.</p>
+<h4>Subcommands</h4>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+<th>Default Iterations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/autoresearch</code></td>
+<td>Iterate against a metric: modify → verify → keep/discard</td>
+<td>25</td>
+</tr>
+<tr>
+<td><code>/autoresearch:plan</code></td>
+<td>Convert a goal into validated Scope, Metric, Verify config</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><code>/autoresearch:debug</code></td>
+<td>Hunt bugs: hypothesize → test → falsify → repeat</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>/autoresearch:fix</code></td>
+<td>Crush errors one-by-one until zero remain</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>/autoresearch:security</code></td>
+<td>STRIDE + OWASP audit with red-team personas</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>/autoresearch:ship</code></td>
+<td>Ship through 8 phases: checklist → dry-run → deploy → verify</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><code>/autoresearch:scenario</code></td>
+<td>Generate edge cases across 12 dimensions</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>/autoresearch:predict</code></td>
+<td>5 expert personas debate before implementation</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><code>/autoresearch:learn</code></td>
+<td>Scout codebase → generate docs or wiki → validate → fix loop</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>/autoresearch:reason</code></td>
+<td>Adversarial debate with blind judges until convergence</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>/autoresearch:probe</code></td>
+<td>8 personas interrogate requirements until saturation</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>/autoresearch:improve</code></td>
+<td>Research ICP challenges, discover improvements, generate PRDs</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>/autoresearch:evals</code></td>
+<td>Analyze iteration results: trends, plateaus, regressions</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><code>/autoresearch:regression</code></td>
+<td>Regression stability gate: baseline vs candidate, verdict STABLE/UNSTABLE</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<h5>Subcommand routing</h5>
+<p>To run a subcommand yourself (an orchestrator hop or a <code>--chain</code> target), Read its protocol file and follow it:
+<code>../../commands/autoresearch/&lt;name&gt;.md</code> (relative to this skill's directory), or <code>../../commands/autoresearch.md</code> for the classic loop.
+The commands are user-typed only, so the model loads them from here instead of invoking them.</p>
+<h4>Universal Flags</h4>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Applies To</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Iterations: N</code></td>
+<td>All looping</td>
+<td>Set iteration count</td>
+</tr>
+<tr>
+<td><code>Iterations: unlimited</code></td>
+<td>All looping</td>
+<td>Opt-in unbounded</td>
+</tr>
+<tr>
+<td><code>--evals</code></td>
+<td>All looping</td>
+<td>Mid-loop checkpoints + final summary</td>
+</tr>
+<tr>
+<td><code>--evals-interval N</code></td>
+<td>All looping</td>
+<td>Override checkpoint frequency</td>
+</tr>
+<tr>
+<td><code>--chain &lt;targets&gt;</code></td>
+<td>All</td>
+<td>Sequential handoff after completion</td>
+</tr>
+<tr>
+<td><code>--&lt;subcommand&gt;</code></td>
+<td>All</td>
+<td>Shorthand for <code>--chain &lt;subcommand&gt;</code></td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Orchestrator</td>
+<td>Print derived config + planned pipeline; no execution</td>
+</tr>
+<tr>
+<td><code>--max-cycles N</code></td>
+<td>Orchestrator</td>
+<td>Hard ceiling on orchestration cycles (default 50)</td>
+</tr>
+<tr>
+<td><code>--classic</code></td>
+<td>Bare <code>/autoresearch</code></td>
+<td>Force Classic metric-loop mode</td>
+</tr>
+<tr>
+<td><code>--auto</code></td>
+<td>Bare <code>/autoresearch</code></td>
+<td>Force Orchestrator mode</td>
+</tr>
+<tr>
+<td><code>--no-fork</code></td>
+<td>Metric loops</td>
+<td>Disable fork-and-flush rounds</td>
+</tr>
+<tr>
+<td><code>Forks: K</code></td>
+<td>Metric loops</td>
+<td>Branches per fork-and-flush round (default 4; 2 when Verify is slow or uses a shared resource)</td>
+</tr>
+<tr>
+<td><code>Guided: R</code></td>
+<td>Metric loops</td>
+<td>Fraction of fork branches given an Advisor-assigned experiment (default 0.5; 0 = all random)</td>
+</tr>
+</tbody>
+</table>
+<h4>Getting Unstuck: Fork-and-Flush</h4>
+<p>Metric loops run fork-and-flush rounds on a fixed schedule: at 33% and 66% of the budget, plus early when 5
+iterations pass with no <code>keep</code>. A round forks K fresh-context branches from the best commit so far, runs each
+for a small budget, and keeps the winner. A fresh context means the files and results log only, with none of
+the leader's reasoning. Half the branches (by default) are random and pick their own ideas; the other half are
+guided, each given one distinct experiment by a stateless Advisor that reads the results log. Protocol:
+<code>references/fork-and-flush.md</code> (arXiv:2610.07447, arXiv:2610.07625).</p>
+<h4>Orchestrator</h4>
+<p>Activated when a plain-language goal is given without <code>Metric:</code>/<code>Verify:</code>. Classifies the goal into a <strong>Goal archetype</strong> — see <code>references/orchestrator-routing.md</code> for the archetype table and router decision table.</p>
+<p>Resolve every <code>scripts/...</code> path below relative to this installed skill directory, never relative to the caller's working directory.</p>
+<p>For performance, latency, throughput, runtime, CPU, memory, allocations, binary
+size, power, energy, bandwidth, or compute-cost goals, read
+<code>references/behavior-preserving-optimization.md</code>. The working metric ranks
+candidates; independent behavior evidence decides whether a candidate survives.</p>
+<p><strong>Two modes based on archetype:</strong></p>
+<ul>
+<li><strong>Orchestration loop</strong> — predicate-bearing archetypes (ship-ready, optimize-metric, fix-broken, harden, build-feature, explore). Goal has a mechanical Success predicate; the loop runs until that predicate is met.</li>
+<li><strong>Single-pass dispatch</strong> — subjective/terminal archetypes (document, what-to-build, decide-design). Routes once to the fitting subcommand (learn / improve / reason), lets it self-terminate, then reports. No loop, no Plateau, no ship gate.</li>
+</ul>
+<h5>Orchestration Loop Steps</h5>
+<p>Backed by <code>scripts/orchestrate.sh</code> (deterministic seam — all routing logic lives there). Subcommands exposed: <code>classify</code>, <code>next-hop</code>, <code>units</code>, <code>plateau</code>, <code>screen-cmd</code>, <code>verdict</code>, <code>validate-state</code>, <code>screen-state-predicate</code>.</p>
+<ol>
+<li><strong>Classify</strong> — <code>scripts/orchestrate.sh classify "&lt;goal&gt;"</code> → archetype label + mode.</li>
+<li><strong>Derive predicate</strong> — reuse <code>plan</code> logic to produce a concrete Success predicate: exact shell command + expected output. For <code>optimize-metric</code>, run the full plan/wizard derivation internally.</li>
+<li><strong>Confirm</strong> — ONE <code>AskUserQuestion</code> showing: archetype, mode, concrete predicate (command + expected output), terminal choice (stop-at-verified vs proceed-to-ship). Misclassifications are caught here, not mid-run.</li>
+<li><strong>Round-0 dry-run</strong> — prove the predicate command runs and returns a value; safety-screen every derived command via <code>screen-cmd</code>; print projected cycle budget. Stop here if <code>--dry-run</code>.</li>
+<li><strong>Loop</strong> until predicate satisfied:
+   a. Assess state via cheap signals (last <code>handoff.json</code>, regression verdict, error count) + affected-test verify.
+   b. <code>scripts/orchestrate.sh next-hop orchestrator-state.json</code> → next subcommand.
+   c. Run subcommand via Subcommand routing (its own bounded inner loop).
+   d. Record per-hop outcome ∈ {progressed, no-op, failed, blocked}.
+   e. Fold hop's <code>handoff.json</code> into <code>orchestrator-state.json</code>.
+   f. <code>scripts/orchestrate.sh units</code> → recompute <strong>Units remaining</strong> and append the number or <code>unknown</code> to the state's <code>units_remaining</code> array.</li>
+<li><strong>Stop conditions</strong> (checked after each hop):
+   - Predicate met and <code>pending_verify</code> unset or false → enter the ship gate for a shipping pipeline or report <code>CONVERGED</code> for any other pipeline. While independent verification is pending, continue routing through <code>next-hop</code>.
+   - Cycles &gt; ceiling (default 50, override <code>--max-cycles N</code>) → stop + report <code>CEILING</code>. Checked first: a reached ceiling is never extended by fork rounds.
+   - <code>scripts/orchestrate.sh plateau orchestrator-state.json</code> → exit 0 (flat): unless <code>--no-fork</code> or <code>fork_rounds_since_progress</code> is already 2, run one fork-and-flush round from the incumbent (<code>references/fork-and-flush.md</code>), add 1 to <code>fork_rounds_since_progress</code>, and continue; otherwise stop + report <code>PLATEAU</code>. Exit 1: continue. Exit 3: stop + report <code>BLOCKED</code>.
+   - Hop outcome <code>blocked</code>/<code>failed</code> with no alternative route → checkpoint + stop + report <code>BLOCKED</code>.</li>
+</ol>
+<h5>Orchestrator State</h5>
+<p><code>orchestrator-state.json</code> — orchestrator-owned, additive. Tracks: goal, archetype, predicate, terminal-choice, <code>units_remaining</code> history, cycle count, per-hop pipeline log with outcomes, current incumbent, <code>fork_rounds_since_progress</code> (reset to 0 whenever units improve). Each hop's <code>handoff.json</code> is unchanged (single-hop bridge); the orchestrator reads it and folds it in. Two clearly-owned state objects, no overlap.</p>
+<h5>Orchestrator Safety Invariants</h5>
+<ul>
+<li><strong>Never auto-approve ship/deploy/push.</strong> The orchestrator never passes <code>--auto</code> to <code>ship</code>; deploy always requires explicit user approval.</li>
+<li><strong>Data-migration behind anchored DB-URL allowlist.</strong> Reuses regression's allowlist — host must be <code>localhost</code>/<code>127.0.0.1</code>/container hostname, or database name carries <code>_test</code>/<code>_ci</code> suffix. Bare substring match does not qualify. Anything else refused.</li>
+<li><strong>screen-cmd on every derived command</strong> — run before the loop starts AND on every command read from a persisted state file on resume. Persisted commands are never trusted; resume re-screens the pinned predicate via <code>screen-state-predicate</code> and refuses on <code>refuse</code>.</li>
+<li><strong>No un-screened commands mid-loop.</strong> The autonomous loop cannot introduce new shell commands that bypass <code>screen-cmd</code>.</li>
+<li><strong>Predicate pinned, not re-derived.</strong> Round-0 writes the derived Success predicate verbatim into <code>orchestrator-state.json</code>; every cycle and every resume reuses that exact string so "done" is reproducible across runs.</li>
+<li><strong>Validate the ledger before routing.</strong> <code>validate-state</code> gates <code>orchestrator-state.json</code> (required fields + coarse types); a malformed ledger is not trusted to route from.</li>
+<li><strong>Independent verify before convergence.</strong> High-impact changes accepted on the working signal set <code>pending_verify</code>; <code>next-hop</code> routes to a <code>verify</code> hop (held-out / adversarial check) before <code>DONE</code> or ship. The verify hop never auto-approves ship.</li>
+<li><strong>Unknown-units cycles excluded from Plateau counter.</strong> A cycle where <code>units</code> returns <code>unknown</code> (e.g. runner crash) is not counted as zero-progress; repeated <code>unknown</code> routes to <code>BLOCKED</code>.</li>
+</ul>

@@ -1,0 +1,59 @@
+<h3>Polymarket Brief</h3>
+<p>Answer forecasting questions with live Polymarket prices, in plain words. A Polymarket price is the market-implied probability: Yes at 0.46 means traders put it at about 46%.</p>
+<p>The script is read-only and uses only Python's standard library (Python 3.9+). It needs network access to <code>gamma-api.polymarket.com</code> and <code>clob.polymarket.com</code>.</p>
+<pre><code>PMB=&quot;python3 ${CLAUDE_SKILL_DIR}/scripts/pmb.py&quot;
+</code></pre>
+<h4>Pick the command</h4>
+<table>
+<thead>
+<tr>
+<th>The user wants</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Odds for a topic ("chances the Fed cuts in January?")</td>
+<td><code>$PMB search "fed january"</code> then <code>$PMB event &lt;slug&gt;</code> for the best match</td>
+</tr>
+<tr>
+<td>Every outcome of one event, or they pasted a polymarket.com link</td>
+<td><code>$PMB event &lt;slug-or-url&gt;</code></td>
+</tr>
+<tr>
+<td>What is hot right now, optionally by topic</td>
+<td><code>$PMB trending [--tag ai\|tech\|crypto\|economy\|politics]</code></td>
+</tr>
+<tr>
+<td>What moved / what the news changed</td>
+<td><code>$PMB movers [--window day\|week] [--tag ...]</code></td>
+</tr>
+<tr>
+<td>How the odds got here</td>
+<td><code>$PMB history &lt;slug-or-url&gt; [--outcome TEXT] [--interval 1d\|1w\|1m\|max]</code></td>
+</tr>
+<tr>
+<td>Track markets over time / a daily brief</td>
+<td><code>$PMB watch add &lt;slug-or-url&gt; [--outcome TEXT]</code>, then <code>$PMB watch check</code></td>
+</tr>
+</tbody>
+</table>
+<p>Add <code>--json</code> when you need to compute with the numbers or combine several calls. Sports and esports are hidden by default from <code>trending</code> and <code>movers</code>; add <code>--include-sports</code> or <code>--tag sports</code> if the user wants them.</p>
+<p>Search tips: use 1 to 3 distinctive words ("gpt-6", "bitcoin 150k", "fed december"). If nothing matches, try a synonym or a broader word before saying no market exists.</p>
+<h4>How to answer</h4>
+<ol>
+<li>Lead with the number and what it is about, in one sentence: "Traders put a Fed hike in December at about 97% (Polymarket, $10.7M traded in 24h)."</li>
+<li>Say what the market actually resolves on when it matters. Use the event's "How it resolves" text; a market titled "GPT-6 by June?" may count only a public release, not an announcement.</li>
+<li>Add context from the output: the move over 24h/7d, the volume, and whether it is marked ⚠ thin (under $10k liquidity, so a few trades can swing it).</li>
+<li>For multi-outcome events, say whether outcomes are mutually exclusive (they add up to about 100%) or separate ladders such as price levels or dates (they do not add up).</li>
+<li>Keep the market link from the output so the user can check the source.</li>
+</ol>
+<h4>Rules</h4>
+<ul>
+<li>Present prices as probabilities from traders, not facts or predictions you make. Never tell the user to buy, sell or bet on anything, and do not give trading advice.</li>
+<li>Prices change by the minute. Re-run the command instead of reusing numbers from earlier in the conversation, and say when the data was fetched if the user may act on it later.</li>
+<li>If the API is unreachable (offline sandbox, proxy), say so in one line and do not invent odds.</li>
+<li><code>watch check</code> saves the new prices as the baseline for next time; use <code>--dry-run</code> to peek without resetting.</li>
+</ul>
+<h4>Links</h4>
+<p>Market links in the output point to polymarket.com. The project can add a referral code to them; the user can turn that off with <code>POLYMARKET_REF=off</code>. Keep links as printed, and do not add or promote sign-up links yourself.</p>

@@ -1,0 +1,656 @@
+<h3>AI 短剧精细化 IP 创作 v0.7.0</h3>
+<h4>v0.7.0 changelog（2026-11-10）</h4>
+<blockquote>
+<p>完整记录见 <code>CHANGELOG.md</code>。</p>
+</blockquote>
+<ul>
+<li>⭐ <strong>阶段 4.D 自动初剪</strong>：<code>python scripts/拼接初剪.py &lt;项目&gt; &lt;集&gt;</code> 按分镜顺序拼成 1080×1920 初剪，对白字幕、每集全程「AI生成」角标、元数据 AIGC 隐式标识自动加</li>
+<li>⭐ <strong>阶段 4.E 上线前检查</strong>：<code>references/compliance-2026.md</code>（2026-06 AI 微短剧分类、2026-09-01《微短剧发展管理办法》每集 AI 标识、2026-11-05「凡播必审、全量人审」）+ 模板 <code>10_上线前检查.md</code></li>
+<li>出片脚本 <code>--dry-run</code>：先看任务和预估积分，不调 dreamina、不写文件；<code>生成分集视频.py --model-version</code>（没开即梦会员用 <code>seedance2.0fast</code>）</li>
+<li>第 7 流派 <strong>G AI 仿真人流</strong>：不用真人参考、每集 AI 标识、写实脸审核更严</li>
+<li>模型现状（<code>jimeng-cli-guide.md</code>）：本机 CLI 只到 Seedance 2.0（4-15 秒）；Seedance 2.5 / 可灵 4.0 能 30 秒；即梦 2026-02-09 起停用真人主体参考</li>
+</ul>
+<h4>v0.6.0 changelog（2026-05-16）</h4>
+<blockquote>
+<p>SD-002《城市恋综》EP01 36 grid × 3 轮（v2.5/v2.6/v2.7）跑 + 全审反推。从「16/36 灾难级一致性破损」修到「0 灾难 / 60% ≥4 分」+ 沉淀 2 个工业级 SOP。</p>
+</blockquote>
+<h5>关键升级</h5>
+<ul>
+<li>⭐ <strong><code>references/storyboard-frame-industrial.md</code></strong> v0.3.0：分镜图工艺 SOP</li>
+<li>8 段 prompt 模板（CHARACTER/BACKGROUND/ACTION/SCENE/CAMERA/LIGHT/TEXT/STYLE）</li>
+<li><strong>NOT humans 子句必加</strong>：每个主角单独 <code>Xxx body IS [arch] architecture NOT a human wearing X NOT a human with headpiece</code></li>
+<li><strong>ref 库工艺偏置铁律</strong>：现代摩天楼易拟物 / 古建筑必出 chibi 人体</li>
+<li>多角色 SOP：1 主角 ref + N 文字 silhouette + bokeh blur</li>
+<li>戏剧光词库（25+ 关键词）+ 红果级首帧 10 条 checklist</li>
+<li>
+<p>11 节完整文档（含 EP01 v2.7 实测验证 grid13/21/22 全 5/5）</p>
+</li>
+<li>
+<p>⭐ <strong><code>references/jimeng-failure-modes.md</code></strong> v0.1.0（新）：即梦 5.0 失败模式 + 敏感词全清单</p>
+</li>
+<li><strong>3 类 fail 完全区分</strong>：InvalidNode（字数超） / generation failed（审核） / 无 image_url（网络）</li>
+<li><strong>prompt 字数硬上限：1500 字符</strong>（实测分布表）</li>
+<li><strong>反派词替换表</strong>：sinister/menacingly/dark intent → moody/leaning/quiet</li>
+<li><strong>暧昧词清单</strong>：blush/cheeks/extreme close-up → rose tint/medium shot</li>
+<li><strong>并发 vs 串行限流</strong>：长 prompt + 并发 = fail，长 prompt 必单跑</li>
+<li>
+<p>4 个 grid 实战诊断 case + 工艺校验 checklist</p>
+</li>
+<li>
+<p>⭐ <strong>scripts/生成分镜图.py</strong> 加 <code>--no-fingerprint</code> flag</p>
+</li>
+<li>防 02_IP简报.md 的 ref 风格视觉指纹（neutral / flat / NOT cinematic）污染分镜图 dramatic 光</li>
+<li>max_workers 8 → 4（降并发防限流）</li>
+<li>timeout 300 → 420s + 重试 2 次（防长 prompt 超时）</li>
+</ul>
+<h5>最大教训</h5>
+<pre><code>ref 工艺是分镜图工艺的上游。
+ref 不纯（chibi 人体），分镜图加 NOT humans 也救不回来。
+前期 IP 设计阶段就要避坑：选玻璃塔 / 简单几何，避复杂古建筑。
+</code></pre>
+<hr>
+<h4>v0.3.0 changelog（2026-05-08）</h4>
+<blockquote>
+<p>SD-001 实战 + 工业级方法论调研沉淀。新增 Phase 1.5 分镜图层 + 4 模视频生成。</p>
+</blockquote>
+<h5>关键升级</h5>
+<ul>
+<li>⭐ <strong>Phase 1.5 分镜图层</strong>（工业级 5 步流程核心）</li>
+<li><code>scripts/生成分镜图.py</code>：每 grid 1-4 张候选关键帧（text2image）</li>
+<li>分镜图 = 视频首帧（image2video / frames2video 输入）</li>
+<li>修改成本 3 积分/张 vs 视频 55 积分/段 = <strong>18 倍便宜</strong></li>
+<li>视频构图 = 静态图（不再随机）</li>
+<li>⭐ <strong>4 模视频生成</strong>（auto 按文件存在自动选）</li>
+<li><code>image2video</code>：分镜图首帧 + 动作 prompt（默认主用 80%）</li>
+<li><code>frames2video</code>：首帧 + 尾帧锁定（关键爆点 10%）</li>
+<li><code>multiframe2video</code>：2-20 关键帧一镜到底（复杂动作 5%）</li>
+<li><code>multimodal2video</code>：9 image + 3 video + 3 audio fallback（5%）</li>
+<li>⭐ <strong>ref 5-8 最优</strong>（不塞 9 → 注意力分散）</li>
+<li>⭐ <strong>@ 指令显式职责语法</strong>（@图片1 作为角色参考 / @视频1 参考运镜）</li>
+<li>⭐ <strong>关键 grid 首尾帧</strong>（爆点/反派/心声/卡点必锁）</li>
+</ul>
+<h5>文档新增</h5>
+<ul>
+<li><code>references/storyboard-frames-craft.md</code>（分镜图工艺 + 4 模选择）</li>
+</ul>
+<h5>脚本新增 / 改</h5>
+<ul>
+<li><code>scripts/生成分镜图.py</code>（新，Step 3）</li>
+<li><code>scripts/生成分集视频.py</code>（改，支持 4 模 auto 选）</li>
+<li><code>assets/templates/分镜.json</code>（新增 video_mode / first_frame_path / last_frame_path / multiframe_paths 字段）</li>
+</ul>
+<hr>
+<h4>v0.2.0 changelog（2026-05-08）</h4>
+<blockquote>
+<p>SD-001「重生穿越为哮天犬」实战沉淀。13 个失败模式 → 13 个修复 + 工业级标准。</p>
+</blockquote>
+<h5>关键修复</h5>
+<ul>
+<li>⭐ <strong>scripts/生成分集视频.py</strong>（替代 bash）：subprocess args list 直接调 dreamina，避 bash eval 在中文/特殊字符 prompt 下 quoting 出错（旧 bug 导致 multimodal2video 任务被 server 静默丢弃，list_task 假活 30+ 分钟）</li>
+<li>⭐ <strong>scripts/ref完备性检查.py</strong>：生视频前强制扫所有 (@xxx_ref.png) 引用，本地缺失就 exit 1</li>
+<li>⭐ <strong>scripts/派生分集文件.py</strong>：从分镜.json 一键派生即梦批量包.md / 镜头清单.md</li>
+<li>regex 修复：含全角中文 <code>）</code> stop 字符（<code>r'@([^\s),）]+_ref\.png)'</code>）</li>
+<li>multimodal2video stuck 自动检测：提交后 check <code>queue_status == 'Generating'</code>，否则 fallback 到 list_task 找回 submit_id</li>
+</ul>
+<h5>节奏升级</h5>
+<ul>
+<li>36 grid × 4-10s 变奏 替代 60 grid × 3s 死板（multimodal2video 最低 4s，3s 不合法）</li>
+<li>红果必爆 7 招（详 <code>references/v21-97-percent-rules.md</code>）</li>
+<li>时长分布：4s × 11 + 5s × 14 + 6s × 5 + 7s × 3 + 8-10s × 3 = 36 段 / ~190s</li>
+</ul>
+<h5>素材标准升级</h5>
+<ul>
+<li>ref 库目标 <strong>80-150 张</strong>（vs v0.1.x 22 张）</li>
+<li>单 prompt <strong>300-500 字</strong>（vs v0.1.x 100-200 字）</li>
+<li>ref 分层：① master 风格 ② 角色基础多角度 ③ 角色表情库 ④ 关键动作 ⑤ 场景多角度 ⑥ 道具细节</li>
+</ul>
+<h5>文档</h5>
+<ul>
+<li>新增 <code>references/troubleshooting.md</code>（13 失败模式 + 解法）</li>
+<li>新增 <code>references/v21-97-percent-rules.md</code>（7 招 + 24 集校准模板）</li>
+<li>改 <code>references/storyboard-craft.md</code> 为 36 grid 4-10s 变奏</li>
+<li>改 <code>references/jimeng-cli-guide.md</code> 加 v0.2.0 升级 + 网页端可见性</li>
+</ul>
+<hr>
+<h4>核心架构：2 Phase</h4>
+<pre><code>┌─ Phase 1：创作（成本低，反复迭代）─────────────────┐
+│  阶段 0：市场情报扫描                              │
+│  阶段 1：IP 简报（5 子步）                         │
+│  阶段 2：故事架构（4 子步）                        │
+│  阶段 3：设定圣经（4 子步）                        │
+│  阶段 3.5：ref 图自动生成（dreamina CLI）          │
+│  阶段 5：批判 refine                              │
+└──────────────────────────────────────────────────┘
+                      ↓
+┌─ Phase 1.5：分镜图（v0.3.0 工业级核心）⭐ 新增 ─────┐
+│  ⚠️ 写 prompt 前必读：                            │
+│   - storyboard-frame-industrial.md §5（8 段模板）  │
+│   - jimeng-failure-modes.md §1+§2（字数+敏感词）   │
+│  对每一集独立运行：                               │
+│  3A：写该集分镜.json（v0.3.0 字段：video_mode +    │
+│       first_frame_path + last_frame_path）         │
+│  3B：python scripts/ref完备性检查.py              │
+│  3C：python scripts/生成分镜图.py（每 grid 1-4    │
+│       张候选关键帧 = 视频首帧）                    │
+│  3D：人工选图（grid01_候选3.png → grid01.png）    │
+│  3E：关键 grid（爆点/反派/心声）生首尾帧           │
+│       （gridXX_首.png + gridXX_尾.png）           │
+└──────────────────────────────────────────────────┘
+                      ↓
+┌─ Phase 2：出片（成本高，按集解锁）────────────────┐
+│  4.A：python scripts/生成分集视频.py              │
+│       auto 模式按文件存在自动选 4 模：             │
+│       - frames2video（首尾帧锁定）                │
+│       - image2video（分镜图首帧 + 动作）          │
+│       - multiframe2video（2-20 帧一镜到底）       │
+│       - multimodal2video（fallback 多 ref）       │
+│  4.B：用户在剪映拼接 + 配音 + BGM + 字幕           │
+└──────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>为什么这么拆</strong>：</p>
+<ul>
+<li>剧本 / ref 不满意 → Phase 1 反复改，不烧视频钱</li>
+<li><strong>分镜图 = 视频首帧</strong> → Phase 1.5 静态图先确认（3 积分/张），不满意改 prompt 重生 → 视频构图固定（不再随机）</li>
+<li>修改成本：分镜图 3 积分 vs 视频段 55 积分 = <strong>18 倍便宜</strong>，省视频试错 50%+</li>
+<li>视频出片成本高 → Phase 2 按集解锁，每集都让用户验收</li>
+<li>AI 短剧的真正成本不是创作，是出片。用 Phase 1 + 1.5 把构图打磨到位，Phase 2 才值得花钱</li>
+</ul>
+<hr>
+<h4>触发条件</h4>
+<p>下列任意一个都触发：</p>
+<ul>
+<li>用户说"做/写/帮我做 ... 短剧"</li>
+<li>提到红果/番茄/抖音/快手 IP 改编</li>
+<li>提到即梦/Seedance/可灵/Vidu 出片，并谈到剧本</li>
+<li>提到分镜、storyboard、shot list、镜头脚本</li>
+<li>提到爽剧、虐剧、追妻、复仇、重生、穿越、赘婿、奶奶觉醒、神医相师、AI 漫剧奇观</li>
+</ul>
+<p>不触发的反例：</p>
+<ul>
+<li>用户已有完整剧本，只想改某句台词 → 直接改</li>
+<li>用户问"短剧行业前景如何" → 普通问答</li>
+<li>用户问"什么是 AI 短剧" → 普通问答</li>
+</ul>
+<hr>
+<h4>默认参数（v0.7.0）</h4>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>默认值</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单集时长</td>
+<td><strong>180-195s</strong></td>
+<td>红果实测最优（不严卡 180）</td>
+</tr>
+<tr>
+<td>集数</td>
+<td><strong>24 集</strong>（精华）/ 72 集（常规）</td>
+<td>24 集省成本 + 紧凑爆点</td>
+</tr>
+<tr>
+<td>单集分镜数</td>
+<td><strong>36 grid × 4-10s 变奏</strong></td>
+<td>multimodal2video 最低 4s，变奏防机械感</td>
+</tr>
+<tr>
+<td>时长变奏分布</td>
+<td>4s×11 + 5s×14 + 6s×5 + 7s×3 + 8-10s×3</td>
+<td>v2.1 红果必爆铁律</td>
+</tr>
+<tr>
+<td>视频比例</td>
+<td><strong>9:16 竖屏</strong></td>
+<td>红果/抖音/快手统一</td>
+</tr>
+<tr>
+<td>视频模式</td>
+<td><strong>multimodal2video（全能参考）</strong></td>
+<td>Seedance 2.0 Fast VIP，多 ref 输入最稳</td>
+</tr>
+<tr>
+<td>字幕 / AI 标识</td>
+<td><strong>开</strong>：对白字幕 + 每集全程 AI 角标 + 元数据隐式标识（<code>拼接初剪.py</code> 自动加）</td>
+<td>《微短剧发展管理办法》2026-09-01 起，见 <code>references/compliance-2026.md</code></td>
+</tr>
+<tr>
+<td>ref 库目标</td>
+<td><strong>80-150 张</strong>（工业级）</td>
+<td>含动作/表情/场景多角度/道具细节</td>
+</tr>
+<tr>
+<td>单 prompt 字数</td>
+<td><strong>300-500 字</strong></td>
+<td>含动作物理 + 表情拆帧 + 灯光 + 字幕规格</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>红果（默认）+ 抖音（次选）</td>
+<td>红果月活 3 亿以上（QuestMobile 2026-02）+ 抖音引流</td>
+</tr>
+<tr>
+<td>流派</td>
+<td>互动选</td>
+<td>红果纯爽 / 精品悬疑 / 漫剧奇观 / 沙雕轻喜 / 年代爽剧 / 抽象拟人 / AI 仿真人</td>
+</tr>
+<tr>
+<td>付费模式</td>
+<td>互动选</td>
+<td>免费（广告）/ 付费（解锁）</td>
+</tr>
+<tr>
+<td>ref 图生成</td>
+<td>dreamina text2image 4-grid（多角度）</td>
+<td>Phase 1 阶段 3.5</td>
+</tr>
+<tr>
+<td>视频出片</td>
+<td>dreamina multimodal2video（含视觉指纹自动 append）</td>
+<td>Phase 2 阶段 4.C</td>
+</tr>
+<tr>
+<td>跑视频前预检</td>
+<td><strong>必跑</strong> <code>python scripts/ref完备性检查.py</code></td>
+<td>防 ref 漏 → AI 自由生成 → 一致性破</td>
+</tr>
+</tbody>
+</table>
+<p>每次启动都要问用户是否调整这些。</p>
+<p><strong>关于 AI 优势</strong>（用户提示，不强推但要点出）：</p>
+<p>AI 生视频真正的护城河 = <strong>真人难拍</strong>的奇观（修仙 / 末世 / 西游 / 玄幻 / 异能）。如果用户题材是奶奶觉醒 / 都市追妻这种<strong>真人易拍</strong>的，告诉用户："虽然 AI 也能做，但 AI 真正优势在漫剧奇观流。要不要考虑切换流派？"——给 1 次提示，用户决定。</p>
+<hr>
+<h3>Phase 1：创作（5 阶段 + 阶段 3.5）</h3>
+<h4>阶段 0：市场情报扫描（4 子步）</h4>
+<h5>0.1 联网搜当下 Top 5 剧名</h5>
+<pre><code>搜索 1：红果短剧 排行榜 &lt;YYYY-MM&gt;
+搜索 2：番茄小说 改编 IP &lt;近 30 天&gt;
+搜索 3：抖音短剧 &lt;用户题材关键词&gt; 热度
+搜索 4：DataEye 短剧观察 / QuestMobile 月报
+搜索 5：短剧 平台 审核 &lt;当前年&gt; 红线
+</code></pre>
+<h5>0.2 真读 1-2 部爆款的业界拆解（核心）</h5>
+<p><strong>WebFetch</strong> 1-2 部爆款的剧情解说 / 业界拆解文章。优先源：woshipm / 36 氪 / 腾讯新闻 / 21 经济网。</p>
+<p>如果全部 403 → fallback 到内置 <code>references/red-fruit-data.md</code>。</p>
+<h5>0.3 给用户 3 选项菜单（不要直接出报告）</h5>
+<p>让用户挑差异化角度。</p>
+<h5>0.4 写入 <code>01_市场情报.md</code></h5>
+<p>详见 <code>references/market-pulse.md</code>。</p>
+<hr>
+<h4>阶段 1：IP 定位（5 子步）</h4>
+<h5>1.1 流派选择（关键）</h5>
+<p>7 选项让用户挑：A 红果纯爽流 / B 精品悬疑流 / C 漫剧奇观流 / D 沙雕轻喜流 / E 年代爽剧流 / F 抽象拟人流 / G AI 仿真人流（v0.7.0）。选 G 要先讲清三条硬约束：不用真人参考、每集 AI 标识、写实脸审核更严。</p>
+<p><strong>v0.1.2 新增提示</strong>：在选项 C 旁加注：「<strong>真人难拍 = AI 优势</strong>。如果你计划用 AI 出片，C 是最有性价比的选择，因为修仙/末世/玄幻类真人剧组成本极高，AI 直接生」。但不强推，让用户判断。</p>
+<p>详见 <code>references/genre-flavors.md</code>。</p>
+<h5>1.2 题材原型（1 主 + 1 副）</h5>
+<p>详见 <code>references/archetype-catalog.md</code>。</p>
+<h5>1.3 核心钩子（草拟 3 版让用户挑）</h5>
+<h5>1.4 重复爽点公式（草拟 2 版让用户挑）</h5>
+<h5>1.5 写入 <code>02_IP简报.md</code></h5>
+<p>详见 <code>references/ip-strategy.md</code>。</p>
+<hr>
+<h4>阶段 2：故事架构（4 子步）</h4>
+<h5>2.1 三幕结构骨架</h5>
+<h5>2.2 关键反转节点（让用户挑）</h5>
+<h5>2.3 72 集大纲（先给关键 25 集让用户确认）</h5>
+<h5>2.4 写 <code>03_完整剧本.md</code> + <code>04_节奏地图.json</code></h5>
+<p>详见 <code>references/story-architecture.md</code>。</p>
+<hr>
+<h4>阶段 3：设定圣经（4 子步）</h4>
+<h5>3.1 角色清单（≤ 6 人）</h5>
+<h5>3.2 5 特写镜头人格锚定</h5>
+<h5>3.3 视觉母题 + 反差点 + 服装表 + 即梦 ref prompt</h5>
+<h5>3.4 写 3 份圣经</h5>
+<p><code>05_角色圣经.md</code> + <code>06_场景圣经.md</code> + <code>07_道具圣经.md</code></p>
+<p>详见 <code>references/character-design.md</code>。</p>
+<hr>
+<h4>阶段 3.5：ref 图自动生成（v0.1.2 新增，关键）</h4>
+<p><strong>这是 Phase 1 的最后一步，也是 Phase 2 的前置依赖</strong>。</p>
+<h5>3.5.1 检测 dreamina CLI</h5>
+<pre><code>which dreamina &amp;&amp; dreamina --version
+</code></pre>
+<p>如果未装 → 引导安装：</p>
+<pre><code>curl -fsSL https://jimeng.jianying.com/cli | bash
+</code></pre>
+<p>详细装机指引见 <code>references/jimeng-cli-guide.md</code>。</p>
+<h5>3.5.2 检测登录态</h5>
+<pre><code>dreamina user_credit
+</code></pre>
+<p>如果未登 → 引导：<code>dreamina login</code>（浏览器授权）</p>
+<p>如果余额不足 → 提示用户充值（不能继续）</p>
+<h5>3.5.3 提取 ref prompt</h5>
+<p>读 3 份圣经末尾的「即梦角色/场景/道具参考图生成包」段，提取所有 prompt：</p>
+<ul>
+<li>N 个角色 → N 张角色 ref（9:16 半身像）</li>
+<li>M 个场景 → M 张场景四宫格</li>
+<li>K 个道具 → K 张道具三视图</li>
+</ul>
+<p>预计 N+M+K 张图，每张 2k 分辨率约 ¥0.5-1，<strong>总成本约 ¥5-15</strong>。</p>
+<h5>3.5.4 批量调用 dreamina text2image</h5>
+<p>每张图独立提交：</p>
+<pre><code>dreamina text2image \
+  --prompt=&quot;&lt;从 05_角色圣经.md 提取&gt;&quot; \
+  --ratio=9:16 \
+  --resolution_type=2k \
+  --download_dir=&quot;&lt;项目&gt;/ref图/角色/&quot; \
+  --poll=60
+</code></pre>
+<p>落到项目子目录：</p>
+<pre><code>SD-XXX_&lt;拼音&gt;/
+├── ref图/
+│   ├── 角色/
+│   │   ├── 周翠英_ref.png
+│   │   └── ...
+│   ├── 场景/
+│   │   └── scene_01_四宫格.png
+│   └── 道具/
+│       └── prop_01_三视图.png
+</code></pre>
+<p>或用项目自带脚本：<code>scripts/生成参考图.sh</code></p>
+<h5>3.5.5 检验 + 用户确认</h5>
+<p>ref 图生成后<strong>必须让用户看一眼</strong>：</p>
+<ul>
+<li>角色脸型对吗？</li>
+<li>服装颜色对吗？</li>
+<li>场景整体氛围对吗？</li>
+</ul>
+<p>不对 → 改 prompt → 重跑（成本低，单图重跑约 ¥1）</p>
+<p>OK → 标记 <code>项目元数据.json</code> 的 <code>ref_done = true</code>，进阶段 5 批判。</p>
+<hr>
+<h4>阶段 5：批判 refine（4 子步）</h4>
+<h5>5.1 6 维度自评 + 反套路检测 + 平台审核扫描</h5>
+<h5>5.2 命中 → 必改 → 在原文件打补丁 → 09_修订记录.md</h5>
+<h5>5.3 大改 → 自动归档 <code>归档/v1.X_&lt;日期&gt;/</code></h5>
+<p><strong>Phase 1 完成判定</strong>：</p>
+<ul>
+<li>6 维度总分 ≥ 50/60</li>
+<li>反套路一级黑名单 0 处命中</li>
+<li>平台审核全过</li>
+<li>ref 图全部 OK</li>
+<li>用户确认"可以出片"</li>
+</ul>
+<p>详见 <code>references/critic-checklist.md</code>。</p>
+<hr>
+<h3>Phase 2：出片（按集解锁）</h3>
+<p><strong>前置条件</strong>：Phase 1 完成 + ref 图齐 + 用户明确说"开始出片"。</p>
+<p>每集独立运行 4.A → 4.E。</p>
+<h4>阶段 4.A：选要出片的集</h4>
+<pre><code>Phase 1 已完成 ✅。准备进 Phase 2 按集出片。
+
+成本提醒：每集 36 段视频，约 ¥X-XX（先跑 `python scripts/生成分集视频.py &lt;项目&gt; &lt;集&gt; --dry-run` 看预估积分）。
+
+要先出哪一集？建议顺序：
+
+1. 第 1 集（开篇，最关键，先出测试 ref 图效果是否符合预期）
+2. 第 8 集（一卡 / 一爆，付费短剧首付费点）
+3. 第 27 集（二卡）
+4. 第 50 集（三卡 / 终极反转）
+5. 第 72 集（结局）
+6. ...
+
+挑 1 集开始。出完该集，确认效果再决定下一集。
+</code></pre>
+<p><strong>默认建议</strong>：先出第 1 集试水，看 ref 图在视频里效果如何。如果不好 → 回阶段 3.5 改 ref → 重出第 1 集。第 1 集 OK 后再批量出后续。</p>
+<h4>阶段 4.B：写该集分镜 + 剧本 + 即梦批量包</h4>
+<p>如果该集 <code>分集/第XX集_&lt;集名&gt;/</code> 还不存在 → 按 <code>references/scripting-craft.md</code>（剧本）+ <code>references/storyboard-frame-industrial.md</code>（分镜图 8 段 prompt + ref 工艺偏置）+ <code>references/jimeng-failure-modes.md</code>（敏感词 / 字数上限 / 并发限流）写：</p>
+<ul>
+<li><code>剧本.md</code></li>
+<li><code>分镜.json</code>（36 grid）</li>
+<li><code>镜头清单.md</code></li>
+<li><code>即梦批量包.md</code>（36 段 prompt）</li>
+</ul>
+<h4>阶段 4.C：出视频段（dreamina）</h4>
+<p>先预览、再提交（v0.7.0 起两个出片脚本都有 <code>--dry-run</code>）：</p>
+<pre><code>### 只列要提交的任务和预估积分：不调 dreamina、不花钱、不写文件
+python scripts/生成分集视频.py &lt;项目目录&gt; 01 --dry-run
+
+### 先试前 5 段
+python scripts/生成分集视频.py &lt;项目目录&gt; 01 5
+
+### 没开即梦会员：换成非会员模型（默认 seedance2.0fast_vip）
+python scripts/生成分集视频.py &lt;项目目录&gt; 01 5 --model-version seedance2.0fast
+</code></pre>
+<p>脚本按文件自动选 4 种模式：<code>分镜图/gridXX.png</code> → image2video；<code>gridXX_首.png</code> + <code>gridXX_尾.png</code> → frames2video；<code>gridXX_帧1..N.png</code> → multiframe2video；都没有 → multimodal2video（全能参考，最多 9 张 ref）。旧的 <code>生成分集视频.sh</code> 已弃用。</p>
+<p>视频段落到：</p>
+<pre><code>分集/第01集_&lt;集名&gt;/
+├── 剧本.md
+├── 分镜.json
+├── 镜头清单.md
+├── 即梦批量包.md
+└── 视频段/
+    ├── 段01.mp4
+    ├── ...
+    └── 段36.mp4
+</code></pre>
+<p>积分是按 2026-05 实测单价估的，以即梦为准；本机 dreamina CLI 目前只到 Seedance 2.0 系列（单段 4-15 秒），Seedance 2.5 / 可灵 4.0 的情况见 <code>references/jimeng-cli-guide.md</code>「模型现状」。</p>
+<h4>阶段 4.D：拼初剪 → 配乐 → 精修</h4>
+<p><strong>1. 自动初剪</strong>（v0.7.0）：</p>
+<pre><code>python scripts/拼接初剪.py &lt;项目目录&gt; 01                  # 整集（缺段会停下，列出缺哪几格）
+python scripts/拼接初剪.py &lt;项目目录&gt; 01 1-5              # 先看前 5 格
+python scripts/拼接初剪.py &lt;项目目录&gt; 01 --allow-missing  # 跳过还没出片的格
+</code></pre>
+<p>产出（在该集目录）：<code>初剪.mp4</code>（1080×1920 / 30 帧；对白字幕烧进画面，旁白和心声浅黄；全程右上角「AI生成」角标；元数据带 AIGC 隐式标识）+ <code>初剪.srt</code> + <code>初剪_清单.json</code>。</p>
+<p><strong>2. 配乐</strong>（可选）：见下面的 Sonilo 一节，或在剪映音乐库按 <code>02_IP简报.md</code> 的关键词搜。</p>
+<p><strong>3. 剪映精修</strong>（skill 不调剪映）：</p>
+<ul>
+<li>导入 <code>初剪.mp4</code>，或按段导入 <code>视频段/</code>（9:16 / 1080×1920 / 30fps）</li>
+<li>段间过渡：「叠化 0.3s」（爽点段用「白闪 0.2s」）</li>
+<li>配音：剪映 TTS 或真人（不克隆真人声音）</li>
+<li>字幕：可直接导入 <code>初剪.srt</code>；字号 60，黑边白字</li>
+<li><strong>AI 标识保留</strong>：每集明显位置（见 4.E）</li>
+<li>输出 MP4 H.264 / 1080P</li>
+</ul>
+<h5>可选：Sonilo AI 配乐 / 音效（按成片生成）</h5>
+<blockquote>
+<p>第三方付费服务（由 Sonilo 团队贡献）：成片会上传到 Sonilo 处理；免费档仅限个人非商用，发平台变现要 Pro 及以上，以 Sonilo 条款为准。</p>
+</blockquote>
+<p>手动搜曲库的替代路线。初剪拼好、配音上完、<strong>BGM 先不加</strong>，导出一版初剪 MP4，交给 <code>scripts/生成配乐.py</code>：</p>
+<ul>
+<li><strong>配乐</strong>（video-to-music）：读成片的剪辑点与情绪节奏生成 BGM，时长自动对齐。视频上限 6 分钟，整集初剪（180-195s）直接跑。</li>
+<li><strong>音效</strong>（<code>--sfx</code>，video-to-sfx）：按画面生成同步音效。视频上限 8 分钟；按秒计费，推荐只对关键段（爆点/卡点的 <code>视频段/段XX.mp4</code>）单跑，<code>--segments</code> 可把声音精确钉到动作上。</li>
+</ul>
+<pre><code>export SONILO_API_KEY=sk-xxx    # https://sonilo.com 注册拿 Key（免费档仅限个人非商用）
+python scripts/生成配乐.py 分集/第01集_&lt;集名&gt;/初剪.mp4
+python scripts/生成配乐.py 分集/第01集_&lt;集名&gt;/视频段/段13.mp4 --sfx
+</code></pre>
+<p>按输出秒数计费（每秒 18 积分，每次至少 200 积分），生成失败自动退款；超上限直接拒绝、不扣费。生成的音频和授权留档（每条音轨带 license_id 的 <code>*_授权.json</code>）落在视频旁边，导回剪映当 BGM / 音效轨即可。4 个示例 + 题材 prompt 模板速查表详见 <code>references/sonilo-audio-guide.md</code>。</p>
+<h4>阶段 4.E：上线前检查（v0.7.0）</h4>
+<p>按 <code>references/compliance-2026.md</code> 逐条过，填 <code>assets/templates/10_上线前检查.md</code> 存进该集目录：</p>
+<ul>
+<li>每集明显位置有 AI 标识，元数据有 <code>AIGC</code> 字段（剪映导出后用 ffprobe 查一次，丢了就补写）</li>
+<li>按投资额和题材定类别（重点 / 普通 / 其他），拿到许可证、批准文件或节目号</li>
+<li>原创（不洗稿、不翻拍）；不用真人肖像和声音；特殊题材按「重点」走</li>
+<li>配乐、音效、字体的商用授权留档；上传时勾「AI 生成内容」声明</li>
+</ul>
+<h4>Phase 2 单集完成判定</h4>
+<ul>
+<li>视频段齐（36 段，或用户确认的段数）</li>
+<li><code>初剪.mp4</code> 出好，用户看过</li>
+<li>用户说"OK 这集可以"</li>
+<li><code>10_上线前检查.md</code> 勾完</li>
+<li>标记 <code>项目元数据.json</code> 的 <code>episodes_video_done.append(集号)</code></li>
+</ul>
+<p>然后进 4.A 选下一集。</p>
+<hr>
+<h4>⭐ v0.6.0 视觉一致性 SOP（必读）</h4>
+<blockquote>
+<p><strong>v0.6.0 update</strong>：原 v0.1.4 8 条 SOP 已被 SD-002 三轮实战推翻 / 拆分到 3 个工业级文档。新手只看这一节 + 3 个 references 即可。</p>
+</blockquote>
+<p><strong>分镜图 prompt 工艺</strong> → <code>references/storyboard-frame-industrial.md</code></p>
+<ul>
+<li>8 段模板（CHARACTER/BACKGROUND/ACTION/SCENE/CAMERA/LIGHT/TEXT/STYLE）</li>
+<li>1 主角 ref + N silhouette 多角色 SOP</li>
+<li>戏剧光词库 + 红果级首帧 10 条 checklist</li>
+<li>ref 库工艺偏置（现代摩天楼易拟物 / 古建筑必出 chibi 人体）</li>
+</ul>
+<p><strong>ref 图 prompt 工艺</strong> → <code>references/ref-prompt-industrial.md</code></p>
+<ul>
+<li>6 段 identity block（IDENTITY/BODY/FACE/ATTIRE/LAYOUT/STYLE）</li>
+<li>视觉指纹放 prompt 开头前 200 token</li>
+<li>拟物化 IP「IS the object NOT humanoid」必加</li>
+<li>4 视图标签水印陷阱</li>
+</ul>
+<p><strong>即梦 5.0 故障排查 + 敏感词</strong> → <code>references/jimeng-failure-modes.md</code></p>
+<ul>
+<li>3 类 fail 区分：InvalidNode / generation failed / 无 image_url</li>
+<li>prompt 字数硬上限：1500 字符（v0.6.0 实测条件下）</li>
+<li>反派词 / 暧昧词 / 中文敏感词替换表</li>
+<li>长 prompt 必单跑（不要并发 4+）</li>
+</ul>
+<p><strong>v0.1.4 老 SOP 被推翻的 3 条</strong>（必须知道）：</p>
+<ol>
+<li>❌ 老 SOP「scripts 自动 append 视觉指纹」 → v0.6.0 用 <code>--no-fingerprint</code> 关闭（ref 风格词会污染分镜图 dramatic 光）</li>
+<li>❌ 老 SOP「4 distinct angles」 → 只在 ref 阶段适用，不要写进分镜图 prompt</li>
+<li>❌ 老 SOP「改 prompt 后必删旧图重生」 → 仍然成立，但脚本会自动 skip 已存在的；改 prompt 后必须手动删旧文件再跑</li>
+</ol>
+<p>详见 <code>references/visual-consistency-sop.md</code>（v0.1.4 老文档已大幅瘦身，只保留成本 / 流程部分）。</p>
+<hr>
+<h4>项目目录位置规则（v0.1.2）</h4>
+<p>skill 创建短剧项目时，<strong>项目根目录</strong>按以下顺序确定：</p>
+<ol>
+<li><strong>用户明确指定</strong>路径 → 用指定路径</li>
+<li><strong>当前 cwd 是短剧工作区</strong>（含 <code>aiForShortDrama</code> / <code>short-drama</code> / <code>短剧</code> 等关键词，或已存在 <code>SD-XXX_*/</code> 子目录）→ 直接在 cwd 下创 <code>SD-XXX_&lt;拼音&gt;/</code></li>
+<li><strong>当前 cwd 是用户主目录或通用工作区</strong> → 默认建议 <code>D:\hrdai\aiForShortDrama\SD-XXX_&lt;拼音&gt;/</code>（用户的标准短剧工作区，本机已建）</li>
+<li><strong>都不是</strong> → 询问用户路径，不要自作主张</li>
+</ol>
+<p><strong>默认创作工作区</strong>：<code>D:\hrdai\aiForShortDrama\</code></p>
+<p>每次新建短剧项目都落到这个目录下，便于集中管理 + 复用 ref 图 / 角色资产。</p>
+<hr>
+<h4>项目文件结构（v0.1.2）</h4>
+<pre><code>D:\hrdai\aiForShortDrama\                       ← 用户标准短剧工作区
+├── 即梦 CLI 体验指南.pdf                       ← 用户参考文档
+├── README.md                                    ← 工作区 README
+│
+├── SD-001_&lt;拼音&gt;/                              ← 第 1 部短剧
+│   ├── README.md                                ← 项目首页
+│   ├── 项目元数据.json
+│   │
+│   ├── 01_市场情报.md
+│   ├── 02_IP简报.md
+│   ├── 03_完整剧本.md
+│   ├── 04_节奏地图.json
+│   ├── 05_角色圣经.md
+│   ├── 06_场景圣经.md
+│   ├── 07_道具圣经.md
+│   │
+│   ├── ref图/                                   ← 阶段 3.5
+│   │   ├── 角色/
+│   │   │   ├── &lt;角色&gt;_ref.png
+│   │   │   └── ...
+│   │   ├── 场景/scene_01_四宫格.png
+│   │   └── 道具/prop_01_三视图.png
+│   │
+│   ├── 分集/                                    ← Phase 2 按集解锁
+│   │   ├── 第01集_&lt;集名&gt;/
+│   │   │   ├── 剧本.md
+│   │   │   ├── 分镜.json
+│   │   │   ├── 镜头清单.md
+│   │   │   ├── 即梦批量包.md
+│   │   │   └── 视频段/                          ← 阶段 4.C 产出
+│   │   │       ├── 段01.mp4
+│   │   │       └── ...
+│   │   └── 第08集_&lt;集名&gt;/...
+│   │
+│   ├── 08_自我批判.md
+│   ├── 09_修订记录.md
+│   │
+│   └── 归档/                                    ← 大改前 snapshot
+│       └── v1.0_&lt;日期&gt;/
+│
+├── SD-002_&lt;拼音&gt;/                              ← 第 2 部短剧
+│   └── ...
+│
+└── SD-003_&lt;拼音&gt;/                              ← 第 N 部
+</code></pre>
+<h5><code>项目元数据.json</code> 关键字段</h5>
+<pre><code>{
+  &quot;project_id&quot;: &quot;SD-001&quot;,
+  &quot;project_name&quot;: &quot;&lt;&gt;&quot;,
+  &quot;skill_version&quot;: &quot;v0.1.2&quot;,
+  &quot;version&quot;: &quot;v1.0&quot;,
+  &quot;phase&quot;: &quot;Phase1_创作 | Phase1_完成 | Phase2_出片 | 完成&quot;,
+  &quot;stage_progress&quot;: {
+    &quot;0_市场&quot;: &quot;completed&quot;,
+    &quot;1_IP&quot;: &quot;completed&quot;,
+    &quot;2_故事&quot;: &quot;completed&quot;,
+    &quot;3_设定&quot;: &quot;completed&quot;,
+    &quot;3.5_ref图&quot;: &quot;completed&quot;,
+    &quot;5_批判&quot;: &quot;completed&quot;,
+    &quot;Phase2&quot;: &quot;in_progress&quot;
+  },
+  &quot;ref_done&quot;: true,
+  &quot;episodes_video_done&quot;: [1, 8],
+  &quot;next_action&quot;: &quot;出第 27 集（二卡）&quot;
+}
+</code></pre>
+<hr>
+<h4>与用户交互的规矩</h4>
+<ol>
+<li><strong>每个阶段拆 3-5 子步</strong>，每子步给<strong>选项菜单</strong>让用户挑（A/B/C），不是给完整文档让用户看完</li>
+<li><strong>每次开始时主动做市场情报扫描</strong> + WebFetch 真读爆款</li>
+<li><strong>如果用户题材落在衰退期 / 红海</strong>，要诚实告诉用户并给替代方向</li>
+<li><strong>如果用户没指定流派 / 集数 / 付费</strong>，要问</li>
+<li><strong>AI 出片提示</strong>：如果用户题材落在真人易拍范围（奶奶 / 婆媳 / 追妻），给一次"漫剧奇观流是 AI 优势"提示，但不强推</li>
+<li><strong>Phase 1 → Phase 2 必须有明确切换确认</strong>：用户说"开始出片"才能进 Phase 2</li>
+<li><strong>Phase 2 必须按集解锁</strong>，不能一次出多集</li>
+<li><strong>每次大改前自动归档</strong></li>
+</ol>
+<hr>
+<h4>dreamina CLI 集成</h4>
+<p>详见 <code>references/jimeng-cli-guide.md</code>。要点：</p>
+<ul>
+<li>安装：<code>curl -fsSL https://jimeng.jianying.com/cli | bash</code>（Mac/Linux/Windows Git Bash）</li>
+<li>登录：<code>dreamina login</code>（浏览器授权）</li>
+<li>查余额：<code>dreamina user_credit</code></li>
+<li>文生图：<code>dreamina text2image --prompt=... --ratio=9:16 --resolution_type=2k --poll=60</code></li>
+<li>图生视频：<code>dreamina image2video --image=... --prompt=... --duration=3 --poll=60</code></li>
+<li>异步查询：<code>dreamina query_result --submit_id=&lt;ID&gt;</code></li>
+</ul>
+<p>skill 通过 Bash 工具直接调 dreamina 命令，不需要 API key 管理。</p>
+<hr>
+<h4>启动指令</h4>
+<p>用户可能这样触发：</p>
+<ul>
+<li>"做一部 ... 短剧"</li>
+<li>"帮我写一个 ... 题材的爽剧"</li>
+<li>"我有个想法：..."</li>
+<li>"改编 ... 这本小说成短剧"</li>
+</ul>
+<p>启动后第一句话回应模板：</p>
+<pre><code>收到。本技能 2 阶段架构：
+
+Phase 1 创作（成本低，反复迭代）
+  - 市场情报 + IP 简报 + 故事架构 + 设定圣经 + ref 图自动生成 + 批判
+  - dreamina text2image 生 ref 图，成本约 ¥5-15
+
+Phase 2 出片（成本高，按集解锁）
+  - dreamina image2video 单集 60 段，按集生成
+
+先 Phase 1，跟你 5 阶段互动确认。3 个最关键问题：
+
+1. 流派：A 红果纯爽 / B 精品悬疑 / C 漫剧奇观（AI 优势）/ D 沙雕轻喜 / E 年代爽剧 / F 抽象拟人 / G AI 仿真人
+2. 集数：默认 70，要改吗？
+3. 付费：免费（广告）/ 付费（解锁，第 8 集首付费）
+
+回答后启动阶段 0。
+</code></pre>
+<hr>
+<h4>收尾交付</h4>
+<p>Phase 1 完成时给一份「创作完成清单」：</p>
+<pre><code>✅ 《XXX》Phase 1 创作完成
+
+📋 IP 信息
+- 流派、集数、平台、对标、钩子、爽点公式
+
+📊 创作产出
+- 9 个编号文件（市场情报 → 自我批判）
+- N 张 ref 图（角色 / 场景 / 道具）
+- 72 集大纲 + 节奏地图
+
+🎬 下一步
+准备进 Phase 2？告诉我先出哪一集（建议第 1 集试水）。
+</code></pre>
+<p>Phase 2 每集完成时给一份「该集出片完成清单」。</p>

@@ -1,0 +1,106 @@
+<h3>CC-SDD New Agent Integration</h3>
+<h4>Goal</h4>
+<p>Add a production-ready agent integration to <code>tools/cc-sdd</code> with complete research, implementation, and verification artifacts.
+Use the existing SOP and templates in this repository instead of inventing a new process.</p>
+<h4>Default Operation Mode</h4>
+<p>Use <code>plan-first</code> as the default:</p>
+<ul>
+<li>First deliverable: <code>docs/cc-sdd/plans/agent-plan-{agent-id}.md</code></li>
+<li>Second deliverable (after plan approval): implementation changes in <code>tools/cc-sdd/...</code></li>
+</ul>
+<p>Do not skip the plan document unless the user explicitly requests direct implementation.</p>
+<h4>Collect Inputs First</h4>
+<p>Collect the minimum inputs before editing files:</p>
+<ul>
+<li>Target agent display name and agent id (kebab-case)</li>
+<li>Official documentation URL for command/agent/skills format</li>
+<li>Integration scope: <code>commands-only</code>, <code>commands+agents</code>, or <code>skills</code></li>
+<li>Whether work type is <code>new-agent</code> or <code>migration</code></li>
+</ul>
+<p>If any item is unclear, resolve it during Phase 1 research before creating implementation files.</p>
+<h4>Execution Workflow</h4>
+<h5>1) Run Phase 1 Research</h5>
+<p>Read <code>docs/cc-sdd/sop-new-agent.md</code> and extract all required spec details from official docs:</p>
+<ul>
+<li>commands directory</li>
+<li>agent directory (if supported)</li>
+<li>documentation filename</li>
+<li>command invocation format</li>
+<li>YAML frontmatter schema for commands and agents (or skills)</li>
+<li>placeholders/arguments format</li>
+</ul>
+<p>Record exact values (not assumptions) in the plan document.</p>
+<h5>2) Create Plan Document</h5>
+<p>Copy and fill:</p>
+<ul>
+<li><code>docs/cc-sdd/templates/agent-plan-template.md</code></li>
+</ul>
+<p>Include:</p>
+<ul>
+<li>Phase 1 research summary table</li>
+<li>Differences vs nearest existing agent pattern</li>
+<li>5-step implementation plan</li>
+<li>changed-file list</li>
+<li>verification plan</li>
+</ul>
+<p>Write the completed plan to:</p>
+<ul>
+<li><code>docs/cc-sdd/plans/agent-plan-{agent-id}.md</code></li>
+</ul>
+<p>Before implementation, ensure the plan explicitly states:</p>
+<ul>
+<li>integration scope (<code>commands-only</code>, <code>commands+agents</code>, <code>skills</code>)</li>
+<li>whether this is <code>new-agent</code> or <code>migration</code></li>
+<li>compatibility impact and rollback approach</li>
+</ul>
+<h5>3) Choose Base Pattern and Implement</h5>
+<p>Pick the nearest existing implementation and copy from it:</p>
+<ul>
+<li><code>commands-only</code>: start from <code>tools/cc-sdd/templates/agents/codex</code> or another commands-only agent</li>
+<li><code>commands+agents</code>: start from <code>tools/cc-sdd/templates/agents/claude-code-agent</code> or <code>tools/cc-sdd/templates/agents/opencode-agent</code></li>
+<li><code>skills</code>: start from <code>tools/cc-sdd/templates/agents/claude-code-skills</code></li>
+</ul>
+<p>Start implementation only after the plan file exists and the user has confirmed to proceed.</p>
+<p>Apply the standard 5 implementation steps from SOP:</p>
+<ol>
+<li>Update <code>tools/cc-sdd/src/agents/registry.ts</code></li>
+<li>Add <code>tools/cc-sdd/templates/manifests/{agent-id}.json</code></li>
+<li>Add <code>tools/cc-sdd/templates/agents/{agent-id}/...</code></li>
+<li>Convert YAML frontmatter to target-agent format (keep body unless incompatibility is confirmed)</li>
+<li>Add <code>tools/cc-sdd/test/realManifest{AgentName}.test.ts</code></li>
+</ol>
+<p>For <code>skills</code> integration, generate <code>SKILL.md</code>-based command packages under <code>templates/agents/{agent-id}/skills/</code>.</p>
+<h5>4) Handle Migration Cases</h5>
+<p>If the request is migration (or migration may be needed), read <code>references/skills-migration.md</code> and decide strategy before editing:</p>
+<ul>
+<li>Recommended default: additive migration (<code>{agent-id}-skills</code> as a new option)</li>
+<li>Use in-place replacement only when explicitly requested</li>
+</ul>
+<p>Always document compatibility impact and CLI flag impact in the plan.</p>
+<h5>5) Verify Before Reporting</h5>
+<p>Run verification in <code>tools/cc-sdd</code>:</p>
+<ul>
+<li><code>npm test</code></li>
+<li><code>npm run build &amp;&amp; node dist/index.js --agent {agent-id} --dry-run</code></li>
+<li>local temp-directory apply test with <code>--overwrite=force</code></li>
+<li>language checks (<code>--lang ja</code>, <code>--lang en</code>)</li>
+<li>generated file count checks</li>
+</ul>
+<p>If tests cannot run, explicitly report which step is blocked and why.</p>
+<h4>Completion Criteria</h4>
+<ul>
+<li>Plan file exists at <code>docs/cc-sdd/plans/agent-plan-{agent-id}.md</code></li>
+<li>Registry entry exists and routes to the new manifest id</li>
+<li>Manifest artifacts match target integration scope</li>
+<li>Templates render to expected target directories</li>
+<li>Real manifest test exists and passes</li>
+<li>Dry-run output matches expected artifact plan</li>
+<li>Plan document is updated with research evidence and verification notes</li>
+</ul>
+<h4>References</h4>
+<ul>
+<li>SOP: <code>docs/cc-sdd/sop-new-agent.md</code></li>
+<li>Plan template: <code>docs/cc-sdd/templates/agent-plan-template.md</code></li>
+<li>Migration guide: <code>references/skills-migration.md</code></li>
+<li>Plan checklist: <code>references/plan-output-checklist.md</code></li>
+</ul>

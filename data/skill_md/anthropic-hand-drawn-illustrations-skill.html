@@ -1,0 +1,227 @@
+<h3>Anthropic Art: Hand-Drawn Editorial SVG System</h3>
+<p>Directly generate hand-crafted, production-ready SVG illustrations in the authentic Anthropic visual language. The system unites warm, naive, imperfect analog dip-pen linework with structured computational geometry (node graphs, trees, coordinate spaces, and carrier silhouettes).</p>
+<p>Instead of relying on external image generation tools, <strong>directly author the complete SVG code and save it as an <code>.svg</code> file</strong> (and optionally render to <code>.png</code> via headless browser when requested).</p>
+<hr>
+<h4>Self-Contained Specification (Zero Image Reads Required)</h4>
+<p>All required visual rules, 28-motif geometries, SVG templates, and verified color palettes are <strong>fully self-contained in this file and <a href="https://github.com/AbdoKnbGit/Anthropic-Hand-Drawn-Illustrations-SKILL/blob/HEAD/references/style-spec.md" rel="nofollow noopener">references/style-spec.md</a></strong>.</p>
+<p><strong>DO NOT read or load image files into context.</strong> The image files in <code>images/</code> or <code>assets/</code> are for offline human inspection only. Never attempt to read binary image files during generation—rely entirely on the explicit SVG grammar, coordinates, and rules below to keep generation instant, token-efficient, and error-free.</p>
+<hr>
+<h4>The 3-Layer SVG Architecture</h4>
+<p>Every valid Anthropic SVG must be constructed from exactly three spatial layers:</p>
+<pre><code>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1000 1000&quot; width=&quot;1200&quot; height=&quot;1200&quot;&gt;
+  &lt;defs&gt;
+    &lt;!-- Analog Dip-Pen Wobble Filter --&gt;
+    &lt;filter id=&quot;wobble&quot; x=&quot;-10%&quot; y=&quot;-10%&quot; width=&quot;120%&quot; height=&quot;120%&quot;&gt;
+      &lt;feTurbulence type=&quot;fractalNoise&quot; baseFrequency=&quot;0.016&quot; numOctaves=&quot;2&quot; seed=&quot;7&quot; result=&quot;noise&quot;/&gt;
+      &lt;feDisplacementMap in=&quot;SourceGraphic&quot; in2=&quot;noise&quot; scale=&quot;5&quot; xChannelSelector=&quot;R&quot; yChannelSelector=&quot;G&quot;/&gt;
+    &lt;/filter&gt;
+  &lt;/defs&gt;
+
+  &lt;!-- LAYER 1: Full-Bleed Opaque Field (100% canvas, no transparency, no white border) --&gt;
+  &lt;rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;#CBCADB&quot;/&gt;
+
+  &lt;!-- LAYER 2: Irregular Ivory Carrier Shape (#FAF9F5) --&gt;
+  &lt;path d=&quot;M 260 280 Q 500 220 740 290 Q 790 530 720 740 Q 480 810 260 740 Q 200 510 260 280 Z&quot; fill=&quot;#FAF9F5&quot;/&gt;
+
+  &lt;!-- LAYER 3: Bold Near-Black Linework (#141413) &amp; Nodes --&gt;
+  &lt;g stroke=&quot;#141413&quot; stroke-width=&quot;12&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; fill=&quot;none&quot; filter=&quot;url(#wobble)&quot;&gt;
+    &lt;!-- Naive gestural contours with rounded ends and organic joins --&gt;
+  &lt;/g&gt;
+  &lt;!-- Nodes &amp; concentric rings (keep outside or subtle filter so circles stay crisp) --&gt;
+  &lt;circle cx=&quot;500&quot; cy=&quot;500&quot; r=&quot;18&quot; fill=&quot;#141413&quot;/&gt;
+&lt;/svg&gt;
+</code></pre>
+<ol>
+<li><strong>Layer 1 (Background <code>&lt;rect&gt;</code>)</strong>: Full-bleed 100% canvas coverage from corner to corner. Zero transparency. Zero white borders.</li>
+<li><strong>Layer 2 (Carrier <code>&lt;path&gt;</code>)</strong>: An irregular, soft ivory <code>#FAF9F5</code> silhouette occupying 55%–80% of the subject area. Represents the physical object body (scroll, screen, bubble) or a soft organic paper halo bed behind the subject.</li>
+<li><strong>Layer 3 (Linework &amp; Nodes)</strong>: Bold <code>#141413</code> charcoal ink with rounded terminals (<code>stroke-linecap="round"</code>), natural analog wobble filter (<code>#wobble</code>), and solid circular node accents. Lines may sparingly spill across the ivory boundary.</li>
+</ol>
+<hr>
+<h4>Structural Transfer Grammar (Zero-Hallucination Guardrails)</h4>
+<p>Do not copy literal objects from reference files. Instead, transfer the <strong>underlying stroke behavior, density, and spatial logic</strong> using these strict rules:</p>
+<h5>1. The Hand Law (Anti-Sausage Rule)</h5>
+<ul>
+<li><strong>NEVER</strong> draw realistic multi-jointed fingers, knuckles, wrinkles, or stacked horizontal "sausages".</li>
+<li>If a hand is needed, use only one of two primitive Anthropic patterns:</li>
+<li><strong>Pattern A (The Open Cradle / Supporting Hand)</strong>: One continuous outer U-curve for wrist and thumb, with 3 or 4 simple, parallel rounded finger arches (<code>Q ... Q ...</code>). Zero interior crease lines.</li>
+<li><strong>Pattern B (The Delicate Pinch / Guiding Hand)</strong>: Thumb and index meet in a smooth, continuous teardrop loop; the remaining 3 fingers sweep back in graceful parallel arches.</li>
+<li><em>Default Rule:</em> If an object can stand on its own (e.g. the quill on parchment, a desk lamp, an hourglass, computer monitor), <strong>omit hands entirely</strong>. Standalone symbolic objects are cleaner and more iconic.</li>
+</ul>
+<h5>2. The Text &amp; Writing Law (Anti-Node Rule for Documents)</h5>
+<ul>
+<li>When illustrating writing, research, documentation, or code: <strong>NEVER draw branching node trees</strong>.</li>
+<li>Text on paper must be drawn as flowing, calligraphic undulating cursive waves (<code>u</code>, <code>m</code>, and wavy manuscript lines), as in <code>object-lamppaper</code>.</li>
+<li>Code must be drawn as clean curly brackets <code>{ &lt;/ &gt; }</code> with indented horizontal script strokes.</li>
+</ul>
+<h5>3. The Density &amp; Network Law (Anti-Spiderweb Rule)</h5>
+<ul>
+<li>Strictly <strong>one central metaphor</strong> per illustration.</li>
+<li>If drawing a network, tree, or graph: <strong>maximum 4 to 7 nodes total</strong>. Never draw dense spiderwebs, fractal micro-branches, or dotted radiating rays.</li>
+<li>Maintain at least 15% clean, uncluttered breathing room around the outer edges.</li>
+</ul>
+<h5>4. The Analog Wobble Law</h5>
+<ul>
+<li>Linework stroke width: 10px to 14px on a 1000×1000 canvas.</li>
+<li>Always use <code>stroke-linecap="round"</code> and <code>stroke-linejoin="round"</code>.</li>
+<li>Use the <code>&lt;feDisplacementMap scale="4" to "6"&gt;</code> filter for organic dip-pen tremor. Do not apply heavy displacement to circular nodes so dots stay clean.</li>
+</ul>
+<hr>
+<h4>Metaphor Mapping Matrix: Topic to Archetype</h4>
+<p>Distill the user's topic into <strong>one single metaphor</strong> from the 28 verified reference archetypes:</p>
+<table>
+<thead>
+<tr>
+<th>Topic / Domain</th>
+<th>Primary Metaphor</th>
+<th>Motif Reference</th>
+<th>Carrier Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Constitutional AI &amp; Safety</strong></td>
+<td>Curled parchment scroll with quill grounded at decision tree root</td>
+<td><code>node-constitution</code></td>
+<td>Artifact body (the scroll itself)</td>
+</tr>
+<tr>
+<td><strong>Model Steering &amp; Tuning</strong></td>
+<td>Hands adjusting horizontal sliders or rotary knobs</td>
+<td><code>hand-knobs</code> / <code>hand-nodeslide</code></td>
+<td>Halo bed behind the controls</td>
+</tr>
+<tr>
+<td><strong>Interpretability &amp; Circuits</strong></td>
+<td>Hands untangling an intertwined loose cord or knot</td>
+<td><code>hand-knot</code></td>
+<td>Soft circular halo behind knot</td>
+</tr>
+<tr>
+<td><strong>Evaluation &amp; Loss Curves</strong></td>
+<td>Hands framing an L-axis chart with steered nodes</td>
+<td><code>hand-nodegraph</code></td>
+<td>Chart paper surface inside axis</td>
+</tr>
+<tr>
+<td><strong>Deep Reasoning &amp; Cognition</strong></td>
+<td>Head profile contour holding a node constellation</td>
+<td><code>hand-headnodethink</code></td>
+<td>Thought aura cloud</td>
+</tr>
+<tr>
+<td><strong>Tool Use &amp; Autonomous Agents</strong></td>
+<td>Hand-drawn mouse cursor activating a node cluster</td>
+<td><code>node-cursor</code> / <code>object-desktop</code></td>
+<td>Display screen or target patch</td>
+</tr>
+<tr>
+<td><strong>Cybersecurity &amp; Guardrails</strong></td>
+<td>Hands holding an upright antique key or secure laptop</td>
+<td><code>hand-key</code> / <code>object-laptopsecure</code></td>
+<td>Key silhouette or laptop screen</td>
+</tr>
+<tr>
+<td><strong>Coding &amp; Developer APIs</strong></td>
+<td>Stylized curly brackets <code>{ &lt;/ &gt; }</code> or hands on keyboard</td>
+<td><code>object-codechatcode</code> / <code>hand-keyboard</code></td>
+<td>Soft rectangular paper bed</td>
+</tr>
+<tr>
+<td><strong>Multimodal Synthesis</strong></td>
+<td>Hands slotting interlocking puzzle pieces together</td>
+<td><code>hand-puzzle</code></td>
+<td>Cutout of the puzzle pieces</td>
+</tr>
+<tr>
+<td><strong>Human-AI Collaboration</strong></td>
+<td>Two hands reaching toward each other across an ivory bridge</td>
+<td><code>hand-nodepair</code> / <code>hand-reflection</code></td>
+<td>Connecting bridge shape</td>
+</tr>
+<tr>
+<td><strong>Foundations &amp; Architecture</strong></td>
+<td>Hand placing a block on a structured brick course</td>
+<td><code>hand-buildingbricks</code></td>
+<td>Silhouette behind the brick wall</td>
+</tr>
+<tr>
+<td><strong>Compute Scaling &amp; Latency</strong></td>
+<td>Classical hourglass with particles swirling in both bulbs</td>
+<td><code>object-hourglass-cosmic</code></td>
+<td>Glass bulb bodies</td>
+</tr>
+<tr>
+<td><strong>Document Analysis &amp; Search</strong></td>
+<td>Gooseneck desk lamp shining a beam onto written paper</td>
+<td><code>object-lamppaper</code></td>
+<td>Paper document and light cone</td>
+</tr>
+<tr>
+<td><strong>Auditing &amp; Code Review</strong></td>
+<td>Hand-held magnifying glass inspecting code patterns</td>
+<td><code>object-codemagnifier</code></td>
+<td>Lens field and illuminated subject</td>
+</tr>
+<tr>
+<td><strong>Dialogue &amp; Conversation</strong></td>
+<td>Rounded conversational speech balloon with tail</td>
+<td><code>object-chat</code></td>
+<td>Interior fill of the speech bubble</td>
+</tr>
+<tr>
+<td><strong>System Architecture &amp; Hubs</strong></td>
+<td>8-spoke asterism / central hub connecting to outer nodes</td>
+<td><code>node-box</code></td>
+<td>Central square/circle hub bed</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>Verified Background Palette Tokens</h4>
+<p>Select exactly one background color:</p>
+<pre><code>cactus   #BCD1CA  (Safety, systems, governance, institutional frameworks)
+heather  #CBCADB  (Research, technical depth, reflective inquiry, foundational models)
+oat      #E3DACC  (Humanistic, operational partnership, developer documentation)
+clay     #D97757  (Energy, milestone launch, urgency, major capability leap)
+olive    #788C5D  (Growth, durability, ecological stewardship, resilience)
+sky      #6A9BCC  (Openness, global ecosystem, connectivity, developer platforms)
+fig      #C46686  (Creativity, cultural nuance, human expression, writing)
+coral    #EBCECE  (Care, community, accessibility, warmth, societal impact)
+</code></pre>
+<p><em>Page-Native Neutral:</em> Outer canvas <code>#FAF9F5</code>, carrier shape <code>#F0EEE6</code> or <code>#E8E6DC</code>.</p>
+<hr>
+<h4>Direct SVG Generation Workflow</h4>
+<ol>
+<li><strong>Select One Metaphor</strong>: Map the topic to one archetype from the 28-motif matrix.</li>
+<li><strong>Assign Palette Token</strong>: Choose the background color matching the topic's mood.</li>
+<li><strong>Draft and Write the SVG</strong>:
+   - Write the <code>.svg</code> directly to the project directory using your file-writing tool.
+   - Use <code>&lt;filter id="wobble"&gt;</code> with <code>scale="5"</code> to <code>"7"</code> for authentic pen tremor.
+   - Use organic quadratic (<code>Q</code>) and cubic (<code>C</code>) bezier paths for the carrier and ink lines.
+   - Ensure nodes are solid <code>#141413</code> circles with clean radii (e.g. <code>r="14"</code>, <code>r="20"</code>).</li>
+<li><strong>When Asked to "Make it Animated"</strong>:
+   - Add inline SVG <code>&lt;style&gt;</code> with CSS <code>@keyframes</code>:<ul>
+<li>Swaying cord or floating hand (<code>transform: translateY(...) rotate(...)</code>).</li>
+<li>Gliding cursor with a click ripple (<code>stroke-dashoffset</code>, <code>transform</code>, <code>opacity</code>).</li>
+<li>Animated boiling line effect (cycling <code>seed</code> in <code>feTurbulence</code> or pulsing node radii).</li>
+</ul>
+</li>
+<li><strong>Convert to PNG (Optional / Cross-Platform)</strong>:
+   If the user requests a PNG or wants to inspect the visual render, run a headless browser screenshot:
+   - <strong>Windows</strong> (Chrome/Edge/Scoop):
+     <code>chrome.exe --headless --disable-gpu --screenshot="out.png" --window-size=1200,1200 "in.svg"</code>
+   - <strong>macOS</strong>:
+     <code>"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --screenshot="out.png" --window-size=1200,1200 "in.svg"</code>
+   - <strong>Linux / WSL</strong>:
+     <code>google-chrome --headless --disable-gpu --screenshot="out.png" --window-size=1200,1200 "in.svg"</code></li>
+</ol>
+<hr>
+<h4>SVG Quality Gate</h4>
+<p>Before finishing, verify:</p>
+<ul>
+<li>[ ] <strong>100% Opaque Corners</strong>: <code>&lt;rect width="100%" height="100%" fill="[palette]"/&gt;</code> covers the entire background.</li>
+<li>[ ] <strong>3-Layer Separation</strong>: Background field $\rightarrow$ Irregular ivory carrier (<code>#FAF9F5</code>) $\rightarrow$ Bold ink strokes (<code>#141413</code>).</li>
+<li>[ ] <strong>Single Clean Metaphor</strong>: One focused concept without competing objects.</li>
+<li>[ ] <strong>Analog Line Character</strong>: Rounded caps (<code>stroke-linecap="round"</code>), rounded joins (<code>stroke-linejoin="round"</code>), and analog tremor filter.</li>
+<li>[ ] <strong>Crisp Nodes</strong>: Circular nodes remain distinct and legible at thumbnail size.</li>
+</ul>

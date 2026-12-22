@@ -1,0 +1,117 @@
+<h3>Obsidian CLI</h3>
+<p>Controls the running Obsidian app via IPC. First invocation launches Obsidian if not running.</p>
+<h4>Prerequisites</h4>
+<ol>
+<li>Install Obsidian 1.12+</li>
+<li>Enable CLI: <strong>Settings → General → Command line interface</strong> → follow registration prompt</li>
+<li>Restart terminal (registration adds <code>obsidian</code> to PATH automatically)</li>
+</ol>
+<p>Platform-specific PATH details:</p>
+<ul>
+<li><strong>macOS</strong>: appends <code>/Applications/Obsidian.app/Contents/MacOS</code> to <code>~/.zprofile</code></li>
+<li><strong>Linux</strong>: symlink at <code>/usr/local/bin/obsidian</code> (fallback <code>~/.local/bin/obsidian</code>)</li>
+<li><strong>Windows</strong>: requires <code>Obsidian.com</code> redirector from Discord <code>#insider-desktop-release</code></li>
+</ul>
+<h4>Syntax</h4>
+<pre><code>obsidian &lt;command&gt; [vault=&lt;name&gt;] [file=&lt;name&gt;] [path=&lt;path&gt;] [flags] [--copy]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vault=&lt;name&gt;</code></td>
+<td>Target vault by name; defaults to cwd vault or active vault</td>
+</tr>
+<tr>
+<td><code>file=&lt;name&gt;</code></td>
+<td>Wikilink-style resolution (no path/extension needed)</td>
+</tr>
+<tr>
+<td><code>path=&lt;path&gt;</code></td>
+<td>Exact vault-relative path, e.g. <code>path="Folder/Note.md"</code></td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>Return count instead of list</td>
+</tr>
+<tr>
+<td><code>format=json\|text\|csv\|tsv\|md</code></td>
+<td>Output format (varies per command)</td>
+</tr>
+<tr>
+<td><code>--copy</code></td>
+<td>Copy any command's output to clipboard</td>
+</tr>
+<tr>
+<td><code>\n</code> / <code>\t</code></td>
+<td>Newline / tab in content strings</td>
+</tr>
+<tr>
+<td>No file/path</td>
+<td>Defaults to active file in Obsidian</td>
+</tr>
+<tr>
+<td>Bare <code>obsidian</code></td>
+<td>Opens interactive TUI with autocomplete + <code>Ctrl+R</code> history</td>
+</tr>
+</tbody>
+</table>
+<h4>Quick start</h4>
+<p>These five operations cover most agent tasks. For complete command reference, see the domain-specific guides below.</p>
+<h5>Read a note</h5>
+<pre><code>obsidian read file=&quot;Meeting Notes&quot;
+obsidian read path=&quot;Projects/Roadmap.md&quot;
+obsidian read                              # active file
+</code></pre>
+<h5>Create a note</h5>
+<pre><code>obsidian create name=&quot;New Note&quot; content=&quot;# Title\n\nBody&quot;
+obsidian create name=&quot;From Template&quot; template=&quot;Meeting Notes&quot; silent
+</code></pre>
+<h5>Append / prepend</h5>
+<pre><code>obsidian append file=&quot;Journal&quot; content=&quot;- New entry&quot;
+obsidian prepend file=&quot;Ideas&quot; content=&quot;## Latest idea&quot;
+obsidian daily:append content=&quot;- 2pm: Call with team&quot; silent
+</code></pre>
+<h5>Search</h5>
+<pre><code>obsidian search query=&quot;project deadline&quot;
+obsidian search query=&quot;API&quot; limit=10 format=json
+obsidian search query=&quot;fix&quot; matches         # include context
+</code></pre>
+<h5>Tasks</h5>
+<pre><code>obsidian tasks all todo                     # vault-wide incomplete
+obsidian tasks daily                        # today's daily note
+obsidian task file=&quot;Todo&quot; line=8 toggle     # toggle completion
+</code></pre>
+<h4>Reference guides</h4>
+<p>Load these on demand based on the task:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read, create, edit, move, delete notes; outline; word count; unique notes</td>
+<td><a href="https://github.com/wizzy15/obsidian-skill/blob/HEAD/references/note-operations.md" rel="nofollow noopener">references/note-operations.md</a></td>
+</tr>
+<tr>
+<td>Search, tags, properties, backlinks, orphans, unresolved links, aliases</td>
+<td><a href="https://github.com/wizzy15/obsidian-skill/blob/HEAD/references/search-metadata.md" rel="nofollow noopener">references/search-metadata.md</a></td>
+</tr>
+<tr>
+<td>Daily notes, tasks, templates</td>
+<td><a href="https://github.com/wizzy15/obsidian-skill/blob/HEAD/references/daily-tasks-templates.md" rel="nofollow noopener">references/daily-tasks-templates.md</a></td>
+</tr>
+<tr>
+<td>Vault info, files/folders, bookmarks, plugins, workspaces, themes, sync, publish, bases, dev tools</td>
+<td><a href="https://github.com/wizzy15/obsidian-skill/blob/HEAD/references/vault-management.md" rel="nofollow noopener">references/vault-management.md</a></td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,83 @@
+<h3>HotClip v0.38.0 — Local AI Clipping Pipeline &amp; 12-Tool MCP Server</h3>
+<p>HotClip (AGPL-3.0) turns multi-hour livestream replays, podcasts, and long-form videos into publish-ready vertical shorts, editable Jianying/CapCut drafts, FCPXML v1.10 timelines, offline phone-frame <code>review.html</code> pages, or unified <code>shot-manifest.json</code> handoffs — running 100% locally on the user's machine.</p>
+<blockquote>
+<p>中文速览：HotClip 本地长视频/直播回放/播客切片管线。零克隆即可通过 <code>npx -y hotclip-mcp</code> 接入 12 个可组合 MCP 工具（公网链接/播客抓取、端侧转写、证据检索、AI 爆点检测与风格克隆、多机位播客自动切镜头、一键出片与质检自修复、多段拼接、剪映草稿导出、FCPXML v1.10 专业后期导出、离线手机框 <code>review.html</code> 审片页、<code>shot-manifest.json</code> 跨仓交接给 <code>clipforge</code> / <code>dramake</code>、反搬运变形度评分、平台表现反馈闭环）。原片全程不出本机。</p>
+</blockquote>
+<h4>Zero-Clone Setup (Preferred: GitHub Release Tarball)</h4>
+<p>Register the standalone MCP server without cloning the repo (once <code>hotclip-mcp</code> is published to npm, you can shorten the URL to <code>npx -y hotclip-mcp</code>):</p>
+<pre><code>### Claude Code
+claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz
+
+### OpenAI Codex CLI
+codex mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz
+
+### Print ready-to-paste JSON for Cursor / Claude Desktop, or run diagnostics
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz --print-config
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz --doctor
+</code></pre>
+<h5>LLM Configuration (only required for <code>detect_highlights</code> and <code>clip_video</code>)</h5>
+<p>Any OpenAI-compatible endpoint works; only transcript text is sent, never video:</p>
+<pre><code>export HOTCLIP_LLM_BASE_URL=http://localhost:11434/v1   # local Ollama (no key needed)
+export HOTCLIP_LLM_MODEL=qwen3:8b
+### Cloud endpoints additionally need:
+export HOTCLIP_LLM_API_KEY=sk-...
+</code></pre>
+<p>If missing when calling <code>detect_highlights</code> or <code>clip_video</code>, ask the user which endpoint/model to use — never guess API keys. The other 10 tools work without any LLM configuration.</p>
+<p>First <code>transcribe_video</code> / <code>clip_video</code> run auto-downloads the default int8 SenseVoice ASR model (~158 MiB, CN mirror first). Warn the user once that initial model download may take a minute.</p>
+<h4>12 Composable MCP Tools</h4>
+<ol>
+<li><strong><code>ingest_url</code></strong> — Download a public HTTP(S) video, livestream replay, or podcast URL (YouTube, Bilibili, Twitch, X, RSS audio, etc.) into the local workspace via SHA-256-verified <code>yt-dlp</code>. Returns <code>{ filePath, media }</code>.</li>
+<li><strong><code>transcribe_video</code></strong> — On-device word-aligned ASR (<code>sensevoice</code> / <code>paraformer</code> / <code>fireredasr</code> / <code>qwen3</code>, cached by file fingerprint) or SRT/WebVTT subtitle import. Supports <code>format: "text" | "json"</code>.</li>
+<li><strong><code>search_evidence</code></strong> — Search cached transcript (exact + optional 1-edit <code>fuzzy</code> search) and cached visual/OCR notes for keywords, quotes, or on-screen text.</li>
+<li><strong><code>detect_highlights</code></strong> — Score viral highlight candidates without rendering. Returns timestamps, title, hook, score, reason, <code>recommended</code>, and AI review notes. Supports <strong>AI Style Cloner</strong> via <code>referencePath</code>.</li>
+<li><strong><code>clip_video</code></strong> — End-to-end local pipeline: transcribe → detect → 9:16 vertical reframe (including multi-cam podcast speaker auto-switch / Vertical Live Passthrough / face tracking) → dynamic captions (classic + 12 motion templates) → render-QA + automatic self-repair → export MP4 + cover JPG + <code>.post.txt</code> + <code>clips.json</code>.</li>
+<li><strong><code>stitch_segments</code></strong> — Cut and concatenate explicit non-contiguous <code>segments: [{ startSec, endSec }]</code> from a source video into a single MP4 with 30 ms anti-pop edge fades, optional 9:16 reframe, denoise, and <code>-14 LUFS</code> loudness normalization.</li>
+<li><strong><code>export_jianying</code></strong> — Export multi-segment clips + optional editable text cues (<code>Title</code> / <code>Caption</code> / <code>Hook</code> / <code>Trans</code> / <code>Aigc</code>) directly into Jianying / CapCut desktop draft folders (<code>draft_content.json</code> + <code>draft_meta_info.json</code>).</li>
+<li><strong><code>export_shot_manifest</code></strong> — Serialize clips/segments (with optional <code>title</code>, <code>hook</code>, <code>score</code>, <code>reason</code>, <code>subtitles</code>) into the unified cross-repo <code>shot-manifest.json</code> (<code>schema_version: "1.0"</code>, <code>source_tool: "hotclip"</code>).</li>
+<li><strong><code>score_deformation</code></strong> — Compute HotClip's anti-repost transformation score (<code>0–100</code>) across 11 edit signals (9:16 reframe, captions, jump-cuts, cold open, title overlay, auto-zoom, BGM, multi-segment stitch, SFX, translation, watermark) and return top upgrades when below <code>40</code>.</li>
+<li><strong><code>ingest_feedback</code></strong> — Import real platform post-performance metrics (CSV/JSON file or inline <code>metrics</code> array) into local performance memory so future highlight detection learns what audiences actually watched.</li>
+<li><strong><code>export_fcpxml</code></strong> — Export single-span or multi-segment stitched/jump-cut clips with rational frame math, <code>CropPlan</code> reframe transforms, hook/score/reason markers, and connected editable caption lanes into Final Cut Pro XML v1.10 (<code>.fcpxml</code>) compatible with DaVinci Resolve, Final Cut Pro, and Adobe Premiere Pro.</li>
+<li><strong><code>export_review_page</code></strong> — Generate a self-contained, zero-CDN offline phone-frame <code>review.html</code> showing exported clips inside an interactive 9:16 phone bezel with toggleable TikTok/Douyin/Reels/Shorts safe zones, Transform Score badges, live captions, and click-to-annotate feedback that synthesizes a structured agent revision prompt.</li>
+</ol>
+<h4>Key Capabilities &amp; Composable Workflows</h4>
+<h5>1. Review-First Clipping (Default for Interactive Sessions)</h5>
+<ol>
+<li>If given a public URL or podcast link, call <code>ingest_url</code> first to obtain a local <code>filePath</code>.</li>
+<li>Call <code>detect_highlights</code> (optionally passing <code>referencePath</code>, <code>genre</code>, <code>clipLength</code>, <code>maxClips</code>). Present candidates (title / timestamps / hook / score / <code>recommended</code>) for user approval.</li>
+<li>Call <code>clip_video</code> (or <code>stitch_segments</code> for custom segment assembly) and check <code>score_deformation</code> before publishing to avoid platform repost throttling.</li>
+<li>For "just do it" requests, call <code>clip_video</code> directly.</li>
+</ol>
+<h5>2. AI Style Cloner (<code>referencePath</code> / <code>--reference</code>)</h5>
+<p>Pass a viral reference clip in <code>referencePath</code> (MCP) or <code>--reference &lt;video&gt;</code> (CLI). HotClip measures its local pacing profile — duration, speech rate, sentence length, shot-cut frequency, and hook shape — and steers candidate selection toward that style as a preference (never a brittle hard rule). Use whenever the user says "cut it like this clip" / "切得像这条".</p>
+<h5>3. Multi-Cam Podcast Auto-Switch &amp; Audio-Only Podcasts</h5>
+<ul>
+<li>Multi-speaker video podcasts automatically track active speakers and frame switches during 9:16 reframing in <code>clip_video</code>, keeping faces centered without manual keyframing.</li>
+<li>Audio-only podcasts (MP3/M4A/WAV or downloaded RSS episodes) automatically receive a waveform video render.</li>
+</ul>
+<h5>4. Cross-Repo Handoff (<code>shot-manifest.json</code> → <code>clipforge</code> / <code>dramake</code>)</h5>
+<p>Use <code>export_shot_manifest</code> to emit a deterministic <code>shot-manifest.json</code> (<code>schema_version: "1.0"</code>, <code>source_tool: "hotclip"</code>):</p>
+<ul>
+<li><strong>HotClip → ClipForge</strong>: hand off curated highlight timestamps, jump-cut segments, and subtitles to <code>clipforge</code> for timeline compositing, motion graphics, or Remotion/FFmpeg polish.</li>
+<li><strong>HotClip → DraMake</strong>: hand off extracted hooks/scenes and dialogue cues to <code>dramake</code> for dramatic storyboard remixing or multi-shot video generation.</li>
+</ul>
+<h5>5. Render-QA &amp; Self-Repair</h5>
+<p>Every <code>clip_video</code> export writes <code>clips.json</code> containing <code>render</code> provenance and <code>qa</code> (<code>status: "pass" | "warn"</code>):</p>
+<ul>
+<li>Checks black frames, long silences, loudness deviation, duration mismatch, mid-word cuts, and platform-risk words (<code>qa.contentHits</code> for Douyin / Xiaohongshu / WeChat Channels / TikTok).</li>
+<li>Fixable issues (leading/trailing silence or black frames, loudness drift) are automatically repaired and re-verified (<code>qa.repair</code>).</li>
+<li><strong>Always surface remaining <code>qa.status === "warn"</code> items</strong> to the user before shipping.</li>
+</ul>
+<h5>6. Performance Feedback Loop</h5>
+<p>After clips are published, call <code>ingest_feedback</code> with the platform analytics CSV/JSON export (or inline metrics array). Future <code>detect_highlights</code> and <code>clip_video</code> calls automatically inject top winners and laggards as trend context.</p>
+<h4>CLI Alternative (Inside Monorepo)</h4>
+<pre><code>pnpm cli transcribe &lt;video&gt;
+pnpm cli highlights &lt;video&gt; [--max-clips N] [--reference REF] [--json]
+pnpm cli clip &lt;video&gt; [--max-clips N] [--reference REF] [--no-vertical] [--no-captions] [--out DIR] [--json]
+</code></pre>
+<h4>Hard Rules</h4>
+<ul>
+<li><strong>Never guess timestamps.</strong> Cut boundaries must come from <code>transcribe_video</code>, <code>search_evidence</code>, or <code>detect_highlights</code> — never invent <code>startSec</code>/<code>endSec</code> or hand-roll raw ffmpeg commands when the MCP tools cover it.</li>
+<li><strong>Local-first privacy.</strong> Never upload raw footage or full audio to any third-party service; only transcript text reaches the user's configured LLM endpoint.</li>
+<li><strong>Never silently ship warned clips.</strong> Always report <code>qa.status === "warn"</code> and <code>score_deformation.level === "warn"</code> with concrete fixes.</li>
+<li><strong>Report absolute output paths</strong> whenever clips, Jianying drafts, FCPXML timelines, <code>review.html</code> pages, stitched MP4s, or <code>shot-manifest.json</code> files are created.</li>
+</ul>

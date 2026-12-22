@@ -1,0 +1,58 @@
+<h3>Knap</h3>
+<p>Use Knap CLI to render Markdown templates with variables, filters, and logic.</p>
+<p>Check availability with <code>knap --help</code>. If it is missing, explain that Knap requires Node.js 20 or later and offer installation with <code>npm install -g knap</code> or execution with <code>npx knap</code>. Do not claim a template was rendered if the tool is unavailable or returns an error.</p>
+<p>Run <code>knap --help</code> for available commands and options. Discover the language through the CLI's offline reference:</p>
+<pre><code>knap help syntax
+knap help filters
+knap help filter date
+knap help tags
+knap help tag for
+</code></pre>
+<p>Use the lists to find names, then request individual help for syntax, parameters, and examples with expected output.</p>
+<h4>Usage</h4>
+<p>Render a template with JSON variables:</p>
+<pre><code>knap render template.md --data article.json -o note.md
+</code></pre>
+<p><code>-o</code> creates parent folders and overwrites an existing file once rendering succeeds, so pick a new path to keep a file. Without <code>-o</code>, or with <code>-o -</code>, Knap prints to stdout.</p>
+<p>Supply a template and data inline:</p>
+<pre><code>knap render -t '# {{ title | trim }}' --data-json '{&quot;title&quot;:&quot;Hello&quot;}'
+</code></pre>
+<p>Override a variable or pipe JSON data:</p>
+<pre><code>knap render template.md --data article.json --set 'title=Custom title'
+cat article.json | knap render template.md --data -
+</code></pre>
+<p>Data must be a JSON object; its properties become template variables. <code>--set</code> overrides literal top-level keys with strings. Use JSON for nested objects, arrays, numbers, and booleans.</p>
+<p>Choose one template source (file, <code>-t</code>, or stdin) and one data source (<code>--data</code> or <code>--data-json</code>). Only one input can read stdin. Without a template file or <code>-t</code>, Knap reads the template from stdin.</p>
+<p>Errors exit with status <code>1</code>; diagnostics go to stderr. Warnings can accompany successful output.</p>
+<h4>Templates</h4>
+<p>Use <code>{{ variable }}</code> for values, <code>|</code> for filters, and <code>{% ... %}</code> for logic. For example, save this as <code>template.md</code>:</p>
+<pre><code>---
+{{ title | yaml_property:&quot;title&quot; }}
+{{ tags | yaml_property:&quot;tags&quot; }}
+---
+### {{ title | trim }}
+{% if author %}
+By {{ author }}
+{% endif %}
+
+{{ content }}
+</code></pre>
+<p>Use <code>yaml_property</code> for complete frontmatter properties so values are quoted and indented correctly. The CLI includes standard filters, but does not supply Web Clipper browser variables, selectors, prompts, or DOM-dependent HTML filters. Supply variables through JSON.</p>
+<p>Check a template before rendering:</p>
+<pre><code>knap validate template.md
+</code></pre>
+<p>Validation checks syntax, filter names, and static filter arguments without data or file output. It does not check variable existence, runtime values, or dynamic arguments; render with real data to check runtime behavior. Diagnostics go to stderr and include relevant help commands.</p>
+<h4>Defuddle pipeline</h4>
+<p>Extract a web page as JSON with Markdown content, then render it into a note:</p>
+<pre><code>defuddle parse https://example.com/article --md --json \
+  | knap render template.md --data - -o note.md
+</code></pre>
+<p>Defuddle's JSON properties, such as <code>title</code> and <code>content</code>, become template variables directly.</p>
+<h4>Batch rendering</h4>
+<p>Create one file per CSV row, JSON array object, or JSON file in a folder:</p>
+<pre><code>knap batch template.md --data articles.csv --output-dir notes \
+  --filename '{{ title | safe_name }}.md'
+</code></pre>
+<p>Use <code>--data articles.json</code> for an array or <code>--data ./articles</code> for a folder of JSON objects. CSV headers become variable names and values remain strings. Piped data defaults to JSON; add <code>--format csv</code> for piped CSV.</p>
+<p>Use <code>--dry-run</code> to validate and list output paths without writing files. Existing files need <code>--overwrite</code>, even in a dry run. Duplicate output names in one batch are errors even with <code>--overwrite</code>.</p>
+<p>Filename templates must produce a single filename with its extension, without directories. Use <code>safe_name</code> for data-derived names. Without <code>--filename</code>, Knap preserves source JSON basenames or numbers CSV rows and array items as <code>1.md</code>, <code>2.md</code>, and so on.</p>

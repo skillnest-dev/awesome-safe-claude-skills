@@ -1,0 +1,644 @@
+<h3>paper-search-pro</h3>
+<p>Multi-source literature search with adjustable depth. Four tiers, five data sources orchestrated by you (the main agent). Python helpers handle deterministic work; LLM classification is delegated to parallel Inline SubAgents — no external API key required.</p>
+<h4>When to use this skill</h4>
+<ul>
+<li>User wants to find academic papers / 找文献 / 论文搜索</li>
+<li>User is preparing a literature review, systematic review (SR), scoping review, or meta-analysis</li>
+<li>User wants to scope research on a topic for a thesis / proposal / coursework / news story</li>
+<li>User asks "what research exists on X" / "find me papers about Y"</li>
+<li>User uploads a query that suggests literature gathering (PICO, SPIDER, MeSH, RCT, etc.)</li>
+</ul>
+<h4>When NOT to use</h4>
+<ul>
+<li>User wants to <strong>read</strong> a specific paper (use PDF reader / download tool)</li>
+<li>User wants to <strong>summarize</strong> a single known paper (use a summarizer)</li>
+<li>User wants to <strong>download</strong> PDFs given DOIs (use <code>paper-downloader-portable</code>)</li>
+<li>User already has a literature set and wants to write a review (use <code>literature-set-review</code> / <code>factor-outcome-review</code>)</li>
+<li>User wants concept explanation, not papers ("what is prospect theory" → just answer)</li>
+</ul>
+<hr>
+<h4>🤖 Called by another agent / headless mode</h4>
+<p><strong>If you are an agent driving this Skill for your own reasoning (not for a human
+who wants an HTML report)</strong>, do NOT hand-run the 14-STEP recipe below. There is a
+single structured-data channel built for you:</p>
+<pre><code>PYTHONPATH=$PSP_HOME python3 -m scripts.agent_search &quot;&lt;query&gt;&quot; &gt; result.json
+</code></pre>
+<p>One command runs the whole deterministic core — multi-strategy retrieve → dedup →
+heuristic relevance score (computed for every paper) → saturation signal → quota
+snapshot → per-paper journal metric — and prints <strong>one JSON envelope</strong> (no HTML,
+no PRISMA, no LLM classification SubAgent). The human path below is unaffected.
+That command gives you a deterministic <strong>floor</strong>, not the finished job — agent mode
+is <em>not</em> meant to stop at the machine output; <code>references/agent_mode.md</code> is where you
+layer your own semantic judgement on top to reach human-recipe quality (the command
+guarantees the floor; you supply the quality).</p>
+<p>📖 <strong>Read <code>references/agent_mode.md</code></strong> for the full envelope schema, every flag
+(<code>--verify</code>, <code>--min-relevance</code>, <code>--quartile</code>, <code>--min-impact</code>, …), the relevance
+formula, error codes / exit codes, and source selection. This is the SSOT for
+agent callers — everything else in this section is just the pointer to it.</p>
+<p>Everything from here down is the <strong>human-facing 14-STEP recipe</strong> (HTML report +
+exports). Use it when the consumer is a person.</p>
+<hr>
+<h4>🔥 Execution discipline (read before running anything)</h4>
+<p>Four invariants govern every step — ignoring them is the dominant failure mode in real sessions:</p>
+<ul>
+<li><strong>A — NEVER <code>cd</code> into the Skill directory.</strong> <code>cd $PSP_HOME</code> rebinds <code>./</code> to the Skill asset folder, so <code>./paper-search-results/...</code> lands inside the Skill instead of the user's workspace (and a re-install wipes it). Run every helper from the user's PWD: <code>PYTHONPATH=$PSP_HOME python3 -m scripts.&lt;name&gt; … &gt; "$SEARCH_DIR/..."</code>. <code>$PSP_HOME</code> (STEP 0) is the install dir; <code>$SEARCH_DIR</code> (STEP 0) is an absolute path under the user's PWD.</li>
+<li><strong>B — Dispatch classifier SubAgents in parallel.</strong> STEP 6 puts up to 5 <code>Task</code> blocks in one assistant message; serial dispatch inflates Standard tier from ~10 to ~17 min. The worked example lives in STEP 6 — it is not repeated elsewhere.</li>
+<li><strong>C — Announce every skip.</strong> If you skip a STEP (budget / empty data / user choice), say <em>what</em> you skipped, <em>why</em>, <em>what's lost</em>, and <em>how to recover</em> (e.g. "re-run at <code>--tier deep</code>"). Skipping is fine; surprising the user is not.</li>
+<li><strong>D — Read a step's cited reference when that step is non-trivial for this case.</strong> Each STEP names a <code>references/&lt;file&gt;.md</code> carrying edge cases not duplicated here. You won't read all of them every run, nor should you — but skipping the reference for a step you are <em>actually about to run</em> is where boundary knowledge (dict-vs-list shapes, enrich-not-search, DOI casing) gets lost. Read the one in front of you.</li>
+</ul>
+<hr>
+<h4>Architecture at a glance</h4>
+<pre><code>You (main agent) drive the workflow per this SKILL.md.
+Python helpers do deterministic work — NO LLM inside, NO external API key.
+
+  L1 OpenAlex (primary)  → deep top-100 multi-strategy
+  L2 PubMed (medical)    → MeSH enricher (mostly; Audit-tier can search independently)
+  L2 arXiv (CS/AI)       → last-year recent layer (+ 4-day sentinel on freshness words)
+  L2 OpenReview (AI)     → accepted-venue labels (ICLR / NeurIPS / ICML …)
+  L3 Semantic Scholar    → influentialCitationCount + abstract fallback
+  L3 CrossRef            → funder / license / clinical-trial-number
+
+  Classification         → Inline SubAgents (parallel, file-IPC, 5 per message)
+  Output                 → HTML (Shadcn) + MD + BibTeX/RIS/CSV + PRISMA-S log
+</code></pre>
+<hr>
+<h4>The 4 tiers — pick first</h4>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Wall-clock</th>
+<th>Papers</th>
+<th>When to pick</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick</td>
+<td>~5-8 min</td>
+<td>20-60</td>
+<td>"查一下" / "几篇" / "before tomorrow" / fast scope</td>
+</tr>
+<tr>
+<td><strong>Standard</strong> (default)</td>
+<td>~10-17 min</td>
+<td>60-180</td>
+<td>Scope a topic / write background / general lit search</td>
+</tr>
+<tr>
+<td>Deep</td>
+<td>~30-45 min</td>
+<td>180-400</td>
+<td>"thorough" / writing a review article / 综述写作</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>~2-3 hr</td>
+<td>400-1000+</td>
+<td>"systematic review" / "PRISMA" / "Cochrane" / "meta-analysis"</td>
+</tr>
+</tbody>
+</table>
+<p>📖 <strong>BEFORE picking, read <code>references/tier_decision.md</code>.</strong> Tell the user your choice and why. For Audit, show limitations warning + get explicit confirmation before starting.</p>
+<hr>
+<h4>The recipe</h4>
+<p>For every literature search, follow these steps in order. Each step references a <code>references/</code> file for details. Skip files only when the step is obviously trivial for the case at hand — and announce the skip per Rule C.</p>
+<h5>STEP 0 — Setup ($PSP_HOME + working directory)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/setup.md</code>.</p>
+<p><strong>Resolve the Skill install path into <code>$PSP_HOME</code></strong> (every later step uses <code>PYTHONPATH=$PSP_HOME</code>). Prefer explicit injection / agent env var; otherwise scan the known cross-agent install locations. If your harness already exposes this SKILL.md's absolute path, just <code>export PSP_HOME="&lt;that dir&gt;"</code> and skip the scan. 📖 Full rationale, why this can't be a script, and the complete path list: <code>references/runtime_bootstrap.md</code>.</p>
+<pre><code>PSP_HOME=&quot;${PSP_HOME:-${CLAUDE_SKILL_DIR:-${CODEBUDDY_SKILL_DIR:-}}}&quot;   # explicit / agent-injected
+if [ -z &quot;$PSP_HOME&quot; ]; then                                            # else scan known installs
+  for base in &quot;$HOME/.claude&quot; &quot;$HOME/.codex&quot; &quot;$HOME/.agents&quot; &quot;$HOME/.config/opencode&quot; \
+              &quot;$HOME/.codeium/windsurf&quot; &quot;$HOME/.config/goose&quot; &quot;$HOME/.cline&quot; &quot;$HOME/.roo&quot; \
+              &quot;$HOME/.copilot&quot; ./.claude ./.codex ./.agents ./.cursor ./.opencode ./.windsurf; do
+    [ -f &quot;$base/skills/paper-search-pro/SKILL.md&quot; ] &amp;&amp; PSP_HOME=&quot;$base/skills/paper-search-pro&quot; &amp;&amp; break
+  done
+fi
+[ -z &quot;$PSP_HOME&quot; ] &amp;&amp; { echo &quot;ERROR: paper-search-pro install not found. Set PSP_HOME to the dir containing SKILL.md.&quot;; exit 1; }
+export PSP_HOME; echo &quot;Using Skill install: $PSP_HOME&quot;
+</code></pre>
+<p><strong>Verify config keys</strong> (executed from any cwd, never <code>cd</code> into the Skill dir):</p>
+<pre><code>PYTHONPATH=$PSP_HOME python3 -c \
+  &quot;from scripts.config import load_config; c = load_config(); print('OK' if c.openalex_api_key and c.ncbi_email else 'MISSING — see references/setup.md')&quot;
+</code></pre>
+<p>If "MISSING", point the user to <code>references/setup.md</code> (5 keys, all free, ~15 min total) and halt.</p>
+<p><strong>Set up the working directory variable</strong> — every subsequent step uses <code>$SEARCH_DIR</code>:</p>
+<pre><code>SEARCH_ID=&quot;&lt;topic_slug&gt;_&lt;tier&gt;_$(date +%Y%m%d_%H%M%S)&quot;   # e.g. clt_education_quick_20260522_103045
+SEARCH_DIR=&quot;$(pwd)/paper-search-results/$SEARCH_ID&quot;
+mkdir -p &quot;$SEARCH_DIR/raw&quot; &quot;$SEARCH_DIR/batches&quot; &quot;$SEARCH_DIR/classifications&quot;
+echo &quot;Outputs will land in: $SEARCH_DIR&quot;
+</code></pre>
+<p><code>$SEARCH_DIR</code> is now an <strong>absolute path under the user's PWD</strong>. Use <code>"$SEARCH_DIR/..."</code> (quoted, with the variable) in every helper command below — not <code>./paper-search-results/...</code>.</p>
+<h5>STEP 1 — Plan the query (MANDATORY for all tiers)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/query_planner.md</code>.</p>
+<p><strong>Detect the report UI language</strong> — <code>UI_LANG</code> (<code>zh</code> for Chinese queries, <code>en</code> for everything else) selects which UI language the final HTML report renders in. Paper titles / abstracts / authors / venues are NEVER translated — only the report's UI chrome. Pass <code>--language $UI_LANG</code> to STEP 12b.</p>
+<pre><code>UI_LANG=$(PYTHONPATH=$PSP_HOME python3 -m scripts.detect_language &quot;$USER_QUERY&quot;)
+</code></pre>
+<p>The detector routes Japanese / Korean / European queries to <strong>English</strong> (the bundle ships only EN + ZH dictionaries; English is the international academic default). 📖 The exact Unicode rule and why kana is checked before Han live in <code>references/runtime_bootstrap.md</code>.</p>
+<p><strong>Determine the search language space</strong> (<code>search_language</code>, axis 2 — <em>which literature ocean</em>, distinct from <code>UI_LANG</code> above which is only <em>report chrome</em>). 📖 The parsing SSOT is <code>references/source_routing.md</code> §"Language scope"; resolve the space here, before phrasing the query, because it changes how STEP 3's query is built. This is <strong>additive and opt-in — a pure English query resolves to the <code>en</code> space with zero new prompts or behavior (R-19)</strong>; everything below fires only for Chinese queries or explicit signals.</p>
+<ul>
+<li>Read the persisted default <code>config.search_language</code> (auto | en | zh | both) and apply the priority ladder <strong>flags &gt; in-query markers &gt; config &gt; auto</strong>. CJK presence is the mechanical fact from <code>detect_language</code> above; markers (<code>CSSCI</code>, <code>中文文献</code>, <code>SSCI</code>, <code>知网</code>, …) and non-signals (<code>中科院一区</code>, topic-about-China) are your semantic judgment per the §"Language scope" tables.</li>
+<li><strong><code>auto</code> + a Chinese (CJK) query + no language marker + no persisted value → ask ONE question before retrieving</strong> (this is the human path's job; the CLI/agent path passes through instead). Two sentences, offer to persist, and don't re-ask later this session:</li>
+</ul>
+<blockquote>
+<p>你用中文提问——文献要英文、中文,还是都要?顺便可以说"以后都这样",我就记成默认、下次不再问。</p>
+</blockquote>
+<ul>
+<li>"中文" / "都要" → enter that space (STEP 2 discipline routing takes over; report one line there).</li>
+<li>"英文" → v2.2 behavior (Chinese topic planned as an English query), report one line.</li>
+<li>"无所谓 / 都行" → <strong>this run uses <code>both</code></strong> (Recall &gt; Precision), not persisted; if the same user answers "无所谓" a second time, add one light offer to set <code>both</code> as default, then never ask again.</li>
+<li>Only an explicit "以后都…" persists to <code>config.search_language</code> (single answers never auto-persist).</li>
+<li><strong>If a rank ambiguity (bare "Q1") also fired this run, merge both questions into ONE message</strong> — ask language + platform together, never in two rounds (over-asking is a red line).</li>
+<li>Once the space is known, phrase the query per <code>references/query_planner.md</code> §"Cross-language query handling": <strong><code>zh</code> keeps Chinese search terms (no translation)</strong>, <code>en</code> uses the English terms (v2.2 behavior), <code>both</code> builds two sets.</li>
+</ul>
+<p><strong>Write each retrieval query as concept blocks, not a word list.</strong> OpenAlex requires every bare word, so synonyms written as words exclude every paper that uses only one of them (a user's 11-word query matched one paper by title and abstract over five years). Synonyms go in OR groups, 2–3 blocks joined by AND, phrases in quotes — <code>("short video" OR TikTok OR Douyin) AND (attention OR concentration)</code> — and keep the population block out of at least one strategy. 📖 <code>references/query_planner.md</code> §"How OpenAlex reads a query".</p>
+<p>Apply PICO / SPIDER / PEO depending on domain:</p>
+<ul>
+<li>Medical/clinical → PICO (Population/Intervention/Comparator/Outcome)</li>
+<li>Qualitative → SPIDER</li>
+<li>Scoping → PEO (Population/Exposure/Outcome)</li>
+<li>Open-ended → just extract 2-4 concept blocks + 2-5 synonyms each</li>
+</ul>
+<p><strong>Journal-rank intent recognition (additive — only acts when the query mentions a partition).</strong> Before you extract concept blocks, check whether the user's query carries a journal-rank/partition phrase — "中科院一区", "Q1", "JCR Q1", "SJR Q2", "顶刊 / top journal". If so, that phrase is a <strong>filter condition, not a search term</strong>, and it MUST be <strong>stripped from the topic</strong> before retrieval. This roots out the failure that motivated the whole feature: "中科院一区 情绪调节" used to send "中科院一区" to the search engine as a topic word, so it searched for papers <em>about</em> 中科院一区 instead of papers <em>on</em> 情绪调节 <em>filtered to</em> CAS tier 1. The deterministic parser does both jobs (extract + strip) for you:</p>
+<pre><code>PYTHONPATH=$PSP_HOME python3 -c &quot;
+from scripts.rank_intent import parse_rank_intent
+i = parse_rank_intent('''&lt;original user query&gt;''')
+import json; print(json.dumps({
+  'platform': i.platform, 'tiers': i.tiers, 'quartiles': i.quartiles,
+  'top': i.top, 'ambiguous': i.ambiguous, 'candidates': i.candidate_platforms,
+  'cleaned_query': i.cleaned_query, 'stripped': i.matched}, ensure_ascii=False))
+&quot;
+</code></pre>
+<p>Then act on the parse:</p>
+<ul>
+<li><strong><code>cleaned_query</code></strong> is the rank-stripped retrieval input — use it (NOT the raw query) when building STEP 3 queries and the query plan. It is not automatically <code>SEARCH_TOPIC</code> or the report title: the semantic planning step below still removes conversational and operational text. When the query had no rank phrasing, <code>cleaned_query == query</code> and retrieval behavior remains unchanged (R-19).</li>
+<li><strong><code>platform</code> + <code>tiers</code>/<code>quartiles</code>/<code>top</code></strong> are the filter you will apply right after STEP 5 — remember them (and record them as <code>rank_filter</code> in <code>query_plan.json</code>); do not filter here.</li>
+<li><strong><code>ambiguous == True</code></strong> (a tier or quartile with no platform word, e.g. a bare "Q1" or "SSCI 一区" — the recogniser never guesses a platform): <strong>ask the user one short question inline</strong> before going further, offering the platforms in <code>candidates</code> — <em>"按 JCR 还是 SJR 的 Q1 筛?"</em> / <em>"按中科院分区还是 JCR 分区?"</em>, plus <em>"顺便要不要设为以后的默认?"</em> The CLI/headless path cannot ask, so this inline question is specifically the human path's job.</li>
+<li>If the query mentions no partition at all, skip this entirely — STEP 1 proceeds exactly as before.</li>
+</ul>
+<p><strong>Time scope — decide the year window before retrieving.</strong> 📖 <code>references/query_planner.md</code> §"Year filter heuristics". Sort the request into one of four cases:</p>
+<ul>
+<li><strong>Explicit range</strong> ("2020–2024", "近两年", "2023 年以后", "last 3 years", "只要 2026 年的") → set <code>year_min</code> / <code>year_max</code>; relative ranges count back from the current year ("近两年" = current year − 1 … current year). No question. One line: <em>"本次限定 2025–2026。"</em></li>
+<li><strong>"New" without a number</strong> ("最新", "最近", "近年", "前沿", "recent", "latest", "cutting-edge") → how recent is genuinely ambiguous and changes the result set. If <code>config.recent_years</code> is set, use it and say so in one line. Otherwise <strong>ask one question</strong> — in the same message as any language or rank question from above, never a second round:</li>
+</ul>
+<blockquote>
+<p>「最新」想要多近？近一年 / 近两年 / 近三年 / 近五年，或者直接给区间（如 2023–2026）。说「以后都这样」我就记成默认。</p>
+</blockquote>
+<p>Only an explicit "以后都…" persists (<code>recent_years: &lt;N&gt;</code> in <code>~/.paper-search-pro/config.yaml</code>, same mechanism as <code>search_language</code>).
+- <strong>Classics</strong> ("经典", "奠基", "起源", "seminal", "classic") → no year window; add <code>seminal</code> in STEP 3.
+- <strong>Nothing said</strong> (most requests) → no year window, and <strong>do not ask</strong>: STEP 3's recent leg still brings the most relevant papers of the last year and of the two years before. One line: <em>"没说时间范围：本次不限年份，并单独补一层近一年的新文献。只要近几年的，说「只要近两年」即可。"</em> If a language or rank question is being asked anyway, you may offer the time choices in that same message.
+- <strong>Audit tier</strong>: date limits belong to the protocol (PRISMA-S reports them) — confirm the window as part of the Audit confirmation you already ask for.</p>
+<p>Where the host has a structured-choice tool (Claude Code's AskUserQuestion; Codex's <code>request_user_input</code> when it is listed), ask with these options plus free input; otherwise ask in text. The agent/headless path never asks — it takes <code>--year-min</code> / <code>--year-max</code> as given.</p>
+<p>Even Quick tier needs a lightweight version of this step — never skip silently. Output: 1-3 search strategies (concept blocks + year range + work type filter). Write to <code>"$SEARCH_DIR/query_plan.json"</code> as <code>{"strategies": [{"query": "..."}, ...], "year_min": …, "year_max": …, "rank_filter": {"platform": "cas", "tiers": [1, 2]}, "work_type_filter": …}</code> (other keys are fine; omit what does not apply). The report's audit tab and the PRISMA-S log (STEP 12a, 13) read the queries and filters from it.</p>
+<p><strong>Define <code>SEARCH_TOPIC</code>, but do not freeze the report title yet.</strong> Read <code>references/report_title.md</code> §"STEP 1". <code>SEARCH_TOPIC</code> is the normalized semantic retrieval scope derived from the concept blocks, not the user's prose with a few regex matches removed. Strip greetings, tool/output instructions, tier/language/date/database constraints, and other operating directions; retain population, exposure/intervention, outcome, mechanism, and setting only when they are scientific concepts. Keep the exact user message separately as <code>USER_QUERY</code> for PRISMA-S. The final visual title is authored in STEP 11 after the retained evidence is known.</p>
+<h5>STEP 2 — Route supplemental sources within the STEP-1 language space</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/source_routing.md</code>.</p>
+<p><strong>You make these routing calls by judging the query's domain — the reference's keyword tables are calibration examples, not a match list</strong> (mechanical facts — CJK detection, explicit <code>--flags</code> — stay deterministic). Within the language space fixed in STEP 1, route the per-discipline boosters:</p>
+<ul>
+<li><strong>English space</strong> (<code>en</code>, or the English half of <code>both</code>) — unchanged from v2.2:</li>
+<li>Medical signals (RCT, PRISMA, MeSH, clinical, disease names) → enable PubMed</li>
+<li>CS / AI topics (machine learning, LLM, transformer, NeurIPS, computer vision, …) → enable arXiv's recent layer <strong>and OpenReview</strong> (ICLR / NeurIPS / ICML / COLM / TMLR review platform — adds accepted-venue labels such as "ICLR 2026 Oral" and a few papers only it holds)</li>
+<li>Freshness signals (preprint, "最新", "this week") → also the 4-day arXiv sentinel</li>
+<li>Cross-domain (e.g. "AI in radiology") → enable both</li>
+<li>Pure social science / humanities → OpenAlex only</li>
+<li><em>(Judgment call: a core AI/CS query may also raise the primary engine to Semantic Scholar — see <code>source_routing.md</code> §"AI / CS queries → consider Semantic Scholar as primary".)</em></li>
+<li><strong>Chinese space</strong> (<code>zh</code>, or the Chinese half of <code>both</code>) — route the Chinese boosters the same way, by discipline:</li>
+<li>Social-science / humanities signal → add <strong>NSSD</strong> (国家哲社文献中心; carries the CSSCI 收录标识 OpenAlex has ≈0 coverage of)</li>
+<li>Medical signal → add <strong>yiigle</strong> (中华医学期刊全文数据库); PubMed still covers MEDLINE-indexed 中华 journals, so the two are complementary</li>
+<li>Pure sci-tech with neither → Chinese side runs on OpenAlex only (sci-tech Chinese core journals mostly register DOIs, so OpenAlex covers them well)</li>
+</ul>
+<p><strong>Report one line</strong> (axis-3 style — a statement, not a question; 22 §6.3). For an English-only run this is the PubMed/arXiv notice (<em>"I detected medical + AI signals — also searching PubMed, arXiv (last year) and OpenReview. Override with <code>--no-pubmed</code>."</em>). For a Chinese space, e.g.:</p>
+<blockquote>
+<p>本次按「中英都要」检索;中文侧检测到社科主题,已加 NSSD(国家哲社文献中心)。想去掉说 <code>--no-nssd</code>,只查一边说"只要英文/中文"。</p>
+</blockquote>
+<p><strong>Coverage honesty rides with the notice:</strong> if the zh space has a social-science topic but the user declined NSSD, add that OpenAlex hits ≈0 on CSSCI flagship journals (经济研究 / 管理世界 …), so that layer is missing. User can override any of this with an explicit instruction (a per-query override wins over everything).</p>
+<p><strong>On the <code>--flag</code> shorthands above (<code>--no-nssd</code>, <code>--no-pubmed</code>, <code>--source …</code>):</strong> on this human path they are <strong>natural-language override <em>notation</em></strong> — a compact way to write what the user can <em>say</em> ("去掉 NSSD" / "只查 OpenAlex"), which you (the LLM) interpret. They are <strong>not executable CLI flags</strong> — no script parses them here. The only real, script-parsed flags live on the agent/headless path (<code>agent_search</code>), and there the Chinese-source control is opt-<strong>in</strong>: <code>--with-nssd</code> / <code>--with-yiigle</code> (there is no <code>--no-nssd</code> / <code>--source</code> there). See <code>references/agent_mode.md</code>.</p>
+<h5>STEP 3 — Retrieve from OpenAlex (deep)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/openalex_helper_cheatsheet.md</code>.</p>
+<p>Always run OpenAlex first. (OpenAlex is the default primary source; <code>primary_source</code> in <code>config.yaml</code> can change that — see <em>Primary source selection &amp; quota fallback</em> in <code>references/source_routing.md</code>.)</p>
+<p><strong>When OpenAlex cannot serve a call</strong> (daily budget spent, persistent throttling, outage), <code>openalex_helper</code> serves that same call from Semantic Scholar and still prints the same JSON shape — no flag, no config. It says so in one stderr line starting <code>[paper-search-pro] OpenAlex unavailable</code>: tell the user in one sentence (Rule C) and carry on; do not stop to ask. If Semantic Scholar cannot serve it either, the call behaves as an OpenAlex error always did: exit status <code>3</code> (stdout is still valid JSON), and the stderr line says what happened and when OpenAlex resets — report it to the user as you would any OpenAlex error. <code>journal-list</code> is the exception: as before, it comes back empty with exit 0.</p>
+<p>For Standard+ tiers, use multi-strategy deep crawl:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.openalex_helper double-sort &quot;&lt;query&gt;&quot; \
+    --n 50 \
+    &gt; &quot;$SEARCH_DIR/raw/openalex.json&quot;
+</code></pre>
+<p>Three legs, one file: <strong>cited</strong> (the topic's most-cited work), <strong>recent</strong> (the most relevant work of the last 12 months, then of the two years before), <strong>relevance</strong> (the best matches overall). The recent leg is what finds this year's papers — relevance ranking leans on citations, so without it new work barely appears.</p>
+<p>For Quick tier, relevance plus a smaller recent layer:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.openalex_helper search &quot;&lt;query&gt;&quot; \
+    --limit 30 --recent 20 \
+    &gt; &quot;$SEARCH_DIR/raw/openalex.json&quot;
+</code></pre>
+<p>Then record how many works OpenAlex holds for the main query — one line under the report's year chart, so a thin recent bar is not read as a thin field (it counts title-and-abstract matches in the STEP 1 window, or the last two years when there is none):</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.openalex_helper count &quot;&lt;query&gt;&quot; [--year-min YYYY] [--year-max YYYY] \
+    &gt; &quot;$SEARCH_DIR/pool_count.json&quot;
+</code></pre>
+<p>If <code>count</code> reports fewer than 30 works, or a helper warns about a long run of bare words, the query is too narrow (unless the topic is genuinely niche): regroup it as in STEP 1 and rerun retrieval before classifying.</p>
+<p>Add the STEP 1 window to the retrieval commands too: <code>--year-min YYYY</code> / <code>--year-max YYYY</code> (inclusive). No window given → none is added (the helpers cap at the current year themselves). The recent leg stays inside the window: for a window ending in the past, it takes that window's last year.</p>
+<p><strong><code>raw/</code> holds retrieval output only — one file per search, as the helpers wrote it.</strong> STEP 7 estimates coverage from how often these separate searches found the same papers. A subset, merge or screened copy you derive goes in <code>"$SEARCH_DIR/_working/"</code>, not <code>raw/</code>: in <code>raw/</code> it would look like another search that re-found everything.</p>
+<p>The full subcommand + flag reference (<code>search</code> / <code>double-sort</code> / <code>seminal</code> / <code>reviews</code> / <code>journal-list</code> / <code>citation-network</code>, all verified against argparse) is in <code>references/openalex_helper_cheatsheet.md</code> — read it before reaching for anything beyond the two commands above. For Deep+Audit, also call topic-specific subcommands (e.g. <code>seminal</code>, <code>reviews</code>, <code>journal-list</code>), append outputs to <code>$SEARCH_DIR/raw/openalex_*.json</code>, and federate them all together in STEP 5.</p>
+<h5>STEP 4 — Run L2 boosters (if enabled by STEP 2)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/pubmed_helper_cheatsheet.md</code> and <code>references/arxiv_helper_cheatsheet.md</code>.</p>
+<p><strong>PubMed — default mode is <code>enrich</code>, NOT <code>search</code></strong>:</p>
+<ul>
+<li><strong>Standard / Deep tier</strong>: enrich OA-found papers with MeSH terms (mutates the openalex.json file in place):
+  <code>bash
+  PYTHONPATH=$PSP_HOME \
+    python3 -m scripts.pubmed_helper enrich \
+      --input-file "$SEARCH_DIR/raw/openalex.json" \
+      --output-file "$SEARCH_DIR/raw/openalex.json"</code></li>
+<li><strong>Audit tier with explicit MeSH query</strong>: independent MeSH search (produces a new file to federate later):
+  <code>bash
+  PYTHONPATH=$PSP_HOME \
+    python3 -m scripts.pubmed_helper search-mesh "Diabetes Mellitus, Type 2" \
+      --year-min 2020 --limit 30 --pub-type "Randomized Controlled Trial" \
+      &gt; "$SEARCH_DIR/raw/pubmed.json"</code></li>
+<li>Generic <code>pubmed_helper search</code> is a fallback when no MeSH term is known — prefer <code>enrich</code> or <code>search-mesh</code> whenever possible.</li>
+</ul>
+<p><strong>arXiv — CS / AI topics: the recent layer.</strong> The most relevant preprints of the last year (OpenAlex indexes arXiv late and incompletely: in one check, 7 of 20 recent on-topic papers from OpenReview were not in OpenAlex):</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.arxiv_helper search &quot;&lt;query&gt;&quot; \
+    --sort relevance --since-days 365 --limit 30 \
+    &gt; &quot;$SEARCH_DIR/raw/arxiv.json&quot;
+</code></pre>
+<p><strong>Freshness signals ("最新", preprint, "this week") — also the 4-day sentinel</strong>, for preprints too new for any index:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.arxiv_helper freshness &quot;&lt;query&gt;&quot; \
+    --days 4 --limit 30 \
+    &gt; &quot;$SEARCH_DIR/raw/arxiv_fresh.json&quot;
+</code></pre>
+<p>Plain words in the query are all required (arXiv would OR them). Both commands print <code>[]</code> and a stderr note when arXiv fails or times out — carry on without it (Rule C: say so in one line).</p>
+<p>Subcommand reference:</p>
+<ul>
+<li><code>arxiv_helper freshness &lt;query&gt; --days N --limit M [--all-cats]</code></li>
+<li><code>arxiv_helper search &lt;query&gt; --limit M --sort submitted|relevance|lastUpdated [--since-days N] [--all-cats]</code></li>
+<li><code>arxiv_helper get &lt;arxiv_id&gt;</code></li>
+</ul>
+<p><strong>OpenReview — CS / AI topics only.</strong> 📖 <code>references/openreview_helper_cheatsheet.md</code>. The review platform of ICLR, NeurIPS, ICML, COLM and TMLR. The helper returns only accepted papers, labelled like "ICLR 2026 Oral" — the label OpenAlex and Semantic Scholar lack (they list these as arXiv preprints). STEP 5 merges each into the same paper's arXiv/OpenAlex record.</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.openreview_helper --search &quot;&lt;query&gt;&quot; --n 30 \
+    [--year-min YYYY] [--year-max YYYY] \
+    --output-file &quot;$SEARCH_DIR/raw/openreview.json&quot;
+</code></pre>
+<p>Only its search endpoint is open to anonymous use; if OpenReview blocks it, the helper returns <code>[]</code> — say so in one line and carry on.</p>
+<p><strong>NSSD / yiigle — Chinese boosters (ONLY when STEP 1-2 put this run in the <code>zh</code> space, and only the one(s) the discipline routing selected):</strong></p>
+<p>Each is an independent primary source for the Chinese space (same role as <code>ss_helper --search</code>) and emits the <strong>same <code>UnifiedPaperEntity</code> shape</strong> as openalex.json, so STEP 5 federates them identically. Keep the query in <strong>Chinese</strong> (do NOT translate — query_planner §Cross-language) and write to <code>raw/nssd.json</code> / <code>raw/yiigle.json</code>:</p>
+<pre><code>### NSSD — Chinese social-sciences &amp; humanities (adds the CSSCI-tier layer OpenAlex lacks)
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.nssd_helper --search &quot;&lt;中文检索式&gt;&quot; \
+    --n 50 [--year-min YYYY] \
+    &gt; &quot;$SEARCH_DIR/raw/nssd.json&quot;
+
+### yiigle — Chinese medical (中华医学期刊全文数据库; native-Chinese titles + abstracts)
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.yiigle_helper --search &quot;&lt;中文检索式&gt;&quot; \
+    --n 50 [--year-min YYYY] \
+    &gt; &quot;$SEARCH_DIR/raw/yiigle.json&quot;
+</code></pre>
+<p>Both degrade gracefully to <code>[]</code> on any network / HTTP failure (they never raise) — an empty file just federates to nothing. Both take <strong>only</strong> 题录 + 摘要 (compliance: no full-text download, no caching) and print their source attribution to stderr. <code>--year-min</code> filters client-side; drop it to keep all years.</p>
+<p><strong>config <code>search_language: en</code> but a Chinese query arrived (hard boundary 2):</strong> do NOT enable Chinese boosters, but say one line — never a silent translation (22 §6.4):</p>
+<blockquote>
+<p>按你的默认(只查英文),我把中文主题规划成英文检索式了。想要中文文献这次说一声即可,想改默认说"以后…"。</p>
+</blockquote>
+<p><strong>User names 知网 / CNKI / 万方 / 维普 (marker hit + compliance):</strong> these are closed subscription databases PSP does not scrape. Say one line, offer the substitute + the export, don't re-argue (22 §6.5):</p>
+<blockquote>
+<p>PSP 不抓知网/万方（合规，不做封闭库抓取）；中文侧用 OpenAlex 中文底座 + NSSD(社科,含 CSSCI 标识)/yiigle(医学)覆盖。但可以<strong>把你的知网专业检索式写好</strong>——按 CNKI 专业检索语法（<code>SU %=</code> 相关匹配、块内 OR/块间 AND、全英文半角、检索值单引号）生成可直接<strong>粘贴进「专业检索」框</strong>的检索式，粘贴即查。中文医学题另可给 SinoMed（CMeSH 受控词双轨）。要导出吗？</p>
+</blockquote>
+<p>"要导出吗?" accepted = an explicit-ask trigger for STEP 11.5 — run the export at any tier.</p>
+<h5>STEP 5 — Federate (dedup + merge)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/source_routing.md</code> §"Field priority table".</p>
+<p>Combine all retrieval results into a single deduped KG. <strong>Default output is a dict keyed by canonical_key</strong> — that's what <code>rcs_parser</code> expects later, so do NOT pass <code>--as-list</code>:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.federated_kg_resolver \
+    --input-files &quot;$SEARCH_DIR/raw/openalex.json&quot; \
+                  &quot;$SEARCH_DIR/raw/pubmed.json&quot; \
+                  &quot;$SEARCH_DIR/raw/arxiv.json&quot; \
+                  &quot;$SEARCH_DIR/raw/openreview.json&quot; \
+    --output &quot;$SEARCH_DIR/kg.json&quot;
+</code></pre>
+<p>Pass only the input files you actually produced — skip ones that were not enabled by STEP 2 (and add <code>raw/arxiv_fresh.json</code> when the 4-day sentinel ran). OpenReview records carry no DOI; the resolver folds each into the same paper's arXiv/OpenAlex record by title and gives it the accepted venue label. <strong>If STEP 4 ran the Chinese boosters, add <code>"$SEARCH_DIR/raw/nssd.json"</code> / <code>"$SEARCH_DIR/raw/yiigle.json"</code> to the same <code>--input-files</code> list</strong> — they carry the identical entity shape and federate exactly like the others (CJK-safe dedup is handled by the Phase 0 canonical-key fix, so distinct Chinese titles don't collapse). For an English-only run those files don't exist, so the call is byte-identical to v2.2 (R-19). This handles DOI normalization (arXiv X→x case), version stripping, E5b guard (same title+year but different DOIs are kept separate), and field-priority merge.</p>
+<p><code>--as-list</code> exists but is only for consumers that want a sorted list (by citation_count); do not use it in this pipeline.</p>
+<p><strong>Only when STEP 1 found a journal-tier request — filter before classifying.</strong> A tier is a cheap deterministic filter; classifying papers it will drop is the expensive part. 📖 <code>references/journal_metrics.md</code>. Keep <code>kg.json</code> as the full pool and classify <code>kg_ranked.json</code>:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.rank_filter --kg &quot;$SEARCH_DIR/kg.json&quot; \
+    --output &quot;$SEARCH_DIR/kg_ranked.json&quot; --platform cas --tiers 1,2
+### JCR / SJR: --platform jcr --quartiles Q1,Q2 ; Top only: --top
+</code></pre>
+<p>It labels every paper with all three platforms, keeps the requested ones, and writes the rest to <code>kg_ranked_set_aside.json</code>. Tell the user the printed counts in one line (<em>"本次按中科院 1–2 区筛：留 N / 区外 M / 不在该表 K"</em>) with the attribution it prints. In STEP 6 batch and merge <code>kg_ranked.json</code> instead of <code>kg.json</code>. No tier requested → skip this entirely; nothing changes.</p>
+<h5>STEP 6 — Classify in parallel batches (LLM happens here — main agent + SubAgents)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/classifier_subagent_prompt.md</code> and <code>references/rcs_rubric.md</code>.</p>
+<p>Split the KG into batches of 10 papers each. Write to <code>"$SEARCH_DIR/batches/batch_NNN.jsonl"</code>. If the pool is larger than the tier can classify, trim evenly across the raw files and never by citation count: new papers have almost none, so a citation cut removes exactly the recent layer.</p>
+<p><strong>Before dispatch</strong>, expand <code>$PSP_HOME/references/rcs_rubric.md</code> into the actual absolute path (e.g. <code>/Users/alice/.claude/skills/paper-search-pro/references/rcs_rubric.md</code>) and substitute it for <code>{rubric_path}</code> in the classifier prompt template. Each SubAgent runs in its own shell where <code>$PSP_HOME</code> is <strong>not</strong> exported — passing the literal <code>$PSP_HOME</code> token would leave the SubAgent unable to find the rubric, which silently degrades scoring quality. See <code>references/classifier_subagent_prompt.md</code> for the full placeholder table.</p>
+<p>🔥 <strong>PARALLELISM IS MANDATORY</strong> (Rule B):</p>
+<p>You MUST dispatch up to <strong>5 classifier SubAgents in a single assistant message</strong> using multiple <code>Task</code> tool_use blocks. Serial dispatch (one Task per message, waiting for each result) is the single biggest performance failure observed — it inflates Standard tier from ~10 min to ~17 min.</p>
+<p>✅ <strong>CORRECT — in ONE assistant message:</strong></p>
+<pre><code>Task tool_use #1  → subagent_type=&quot;general-purpose&quot;, prompt=&quot;&lt;classifier prompt for batch_001.jsonl&gt;&quot;
+Task tool_use #2  → subagent_type=&quot;general-purpose&quot;, prompt=&quot;&lt;classifier prompt for batch_002.jsonl&gt;&quot;
+Task tool_use #3  → subagent_type=&quot;general-purpose&quot;, prompt=&quot;&lt;classifier prompt for batch_003.jsonl&gt;&quot;
+Task tool_use #4  → subagent_type=&quot;general-purpose&quot;, prompt=&quot;&lt;classifier prompt for batch_004.jsonl&gt;&quot;
+Task tool_use #5  → subagent_type=&quot;general-purpose&quot;, prompt=&quot;&lt;classifier prompt for batch_005.jsonl&gt;&quot;
+</code></pre>
+<p>All five tool_use blocks live in the same <code>&lt;assistant&gt;</code> message, so they run in parallel. Some harnesses hand the five results back together; others start the SubAgents in the background and report each one as it finishes. Either way, merge only once every <code>batch_NNN_result.json</code> of the round exists.</p>
+<p>❌ <strong>WRONG — five separate messages (this is what serial dispatch looks like):</strong></p>
+<pre><code>Message N:    Task tool_use #1 ─→ wait for result
+Message N+1:  Task tool_use #2 ─→ wait for result   ← SERIAL, makes Standard run 70% slower
+Message N+2:  Task tool_use #3 ─→ wait for result
+...
+</code></pre>
+<p>If you have more than 5 batches, send 5-at-a-time across multiple messages — each message still contains 5 parallel Task blocks.</p>
+<p>Each SubAgent reads its batch file, applies the RCS rubric, and writes <code>"$SEARCH_DIR/classifications/batch_NNN_result.json"</code>. Then merge classifications into the KG:</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.rcs_parser \
+    --input-dir &quot;$SEARCH_DIR/classifications/&quot; \
+    --kg &quot;$SEARCH_DIR/kg.json&quot; \
+    --output &quot;$SEARCH_DIR/kg_classified.json&quot;
+</code></pre>
+<h5>STEP 7 — Compute saturation curve (MANDATORY for all tiers)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/stop_decision.md</code>.</p>
+<p>This step is NOT optional, even for Quick: <code>curve.json</code> is what STEP 8 decides on, and STEP 12 renders the same estimate.</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.discovery_curve \
+    --kg &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --output &quot;$SEARCH_DIR/curve.json&quot;
+</code></pre>
+<p><code>curve.json</code> gives <code>coverage_estimate</code> (0-1) with <code>ci_lower</code> / <code>ci_upper</code>, and <code>method</code>: <code>sample_coverage</code> means it was estimated from how often this run's separate searches in <code>raw/</code> re-found the same highly relevant papers (<code>relevance_band</code> 7 = rcs ≥ 7; 6 = rcs ≥ 6, used when the rcs ≥ 7 papers are too few for the estimator to say anything); <code>prior</code> means there was nothing to measure — fewer than two searches, no relevant paper found, or too few in either band — so it is the Undermind median prior capped at 50%, not a measurement — say so if you quote it. <code>--raw-dir</code> overrides where the searches are read from (default: <code>raw/</code> next to <code>--kg</code>).</p>
+<h5>STEP 8 — Decide next action (MANDATORY)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/stop_decision.md</code>.</p>
+<p>This step is NOT optional. Make the decision <strong>explicitly</strong> — based on curve.json + tier budget + intent — and state the reasoning to the user. Do not skip based on intuition.</p>
+<p>Decision tree (on <code>coverage_estimate</code>):</p>
+<ul>
+<li>coverage &lt; 0.6 AND budget remaining AND tier in {standard, deep, audit} → expand citations (STEP 9)</li>
+<li>coverage &gt; 0.85 OR budget exhausted → stop, write report (STEP 10+)</li>
+<li>ambiguous → tell user the numbers and ask</li>
+</ul>
+<h5>STEP 9 — Expand citations (if applicable)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/citation_chasing.md</code>.</p>
+<p>For top-rcs papers (rcs &gt;= 7), get the citation network. Pass the seed's DOI when it has one: a DOI also works on the Semantic Scholar fallback, while a bare W-ID cannot be resolved outside OpenAlex.</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.openalex_helper citation-network &lt;doi_or_openalex_id&gt; \
+    --refs-limit 25 --cited-by-limit 25 \
+    &gt; &quot;$SEARCH_DIR/raw/citations_01.json&quot;      # one file per seed: citations_02.json, ...
+</code></pre>
+<p>Then loop back to STEP 5: add the <code>raw/citations_*.json</code> files to <code>--input-files</code> (the resolver reads their <code>references</code> / <code>cited_by</code> lists), re-classify only the new entries in STEP 6, and re-run STEP 7.</p>
+<h5>STEP 10 — Enrich top-N papers (L3, optional but recommended)</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/ss_helper_cheatsheet.md</code> and <code>references/crossref_helper_cheatsheet.md</code>.</p>
+<p>For papers with rcs &gt;= 6, enrich with Semantic Scholar (influentialCitationCount + abstract fallback + tldr). Both helpers read the classified KG and write the new fields back into it, leaving every other field as it was; <code>--min-rcs 6</code> limits them to the top papers. Run this before STEP 11, so the summary can rank by <code>influential_citation_count</code>.</p>
+<p>For Quick tier, skipping STEP 10 is acceptable — but <strong>announce the skip</strong> per Rule C ("Skipped L3 enrichment → no influentialCitationCount; re-run at <code>--tier standard</code> to include this").</p>
+<pre><code>### Semantic Scholar — adds influentialCitationCount + abstract fallback + tldr
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.ss_helper \
+    --input-file &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --mode enrich --min-rcs 6 \
+    --output-file &quot;$SEARCH_DIR/kg_classified.json&quot;
+</code></pre>
+<p>It prints one stderr line saying how many papers were enriched and, if Semantic Scholar refused (rejected key, rate limit), why. Relay that line when the count is short; the run continues either way.</p>
+<p><strong>CrossRef (funder / license / clinical-trial number) only when those matter</strong> — a clinical or funding question, or the user asks: the report does not display these fields.</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.crossref_helper \
+    --input-file &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --mode all --min-rcs 6 \
+    --output-file &quot;$SEARCH_DIR/kg_classified.json&quot;
+</code></pre>
+<p><strong>Optional (additive) — journal partitions (中科院 / JCR / SJR).</strong>
+The multi-platform partition layer labels every paper with <strong>all three</strong> platforms. It is <strong>opt-in and off by default — skip it and the report is byte-for-byte unchanged</strong> (R-19). 📖 Read <code>references/journal_metrics.md</code> first (it is the SSOT for sources, the ISSN join, attribution, and R-04 naming).</p>
+<ul>
+<li><strong>First use needs a one-time fetch</strong> (init-once; data is pulled at runtime into
+  <code>~/.paper-search-pro/ranks/</code> and <strong>never bundled in the repo</strong>). If you have not
+  fetched before, run it once (and tell the user it is a one-time step):
+  <code>bash
+  PYTHONPATH=$PSP_HOME python3 -m scripts.journal_rank fetch          # all three
+  # or a single platform: ... journal_rank fetch --platform cas
+  PYTHONPATH=$PSP_HOME python3 -m scripts.journal_rank info           # what's cached</code></li>
+<li><strong>A tier was requested</strong> → the papers were already labelled and filtered right after STEP 5; nothing to do here.</li>
+<li><strong>No tier requested, the user wants to see partitions</strong> → label only (no filter):
+  <code>bash
+  PYTHONPATH=$PSP_HOME python3 -m scripts.rank_filter \
+    --kg "$SEARCH_DIR/kg_classified.json" --output "$SEARCH_DIR/kg_classified.json"</code>
+  With nothing cached it prints a one-line hint and changes nothing; tell the user they can <code>journal_rank fetch</code> to enable partitions.</li>
+<li><strong>R-04 naming</strong> is enforced for you in the serialised dict: only JCR exposes an
+  <code>impact_factor</code> (the real IF); 中科院"区" and SJR quartile are <strong>分区/quartile</strong>.</li>
+</ul>
+<h5>STEP 11 — Write the executive summary</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/summary_writer.md</code>.</p>
+<p>📖 Also read: <code>references/report_title.md</code>, then author <code>DISPLAY_TITLE</code> alongside the summary. This is a <strong>scholarly, evidence-bounded report title</strong>, finalized from the retained corpus — never a copy of <code>USER_QUERY</code>, <code>SEARCH_TOPIC</code>, or the filter list. It carries the report's central narrative and visual identity. Language, date, database, journal-tier, export, and workflow requirements stay in Methods / PRISMA-S unless they are themselves scientifically meaningful. If the evidence cannot support a specific title, use the localized safe fallback (<code>文献检索报告</code> / <code>Literature Search Report</code>) rather than putting the raw request in the H1. Run the reference's pre-render acceptance check before STEP 12.</p>
+<p>Write a ~300-word executive summary in your own words based on the classified papers:</p>
+<ul>
+<li>The field's main consensus</li>
+<li>Key methods / theoretical frameworks</li>
+<li>Notable disagreements or open questions</li>
+<li>Top 3-5 most influential papers (by <code>influential_citation_count</code> when available)</li>
+<li><em>(Optional)</em> journal tier of the leading papers, <strong>if</strong> you attached SJR metrics in STEP 10 — phrase as "SJR分区 / 期刊影响力", never "影响因子 / JCR" (R-04). Skip this bullet entirely when no metrics were attached.</li>
+</ul>
+<p>Save to <code>"$SEARCH_DIR/summary.md"</code>.</p>
+<p><strong>Partition default / ask / filter / report / switch flow (additive — only when partitions are in play).</strong> When journal partitions are in play (filtered after STEP 5, or labelled in STEP 10), follow this flow; it is entirely opt-in and changes nothing on the default no-partition path (R-19):</p>
+<ul>
+<li><strong>Factory default standard = JCR.</strong> The persistent default lives in config <code>rank.default_platform</code> (out of the box: <code>jcr</code>; the user can set it to <code>cas</code>/<code>sjr</code>). The default platform only <strong>labels</strong> every paper — it does <strong>not</strong> filter unless the user actually asked for a tier.</li>
+<li><strong>No partition mentioned → do not filter.</strong> Just show all three platforms' labels per paper (STEP 10 annotate already did this) and let the user read / refine. Never invent a tier filter the user didn't ask for.</li>
+<li><strong>A tier was requested (from STEP 1 intent or the user this round) → filter once, before classification</strong> (right after STEP 5, with <code>rank_filter</code>). Use the STEP 1 parse: <code>platform</code> + <code>tiers</code>/<code>quartiles</code>/<code>top</code>. A per-request tier filter is <strong>transient — never auto-persist it</strong> to config. The persistent default is only ever changed when the user explicitly says "以后都用 X".</li>
+<li><strong>Ambiguous bare "Q1" with no platform and no persistent default → ask one short question</strong> (you should already have asked in STEP 1; if not, ask now): <em>"按 JCR 还是 SJR?顺带设默认吗?"</em> Small confirmations are welcome, but do not over-ask.</li>
+<li><strong>Always report what this run did.</strong> After filtering, tell the user in one line: <em>"本次按 {platform} 筛(留 N / 滤 M",</em> plus a light offer: <em>"可换中科院/JCR/SJR 或换档位、可设为以后的默认。"</em> Include the per-platform attribution (<code>journal_rank.ATTRIBUTION[platform]</code>).</li>
+<li><strong>Switching standard or tier = RE-FILTER the pool, NOT a re-search.</strong> When the user then says "换成中科院二区" or "看看 SJR Q1", do <strong>not</strong> re-run the search: re-run <code>rank_filter</code> on the full pool <code>kg.json</code> with the new platform / tiers (seconds). Papers it newly admits have no score yet — classify only those (STEP 6), then re-run <code>rcs_parser</code> over all <code>classifications/</code> with <code>--kg kg_ranked.json</code>. <strong>Only when the re-filter leaves too few survivors</strong> do you go back to STEP 3 and deepen the search. This "切换=重筛不重搜" rule is what makes partition exploration cheap.</li>
+<li><strong>Persisting the default</strong> (only on an explicit "以后都用 X"): set <code>rank.default_platform</code> in <code>~/.paper-search-pro/config.yaml</code>. Tier档位 is never persisted — only the platform default is.</li>
+<li><strong>R-04 naming in the summary bullet too:</strong> 中科院"区" and SJR quartile are <strong>分区 / quartile</strong>; only JCR IF(2024) is an <strong>影响因子 / Impact Factor</strong>. The OpenAlex 2yr-mean-citedness figure is "期刊影响力" (open), never a JIF.</li>
+</ul>
+<h5>STEP 11.5 — Export search strategies (opt-in — never on the default path)</h5>
+<p><strong>Trigger matrix — decide silently, before anything else:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Export behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick</td>
+<td><strong>Does not run. Do not mention it, do not ask</strong> — go straight to STEP 12. This silent skip is the one exception to Rule C: announcing it would itself disturb the untouched default path (R-19).</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td><strong>Does not run during the search</strong> — no question, go straight to STEP 12. <strong>At STEP 14, offer it in one sentence only when this run has a gap the export fills:</strong> the search space included Chinese (<code>zh</code> / <code>both</code>: 知网 / 万方 hold much of what PSP cannot reach), or <code>coverage_estimate</code> &lt; 0.6 (other databases can fill in). No such gap → say nothing. Skip the offer if STEP 4 already made it this run. Accepted → run this step, then re-run 12a–12c so the report gains the export tab.</td>
+</tr>
+<tr>
+<td>Deep</td>
+<td>Offer once, one light sentence: <em>"要不要顺带导出各平台可粘贴的专业检索式?"</em> Accepted → run; declined or unanswered → skip without further mention.</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td><strong>Runs by default</strong> — it is the deliverable behind the Audit disclaimer's promise (Example 4).</td>
+</tr>
+<tr>
+<td>Explicit ask, any tier</td>
+<td>"给我 WOS 检索式" / "我要去知网查" / "导出检索式" / STEP 4's 知网 offer accepted → run immediately, whatever the tier.</td>
+</tr>
+</tbody>
+</table>
+<p>📖 BEFORE THIS STEP (when it triggers), read: <code>references/search_export/methodology.md</code> — the rulebook for every semantic judgment below. Add <code>references/search_export/chinese_methodology.md</code> whenever the zh/both space exports CNKI / 万方 / SinoMed (Chinese strategies are NOT word-for-word translations of Western boolean).</p>
+<p><strong>Layer 1 — semantics. This is YOUR work (main agent); the script only assembles syntax:</strong></p>
+<ol>
+<li><strong>Rebuild concept blocks</strong> from <code>"$SEARCH_DIR/query_plan.json"</code> under methodology.md's block discipline — within-block OR = synonyms of ONE concept only; blocks joined by AND; default 2 blocks (P+I), C/O only when core and consistently reported in titles/abstracts; NOT banned. Do not copy query_plan blocks as-is: this rebuild is where mixed-concept blocks get fixed.</li>
+<li><strong>Expand synonyms &amp; entry terms</strong> per block — spelling variants (tumour/tumor), abbreviation + full form (MBSR + "mindfulness-based stress reduction"), related terms. <strong>On a zh / both run, also fill each block's <code>free_text_zh</code> with the Chinese synonyms</strong> (简繁 / 别名 / 全称–缩略 variants — Chinese has no truncation, so enumerate explicitly): the CJK hosts (CNKI / 万方 / SinoMed) read <strong>only</strong> <code>free_text_zh</code>, and a block without it makes every Chinese strategy be honestly withheld — English words are never rendered into a Chinese database.</li>
+<li><strong>Controlled-vocab candidates per platform</strong> — judge MeSH / Emtree / CINAHL / APA / CMeSH independently per library; never symbol-translate one thesaurus into another. Prefer the MeSH already backfilled into the KG by STEP 4 (real descriptors from real hits).</li>
+<li><strong>Trim the platform set by discipline</strong> from the Audit full set (PubMed, WOS, Scopus, Embase, Cochrane CENTRAL, PsycINFO, CINAHL, ERIC, IEEE Xplore, ACM DL, EconLit, CNKI, 万方, SinoMed, ClinicalTrials.gov) — a medical topic doesn't need IEEE/ACM; a social-science topic doesn't need Cochrane/SinoMed. <strong>zh / both runs always include CNKI + 万方 + SinoMed.</strong></li>
+<li><strong>Register follows the tier</strong> (audit = recall-leaning, controlled + free-text double-track). Need a study-design filter (e.g. RCT)? 📖 <code>references/search_export/filters_library.md</code> — use a canned validated filter verbatim; never write your own, and never add one on CENTRAL.</li>
+<li><strong>PRESS six-domain self-review</strong> of 1–5 before any syntax exists. 📖 <code>references/search_export/press_checklist.md</code>.</li>
+</ol>
+<p>Write the outcome to <code>"$SEARCH_DIR/concept_model.json"</code> in the generator's wrapper shape: <code>{topic, framework, register, language_space, search_id, platforms, concept_model: {blocks (free_text + free_text_zh on zh/both + controlled_vocab_candidates), operator_logic, omitted_blocks + reasons, register_notes}}</code>. <strong>Write <code>omitted_blocks.reason</code> and <code>register_notes</code> in the USER'S language</strong> — they surface verbatim in the user-facing <code>search_strategies.md</code> (a Chinese-speaking user gets Chinese notes, not English pass-through).</p>
+<p><strong>Layers 2+3 — mechanical assembly + verification (the script's job; never hand-assemble per-host syntax):</strong></p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.search_export.generate \
+    --concept-model &quot;$SEARCH_DIR/concept_model.json&quot; \
+    --out &quot;$SEARCH_DIR&quot;
+</code></pre>
+<p>Optional flags (verified against argparse): <code>--platforms pubmed,wos,cnki</code> (csv) overrides the wrapper's <code>platforms</code>; <code>--topic</code> / <code>--framework</code> / <code>--register</code> / <code>--language-space</code> / <code>--search-id</code> override the wrapper's run-level fields; <code>--no-verify-vocab</code> skips the MeSH/ERIC free-API check (terms stamped unverified); <code>--live-verify-links</code> live-GETs each A-tier link for a fresh <code>verified_http</code>/date.</p>
+<p>Emits <code>search_strategies.md</code> (paste-ready, per platform) + <code>search_strategies.json</code>. Under the hood it reads the per-host syntax cards (<code>references/search_export/syntax_cards/&lt;host&gt;.md</code>) and the proximity conversion table (n-values are never hand-computed — not by you either), builds clickable deep links only for the free A-tier platforms (PubMed / ERIC / ClinicalTrials.gov; no link ever circumvents a login or captcha wall), API-verifies MeSH/ERIC terms, leaves Emtree/CINAHL/APA/CMeSH flagged 待人工核对, and lints every strategy — <strong>a linter-rejected string is withheld, never emitted</strong>. Downstream pickup: STEP 12a auto-discovers <code>search_strategies.json</code> beside <code>report_data.json</code> and folds it in (no extra flag); for STEP 13, append <code>--search-strategies "$SEARCH_DIR/search_strategies.json"</code> to the <code>prisma_s_logger</code> command so PRISMA-S items 8/1/9/10 are enriched from it.</p>
+<p><strong>Check before handing over</strong> (the honesty gate): the <code>.json</code> carries every platform's three-state verification label (🟩机械已验 / 🟨语法已验·词表待核 / 🟦结构参考) and review points — verify they are correct; the user-facing <code>.md</code> renders these as plain-language "使用前请核对" notes per platform (no internal jargon) — verify each note is clear and actionable; subscription-wall platforms are honestly marked "需机构登录，未在墙内实测"; CNKI / 万方 / SinoMed are delivered as paste-into-检索框 strategies, not URLs. Keep the quality claim at "专业初稿 + 标注复核点" — never "可署名直用 / 馆员级".</p>
+<h5>STEP 12 — Render the report</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/output_files.md</code>.</p>
+<pre><code>### 12a. Materialize data for the renderer (also writes sibling chart_data / paper_list / metadata / prisma_log)
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.data_materialization \
+    --kg &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --summary &quot;$SEARCH_DIR/summary.md&quot; \
+    --query &quot;&lt;original query&gt;&quot; \
+    --search-topic &quot;$SEARCH_TOPIC&quot; \
+    --display-title &quot;$DISPLAY_TITLE&quot; \
+    --language &quot;$UI_LANG&quot; \
+    --tier &quot;&lt;quick|standard|deep|audit&gt;&quot; \
+    --search-id &quot;$SEARCH_ID&quot; \
+    --snapshots &quot;$SEARCH_DIR/curve.json&quot; \
+    --output &quot;$SEARCH_DIR/report_data.json&quot;
+
+### 12b. Render HTML (Shadcn webartifacts — only renderer; no size cap)
+###      --language $UI_LANG selects EN vs ZH UI; the bundle ships with both
+###      dictionaries inlined, $UI_LANG just picks which one mounts. Resolution
+###      order inside the renderer is: explicit --language &gt; metadata.language &gt; en.
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.html_renderer_webartifacts \
+    --data &quot;$SEARCH_DIR/report_data.json&quot; \
+    --output &quot;$SEARCH_DIR/report.html&quot; \
+    --query &quot;&lt;original query&gt;&quot; \
+    --search-topic &quot;$SEARCH_TOPIC&quot; \
+    --display-title &quot;$DISPLAY_TITLE&quot; \
+    --language &quot;$UI_LANG&quot;
+###     add --rank-platform cas|jcr|sjr when this run filtered on a platform,
+###     so the badges and zone filter show that platform (default: JCR)
+
+### 12c. MD report (uses materialized-dir for speed)
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.md_report \
+    --materialized-dir &quot;$SEARCH_DIR&quot; \
+    --summary &quot;$SEARCH_DIR/summary.md&quot; \
+    --query &quot;&lt;original query&gt;&quot; \
+    --search-topic &quot;$SEARCH_TOPIC&quot; \
+    --display-title &quot;$DISPLAY_TITLE&quot; \
+    --language &quot;$UI_LANG&quot; \
+    --tier &quot;&lt;quick|standard|deep|audit&gt;&quot; \
+    --output &quot;$SEARCH_DIR/report.md&quot;
+
+### 12d. Exports (BibTeX / RIS / CSV / papers.json — only rcs &gt;= 5 by default)
+PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.generate_exports \
+    --kg &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --output-dir &quot;$SEARCH_DIR/&quot; \
+    --min-rcs 5
+</code></pre>
+<p>If 12a–12c print <code>No scholarly display title was given</code>, <code>DISPLAY_TITLE</code> was empty: the report H1 is the generic fallback. Write the title (STEP 11, <code>references/report_title.md</code>) and re-run 12a–12c; nothing needs re-searching.</p>
+<p><code>data_materialization</code> accepts <code>--wall-clock-seconds</code> if you tracked elapsed time yourself; otherwise the helper computes it from session timestamps when available.</p>
+<h5>STEP 13 — Write PRISMA-S log</h5>
+<p>📖 BEFORE THIS STEP, read: <code>references/prisma_s_checklist.md</code>.</p>
+<pre><code>PYTHONPATH=$PSP_HOME \
+  python3 -m scripts.prisma_s_logger \
+    --search-id &quot;$SEARCH_ID&quot; \
+    --kg &quot;$SEARCH_DIR/kg_classified.json&quot; \
+    --user-query &quot;&lt;original query&gt;&quot; \
+    --tier &quot;&lt;quick|standard|deep|audit&gt;&quot; \
+    --query-plan &quot;$SEARCH_DIR/query_plan.json&quot; \
+    --snapshots &quot;$SEARCH_DIR/curve.json&quot; \
+    --output &quot;$SEARCH_DIR/execution_log.json&quot;
+</code></pre>
+<p>This captures the 16 PRISMA-S items for transparency / audit.</p>
+<h5>STEP 14 — Open the report + report to user</h5>
+<p><strong>First</strong>, auto-open the HTML report in the user's default browser (do NOT wait for the user to ask). Platform-aware Bash:</p>
+<pre><code>### macOS — most common dev setup
+open &quot;$SEARCH_DIR/report.html&quot;
+### Linux fallback — xdg-open &quot;$SEARCH_DIR/report.html&quot;
+### Windows fallback — start &quot;&quot; &quot;$SEARCH_DIR/report.html&quot;
+</code></pre>
+<p>Use <code>open</code> on macOS by default. If it fails (rare — only bare Linux containers), fall through to <code>xdg-open</code> then <code>start</code>. <strong>Do NOT skip this step</strong> — the user just waited 5-30 minutes for the report; they should see it the moment it's ready.</p>
+<p><strong>Then</strong> tell the user:</p>
+<ul>
+<li>"Opened report in your default browser." (1 line confirmation)</li>
+<li>Where the report is on disk (absolute path: <code>$SEARCH_DIR/report.html</code>) — so the user can find it later</li>
+<li>Top findings (3-5 sentences from your executive summary)</li>
+<li>Any caveats — including any steps you skipped per Rule C (e.g. "PubMed wasn't queried because no medical signals were detected", "Skipped STEP 10 L3 enrichment because Quick tier; re-run at standard to include funder/license fields")</li>
+<li>Standard tier, only when STEP 11.5's Standard row finds a gap: one sentence offering the strategy export, naming the gap and the cost — e.g. <em>"这次中文侧主要缺知网、万方的文献；需要的话我把这两个库的专业检索式写好（约 3–4 分钟），粘进检索框就能查。"</em> or <em>"估算覆盖率 45%，还有不少没找到；需要的话我把 WOS、Scopus、PubMed 的检索式写好（约 3–4 分钟），你拿去补检。"</em></li>
+</ul>
+<hr>
+<h4>Output convention</h4>
+<p>📖 See <code>references/output_files.md</code> for the full directory layout. All paths below are <strong>relative to the user's working directory (PWD)</strong> — never the Skill asset directory.</p>
+<pre><code>$(pwd)/paper-search-results/&lt;search_id&gt;/
+├── report.html              # Main deliverable (Shadcn style)
+├── report.md                # Markdown copy
+├── papers.csv               # Spreadsheet export
+├── papers.bib               # Citation manager import (BibTeX)
+├── papers.ris               # Alternative citation format
+├── papers.json              # Full structured data
+├── kg_classified.json       # Internal KG with RCS scores
+├── summary.md               # Your executive summary
+├── metadata.json            # Includes original_user_query / search_topic / display_title
+├── execution_log.json       # PRISMA-S 16-item log
+├── report_data.json         # Renderer bundle
+├── chart_data.json          # Sibling: chart series
+├── paper_list.json          # Sibling: per-paper list
+├── prisma_log.json          # Sibling: PRISMA log JSON view
+├── curve.json               # Coverage snapshot (STEP 7)
+├── query_plan.json          # STEP 1 output
+├── raw/                     # Retrieval output only, one file per search (openalex.json, pubmed.json, citations_01.json, …)
+├── batches/                 # batch_NNN.jsonl files
+└── classifications/         # batch_NNN_result.json files
+</code></pre>
+<hr>
+<h4>Error handling</h4>
+<p>📖 See <code>references/error_handling.md</code>. Common cases:</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Config missing keys</td>
+<td>Direct user to <code>references/setup.md</code>, halt</td>
+</tr>
+<tr>
+<td>Rate limit (SS 429 / NCBI 429)</td>
+<td>Helper auto-retries; if persistent, drop that enricher</td>
+</tr>
+<tr>
+<td>SS enrichment prints "0/N papers enriched (…)"</td>
+<td>Semantic Scholar refused (rejected key or rate limit) and the helper stopped early; relay the line, carry on without it</td>
+</tr>
+<tr>
+<td>OpenAlex unavailable (budget spent / throttled / down)</td>
+<td><code>openalex_helper</code> switches the call to Semantic Scholar itself; relay its stderr line and continue. Exit <code>3</code> = Semantic Scholar could not serve it either: handle it like any OpenAlex error (tell the user what happened and when OpenAlex resets)</td>
+</tr>
+<tr>
+<td>OpenAlex 404 on DOI</td>
+<td>Use title search fallback (helper handles)</td>
+</tr>
+<tr>
+<td>L2 booster returns 0 papers</td>
+<td>Skip silently, note in PRISMA-S log via STEP 13</td>
+</tr>
+<tr>
+<td>SubAgent classifier returns invalid JSON</td>
+<td><code>rcs_parser.py</code> has 5-layer fallback (regex parse)</td>
+</tr>
+</tbody>
+</table>
+<p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

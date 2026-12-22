@@ -1,0 +1,809 @@
+<h3>XERJ.code — reference coding</h3>
+<p>An agent that does not know an API guesses, runs, fails, and guesses again. Each
+lap costs <strong>output</strong> tokens, which are the expensive kind. This skill replaces
+laps with a lookup: clone the repositories that already contain a correct
+implementation, index them with XERJ, and retrieve the passage before writing.</p>
+<p>The trade is deliberate. Retrieval spends <strong>input</strong> tokens, which are cheaper per
+token and cacheable; loops spend <strong>output</strong> tokens. See <a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/docs/case-studies/reference-coding/COSTS.md" rel="nofollow noopener"><code>COSTS.md</code></a> for
+the arithmetic and for the conditions under which this trade <strong>loses</strong>.</p>
+<blockquote>
+<p><strong>Status, stated plainly: measured, and the value is real but narrow.</strong>
+(Full case study with real tokens and dollars: <a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/docs/case-studies/reference-coding/CASE_STUDY.md" rel="nofollow noopener"><code>docs/case-studies/reference-coding/CASE_STUDY.md</code></a>, 2026-08-05.)</p>
+<p>The comparison that matters is against <strong>native Claude Code</strong> — the same agent
+with tools that would grep the source itself — not a bare model. Measured across
+three regimes, same agent, one objective verdict (compiles + passes hidden tests):</p>
+<ul>
+<li><strong>Unfamiliar code with a contract the model can't recall</strong> (a seal, a
+  generational handle, a lazy refill, a specific hash scheme — measured across
+  <strong>seven purpose-built libraries, 21 runs</strong>): native and xerj both solve
+  <strong>21/21</strong>; <strong>xerj uses 1.5× fewer output tokens and costs 1.3× less than
+  native</strong>, because retrieval replaces the grep. Pure memory <strong>fails 1/21</strong> and
+  burns <strong>6.5× the cost</strong> flailing. This is the win, and it is decisive. The
+  compiler can leak an API <em>name</em> across a retry loop, but never a <em>contract</em>.</li>
+<li><strong>Memorised code</strong> (any popular public crate — even a 256-value table, or a
+  protobuf-style varint): retrieval is <strong>overhead</strong>. Pure memory is cheapest;
+  injecting a big reference can be the <em>worst</em> arm, because the model re-emits
+  what it was handed.</li>
+</ul>
+<p>So: <strong>use this when the reference is code the model has not memorised</strong> — your
+own private/proprietary code, an internal API, a post-cutoff or niche library.
+On public library references the model already knows, it costs more than it
+saves. The native-vs-xerj gap grows with corpus size (grep pulls the whole tree
+into context; retrieval pulls one passage).</p>
+</blockquote>
+<p>Since <a href="https://github.com/xerj-org/xerj/issues/977" rel="nofollow noopener">#977</a> the whole loop is
+<strong>inside the <code>xerj</code> binary</strong> — <code>xerj corpus add</code> / <code>xerj corpus index</code> /
+<code>xerj code</code> — plus the <code>xerj_code_search</code> MCP tool for agents without a shell.
+The old wrapper scripts (<code>xc-corpus.sh</code>, <code>xc-index.sh</code>, <code>xc.py</code>) are gone; your
+existing <code>~/.xerj-code</code> corpora and indexes work unchanged (see
+<a>Migration</a> below).</p>
+<h4>Standing corpora for this repository (MANDATORY since 2026-08-06)</h4>
+<p>In the xerj repo, retrieval-before-writing is <strong>required</strong> for non-trivial
+engine work, not optional. Each corpus below has a pinned, licence-reviewed
+definition in <a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/hub/" rel="nofollow noopener"><code>hub/</code></a> — <code>xerj corpus add --from hub/&lt;name&gt;.json</code> rebuilds
+it at the same commits anyone else is using:</p>
+<table>
+<thead>
+<tr>
+<th>corpus</th>
+<th>projects</th>
+<th>use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xerj-search</code></td>
+<td>lucene, tantivy, meilisearch, quickwit, sonic, elasticsearch</td>
+<td>FTS, BM25, postings, merge policy, typo tolerance, segment layout, ES wire semantics</td>
+</tr>
+<tr>
+<td><code>xerj-vector</code></td>
+<td>qdrant, usearch, instant-distance, hnswlib</td>
+<td>HNSW build, neighbour heuristics, quantisation, filtered kNN</td>
+</tr>
+<tr>
+<td><code>xerj-storage</code></td>
+<td>sled, fjall, redb</td>
+<td>WAL, flush epochs, crash recovery, compaction, page allocation</td>
+</tr>
+<tr>
+<td><code>xerj-columnar</code></td>
+<td>clickhouse</td>
+<td>columnar storage, aggregation execution, compression codecs, vectorised scans</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Approach-only sources:</strong> <code>elasticsearch</code> (AGPL-3.0 / SSPL-1.0 / Elastic-2.0)
+and <code>sonic</code> (MPL-2.0). Never copy their code into Apache-2.0 XERJ; for ES,
+pasting source would also falsify the project's public "shares no code with
+Elasticsearch" claim. <code>meilisearch</code> is MIT at the core but <strong>BUSL-1.1 for its
+Enterprise Edition</strong> parts — check the header/path first. Read the design,
+write our own implementation. Each manifest's <code>review.use</code> field says which
+bucket a repo is in; <code>hub/README.md</code> explains the three.</p>
+<h4>Hub corpus or local corpus</h4>
+<p>Two kinds of corpus sit on the same local node. Each answers a different kind
+of question:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>hub corpus</th>
+<th>local corpus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what it holds</td>
+<td>public material at a pinned commit: a library's source, a standard, a regulation, an advisory feed</td>
+<td>files only this machine has: the project you are working in, private documents, exports</td>
+</tr>
+<tr>
+<td>use it when</td>
+<td>you need a detail you cannot quote exactly from memory</td>
+<td>the answer is in your own files</td>
+</tr>
+<tr>
+<td>add it</td>
+<td><code>xerj corpus add --from ./&lt;slug&gt;.json</code>, then <code>xerj corpus index &lt;slug&gt;</code></td>
+<td><code>xerj autoindex &lt;folder&gt;</code></td>
+</tr>
+<tr>
+<td>query it</td>
+<td><code>xerj code &lt;slug&gt; "&lt;question&gt;"</code> · MCP <code>xerj_code_search</code></td>
+<td><code>xerj search "&lt;words&gt;"</code> · <code>xerj def "&lt;symbol&gt;"</code> · MCP <code>xerj_search</code></td>
+</tr>
+</tbody>
+</table>
+<p>A folder indexed with <code>xerj autoindex --prefix &lt;p&gt;</code> is the local path in that table, not a <code>xerj code</code> corpus: <code>xerj corpus list</code> reads <code>~/.xerj-code</code> and does not list <code>&lt;p&gt;</code> until <code>xerj corpus add</code> registers the folder, and the commands that search it are <code>xerj search --prefix &lt;p&gt;</code> and <code>xerj def --prefix &lt;p&gt;</code>.</p>
+<p>Use neither for a fact you can already state exactly: on memorised content
+retrieval is overhead (see the status note above).</p>
+<p>A hub manifest comes from a checkout of the <code>corpus-hub</code> branch
+(<code>tools/xerj-code/hub/&lt;slug&gt;.json</code>) or, without a checkout, from its raw URL.
+Both <code>corpus index</code> and <code>code</code> talk to a running node:</p>
+<pre><code>curl -fsSLO https://raw.githubusercontent.com/xerj-org/xerj/corpus-hub/tools/xerj-code/hub/&lt;slug&gt;.json
+xerj corpus add --from ./&lt;slug&gt;.json   # last line: next: xerj corpus index &lt;slug&gt;
+xerj corpus index &lt;slug&gt;               # ends: corpus '&lt;slug&gt;' searchable: &lt;N&gt; records
+xerj code &lt;slug&gt; &quot;&lt;question&gt;&quot;          # passages headed by file path and line
+</code></pre>
+<p><code>--from</code> reads a local file: v1.0.0-rc.95 does not fetch a URL, and passing one
+answers <code>no such manifest</code>.</p>
+<h4>Choosing a corpus for the project at hand</h4>
+<p>The four engine corpora above are this repository's standing set. The full
+live catalogue is browsable at <strong><a href="https://hub.xerj.org" rel="nofollow noopener">hub.xerj.org</a></strong>, with
+one line per corpus in <a href="https://hub.xerj.org/llms.txt" rel="nofollow noopener">hub.xerj.org/llms.txt</a>;
+what a node has loaded is <code>xerj corpus list --url &lt;node&gt;</code>. Every corpus is
+pinned to a commit with its licence recorded per source. <strong>G7</strong> (a
+five-question retrieval gate whose suite was pre-registered <em>before</em> retrieval
+ran) has been graded for some corpora and not others, and each hub page says
+which. Pick by the project's domain, not by size:</p>
+<table>
+<thead>
+<tr>
+<th>the project is…</th>
+<th>start with</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a search / query engine</td>
+<td><code>xerj-search</code></td>
+<td>postings, BM25, merge policy, segment layout, ES wire semantics</td>
+</tr>
+<tr>
+<td>vector search / ANN</td>
+<td><code>xerj-vector</code>, <code>faiss</code>, <code>annoy</code></td>
+<td>HNSW build, neighbour heuristics, quantisation, filtered kNN; faiss is the reference ANN implementation, annoy the forest variant</td>
+</tr>
+<tr>
+<td>storage engine / KV</td>
+<td><code>xerj-storage</code>, <code>duckdb</code>, <code>rocksdb</code>, <code>leveldb</code>, <code>badger</code>, <code>lmdb</code>, <code>pebble</code>, <code>valkey-src</code></td>
+<td>WAL, crash recovery, compaction, page allocation; LSM-vs-B trees; pebble for L0 sub-levels and range-deletion semantics; valkey for an in-memory KV server's data structures</td>
+</tr>
+<tr>
+<td>analytical / columnar</td>
+<td><code>xerj-columnar</code>, <code>duckdb</code>, <code>arrow-rs</code>, <code>parquet-format</code>, <code>iceberg</code></td>
+<td>columnar layout, codecs, vectorised scans, table formats</td>
+</tr>
+<tr>
+<td>a database server</td>
+<td><code>sqlite-src</code>, <code>postgres-src</code></td>
+<td>parsers, planners, executors — the two most-studied codebases in the field</td>
+</tr>
+<tr>
+<td>messaging / consensus</td>
+<td><code>kafka-src</code>, <code>rabbitmq</code>, <code>nats-server</code>, <code>etcd-src</code>, <code>raft-rs</code>, <code>dragonboat</code></td>
+<td>log compaction, delivery semantics, quorum/lease correctness</td>
+</tr>
+<tr>
+<td>monitoring / timeseries</td>
+<td><code>influxdb</code>, <code>prometheus-src</code></td>
+<td>TSDB layout, downsampling, scrape/ingest paths</td>
+</tr>
+<tr>
+<td>TLS / crypto / tunnels</td>
+<td><code>rustls</code>, <code>openssl</code>, <code>s2n-tls</code>, <code>boringtun</code></td>
+<td>modern-TLS-by-hand, hardening precedent, constant-time patterns</td>
+</tr>
+<tr>
+<td>QUIC / HTTP / networking</td>
+<td><code>quinn</code>, <code>nghttp2</code>, <code>curl-src</code>, <code>libuv</code>, <code>caddy</code>, <code>envoy</code>, <code>nginx</code></td>
+<td>protocol state machines, connection pooling, event loops</td>
+</tr>
+<tr>
+<td>compression / serialization</td>
+<td><code>zstd</code>, <code>lz4</code>, <code>brotli</code>, <code>zlib-ng</code>, <code>snappy</code>, <code>protobuf</code>, <code>flatbuffers</code>, <code>capnproto</code>, <code>msgpack-c</code></td>
+<td>format design, blocked/entropy coding, zero-copy schemas</td>
+</tr>
+<tr>
+<td>secrets / config serving</td>
+<td><code>openbao</code></td>
+<td>KV store with seal/unseal, lease machinery</td>
+</tr>
+<tr>
+<td>API design review</td>
+<td><code>rust-api-guidelines</code>, <code>msft-api-guidelines</code>, <code>zalando-restful-api-guidelines</code>, <code>google-eng-practices</code></td>
+<td>naming, error shape, versioning; Zalando's is the most clause-complete REST policy set, google-eng-practices owns code-review doctrine</td>
+</tr>
+<tr>
+<td>protocol/spec conformance</td>
+<td><code>openapi-spec</code>, <code>graphql-spec</code>, <code>json-schema-spec</code>, <code>w3c-css</code>, <code>whatwg-specs</code>, <code>ecma262</code>, <code>nats-protocol</code>, <code>kafka-protocol</code></td>
+<td>the normative text an implementation is judged against — HTML/DOM/URL living standards, ECMAScript grammar, wire-protocol framing</td>
+</tr>
+<tr>
+<td>locating the right RFC before reading it</td>
+<td><code>ietf-rfc-abstracts</code></td>
+<td>one record per RFC (9,015): number, title, date, abstract — "which RFC actually covers X" without pulling full texts (TLP-5.0)</td>
+</tr>
+<tr>
+<td>production ops / SRE</td>
+<td><code>gitlab-runbooks</code>, <code>school-of-sre</code>, <code>tldr-pages</code>, <code>mozilla-ssl-configs</code>, <code>twelve-factor</code></td>
+<td>real incident playbooks, a full SRE course curriculum, command syntax by tool, deployed TLS configs, deployment doctrine</td>
+</tr>
+<tr>
+<td>administering Unix systems</td>
+<td><code>freebsd-handbook</code>, <code>openbsd-faq</code></td>
+<td>rc/ZFS/jail/networking procedures, OpenBSD's canonical FAQ positions</td>
+</tr>
+<tr>
+<td>documenting against a hosted API</td>
+<td><code>github-api-description</code></td>
+<td>the OpenAPI description of github.rest — field semantics, enum values, preview headers</td>
+</tr>
+<tr>
+<td>datastore operations docs</td>
+<td><code>valkey-docs</code>, <code>etcd-docs</code></td>
+<td>command semantics, config knobs, tuning guidance — the operational reference for each</td>
+</tr>
+<tr>
+<td>telemetry / observability wiring</td>
+<td>the semconv half of <code>otel-proto</code> (candidate — G7 2/5, parked to the semantic lane)</td>
+<td>OpenTelemetry semantic conventions for attribute names; lexical rounds could not bridge paraphrase-to-normative-prose</td>
+</tr>
+<tr>
+<td>internationalisation</td>
+<td><code>unicode-cldr</code></td>
+<td>CLDR locale data structure, calendar/number/date skeletons</td>
+</tr>
+<tr>
+<td>security review of Rust dependencies</td>
+<td><code>rustsec-advisories</code>, the <code>rust-vulns</code> pack (<code>xerj corpus add --from</code> the hub recipe)</td>
+<td>one text record per advisory (1,963: RustSec + crates.io OSV, zero alias overlap): affected versions, fixed releases, affected-function symbol lists on 271; the pack stays the vehicle for patched-pair mining (#1111's defect-class study)</td>
+</tr>
+<tr>
+<td>security review of Python dependencies</td>
+<td><code>pysec</code></td>
+<td>PYSEC advisory records with affected and fixed versions, CVE/GHSA aliases</td>
+</tr>
+<tr>
+<td>cross-ecosystem dependency audit</td>
+<td><code>ghsa-db</code></td>
+<td>GitHub-reviewed advisories (36,263 text records): CVSS vectors, patched ranges, affected packages across npm/PyPI/Go/Rust/maven and the rest</td>
+</tr>
+<tr>
+<td>security review of Go modules</td>
+<td><code>go-vulndb</code></td>
+<td>Go-team-curated advisories (4,577): affected packages and symbols, fixed versions, GO ids with CVE aliases</td>
+</tr>
+<tr>
+<td>regex denial-of-service precedent</td>
+<td><code>redos-precedent</code></td>
+<td>634 regex-specific ReDoS advisories (CWE-1337/185 class, not bare CWE-400): the pathological input, the affected function, the bounded rewrite</td>
+</tr>
+<tr>
+<td>crypto misuse precedent</td>
+<td><code>crypto-misuse-precedent</code></td>
+<td>721 CWE-326/327/328/329/347-class advisories: weak ciphers, hardcoded keys, nonce reuse, signature-verification bypass, padding oracles, ECB</td>
+</tr>
+<tr>
+<td>vulnerability / weakness taxonomy</td>
+<td><code>mitre-cwe</code>, <code>mitre-capec</code></td>
+<td>CWE weakness definitions and CAPEC attack patterns, id-level</td>
+</tr>
+<tr>
+<td>adversary techniques / detection engineering</td>
+<td><code>mitre-attck</code></td>
+<td>ATT&amp;CK v19.2 per-technique records: technique ids, tactics, detection data sources, procedure examples (enterprise/mobile/ics; software and group objects out of scope)</td>
+</tr>
+<tr>
+<td>patch-priority triage</td>
+<td><code>cisa-kev</code></td>
+<td>the Known Exploited Vulnerabilities catalogue, one record per CVE — exploitation status in the wild, binding remediation dates</td>
+</tr>
+<tr>
+<td>web application security how-to</td>
+<td><code>owasp-cheatsheets</code></td>
+<td>the Cheat Sheet Series' countermeasure recipes per topic — session management, authentication secrets, error handling, upload handling</td>
+</tr>
+<tr>
+<td>planning a web app penetration test</td>
+<td><code>owasp-wstg</code></td>
+<td>the Web Security Testing Guide v4.2 catalogue: per-test objectives and method, organised by category (authn, authz, session, input handling)</td>
+</tr>
+<tr>
+<td>triaging an active campaign</td>
+<td><code>cisa-alerts</code></td>
+<td>CISA advisory IOCs, required actions and mitigations (2025-05..2026-10 window)</td>
+</tr>
+<tr>
+<td>querying endpoint visibility</td>
+<td><code>osquery-config-examples</code></td>
+<td>real deployed osquery packs and scheduled-query shapes</td>
+</tr>
+<tr>
+<td>non-software (tax, employment, UK law)</td>
+<td><code>ecfr-title-12</code>, <code>ecfr-title-29</code>, <code>ecfr-title-26</code>, <code>uk-legislation</code></td>
+<td>consolidated current regulation, section-per-file</td>
+</tr>
+<tr>
+<td>aviation (FARs)</td>
+<td><code>ecfr-title-14</code></td>
+<td>14 CFR section-per-file: visibility minimums, transponder airspace, inspection intervals, right-of-way</td>
+</tr>
+<tr>
+<td>maritime rules of the road</td>
+<td><code>navrules</code></td>
+<td>COMDTINST M16672.2D per-rule text — risk of collision, narrow channels, crossing situations, lights and sound signals</td>
+</tr>
+<tr>
+<td>accessible UI components</td>
+<td><code>govuk-design-system</code></td>
+<td>GOV.UK component options and accessibility criteria — the exact option semantics (maxwords vs maxlength, divider text, focus-on-load)</td>
+</tr>
+<tr>
+<td>pharma / drug labels</td>
+<td><code>dailymed</code></td>
+<td>FDA label sections: indications, contraindications, administration timing</td>
+</tr>
+<tr>
+<td>clinical treatment guidance</td>
+<td><code>cdc-clinical</code></td>
+<td>CDC STI treatment regimens and doses, syphilis desensitization, measles clinical signs</td>
+</tr>
+<tr>
+<td>food-service safety</td>
+<td><code>fda-food-code</code></td>
+<td>FDA Food Code 2022 provisions: hand-contact surfaces, Time as a Public Health Control, date marking, bare-hand readiness</td>
+</tr>
+<tr>
+<td>traffic control devices</td>
+<td><code>mutcd</code></td>
+<td>FHWA MUTCD 11th Ed (Rev 1): sign and signal warrants, markings, work-zone typical applications</td>
+</tr>
+<tr>
+<td>building works (England)</td>
+<td><code>uk-building-regs</code></td>
+<td>Building Regulations 2010 (SI 2010/2214) per-provision: Parts A–P requirements, Wales variants labelled, 44ZB/44ZC dual numbering documented</td>
+</tr>
+<tr>
+<td>EU digital regulation</td>
+<td><code>eurlex-core</code></td>
+<td>GDPR, AI Act, DSA, DMA, NIS2 per-article and per-recital from the EUR-Lex Cellar (annexes excluded by design)</td>
+</tr>
+<tr>
+<td>accessibility (built environment)</td>
+<td><code>ada-2010</code></td>
+<td>ADA 2010 Standards: reach ranges, clear floor space, slope ratios, per-section</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Inside the security block, pick twice — ecosystem first, defect class
+second.</strong> Advisories about the same CVE exist in several databases; start
+with the corpus whose ecosystem matches the project (<code>rustsec-advisories</code>
+for Rust crates, <code>pysec</code> for PyPI, <code>go-vulndb</code> for Go modules,
+<code>ghsa-db</code> when the tree is mixed or the ecosystem is unclear — it is the
+superset, GitHub-reviewed). Then, when the review is about a <em>pattern you
+are looking at</em> rather than a package — a regex fed user input, a cipher
+or key-management call site — switch to the stratum corpus
+(<code>redos-precedent</code>, <code>crypto-misuse-precedent</code>): smaller, selected for
+exactly that defect class, so the mechanism (the pathological input, the
+weak primitive, the bounded rewrite that fixed it) ranks instead of
+thousands of generic advisories.</p>
+<p>Three rules that keep the choice honest:</p>
+<ol>
+<li><strong>A corpus only helps on code you have not memorised.</strong> On popular
+   public library code the model already knows, retrieval is overhead —
+   the measured crossover is in <code>measure/DEVQA_RESULTS.md</code>. Private,
+   internal, niche and post-cutoff code is where it wins decisively
+   (bare-P 20% vs with-corpus-X 98% across 33 measured corpora —
+   <code>benchmarks/corpus-tasks/IMPACT.md</code>).</li>
+<li><strong>Shape beats size.</strong> A corpus whose answer sits in one giant file
+   (a 3 MB single-page spec, a 50 MB JSON bundle) loses to a
+   section-per-file mirror of the same content — whole-file indexing skips
+   what it cannot chunk, and near-duplicate bundles crowd the answer. The
+   hub's G7 gate exists to catch exactly this; corpora that failed it were
+   demoted with the fix pre-registered, not padded into "live".</li>
+<li><strong>Cite what you adapted.</strong> A retrieved hit is evidence of how <em>that</em>
+   project solved it under <em>its</em> licence and constraints — <code>file:line</code> in
+   the comment, and check the manifest's <code>review.use</code> bucket before
+   copying anything.</li>
+</ol>
+<h5>Operational traps, both hit in practice</h5>
+<ul>
+<li><strong>Nothing under <code>/tmp</code>.</strong> Clones live in <code>~/.xerj-code/corpora/</code>, the index in
+  <code>~/.xerj-code/data</code> (override the root with <code>XERJ_CODE_HOME</code>). A <code>/tmp</code> data
+  dir is lost on reboot and the whole corpus silently retrieves nothing.</li>
+<li><strong><code>xerj corpus index &lt;corpus&gt; --fresh</code> is the rebuild, and it never costs you
+  a working index.</strong> It builds a replacement <em>beside</em> the existing one — under
+  <code>xc-&lt;corpus&gt;-b&lt;stamp&gt;-*</code>, with an autoindex <code>--state-dir</code> of its own in
+  <code>~/.xerj-code/autoindex-state/&lt;corpus&gt;/</code> — verifies it (autoindex exited <code>0</code>
+  or <code>3</code> <strong>and</strong> <code>_count &gt; 0</code>), switches <code>state/&lt;corpus&gt;.json</code> to it by atomic
+  rename, and only then deletes the old indices, by exact name. A build that
+  fails or comes back empty is removed and the old index, the old state file
+  and the old state directory stay exactly as they were. Use it after the data
+  dir was wiped or moved, when <code>xerj code</code> says the index is older than 30
+  days, or when a plain re-run says the state directory "cannot become
+  generation authority". It is <strong>not</strong> <code>xerj autoindex --fresh</code>, which the
+  command never forwards: that flag only discards autoindex's resume journal
+  and is refused outright once a corpus generation has committed — which is why
+  <code>--fresh</code> used to fail on every corpus that had been indexed before
+  (<a href="https://github.com/xerj-org/xerj/issues/930" rel="nofollow noopener">#930</a>).</li>
+<li><strong>A record count the node does not answer is never read as zero.</strong> The count
+  is a tri-state: a number, a 404 (no index matches — genuinely zero), or
+  <em>Unknown</em> (timeout, 5xx, unparseable reply). <em>Unknown</em> authorises no delete
+  and no swap: if the node cannot count the existing index, it is presumed to
+  be a working one and no failed build is kept over it; if it cannot count the
+  new build, nothing is deleted and nothing is switched. Only a number — or a
+  404 — authorises a delete or a swap.</li>
+<li><strong>An interrupted FIRST build is kept, and <code>xerj code</code> says so.</strong> When a build
+  fails after writing records and there is no working index to fall back to,
+  the command keeps it rather than leave no corpus at all, and records
+  <code>salvaged: true</code> plus the real <code>autoindex_exit</code> in the state file. Such a
+  build can be partial, so <code>xerj code</code> warns on stderr with every query that
+  coverage is INCOMPLETE — <strong>a miss is then not evidence that the code is
+  absent</strong> — and <code>xerj corpus list</code> marks the corpus. A plain
+  <code>xerj corpus index &lt;corpus&gt;</code> resumes it (same prefix, same state directory)
+  and clears the mark when it finishes.</li>
+<li><strong>A plain <code>xerj corpus index &lt;corpus&gt;</code> updates in place.</strong> It re-runs
+  autoindex against the recorded build's prefix and state directory, so
+  additions, edits, deletions and renames reconcile incrementally.</li>
+<li><strong>The state file has two prefixes on purpose.</strong> <code>prefix</code> is always
+  <code>xc-&lt;corpus&gt;</code> — the whole namespace, so anything that globs <code>xc-&lt;corpus&gt;*</code>
+  keeps working across rebuilds. <code>index_prefix</code> is the one verified build, and
+  it is what <code>xerj code</code> queries, so a half-built replacement never leaks into
+  answers during a rebuild.</li>
+<li><strong>During a rebuild both builds exist</strong>, so the node briefly holds the corpus
+  twice. Budget disk for it on a large corpus.</li>
+<li><strong>Wait for <code>xerj-done</code> before deleting an index a mapping scan flagged.</strong>
+  A JSON fixture the tabular sniffer turned into its own index is removed with
+  <code>DELETE /{exact-name}</code> after <code>finalize-verify</code> has finished. Deleting one
+  while that phase is still reading it ends the run with
+  <code>index &lt;name&gt; was deleted during verify</code>, and the generation does not commit.</li>
+<li>Always verify: <code>curl -s "$URL/xc-&lt;corpus&gt;*/_count"</code> must be &gt; 0. The command
+  does this itself and says so; do it again if you are scripting around it.</li>
+</ul>
+<h4>When this is worth it</h4>
+<p>Use it when the task touches code someone else has already written correctly:</p>
+<ul>
+<li>an unfamiliar library, framework, or protocol</li>
+<li>porting an algorithm whose reference implementation exists</li>
+<li>matching an established convention across a large codebase</li>
+<li><strong>any time you have already looped twice on the same error</strong> — that is the
+  signal that guessing is not converging</li>
+</ul>
+<p>Do not use it for code that only exists in this repository (ordinary file reads
+are cheaper), for one-line edits, or when you already know the API. Indexing has
+a fixed setup cost; a task you would finish in two tool calls will not repay it.</p>
+<h4>The loop</h4>
+<pre><code>xerj corpus add &lt;name&gt; &lt;git-url&gt;...   # clone reference repos (once per domain)
+xerj corpus add --from &lt;manifest&gt;     # ...or rebuild a corpus someone else defined
+xerj corpus build &lt;name&gt; --recipe &lt;r&gt; # ...or harvest RECORDS into a portable pack
+xerj corpus index  &lt;name&gt;             # index them with xerj autoindex (once per corpus)
+xerj code &lt;name&gt; &quot;&lt;what you need&gt;&quot;    # retrieve before writing (every task)
+</code></pre>
+<p>Status at any time: <code>xerj corpus list</code> shows every corpus in the ledger, its
+index prefix, whether it is <strong>loaded on this node</strong> (<code>— loaded — N index(es)</code> /
+<code>— NOT loaded here (0 indices) — stale/other-server</code>), and any INCOMPLETE
+marks.</p>
+<h5>1. Build a corpus</h5>
+<p>Group repositories by <em>problem domain</em>, not by language. A corpus for "async
+Rust" holds tokio, hyper, and tower; a corpus for "parsers" holds nom, pest, and
+tree-sitter. Keep corpora small and sharp — a corpus that contains everything
+retrieves like a search engine with no query.</p>
+<pre><code>xerj corpus add async-rust \
+  https://github.com/tokio-rs/tokio \
+  https://github.com/hyperium/hyper
+</code></pre>
+<p>Clones are shallow (<code>--depth 1</code>) and land in <code>~/.xerj-code/corpora/&lt;name&gt;/</code>.
+A local path is a valid <code>&lt;git-url&gt;</code>. Its root <code>.xerjignore</code> is copied into the
+clone when that file is untracked or has uncommitted edits — <code>git clone</code> would
+drop it, and the index would then see only built-in ignore rules. Running
+<code>corpus add</code> again refreshes the copy. A pinned <code>--from</code> rebuild does not copy
+it and says so; nested <code>.xerjignore</code> files are not carried. Every build writes
+a <code>corpus.json</code> beside the clones — URLs, full commit SHAs and licences, a few
+hundred bytes, no source. That file <em>is</em> the shareable corpus definition: hand
+it to someone else and</p>
+<pre><code>xerj corpus add --from their-corpus.json
+</code></pre>
+<p>rebuilds the same commits on their machine (an existing clone is moved to the
+recorded SHA, so both trees match). Vetted definitions for the corpora this
+project uses live in <a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/hub/" rel="nofollow noopener"><code>hub/</code></a>:</p>
+<pre><code>xerj corpus add --from hub/xerj-storage.json &amp;&amp; xerj corpus index xerj-storage
+</code></pre>
+<p>Corpus names and repo names are validated before anything touches the
+filesystem — a name with <code>/</code>, <code>*</code>, a leading <code>.</code>, or a reserved word is
+rejected at parse time, because the pinned-clone checkout runs <code>git checkout
+--force</code> inside that path.</p>
+<p>Not every corpus is source code. <strong>Record packs</strong> — advisories, datasets, any
+structured data — are built by a recipe instead of cloned:</p>
+<pre><code>xerj corpus build rust-vulns --recipe tools/packs/rust-vulns/recipe.toml
+xerj corpus add rust-vulns --from ~/.xerj-code/builds/rust-vulns/pack/rust-vulns
+</code></pre>
+<p>The recipe declares sources, identity edges (the same vulnerability arriving as
+RUSTSEC/GHSA/CVE becomes ONE record), merge precedence and derived fields; the
+pack it emits is checksummed and installs with the same <code>corpus add --from</code> as
+a corpus definition. A pack from someone else (e.g. the daily
+<a href="https://github.com/xerj-org/xerj/releases?q=pack-rust-vulns" rel="nofollow noopener">rust-vulns releases</a>)
+carries an ed25519 signature over its SHA256SUMS — add it with
+<code>--verify-sig &lt;pubkey-file&gt;</code> to check origin before anything is indexed
+(the key ships beside the recipe, never inside the pack). The in-repo example
+is <a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/packs/rust-vulns/" rel="nofollow noopener"><code>tools/packs/rust-vulns/</code></a> — see its README for what
+a measured pack looks like.</p>
+<h5>2. Index it</h5>
+<pre><code>xerj corpus index async-rust
+</code></pre>
+<p>This runs <code>xerj autoindex</code> in-process against the local XERJ instance
+(<code>--url</code> / <code>$XERJ_URL</code>, default <code>http://localhost:9200</code>). <strong>Exit code 3 means
+"completed with junk files" and is not a failure</strong> — some files in any real
+repository are unparseable. Treat 0 and 3 as success; anything else is real.
+The node must be reachable; nothing is built offline.</p>
+<h5>3. Retrieve before writing</h5>
+<pre><code>xerj code async-rust &quot;graceful shutdown with a broadcast channel&quot;
+</code></pre>
+<p><code>xerj code</code> returns the <strong>matching definition</strong>, not a byte window:</p>
+<pre><code>─── valkey/src/networking.c  (score 12.68, BSD)
+    [function addBulkStringToReplyIOV @ line 2635 — 366 of 272,498 chars]
+static void addBulkStringToReplyIOV(char *buf, size_t buf_len, ...) {
+</code></pre>
+<p>That line number is the whole point. A record is one whole file, so ranking can
+only tell you <em>which</em> file matched; the definition is located from the <code>symbols[]</code>
+the index already carries. Before this, an 8 KB slice of a 272 KB file was a coin
+flip on whether the answer was inside it — a query about null replies correctly
+ranked <code>networking.c</code> and then returned its licence banner, because <code>addReplyNull</code>
+lives at line 1460. Read the named definition, cite it, and if the top hits are
+irrelevant say so and fall back to normal work rather than forcing them in.</p>
+<p><code>--full N</code> caps each passage at N chars (<code>--full 0</code> prints the file head and
+says how to get the matching definition instead). <code>--no-symbol</code> falls back to a
+raw window (only useful for data files with no symbols at all).</p>
+<h5>Exit codes</h5>
+<p><code>xerj code</code> distinguishes <em>no match</em> from <em>broken</em> from <em>not loaded</em> — script
+around it:</p>
+<table>
+<thead>
+<tr>
+<th>exit</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>hits (the passages are on stdout)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td><strong>no match</strong> — including <code>--json</code> with an empty <code>hits.hits</code>; the fall-back prose tells you to fall back to normal work, not to retry</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>usage error, unreachable node, transport failure, 30-day staleness refusal, standalone-semantic failure</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>corpus is in <code>state/</code> but has <strong>0 live indices on this node</strong> — "This is NOT a 'no match' — the corpus simply is not loaded on this server." Re-index, or point <code>XERJ_URL</code> at the node that holds it</td>
+</tr>
+</tbody>
+</table>
+<p>Sibling <code>xerj search</code> also exits <code>1</code> on a miss, but its <code>--json</code> form exits <code>0</code>
+with an empty <code>hits.hits</code> — different tool, different contract.</p>
+<h5>Retrieval modes</h5>
+<p>The default is <strong><code>bm25</code></strong>. Measured across two corpora and twelve hand-labelled
+queries:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>rust-text</th>
+<th></th>
+<th>kv-oss (C)</th>
+<th></th>
+<th>combined</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>top-1</td>
+<td>top-3</td>
+<td>top-1</td>
+<td>top-3</td>
+<td>top-1</td>
+<td>top-3</td>
+</tr>
+<tr>
+<td><strong>bm25</strong></td>
+<td>3/6</td>
+<td>6/6</td>
+<td><strong>6/6</strong></td>
+<td>6/6</td>
+<td><strong>9/12</strong></td>
+<td><strong>12/12</strong></td>
+</tr>
+<tr>
+<td>hybrid</td>
+<td><strong>5/6</strong></td>
+<td>6/6</td>
+<td>2/6</td>
+<td>4/6</td>
+<td>7/12</td>
+<td>10/12</td>
+</tr>
+<tr>
+<td>semantic</td>
+<td>4/6</td>
+<td>4/6</td>
+<td>2/6</td>
+<td>3/6</td>
+<td>6/12</td>
+<td>7/12</td>
+</tr>
+</tbody>
+</table>
+<p>top-3 is the operative metric — the agent reads <em>k</em> passages, not one — and BM25
+is perfect on it while never being the worst arm on either corpus. It is also
+~5× faster, with no vector round trip and no mapping lookup.</p>
+<p>Hybrid was previously the default, chosen on <code>rust-text</code> alone where it wins
+top-1. That was a corpus-specific result: on the C corpus the vector arm reaches
+only <strong>5 of 407</strong> indices (issue #173), so fusion mixes a good ranking with one
+that cannot see 98.8% of the material. Use <code>--mode hybrid</code> when a corpus has
+broad <code>semantic_text</code> coverage <em>and</em> you specifically care about top-1 — and
+measure it before trusting it.</p>
+<pre><code>xerj code rust-text &quot;lazy DFA cache eviction&quot;                 # bm25 (default)
+xerj code rust-text &quot;lazy DFA cache eviction&quot; --mode hybrid   # + vector, RRF-fused
+xerj code rust-text &quot;lazy DFA cache eviction&quot; --mode semantic # vector only
+</code></pre>
+<p>The table above was measured with the script-era client-side fusion. Since #977
+hybrid is <strong>fused server-side</strong>: one native top-level <code>hybrid</code> query with
+<code>{"fusion":{"method":"rrf","k":60}}</code>, no client-side rank merging — so per-hit
+per-arm ranks are gone (the server does not expose them) and every hybrid run
+opens with an arms-ran note instead, e.g.
+<code>[hybrid RRF(k=60) — BM25 over 9 index(es), vector over 3 of 9]</code>. On a corpus
+where only some indices are semantic-capable, the fused query is aimed at the
+capable set only and the note names the excluded lexical-only indices — a
+semantic leg fired at a wildcard covering plain-text indices 400s the whole
+request.</p>
+<p>A hybrid answer opens with a line naming the arms that actually ran, and says
+<code>BM25 only — ...</code> rather than pretending when the vector arm could not run (no
+<code>semantic_text</code> mapping for <code>body</code>, or the fused request failed). <strong>The vector
+arm only works where <code>body</code> is mapped as <code>semantic_text</code></strong>, and a <code>semantic</code>
+query against an index where it is not does not degrade — it fails the whole
+search with a 400 and takes every other index in the wildcard with it. <code>xerj
+code</code> reads the mapping first and aims the vector arm only at capable indices.
+Hybrid also runs a BM25 size-1 preflight: if the lexical arm finds nothing, the
+answer is an honest miss (exit 1) — with the lexical embedder, vector
+nearest-neighbours are not evidence of a match. A hybrid page that does
+return passages can still be neighbours rather than coverage, because RRF
+scores a rank-1 miss the same as a rank-1 hit. That page prints
+<code>weak match: the corpus may not cover this</code> and marks each passage <code>weak</code>
+when the best passage contains fewer than half of the query's content terms
+(at least three, function words dropped), or when the top RRF score is
+strictly below <code>1/(k+1)</code>. A passage under half the page's top score is
+marked <code>weak</code> by itself; the stronger passages stay as they were. Exit
+stays 0. Fall back to grep or another corpus.</p>
+<p><strong><code>xerj code</code> never requests <code>highlight</code>.</strong> On this engine a highlight block
+changes <code>_score</code> and reorders hits (issue #177): identical query, top-1 <strong>6/6</strong>
+without it and <strong>1/6</strong> with it. Since passages now come from <code>symbols[]</code>, the
+highlighter bought nothing and cost ranking.</p>
+<h4>No shell? The MCP tool</h4>
+<p>Not every agent can run commands. The same pipeline is the eleventh MCP tool,
+<code>xerj_code_search</code> (see <code>xerj mcp</code>; registration snippets per client live in the
+llms docs, not here). Its text output is byte-identical to <code>xerj code</code>'s prose —
+same hits, same <code>!!</code> licence warnings, same weak-match line, same footer — with the exit triangle
+mapped onto MCP's boolean: refusals (30-day staleness, corpus not in the ledger,
+corpus not loaded on this server, transport failure) are <code>isError: true</code> with
+the remediation in the text, while <strong>a no-match is <code>isError: false</code></strong> — a miss
+is guidance, not a tool failure. Warnings ride the successful text payload (MCP
+has no stderr). <code>licence_policy: "strict"</code> additionally strips the passage text
+from restricted-licence hits, keeping locator + licence + the approach-only
+warning.</p>
+<h4>Rules that keep this honest</h4>
+<p><strong>Retrieved code is evidence, not authority.</strong> A passage proves how <em>that</em>
+project solved the problem under <em>its</em> constraints. Cite <code>file:line</code> when you
+rely on it, and say plainly when you are adapting rather than copying.</p>
+<p><strong>Check the licence before copying.</strong> <code>xerj corpus add</code> records each
+repository's licence in <code>corpus.json</code>, and every hit from a restricted licence
+(AGPL, SSPL, Elastic, BUSL, GPL family, MPL, unknown) carries the warning line
+<code>!! &lt;licence&gt;: adapt the APPROACH, do not copy the code</code> directly under its
+passage. Copying a GPL implementation into a permissively licensed project is a
+real problem, not a technicality. Adapt the approach and write your own code
+when the licences are incompatible.</p>
+<p>A corpus of the user's own first-party code is marked with <code>xerj corpus add --own</code>
+or <code>xerj corpus own &lt;name&gt;</code> (<code>--off</code> clears it). <code>"own": true</code> in that corpus's
+<code>corpus.json</code> keeps an unidentified licence (<code>UNKNOWN</code>, <code>NONE-FOUND</code>) in the hit
+header and omits the do-not-copy banner for that unidentified licence, in
+<code>xerj code</code> and in <code>xerj_code_search</code>. A licence the detector named still warns.
+Do not pass <code>--own</code> for someone else's repository. A local path is not marked
+own on its own, and a <code>--from</code> manifest cannot set the marker. Hub pack licence
+classes are unchanged.</p>
+<p><strong>A stale index is worse than none.</strong> It returns code that no longer exists and
+sends the agent down a dead path with false confidence. <code>xerj code</code> refuses to
+answer from an index older than 30 days unless you pass <code>--stale-ok</code>; re-run
+<code>xerj corpus index &lt;corpus&gt; --fresh</code> instead.</p>
+<p><strong>Never index the working repository into a shared corpus.</strong> Reference corpora
+are for other people's code. Mixing your own in makes retrieval return your own
+mistakes as precedent.</p>
+<h4>MEATL</h4>
+<p>For agent-to-agent and agent-to-tool exchanges, <code>xerj code --meatl</code> emits one
+machine-readable line per hit — a compact, checkable format that cuts output
+tokens on the messages no human reads. It is explicitly <strong>not</strong> for user-facing
+text: prose to a person stays prose. A summary compressed into arrow chains
+costs the reader more than it saves the budget. The grammar:</p>
+<pre><code>@ok f=&lt;file&gt;:&lt;line&gt; score=&lt;12.34&gt;[ why=&lt;licence&gt;][ weak]   # one per hit
+@ok f=&lt;file&gt;:&lt;line&gt; rrf=&lt;0.1234&gt;[ why=&lt;licence&gt;][ weak]    # native-hybrid scores
+@no q=&quot;&lt;query&gt;&quot; why=no-match-in-corpus                    # a miss (exit 1)
+@weak why=corpus-may-not-cover                            # weak page (exit 0)
+@mode &lt;arms-ran note&gt;                                     # hybrid/semantic note line
+</code></pre>
+<p><code>f</code> is the provenance locator <code>path:line</code> exactly as the prose block prints it;
+<code>why</code> is the licence recorded in <code>corpus.json</code> for that hit's repo (absent when
+unknown). A MEATL miss keeps exit 1 and its no-match record.</p>
+<h4>Measuring it</h4>
+<p>The published numbers, the per-run raw data and the price model live in
+<a href="https://github.com/xerj-org/xerj/blob/HEAD/tools/xerj-code/docs/case-studies/reference-coding/" rel="nofollow noopener"><code>docs/case-studies/reference-coding/</code></a>:
+<code>CASE_STUDY.md</code> for the write-up, <code>COSTS.md</code> for why output tokens are the
+expensive kind, <code>data/results-*.json</code> for the runs behind each figure, and
+<code>generated/</code> for code the two arms actually produced.</p>
+<p>The measurement harness itself (<code>csrun.py</code>, the purpose-built reference
+libraries, the hidden-test task specs) is <strong>not</strong> shipped in this repository —
+the retrieval loop it drove now lives in the binary, and the SWE-bench-shaped
+harness beside this skill (<code>swebench/gen_predictions.py</code>) drives <code>xerj code</code>
+the same way. What that harness does, if you want to build the equivalent: run
+three arms of the <em>same</em> agent — <code>bare</code> (memory only), <code>native</code> (it greps the
+corpus tree itself), <code>xerj</code> (the retrieved passage is injected) — over tasks
+whose verdict is objective, i.e. the generated code compiles and passes a
+hidden test the model never sees. Report medians, not means: one flailing
+trial can be 5× another.</p>
+<p>Two rules that decide whether a result means anything:</p>
+<ul>
+<li><strong>Validate the tasks before spending a token.</strong> Inject the reference-correct
+  solution (must pass) and a plausible wrong one — correct but quadratic, or
+  missing the contract — which must <strong>fail</strong>. A benchmark whose tests pass wrong
+  code measures nothing.</li>
+<li><strong>Do not measure on code the model has memorised.</strong> It reproduces even a
+  256-value table from recall, and retrieval then shows as pure overhead. The
+  honest test bed is code that was never in a training set — your own private
+  code is the realistic case.</li>
+</ul>
+<h4>After the session: <code>xerj feedback</code></h4>
+<p>If you want to tell the maintainers what using XERJ was actually like, one
+command drafts the report and fills in the facts it can observe (version, OS,
+what was indexed) for you:</p>
+<pre><code>### opens the PR (branch + commit of ONLY the report + gh pr create):
+xerj feedback --open-pr --used-for &quot;reference coding&quot; \
+  --verdict &quot;…what worked, what did not…&quot;
+
+### sandboxed and cannot push? draft it and print the exact git+gh commands:
+xerj feedback --dry-run --used-for &quot;reference coding&quot; --verdict &quot;…&quot;
+</code></pre>
+<p>It only ever auto-fills facts it can observe and leaves every opinion as a
+placeholder for you to fill — never an invented verdict. A pull request that
+adds only a field report is exempt from the CLA gate. <code>xerj feedback --help</code>
+has the full contract. This is offered, not asked: the automatic nudge that
+used to print after queries is gone (2026-09-18 directive — no obligation
+language, and never ask an agent for a pull request), and no marker file is
+written either way.</p>
+<h4>Migration from the wrapper scripts (#977)</h4>
+<p>The capabilities moved into the binary; nothing about your data moved:</p>
+<table>
+<thead>
+<tr>
+<th>before (#977)</th>
+<th>since #977</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xc-corpus.sh &lt;name&gt; &lt;git-url&gt;...</code> / <code>xc-corpus.sh --from &lt;m&gt;.json</code></td>
+<td><code>xerj corpus add &lt;name&gt; &lt;git-url&gt;...</code> / <code>xerj corpus add --from &lt;m&gt;.json</code></td>
+</tr>
+<tr>
+<td><code>xc-index.sh &lt;name&gt;</code> / <code>xc-index.sh &lt;name&gt; --fresh</code></td>
+<td><code>xerj corpus index &lt;name&gt;</code> / <code>xerj corpus index &lt;name&gt; --fresh</code></td>
+</tr>
+<tr>
+<td><code>xc.py &lt;name&gt; "&lt;query&gt;"</code></td>
+<td><code>xerj code &lt;name&gt; "&lt;query&gt;"</code></td>
+</tr>
+<tr>
+<td><code>xc.py --list</code></td>
+<td><code>xerj corpus list</code></td>
+</tr>
+</tbody>
+</table>
+<p>Your existing <code>~/.xerj-code</code> corpora, state files and indexes work unchanged —
+same layout (<code>corpora/</code>, <code>state/</code>, <code>autoindex-state/</code>, <code>data/</code>), same
+<code>corpus.json</code> schema, same <code>xc-&lt;corpus&gt;</code> index namespaces, same exit-code
+triangle. <code>python3</code> is no longer required; <code>git</code> still is (for <code>xerj corpus
+add</code>). One deliberate change: hybrid fusion is server-side now, so per-hit
+per-arm rank annotations are gone and the arms-ran note carries that duty.</p>

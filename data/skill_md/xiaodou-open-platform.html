@@ -1,0 +1,95 @@
+<h3>小豆支付开放平台 · 商家接入 Skill</h3>
+<blockquote>
+<p>本 Skill 与同仓 <code>docs/</code> 是<strong>同一份内容源的两个形态</strong>：<code>docs/</code> 给人读，本目录给 AI 编码助手直接消费。两者<strong>同属一个 <code>skillVersion</code></strong>——但<strong>两个下载包各有各的 <code>contentHash</code></strong>（文档包 ≠ Skill 包），且 <strong>Skill 包内不含 <code>MANIFEST.json</code></strong>。核对版本请以门户下载页/发布记录登记的那一对（包 ↔ hash）为准，不要拿一个包的 hash 去对另一个包。
+术语：本 Skill 是给<strong>商家开发者</strong>用的接入资料；「支付机构官方 Skill」是另一件东西，不要混用。</p>
+</blockquote>
+<h4>何时用</h4>
+<p>商家要「把开放平台支付接进自己的服务端/页面」时用。典型任务：</p>
+<ul>
+<li>写一个能通过验签的下单请求（六头 + 规范串）。</li>
+<li>决定收款页怎么呈现（自渲染官方收款码 / 渲染收银页二维码 / 302 跳转）。</li>
+<li>接平台事件通知并做去重与幂等落账。</li>
+<li>排一个 <code>401/403/409/422/429/503</code>。</li>
+<li>上线前逐条自检；或轮换签名密钥。</li>
+<li><strong>系统里已经装了易支付 / 彩虹支付类插件</strong>（Sub2API、New API 等），只填网关地址 / 商家 ID / 商户密钥，不想改代码。</li>
+</ul>
+<h4>已有易支付 / 彩虹支付插件（Sub2API、New API 等）</h4>
+<p>如果商家系统里已经装了易支付/彩虹支付类插件，<strong>不要按本 Skill 的 RSA2 七接口重写</strong>，走协议兼容面即可：</p>
+<ul>
+<li>建单：<code>submit.php</code>（GET/POST 表单）或 <code>mapi.php</code>（GET/POST，JSON）。</li>
+<li>查单：<code>api.php</code>，<code>act=order</code> 查单笔、<code>act=query</code> 查商户状态；GET/POST 表单均可，参数放 query、body 或同值镜像到两处（同键不同值会被拒绝）。</li>
+<li>通知：平台用 <strong>GET</strong> 请求商家 <code>notify_url</code>；商家返回纯文本 <code>success</code>（大小写不敏感，<code>SUCCESS</code> 也接受）。</li>
+<li>签名：MD5（剔除 <code>sign</code>/<code>sign_type</code>/空值 → ASCII 排序 → <code>k=v&amp;…</code> → 直接接密钥 → 小写 hex）。</li>
+<li>明确不做：<code>act=orders</code> 批量、<code>act=change</code>、<code>qrcode.php</code>、JSON body 建单。</li>
+<li>实测客户端：独角数卡（GET submit）、V2Board（GET submit）、<a href="https://github.com/Wei-Shaw/sub2api" rel="nofollow noopener">Sub2API</a>（POST mapi / POST api，参数镜像 query+body）、<a href="https://github.com/QuantumNous/new-api" rel="nofollow noopener">New API</a>（go-epay v0.0.5，POST submit 表单、<code>device=pc</code>，<code>notify_url</code>/<code>return_url</code> 必须是 https 完整地址）。</li>
+<li><strong>网关字段分两类</strong>：独角数卡 / 「添加账号」式表单填完整表单地址（含 <code>/submit.php</code>）；New API / V2Board 等会自动补 <code>/submit.php</code> 的面板只填基址（即网关地址去掉 <code>/submit.php</code>，无尾斜杠）。New API 的 <code>ServerAddress</code> 填成完整 <code>/submit.php</code> 会请求 <code>/submit.php/submit.php</code> 并 404。</li>
+<li>人读版：<code>docs/13-epay-compat-integration.md</code>（<strong>不在 Skill 包内</strong>，按本文「路径基准」另取）。</li>
+</ul>
+<h4>铁律（先记这七条，能避免绝大多数事故）</h4>
+<ol>
+<li><strong>签名只认规范串</strong>：请求 11 行、响应 8 行、事件 7 行，<strong>三套不同</strong>，不要复用同一段拼串代码。请求与响应两侧的 <code>Content-Type</code> 都取「小写去 <code>;</code> 参数」后的值——<strong>没带这个头时该行是空行</strong>（<code>GET</code> 且无请求体就是这样）；<strong>所有 <code>POST</code> 必须带 <code>Content-Type: application/json</code></strong>（含无请求体的重拉起/关单）。</li>
+<li><strong>重试复用同一个 <code>requestId</code> 与同一份请求体</strong>（body 逐字节相同，含「不传 body」本身），<strong>但 nonce 必须换新</strong>；<code>409</code> 的正确动作是<strong>查单</strong>，不是换单号重下单。业务摘要成员见 <code>references/api-workflow.md</code> §2——<strong><code>returnUrl</code> 在摘要内，改了再重试就是 <code>409</code></strong>。</li>
+<li><strong>收银页打开 / 回跳 / 用户点完成都不是支付终态</strong>；终态只认查单与经验签的事件。</li>
+<li><strong><code>UNKNOWN</code> 不判死</strong>：不重新下单、不重发退款、不提示买家失败，等事件或查单收敛。</li>
+<li><strong>收款材料只从响应取</strong>：<code>payUrl</code>/<code>qrCode</code> 用原值，不拼接、不转发第三方、不进日志；查询接口两者<strong>恒为空</strong>，需要新码走重拉起。</li>
+<li><strong>事件必须用原始字节验签 + 按 <code>eventId</code> 去重</strong>，成功才回 2xx 且 body 字节正好是 <code>success</code>。</li>
+<li><strong>私钥永不进浏览器、不进仓库、不进日志</strong>；费率<strong>不要写死进代码</strong>：入账以每单 <code>feeProjection</code> 为准（对外费率（现役为区间形式）与手续费见仓库 <code>README.md</code>），单独约定过的费率与限额以门户「费率说明」页/平台答复为准。</li>
+</ol>
+<p><strong>能力事实（2026-11-22 口径）</strong>：<strong>微信 JSAPI 已开放</strong>——仅限买家在微信内打开收银页时调起；微信外手机浏览器与商家 App 内没有「直接拉起」形态。<strong>微信渠道首次开通无成交天数门槛（0 天）</strong>；<strong>保证金 50 起即可开启支付</strong>（支付宝 ¥50、微信 ¥168），开通后 48 小时内 0 保证金亦可先上架售卖；微信渠道开通与实名只在<strong>北京时间 08:00–20:00</strong> 开放（2026-12-01 起、2026-12-14 统一 20:00）；支付宝渠道开通与实名写动作只在<strong>北京时间 08:00–20:00</strong> 开放（2026-12-14 起，窗口外服务端 409 <code>MARKET_ALIPAY_ACTION_WINDOW_CLOSED</code>），两窗互相独立、互不影响。建单/重拉起<strong>不传</strong> <code>subOpenid</code> 即走平台桥接页（推荐），携带 <code>subOpenid</code> 为自管形态。<strong>商户单与平台单支付宝可选买家标识</strong> <code>buyerId</code>/<code>buyerPhone</code>（仅摘要落库、不参与业务摘要；平台单微信禁止；平台单支付宝未传时退化 <code>payerClientIp</code> 弱标识；商户支付宝单在强制模式下二选一必传）。<strong>比例分账已支持</strong>：<code>SINGLE</code> / <code>ROUND_ROBIN</code> / <code>RATIO</code> 三种方式，<code>RATIO</code> 为 2–4 个参与账号、配置面每项 <code>0 &lt; shareBps &lt; 10000</code>、合计 10000bps，<code>RENORMALIZE</code> 后单笔生效腿可只剩 1 条；查询接口只读返回 <code>routing.ratios</code> 配置快照，写面在商家后台。<strong>平台服务费为区间形式</strong>：公开值以商家后台「费率说明」页/平台答复为准），存量商户按其冻结费率；逐单以 <code>feeProjection</code> 为准。</p>
+<h4>工作流</h4>
+<pre><code>① 读 references/signature-spec.md   → 用 examples/ 里对应语言实现签名，先跑通 golden 向量
+② 读 references/api-workflow.md     → 下单 → （需要新材料时）重拉起 → 查单；幂等三层怎么用；沙箱应用可加一步模拟支付
+③ 读 references/terminal-matrix.md  → 决定收款页形态（PC 扫码 / 手机分端 / 微信推荐路径 / 宿主内跳浏览器）
+④ 读 references/webhook-verification.md → 接事件、验签、去重、幂等落账、返回 success
+⑤ 读 references/error-codes.md      → 按 code 分派错误，不要按 message 判错
+⑥ 读 references/go-live-checklist.md → 上线前逐条自检（沙箱不验证生产能力）
+⑦ 读 references/key-management.md   → 生成/轮换/停用/应急吊销；注意轮换是原子的
+⑧ 新渠道商户收微信时读 references/wechat-jsapi-setup.md → 平台统一配置（无需自绑公众号）、开通前置、subOpenid 与拉起
+</code></pre>
+<h4>资产</h4>
+<table>
+<thead>
+<tr>
+<th>资产</th>
+<th>路径</th>
+<th>在 Skill 包里可取到？</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四语言签名示例</td>
+<td><code>examples/{node,java,php,python}/</code>（索引见 <a href="https://github.com/xiaodou-official/xiaodou-open-platform/blob/HEAD/skill/examples/README.md" rel="nofollow noopener"><code>examples/README.md</code></a>）</td>
+<td>✅ 在包内</td>
+<td>与 <code>docs/</code> 同源的参考实现：请求签名四语言 + 事件验签 / <strong>响应验签</strong>（Node），含 golden 向量</td>
+</tr>
+<tr>
+<td>人读文档（15 篇）</td>
+<td><code>docs/</code></td>
+<td>❌ 不在包内</td>
+<td>含 API 参考与终端能力矩阵；用门户「开发者文档」页的「下载文档包」或公开仓的 <code>docs/</code></td>
+</tr>
+<tr>
+<td>本地收银 demo</td>
+<td><code>demo/h5-cashier/</code></td>
+<td>❌ 不在包内</td>
+<td>零依赖，loopback + mock，全链可跑（含负向用例）；用公开仓全量目录</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>路径基准（别踩这个坑）</strong>：本 Skill 有<strong>两种落地形态</strong>，可用路径不一样——
+- <strong>Skill 下载包</strong>（门户「开发者文档」页的「下载接入包（含示例与 Skill）」按钮打出的 <code>.tar.gz</code>）：按登记文件集只含 <code>skill/**</code> 与 <code>examples/**</code>，<strong><code>docs/</code>、<code>demo/</code> 与仓库根 <code>README.md</code> 不在包内</strong>。所以本文档、<code>references/</code> 与 <code>examples/README.md</code> 里所有指向 <code>docs/…</code>、<code>demo/…</code>、<code>README.md</code> 的引用在这个形态下<strong>都取不到</strong>——请如实告诉用户「人读文档要另外下载」，不要凭路径猜文件位置、更不要因此编造内容。
+- <strong>公开仓（完整目录）</strong>：<code>skill/</code> 与 <code>examples/</code>、<code>docs/</code>、<code>demo/</code> 同级存在，三者都能取到。
+- 只把 <code>skill/</code> 目录单独拷进编码助手的技能目录时，连 <code>examples/</code> 也会取不到（<code>skill/examples/</code> 里的相对引用按包根解析）；这时把 <code>examples/</code> 一并带上。</p>
+<p><strong>不要</strong>把示例代码复制进 <code>skill/</code> 内形成第二份源——那一定会漂移。</p>
+</blockquote>
+<h4>边界（不要做的事）</h4>
+<ul>
+<li>不要照抄 demo 的样式去仿造平台收银页；真实收银页由平台承载且<strong>品牌中立</strong>。</li>
+<li>不要为「微信在手机浏览器直接拉起支付」「微信 PC 原生扫码直出付款码」写代码——<strong>平台没有这些形态</strong>（微信支付只能在微信内调起；PC 扫码是中转链）。</li>
+<li>不要在自有 App 的 WebView 内嵌收银页；必须跳系统浏览器。</li>
+<li>不要把 mock 全绿当成「生产可用」：<strong>mock 只证明签名与解析没错</strong>，生产首单必须真实验证。</li>
+<li>不要把易支付兼容面当成 RSA2 七接口：两者的端点、签名（MD5 vs RSA2）与回调形态不同；已有插件走兼容面，不要重写。</li>
+<li>平台提供需审批开通的<strong>沙箱应用</strong>（本地模拟支付/退款/回调，不产生真实资金，不验证生产权限/费率/渠道能力）；替代路径=本地 demo + 上线检查清单 + 首单人工陪跑（不承诺 SLA）。</li>
+</ul>

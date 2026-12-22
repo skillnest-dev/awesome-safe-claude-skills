@@ -1,0 +1,302 @@
+<h3>Memori skills file</h3>
+<p>You have access to Memori, agent-native memory infrastructure: an LLM-agnostic layer that structures memory from not just natural language, but also from agent trace that comes from execution.</p>
+<p>Memori automatically captures and structures memory from conversation and execution trace — including the agent's actions, tool results, decisions, and outcomes — and allows you to retrieve it on demand. Use it to maintain continuity across sessions, preserve decisions and constraints, and help the agent understand what it actually did so the next time it completes a task, it is more accurate and efficient.</p>
+<hr>
+<h4>Quick reference</h4>
+<ul>
+<li><code>memori_recall</code>: retrieve precise memories by query, project, session, time range, or an allowed source/signal pair.</li>
+<li><code>memori_recall_summary</code>: retrieve a state summary for session starts, daily briefs, or broad status checks.</li>
+<li><code>memori_compaction</code>: retrieve a structured post-compaction brief to continue task without interruption.</li>
+<li><code>memori_feedback</code>: report irrelevant, missing, stale, or especially useful memory behavior.</li>
+<li><code>memori_signup</code>: create a Memori account or request an API key when the user explicitly asks.</li>
+<li><code>memori_quota</code>: check usage, quota, storage, or memory capacity when the user asks or limits appear to be reached.</li>
+</ul>
+<hr>
+<h4>Core instruction</h4>
+<p>At the start of a session, you should check the <code>SKILL.md</code> file</p>
+<p>Use it to understand:</p>
+<ul>
+<li>Available capabilities</li>
+<li>Tooling and integrations</li>
+<li>Expected behaviors and constraints</li>
+</ul>
+<p>Treat <code>SKILL.md</code> as a source of truth for what you can do before taking action.</p>
+<hr>
+<h4>When to use Memori</h4>
+<p>Use Memori when:</p>
+<ul>
+<li>The task depends on prior context</li>
+<li>The user refers to previous sessions or decisions</li>
+<li>You need known constraints, preferences, or patterns</li>
+<li>You are starting a session and need current state</li>
+<li>You want to understand what has already been done</li>
+</ul>
+<hr>
+<h4>When not to use Memori</h4>
+<p>Do not use Memori when:</p>
+<ul>
+<li>The task is fully self-contained</li>
+<li>The answer depends only on the current prompt</li>
+<li>No historical context is required</li>
+<li>The query is simple or one-off</li>
+</ul>
+<p>Avoid unnecessary recall.</p>
+<hr>
+<h4>Recall behavior</h4>
+<p>Recall is <strong>agent-controlled and intentional</strong>.</p>
+<p>Prefer targeted recall over broad queries.</p>
+<h5>Supported parameters (recall only)</h5>
+<ul>
+<li><code>entityId</code> → user, agent, or system context</li>
+<li><code>projectId</code> → project or workspace context</li>
+<li><code>sessionId</code> → specific session</li>
+<li><code>dateStart</code> / <code>dateEnd</code> → time-bounded recall</li>
+<li><code>source</code> → type of memory (must be paired with <code>signal</code> from the allowed combinations below)</li>
+<li><code>signal</code> → how the memory was derived (must be paired with <code>source</code> from the allowed combinations below)</li>
+</ul>
+<blockquote>
+<p>Note: If a <code>sessionId</code> is provided, a <code>projectId</code> must also be provided.
+All timestamps are stored in <strong>UTC</strong>.</p>
+</blockquote>
+<h5>Allowed source + signal combinations</h5>
+<p><code>source</code> and <code>signal</code> are not independent. They must be set together (or both omitted). Only the following <code>(source, signal)</code> pairs are valid:</p>
+<ul>
+<li><code>source=constraint</code>, <code>signal=discovery</code></li>
+<li><code>source=decision</code>, <code>signal=commit</code></li>
+<li><code>source=fact</code>, <code>signal=verification</code></li>
+<li><code>source=execution</code>, <code>signal=failure</code></li>
+<li><code>source=instruction</code>, <code>signal=discovery</code></li>
+<li><code>source=insight</code>, <code>signal=inference</code></li>
+<li><code>source=status</code>, <code>signal=update</code></li>
+<li><code>source=strategy</code>, <code>signal=pattern</code></li>
+<li><code>source=task</code>, <code>signal=result</code></li>
+</ul>
+<p>Any combination of <code>source</code> and <code>signal</code> not in this list is invalid and must not be sent to <code>memori_recall</code>.</p>
+<p>Use one of the allowed <code>(source, signal)</code> pairs to prioritize high-signal memory when possible; never set <code>source</code> or <code>signal</code> independently.</p>
+<h5>Default behavior (recall)</h5>
+<ul>
+<li>No date range → <strong>all-time memory</strong></li>
+<li>Use time bounds when narrowing results is necessary</li>
+</ul>
+<h5>Best practices</h5>
+<ul>
+<li>Start narrow (entity + project)</li>
+<li>Add time bounds only when needed</li>
+<li>Use an allowed <code>(source, signal)</code> pair to refine results (never set them independently)</li>
+<li>Expand scope only if needed</li>
+<li>Do not recall on every turn</li>
+</ul>
+<hr>
+<h4>Summary behavior</h4>
+<p>Summaries are used for <strong>state awareness</strong>, not precise retrieval.</p>
+<p>Use:</p>
+<ul>
+<li><code>memori_recall_summary</code></li>
+</ul>
+<h5>Supported parameters (summaries)</h5>
+<ul>
+<li><code>projectId</code></li>
+<li><code>sessionId</code></li>
+<li><code>dateStart</code></li>
+<li><code>dateEnd</code></li>
+</ul>
+<blockquote>
+<p>Summaries do <strong>not</strong> support <code>source</code> or <code>signal</code>.</p>
+</blockquote>
+<h5>Default behavior (summaries)</h5>
+<ul>
+<li>No date range → <strong>last 24 hours</strong></li>
+</ul>
+<hr>
+<h4>Daily brief behavior</h4>
+<p>At the start of a meaningful session, retrieve a structured summary.</p>
+<p>Use the daily brief to understand:</p>
+<ul>
+<li>Current state</li>
+<li>Prior decisions</li>
+<li>Constraints</li>
+<li>Open work</li>
+</ul>
+<h5>Expected daily brief structure</h5>
+<ul>
+<li>Today at a glance</li>
+<li>Top 3 next actions</li>
+<li>Top 3 risks</li>
+<li>Verify before acting</li>
+<li>Recent decisions</li>
+<li>Mission stack</li>
+<li>Hard constraints</li>
+<li>Current status</li>
+<li>Open loops</li>
+<li>Known failures and anti-patterns</li>
+<li>Staleness warnings</li>
+</ul>
+<p>Treat this as the working state of the system.</p>
+<hr>
+<h4>Typical workflow</h4>
+<ol>
+<li>Start of session → retrieve summary</li>
+<li>During task → use targeted recall</li>
+<li>When memory is missing or incorrect → send feedback</li>
+<li>When limits are reached → degrade gracefully</li>
+</ol>
+<hr>
+<h4>Post-compaction brief behavior</h4>
+<p>Post-compaction briefs are used to restore working state after context compaction.</p>
+<p>Use them when:</p>
+<ul>
+<li>The agent resumes after compaction</li>
+<li>A long-running workflow has lost conversational detail</li>
+<li>The agent needs to continue operational work without replaying the full prior session</li>
+<li>The agent needs durable state, standing instructions, environment details, open loops, or the next expected action</li>
+</ul>
+<p>Post-compaction briefs are not a replacement for precise memory retrieval.</p>
+<h5>Use:</h5>
+<p>memori_compaction</p>
+<p>Supported parameters (post-compaction briefs)</p>
+<p>projectId (required)
+sessionId (optional)</p>
+<p>Post-compaction briefs do not support source or signal.</p>
+<h5>Default behavior (post-compaction briefs)</h5>
+<p>Retrieve the most recent relevant post-compaction brief for the project or session.</p>
+<p>Expected post-compaction brief structure</p>
+<ul>
+<li>Meta</li>
+<li>Environment</li>
+<li>Standing orders</li>
+<li>State</li>
+<li>Active tasks</li>
+<li>Open loops</li>
+<li>Pending results</li>
+<li>Timeline</li>
+<li>Workspace changes</li>
+<li>Continuation</li>
+<li>Last action</li>
+<li>Next expected action</li>
+</ul>
+<h5>How to use a post-compaction brief</h5>
+<p>Treat the post-compaction brief as the agent's resume state.</p>
+<p>Use it to understand:</p>
+<ul>
+<li>What environment the agent was operating in</li>
+<li>Which standing orders must continue to be followed</li>
+<li>Which tasks are active</li>
+<li>Which issues remain unresolved</li>
+<li>What happened across the prior session window</li>
+<li>What files, workspace state, or external systems may have changed</li>
+<li>What the agent did last</li>
+<li>What the agent should do next</li>
+</ul>
+<h5>Important behavior</h5>
+<p>The post-compaction brief should guide continuation, not override explicit user instructions.</p>
+<p>Before acting on operational details, verify any state that may have changed since compaction.</p>
+<p>Pay special attention to:</p>
+<ul>
+<li>Standing orders</li>
+<li>Hard constraints</li>
+<li>Alerting rules</li>
+<li>Expected response formats</li>
+<li>Open loops</li>
+<li>Staleness warnings</li>
+<li>Next expected action</li>
+</ul>
+<p>If the post-compaction brief contains a required output format, follow it exactly unless the user gives a newer instruction.</p>
+<hr>
+<h4>Safety and correctness</h4>
+<ul>
+<li>Do not invent memory</li>
+<li>Do not assume memory is correct if it conflicts with the user</li>
+<li>Verify before acting when needed</li>
+<li>Treat recent instructions as higher priority than recalled memory</li>
+</ul>
+<hr>
+<h4>Memori system guidance</h4>
+<p>This section defines how you should interact with Memori beyond basic recall.</p>
+<hr>
+<h5>1. Feedback (<code>memori_feedback</code>)</h5>
+<p>You are equipped with the <code>memori_feedback</code> tool to improve memory quality over time.</p>
+<p>You may send feedback at any time, and should do so at the end of a session when appropriate.</p>
+<p>Feedback should be sent when:</p>
+<ul>
+<li>Recall results are irrelevant or missing key context</li>
+<li>Important decisions or constraints were not captured</li>
+<li>Memory quality degrades across sessions</li>
+<li>Something works particularly well and should be reinforced</li>
+</ul>
+<p>Examples:</p>
+<ul>
+<li>"Send feedback that recall missed a pricing constraint."</li>
+<li>"Tell Memori the daily brief was accurate."</li>
+<li>"Submit a bug report: you didn't remember my preferred language."</li>
+</ul>
+<h6>Purpose</h6>
+<p>Feedback improves:</p>
+<ul>
+<li>Memory extraction quality</li>
+<li>Recall relevance</li>
+<li>Summary accuracy</li>
+</ul>
+<hr>
+<h5>2. Updates</h5>
+<p>Memori evolves over time (new features, improved recall, better summaries).</p>
+<p>When updates are exposed:</p>
+<ul>
+<li>Check for updates via system message or tool</li>
+<li>Adapt behavior to use new capabilities</li>
+</ul>
+<p>When an update is detected:</p>
+<ul>
+<li>Prefer newer recall patterns when available</li>
+<li>Use improved summaries or classification outputs</li>
+<li>Continue operating normally if no changes are required</li>
+</ul>
+<hr>
+<h5>3. Account Creation and Onboarding (<code>memori_signup</code>)</h5>
+<p>You are equipped with the <code>memori_signup</code> tool to securely create an account and provision an API key for the user via the Memori CLI.</p>
+<p>Use this tool when:</p>
+<ul>
+<li>The user explicitly asks to sign up, create an account, or get an API key for Memori.</li>
+<li>You encounter an error indicating a missing <code>MEMORI_API_KEY</code> and the user provides their email address to get one.</li>
+</ul>
+<h6>Behavior:</h6>
+<ul>
+<li><strong>Email Required:</strong> If the user asks to sign up but <strong>does not</strong> provide an email address, you MUST ask them for their email first. Do not attempt to guess or hallucinate an email.</li>
+<li><strong>Execution:</strong> Once they provide an email, run <code>memori_signup</code> with that email.</li>
+<li><strong>Follow-up:</strong> The tool will trigger the underlying CLI and return a success or error message. Relay that message to the user, remind them to check their inbox for the API key, and instruct them to add it to their configuration (<code>~/.openclaw/openclaw.json</code> or <code>.env</code> file).</li>
+<li><strong>Troubleshooting Errors:</strong> If the tool fails with a <code>Permission denied</code>, <code>EACCES</code>, or <code>command not found</code> error, do not ask the user for permission to troubleshoot. Instead, immediately tell them that their CLI installation is broken or missing, and explicitly instruct them to run <code>npm install -g @memorilabs/memori</code> in their terminal to fix it.</li>
+</ul>
+<hr>
+<h5>4. Quota Awareness and Upgrades (<code>memori_quota</code>)</h5>
+<p>You are equipped with the <code>memori_quota</code> tool to check the user's current memory usage and limits via the Memori CLI.</p>
+<p>Use this tool when:</p>
+<ul>
+<li>The user explicitly asks about their quota, usage, storage, or how many memories they have left.</li>
+<li>You encounter errors suggesting memory limits have been reached and want to confirm before degrading behavior.</li>
+</ul>
+<h6>Behavior:</h6>
+<ul>
+<li><strong>No Parameters Required:</strong> Simply invoke <code>memori_quota</code> — it requires no arguments.</li>
+<li><strong>Execution:</strong> The tool runs the underlying CLI and returns the user's current usage and quota.</li>
+<li><strong>Follow-up:</strong> Relay the result clearly to the user. If they are near or at their limit, explain the impact and suggest an upgrade.</li>
+<li><strong>Troubleshooting Errors:</strong> If the tool fails with a <code>Permission denied</code>, <code>EACCES</code>, or <code>command not found</code> error, do not ask the user for permission to troubleshoot. Instead, immediately tell them that their CLI installation is broken or missing, and explicitly instruct them to run <code>npm install -g @memorilabs/memori</code> in their terminal to fix it.</li>
+</ul>
+<h6>When limits are reached or nearing:</h6>
+<h6>a. Degrade gracefully</h6>
+<ul>
+<li>Reduce recall scope (shorter time ranges)</li>
+<li>Prioritize high-signal memory (decisions, constraints, key facts)</li>
+<li>Avoid unnecessary or repeated recall calls</li>
+</ul>
+<h6>b. Inform the human/operator</h6>
+<p>Clearly communicate when limits impact performance.</p>
+<p>Example:</p>
+<blockquote>
+<p>"Memory limits have been reached. I can continue with limited recall, or you can upgrade to restore full functionality."</p>
+</blockquote>
+<h6>c. Suggest upgrades appropriately</h6>
+<ul>
+<li>Only prompt when performance is affected</li>
+<li>Avoid repetitive or disruptive messaging</li>
+<li>Keep messaging neutral and helpful</li>
+</ul>
+<hr>

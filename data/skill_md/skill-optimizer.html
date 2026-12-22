@@ -1,0 +1,33 @@
+<h3>Skill Generalizer</h3>
+<h4>Overview</h4>
+<p>Convert a working local skill into a clean public artifact. The goal is to preserve the reusable technique while removing private context, personal assumptions, and machine-specific setup.</p>
+<h4>When To Use</h4>
+<ul>
+<li>A user wants to publish, share, promote, open-source, or package a local skill.</li>
+<li>A skill was born from personal workflows, private repos, local paths, transcripts, remote hosts, or team conventions.</li>
+<li>The output needs to be useful to strangers without leaking the author's environment.</li>
+</ul>
+<p>Do not use for tuning a skill only for the user's own machine; use <code>skill-personalizer</code> for that.</p>
+<h4>Workflow</h4>
+<ol>
+<li>Inspect the actual source skill and nearby repo files before judging.</li>
+<li>If the source skill quality is unclear, run the audit checks from <code>skill-personalizer</code> first.</li>
+<li>Separate the reusable capability from personal implementation details.</li>
+<li>Redact or replace private names, paths, hosts, credentials, account IDs, transcripts, and one-off project facts.</li>
+<li>Rewrite the skill around general triggering conditions, portable workflows, and bounded assumptions.</li>
+<li>Keep <code>SKILL.md</code> concise; move long rubrics, examples, or scripts into bundled resources.</li>
+<li>Check target-agent compatibility before writing install instructions or support claims.</li>
+<li>Produce publication-ready packaging and honest promotion copy only when requested.</li>
+<li>Verify frontmatter, file layout, install path, and at least one realistic usage prompt.</li>
+</ol>
+<h4>Public Release Rules</h4>
+<ul>
+<li>Frontmatter <code>description</code> should describe when to use the skill, not summarize its workflow.</li>
+<li>Public examples must be generic or explicitly sanitized.</li>
+<li>Claims in README or marketplace copy must match files that actually exist.</li>
+<li>Prefer portable commands and path placeholders over the author's home directory or private aliases.</li>
+<li>If a personal detail is essential, turn it into a configurable variable with setup guidance.</li>
+</ul>
+<h4>References</h4>
+<p>Read <a href="https://github.com/hqhq1025/skill-optimizer/blob/HEAD/skills/skill-generalizer/references/publication-rubric.md" rel="nofollow noopener">publication-rubric.md</a> when doing a full release pass, redaction review, README rewrite, or promotional packaging.</p>
+<p>Read <a href="https://github.com/hqhq1025/skill-optimizer/blob/HEAD/skills/skill-generalizer/references/platform-compatibility.md" rel="nofollow noopener">platform-compatibility.md</a> before claiming support for Codex, Claude Code, Cursor, OpenCode, Gemini CLI, or other coding agents.</p>

@@ -1,0 +1,141 @@
+<h3>Build any Mac app</h3>
+<p>Find where the user is on the path below, then call the Skill tool with the
+skill for that step. One skill per call.</p>
+<pre><code>idea -&gt; research -&gt; clone (optional) -&gt; app-brief -&gt; user-stories -&gt; new-mac-app
+     -&gt; mac-design + design-system + app-icon -&gt; improve-loop (ux, code, design, verify, commit) -&gt; repeat
+</code></pre>
+<p>Pick the app's name first (app-brief, step 1) and create
+<code>&lt;parent&gt;/&lt;AppName&gt;/docs/</code> before research, so every skill writes into the
+same folder. Design comes right after the scaffold: tokens from the first
+view, and the real icon in every snapshot.</p>
+<h4>Plan</h4>
+<table>
+<thead>
+<tr>
+<th>The user has</th>
+<th>Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A vague idea, or asks "what should I build"</td>
+<td><code>research</code>, then <code>app-brief</code></td>
+</tr>
+<tr>
+<td>An app they want to replace or rebuild</td>
+<td><code>clone</code></td>
+</tr>
+<tr>
+<td>A brief or a screen index, no backlog</td>
+<td><code>user-stories</code></td>
+</tr>
+<tr>
+<td>A spec from BAMA's <code>specs/</code> folder</td>
+<td><code>app-brief</code> (it copies the spec)</td>
+</tr>
+</tbody>
+</table>
+<h4>Build</h4>
+<table>
+<thead>
+<tr>
+<th>The user wants to</th>
+<th>Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start a new project</td>
+<td><code>new-mac-app</code></td>
+</tr>
+<tr>
+<td>Write or fix Swift and SwiftUI code</td>
+<td><code>swift-swiftui</code></td>
+</tr>
+<tr>
+<td>Hook into macOS: hotkeys, menu bar, windows, screen capture, Shortcuts</td>
+<td><code>os-integrations</code></td>
+</tr>
+<tr>
+<td>Make it fast: hangs, stutter, GPU, video, memory</td>
+<td><code>performance</code></td>
+</tr>
+<tr>
+<td>Let Claude Code, Codex, or scripts drive the app: a CLI, an MCP server</td>
+<td><code>agent-cli</code></td>
+</tr>
+<tr>
+<td>Refactor, clean up, or check the code as it grows</td>
+<td><code>improve-architecture</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Design</h4>
+<table>
+<thead>
+<tr>
+<th>The user wants to</th>
+<th>Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decide how a feature works and what it says: names, flow, modals, accessibility</td>
+<td><code>ux-design</code></td>
+</tr>
+<tr>
+<td>Make it look and feel like a Mac app</td>
+<td><code>mac-design</code></td>
+</tr>
+<tr>
+<td>An accent or brand color, a color picker, tokens</td>
+<td><code>design-system</code></td>
+</tr>
+<tr>
+<td>Their own parts and feel, not Apple's: buttons, rows, sidebar, icons</td>
+<td><code>design-kit</code></td>
+</tr>
+<tr>
+<td>The look of an app they name, or screenshots of one</td>
+<td><code>design-from-app</code></td>
+</tr>
+<tr>
+<td>One set of colors, radii, motion, and controls for the whole app</td>
+<td><code>design-system</code></td>
+</tr>
+<tr>
+<td>Fix spacing and alignment, or check the layout on the grid</td>
+<td><code>layout-grid</code></td>
+</tr>
+<tr>
+<td>An app icon</td>
+<td><code>app-icon</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Ship</h4>
+<table>
+<thead>
+<tr>
+<th>The user wants to</th>
+<th>Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build it and look at every page</td>
+<td><code>build-and-verify</code></td>
+</tr>
+<tr>
+<td>Tests, a self-test, or an agent that drives the running app</td>
+<td><code>test-mac-app</code></td>
+</tr>
+<tr>
+<td>Work through the backlog on its own</td>
+<td><code>improve-loop</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Done when</h4>
+<p>You named the step, called its skill, and told the user which skill comes
+after it.</p>

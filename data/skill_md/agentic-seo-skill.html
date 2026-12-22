@@ -1,0 +1,492 @@
+<h3>SEO Skill (Agentic / Claude / Codex)</h3>
+<p>LLM-first SEO analysis skill with 16 specialized sub-skills, 10 specialist agents, and 89 scripts for website, blog, and GitHub repository optimization.</p>
+<h4>Deterministic Trigger Mapping</h4>
+<p>For prompt reliability in Codex/agent IDEs, map common user wording to a fixed workflow:</p>
+<ul>
+<li>If user says <code>perform seo analysis on &lt;url&gt;</code> (or similar generic SEO request with a URL), treat it as a <strong>single-URL full audit</strong>.</li>
+<li>If no explicit sub-skill is specified, run the full/page audit path with <strong>LLM-first reasoning</strong> and script-backed evidence.</li>
+<li>For full/page audits, always produce:</li>
+<li><code>FULL-AUDIT-REPORT.md</code> (detailed findings)</li>
+<li><code>ACTION-PLAN.md</code> (prioritized fixes)</li>
+<li>If <code>generate_report.py</code> is run, also return the saved HTML path (for example <code>SEO-REPORT.html</code>).</li>
+</ul>
+<h4>Available Commands</h4>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Sub-Skill</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seo audit &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-audit.md" rel="nofollow noopener">seo-audit</a></td>
+<td>Full website audit with scoring</td>
+</tr>
+<tr>
+<td><code>seo page &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-page.md" rel="nofollow noopener">seo-page</a></td>
+<td>Deep single-page analysis</td>
+</tr>
+<tr>
+<td><code>seo technical &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-technical.md" rel="nofollow noopener">seo-technical</a></td>
+<td>Technical SEO checks</td>
+</tr>
+<tr>
+<td><code>seo content &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-content.md" rel="nofollow noopener">seo-content</a></td>
+<td>Content quality &amp; E-E-A-T</td>
+</tr>
+<tr>
+<td><code>seo schema &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-schema.md" rel="nofollow noopener">seo-schema</a></td>
+<td>Schema detection/validation/generation</td>
+</tr>
+<tr>
+<td><code>seo sitemap &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-sitemap.md" rel="nofollow noopener">seo-sitemap</a></td>
+<td>Sitemap analysis &amp; generation</td>
+</tr>
+<tr>
+<td><code>seo images &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-images.md" rel="nofollow noopener">seo-images</a></td>
+<td>Image optimization audit</td>
+</tr>
+<tr>
+<td><code>seo geo &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-geo.md" rel="nofollow noopener">seo-geo</a></td>
+<td>AI search optimization (GEO)</td>
+</tr>
+<tr>
+<td><code>seo programmatic &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-programmatic.md" rel="nofollow noopener">seo-programmatic</a></td>
+<td>Programmatic SEO safeguards</td>
+</tr>
+<tr>
+<td><code>seo competitors &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-competitor-pages.md" rel="nofollow noopener">seo-competitor-pages</a></td>
+<td>Comparison/alternatives pages</td>
+</tr>
+<tr>
+<td><code>seo hreflang &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-hreflang.md" rel="nofollow noopener">seo-hreflang</a></td>
+<td>International SEO validation</td>
+</tr>
+<tr>
+<td><code>seo plan &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-plan.md" rel="nofollow noopener">seo-plan</a></td>
+<td>Strategic SEO planning</td>
+</tr>
+<tr>
+<td><code>seo github &lt;repo_or_url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-github.md" rel="nofollow noopener">seo-github</a></td>
+<td>GitHub repository discoverability, README, topics, community health, and traffic archival</td>
+</tr>
+<tr>
+<td><code>seo article &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-article.md" rel="nofollow noopener">seo-article</a></td>
+<td>Article data extraction &amp; LLM optimization</td>
+</tr>
+<tr>
+<td><code>seo links &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-links.md" rel="nofollow noopener">seo-links</a></td>
+<td>External backlink profile &amp; link health</td>
+</tr>
+<tr>
+<td><code>seo aeo &lt;url&gt;</code></td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/skills/seo-aeo.md" rel="nofollow noopener">seo-aeo</a></td>
+<td>Answer Engine Optimization (Featured Snippets, PAA, Knowledge Panel)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>Orchestration Logic</h4>
+<p>When the user requests SEO analysis, follow this routing:</p>
+<h5>Step 1 — Identify the Task</h5>
+<p>Parse the user's request to determine which sub-skill(s) to activate:</p>
+<ul>
+<li><strong>Full audit</strong>: Read <code>resources/skills/seo-audit.md</code> — crawl multiple pages, delegate to agents, score and report</li>
+<li><strong>Single page</strong>: Read <code>resources/skills/seo-page.md</code> — deep dive on one URL</li>
+<li><strong>Specific area</strong>: Read the matching <code>resources/skills/seo-*.md</code> file</li>
+<li><strong>Strategic plan</strong>: Read <code>resources/skills/seo-plan.md</code> and the matching <code>resources/templates/*.md</code> for the detected industry</li>
+<li><strong>GitHub repository SEO</strong>: Read <code>resources/skills/seo-github.md</code> and use GitHub scripts with <code>--provider auto</code> for API/<code>gh</code> fallback.</li>
+<li><strong>Generic <code>perform seo analysis on &lt;url&gt;</code> request</strong>: treat as single-page full audit, read <code>resources/skills/seo-page.md</code>, and generate <code>FULL-AUDIT-REPORT.md</code> + <code>ACTION-PLAN.md</code>.</li>
+</ul>
+<h5>Step 2 — Collect Evidence</h5>
+<p><strong>Primary method (LLM-first)</strong> — use the built-in <code>read_url_content</code> tool first:</p>
+<pre><code>read_url_content(url)  →  returns parsed HTML content directly
+</code></pre>
+<p>Use this as the baseline evidence for reasoning.</p>
+<p><strong>Deterministic verification (recommended when script execution is available)</strong>:</p>
+<pre><code>### Fetch/parse raw HTML for structured checks
+python3 &lt;SKILL_DIR&gt;/scripts/fetch_page.py &lt;url&gt; --output /tmp/page.html
+python3 &lt;SKILL_DIR&gt;/scripts/parse_html.py /tmp/page.html --url &lt;url&gt; --json
+
+### Optional: generate shareable HTML dashboard artifact
+python3 &lt;SKILL_DIR&gt;/scripts/generate_report.py &lt;url&gt; --output SEO-REPORT.html
+</code></pre>
+<blockquote>
+<p><strong>Do not use third-party mirrors (e.g., <code>r.jina.ai</code>) as primary evidence when direct site fetch or bundled scripts are available.</strong>
+<code>&lt;SKILL_DIR&gt;</code> = absolute path to this skill directory (the folder containing this SKILL.md).</p>
+</blockquote>
+<h5>Step 3 — Perform LLM-First Analysis</h5>
+<p>Use the LLM as the primary SEO analyst:</p>
+<ol>
+<li>Synthesize evidence from page content, metadata, and optional script outputs.</li>
+<li>Produce findings with explicit proof:
+   - <code>Finding</code>
+   - <code>Evidence</code> (specific element, metric, or snippet)
+   - <code>Impact</code> (why it matters for ranking/indexing/UX)
+   - <code>Fix</code> (clear implementation step)</li>
+<li>Prioritize by impact and implementation effort.</li>
+<li>Separate confirmed issues, likely issues, and unknowns (missing data).</li>
+</ol>
+<p>Always read and apply <code>resources/references/llm-audit-rubric.md</code> to keep scoring, severity, confidence, and output structure consistent across audit types.</p>
+<h5>Step 4 — Run Baseline Verification Scripts (When execution is available)</h5>
+<p>For full/page audits, run baseline checks to avoid hypothesis-only reporting. Do not replace LLM reasoning with script-only scoring.</p>
+<pre><code>### Check robots.txt and AI crawler management
+python3 &lt;SKILL_DIR&gt;/scripts/robots_checker.py &lt;url&gt;
+
+### Check llms.txt for AI search readiness
+python3 &lt;SKILL_DIR&gt;/scripts/llms_txt_checker.py &lt;url&gt;
+
+### Get Core Web Vitals from PageSpeed Insights (free API, no key needed)
+python3 &lt;SKILL_DIR&gt;/scripts/pagespeed.py &lt;url&gt; --strategy mobile
+
+### Check security headers (HSTS, CSP, X-Frame-Options, etc.)
+python3 &lt;SKILL_DIR&gt;/scripts/security_headers.py &lt;url&gt;
+
+### Detect broken links on a page (404s, timeouts, connection errors)
+python3 &lt;SKILL_DIR&gt;/scripts/broken_links.py &lt;url&gt; --workers 5
+
+### Trace redirect chains, detect loops and mixed HTTP/HTTPS
+python3 &lt;SKILL_DIR&gt;/scripts/redirect_checker.py &lt;url&gt;
+
+### Analyze readability from fetched HTML (Flesch-Kincaid, grade level, sentence stats)
+python3 &lt;SKILL_DIR&gt;/scripts/readability.py /tmp/page.html --json
+
+### Validate Open Graph and Twitter Card meta tags
+python3 &lt;SKILL_DIR&gt;/scripts/social_meta.py &lt;url&gt;
+
+### Analyze internal link structure, find orphan pages
+python3 &lt;SKILL_DIR&gt;/scripts/internal_links.py &lt;url&gt; --depth 1 --max-pages 20
+
+### Extract article content and perform keyword research for LLM-driven optimization
+python3 &lt;SKILL_DIR&gt;/scripts/article_seo.py &lt;url&gt; --keyword &quot;&lt;optional_target_keyword&gt;&quot; --json
+
+### Credentials for paid/auth APIs (PageSpeed, GitHub, GSC, Knowledge Graph)
+### are loaded from CLI flags, then env vars, then a `.env` file in the repo
+### root / cwd / `~/.agentic-seo/.env`. Copy `.env.example` to `.env` and fill
+### in only the keys you have. Never paste secrets in prompts.
+
+### GitHub repository SEO (provider fallback: auto|api|gh)
+### Auth setup (choose one):
+### export GITHUB_TOKEN=&quot;ghp_xxx&quot;   # or export GH_TOKEN=&quot;ghp_xxx&quot;
+### gh auth login -h github.com &amp;&amp; gh auth status -h github.com
+python3 &lt;SKILL_DIR&gt;/scripts/github_repo_audit.py --repo &lt;owner/repo&gt; --provider auto --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_readme_lint.py README.md --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_community_health.py --repo &lt;owner/repo&gt; --provider auto --json
+### Benchmark/competitor inputs should be provided by LLM/web-search discovery when possible.
+### If omitted, github_seo_report.py auto-derives repo-specific benchmark queries.
+python3 &lt;SKILL_DIR&gt;/scripts/github_search_benchmark.py --repo &lt;owner/repo&gt; --query &quot;&lt;llm_or_web_query&gt;&quot; --provider auto --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_competitor_research.py --repo &lt;owner/repo&gt; --query &quot;&lt;llm_or_web_query&gt;&quot; --provider auto --top-n 6 --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_competitor_research.py --repo &lt;owner/repo&gt; --competitor &lt;owner/repo&gt; --competitor &lt;owner/repo&gt; --provider auto --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_traffic_archiver.py --repo &lt;owner/repo&gt; --provider auto --archive-dir .github-seo-data --json
+python3 &lt;SKILL_DIR&gt;/scripts/github_seo_report.py --repo &lt;owner/repo&gt; --provider auto --markdown GITHUB-SEO-REPORT.md --action-plan GITHUB-ACTION-PLAN.md --json
+### Optional: increase/reduce auto-derived query volume (default: 6)
+### python3 &lt;SKILL_DIR&gt;/scripts/github_seo_report.py --repo &lt;owner/repo&gt; --provider auto --auto-query-max 8 --markdown GITHUB-SEO-REPORT.md --action-plan GITHUB-ACTION-PLAN.md --json
+</code></pre>
+<p>If a check fails due network, DNS, permissions, or API rate limits:</p>
+<ul>
+<li>Report it explicitly as an <strong>environment limitation</strong>, not a confirmed site issue.</li>
+<li>Keep confidence as <code>Hypothesis</code> for impacted categories.</li>
+<li>Continue with available evidence instead of stopping the audit.</li>
+<li>Do not enter repeated fallback loops. Retry a failed source at most once, then finalize the audit.</li>
+<li>Do not pivot into repeated web-search scraping loops for the same URL.</li>
+</ul>
+<p><strong>Visual analysis</strong> (requires Playwright — use <code>conda activate pentest</code> if available):</p>
+<pre><code>### Capture screenshots (desktop, laptop, tablet, mobile)
+python3 &lt;SKILL_DIR&gt;/scripts/capture_screenshot.py &lt;url&gt; --all
+
+### Analyze visual layout, above-the-fold, mobile responsiveness
+python3 &lt;SKILL_DIR&gt;/scripts/analyze_visual.py &lt;url&gt; --json
+</code></pre>
+<p><strong>HTML Report Generator</strong> — generates a self-contained interactive HTML dashboard:</p>
+<pre><code>### Generate full SEO report (runs scripts automatically, saves HTML to PWD)
+python3 &lt;SKILL_DIR&gt;/scripts/generate_report.py &lt;url&gt;
+python3 &lt;SKILL_DIR&gt;/scripts/generate_report.py &lt;url&gt; --output custom-report.html
+</code></pre>
+<h5>Step 5 — Delegate to Specialist Agents</h5>
+<p>For comprehensive audits, read the relevant agent file from <code>resources/agents/</code> to adopt the specialist role:</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>File</th>
+<th>Focus Area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Technical SEO</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-technical.md" rel="nofollow noopener">seo-technical.md</a></td>
+<td>Crawlability, indexability, security, URLs, mobile, CWV, JS rendering</td>
+</tr>
+<tr>
+<td>Content Quality</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-content.md" rel="nofollow noopener">seo-content.md</a></td>
+<td>E-E-A-T assessment, content metrics, AI content detection</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-performance.md" rel="nofollow noopener">seo-performance.md</a></td>
+<td>Core Web Vitals (LCP, INP, CLS), optimization recommendations</td>
+</tr>
+<tr>
+<td>Schema Markup</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-schema.md" rel="nofollow noopener">seo-schema.md</a></td>
+<td>Detection, validation, generation of JSON-LD structured data</td>
+</tr>
+<tr>
+<td>Sitemap</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-sitemap.md" rel="nofollow noopener">seo-sitemap.md</a></td>
+<td>XML sitemap validation, generation, quality gates</td>
+</tr>
+<tr>
+<td>Visual Analysis</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-visual.md" rel="nofollow noopener">seo-visual.md</a></td>
+<td>Screenshots, above-the-fold, responsiveness, layout</td>
+</tr>
+<tr>
+<td>Verifier (global)</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/agents/seo-verifier.md" rel="nofollow noopener">seo-verifier.md</a></td>
+<td>Deduplicate findings, suppress contradictions, and validate evidence relevance before final report</td>
+</tr>
+</tbody>
+</table>
+<h5>Step 6 — Apply Quality Gates</h5>
+<p>Reference the quality standards in <code>resources/references/</code>:</p>
+<ul>
+<li><strong>Content minimums</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/quality-gates.md" rel="nofollow noopener">quality-gates.md</a> for word counts, unique content %, title/meta requirements</li>
+<li><strong>Schema validation</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/schema-types.md" rel="nofollow noopener">schema-types.md</a> for active/deprecated/restricted types</li>
+<li><strong>Core Web Vitals</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/cwv-thresholds.md" rel="nofollow noopener">cwv-thresholds.md</a> for current metric thresholds</li>
+<li><strong>E-E-A-T framework</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/eeat-framework.md" rel="nofollow noopener">eeat-framework.md</a> for scoring criteria</li>
+<li><strong>Google reference</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/google-seo-reference.md" rel="nofollow noopener">google-seo-reference.md</a> for quick reference</li>
+<li><strong>LLM report rubric</strong>: Read <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/references/llm-audit-rubric.md" rel="nofollow noopener">llm-audit-rubric.md</a> for mandatory evidence format, confidence labels, and output contract</li>
+</ul>
+<h5>Step 6.5 — Verify Findings (All Workflows)</h5>
+<p>Before writing final reports, run verification:</p>
+<pre><code>python3 &lt;SKILL_DIR&gt;/scripts/finding_verifier.py --findings-json &lt;raw_findings.json&gt; --json
+</code></pre>
+<p>Use verified output for final report tables, not raw findings.</p>
+<h5>Step 7 — Score and Report</h5>
+<p>Use numeric scores as guidance, not as a replacement for evidence quality and judgment.</p>
+<h6>Default Scoring Weights (Full Audit)</h6>
+<blockquote>
+<p><strong>Canonical source of truth</strong> — These weights are defined here and in <code>resources/skills/seo-audit.md</code>.
+Do not modify weights in individual sub-skill files; update only these two locations to keep scores consistent.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Technical SEO</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>Content Quality</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>On-Page SEO</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Schema / Structured Data</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Performance (CWV)</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Image Optimization</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>AI Search Readiness (GEO)</td>
+<td>5%</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>If using <code>scripts/generate_report.py</code>, the automated dashboard uses script-level category weights defined in that script. Keep the narrative audit LLM-first and evidence-first.</p>
+</blockquote>
+<h5>Step 8 — Mandatory Deliverables</h5>
+<p>For <code>seo audit</code>, <code>seo page</code>, and generic <code>perform seo analysis on &lt;url&gt;</code> flows:</p>
+<ol>
+<li>Create <code>FULL-AUDIT-REPORT.md</code> in the current working directory at the start of the audit, then update it as evidence is collected.</li>
+<li>Create <code>ACTION-PLAN.md</code> in the current working directory at the start of the audit, then update it with prioritized fixes.</li>
+<li>If HTML dashboard was generated, include its exact saved path (for example <code>SEO-REPORT.html</code> or an absolute path).</li>
+<li>In the final response, explicitly list generated artifacts and paths.</li>
+<li>If technical checks are blocked by environment limits, still write both markdown files and include an "Environment Limitations" section.</li>
+</ol>
+<h6>Score Interpretation</h6>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>90-100</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>70-89</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>50-69</td>
+<td>Needs Improvement</td>
+</tr>
+<tr>
+<td>30-49</td>
+<td>Poor</td>
+</tr>
+<tr>
+<td>0-29</td>
+<td>Critical</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>Industry Detection</h4>
+<p>When running <code>seo plan</code>, detect the business type and load the matching template:</p>
+<table>
+<thead>
+<tr>
+<th>Industry</th>
+<th>Template File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SaaS / Software</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/saas.md" rel="nofollow noopener">saas.md</a></td>
+</tr>
+<tr>
+<td>Local Service Business</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/local-service.md" rel="nofollow noopener">local-service.md</a></td>
+</tr>
+<tr>
+<td>E-commerce / Retail</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/ecommerce.md" rel="nofollow noopener">ecommerce.md</a></td>
+</tr>
+<tr>
+<td>Publisher / Media</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/publisher.md" rel="nofollow noopener">publisher.md</a></td>
+</tr>
+<tr>
+<td>Agency / Consultancy</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/agency.md" rel="nofollow noopener">agency.md</a></td>
+</tr>
+<tr>
+<td>Other / Generic</td>
+<td><a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/templates/generic.md" rel="nofollow noopener">generic.md</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Detection signals:</strong></p>
+<ul>
+<li>SaaS: pricing page, feature pages, /docs, /api, trial/demo CTAs</li>
+<li>Local: address, phone, Google Business Profile, service area pages</li>
+<li>E-commerce: product pages, cart, checkout, /collections, /categories</li>
+<li>Publisher: article dates, author pages, /news, high content volume</li>
+<li>Agency: case studies, /work, /portfolio, team pages, service offerings</li>
+</ul>
+<hr>
+<h4>Schema Templates</h4>
+<p>Pre-built JSON-LD templates are available in <a href="https://github.com/Bhanunamikaze/Agentic-SEO-Skill/blob/HEAD/resources/schema/templates.json" rel="nofollow noopener">templates.json</a> for:</p>
+<ul>
+<li><strong>Common</strong>: BlogPosting, Article, Organization, LocalBusiness, BreadcrumbList, WebSite (with SearchAction)</li>
+<li><strong>Video</strong>: VideoObject, BroadcastEvent, Clip, SeekToAction</li>
+<li><strong>E-commerce</strong>: ProductGroup (variants), OfferShippingDetails, Certification</li>
+<li><strong>Other</strong>: SoftwareSourceCode, ProfilePage (E-E-A-T author pages)</li>
+</ul>
+<hr>
+<h4>Validation Scripts</h4>
+<p>Two validation scripts are available for CI/CD integration:</p>
+<h5>Pre-commit SEO Check</h5>
+<pre><code>bash &lt;SKILL_DIR&gt;/scripts/pre_commit_seo_check.sh
+</code></pre>
+<p>Checks staged HTML files for: placeholder text in schema, title tag length, missing alt text, deprecated schema types, FID references (should be INP), meta description length.</p>
+<h5>Schema Validator</h5>
+<pre><code>python3 &lt;SKILL_DIR&gt;/scripts/validate_schema.py &lt;file_path&gt;
+</code></pre>
+<p>Validates JSON-LD blocks in HTML files: JSON syntax, @context/@type presence, placeholder text, deprecated/restricted types.</p>
+<h5>Skill Inventory Validator</h5>
+<pre><code>python3 &lt;SKILL_DIR&gt;/scripts/validate_skill_inventory.py
+</code></pre>
+<p>Validates documented sub-skill, agent, and script counts against files on disk. CI uses this to prevent README/SKILL inventory drift.</p>
+<h5>Reference Freshness Validator</h5>
+<pre><code>python3 &lt;SKILL_DIR&gt;/scripts/reference_freshness.py &lt;SKILL_DIR&gt;/resources/references --max-age-days 90
+</code></pre>
+<p>Checks that every reference file has a <code>&lt;!-- Updated: YYYY-MM-DD --&gt;</code> marker and flags references older than the configured freshness window.</p>
+<hr>
+<h4>Output Format</h4>
+<p>All sub-skill reports should use consistent severity levels:</p>
+<ul>
+<li>🔴 <strong>Critical</strong> — Directly impacts rankings or indexing (fix immediately)</li>
+<li>⚠️ <strong>Warning</strong> — Optimization opportunity (fix within 1 month)</li>
+<li>✅ <strong>Pass</strong> — Meets or exceeds standards</li>
+<li>ℹ️ <strong>Info</strong> — Not applicable or informational only</li>
+</ul>
+<p>Structure reports as:</p>
+<ol>
+<li>Summary table with element, value, and severity</li>
+<li>Detailed findings grouped by category</li>
+<li>Actionable recommendations ordered by impact</li>
+</ol>
+<hr>
+<h4>Critical Rules</h4>
+<ol>
+<li><strong>INP not FID</strong> — FID was removed September 9, 2024. The sole interactivity metric is INP (Interaction to Next Paint). Never reference FID.</li>
+<li><strong>FAQ schema is restricted</strong> — FAQPage schema is limited to government and healthcare authority sites only (August 2023). Do NOT recommend for commercial sites.</li>
+<li><strong>HowTo schema is deprecated</strong> — Rich results fully removed September 2023. Never recommend.</li>
+<li><strong>JSON-LD only</strong> — Always use <code>&lt;script type="application/ld+json"&gt;</code>. Never recommend Microdata or RDFa.</li>
+<li><strong>E-E-A-T everywhere</strong> — As of December 2025, E-E-A-T applies to ALL competitive queries, not just YMYL.</li>
+<li><strong>Mobile-first is complete</strong> — 100% mobile-first indexing since July 5, 2024.</li>
+<li><strong>Location page limits</strong> — Warning at 30+ pages, hard stop at 50+ pages. Enforce unique content requirements.</li>
+<li><strong>AI crawler management</strong> — Check robots.txt for GPTBot, ClaudeBot, PerplexityBot, Applebot-Extended, Google-Extended, Bytespider, CCBot.</li>
+<li><strong>LLM-first, resilient pipeline</strong> — Start by reading the page with <code>read_url_content</code>, then always run relevant scripts for structured evidence. Scripts are the <strong>preferred</strong> evidence source — use them actively. However, if any script fails (timeout, network, parsing), the LLM MUST still produce a complete analysis using its own reasoning (confidence: <code>Likely</code>). Never block a report on a single script failure.</li>
+<li><strong>Always produce file artifacts for audit flows</strong> — <code>FULL-AUDIT-REPORT.md</code> and <code>ACTION-PLAN.md</code> are required outputs for full/page audit requests.</li>
+<li><strong>Bound evidence retries</strong> — Avoid long search/retry loops. If core checks fail due DNS/network, finalize promptly with confidence labels and file outputs.</li>
+<li><strong>Avoid redundant web fallbacks</strong> — If direct fetch/scripts fail and one fallback also fails, stop retrying and finish the report with explicit limitations.</li>
+<li><strong>Signal freshness tracking</strong> — Every reference file should contain a <code>&lt;!-- Updated: YYYY-MM-DD --&gt;</code> comment. Flag any reference file older than 90 days for review. When Google announces algorithm changes, verify affected reference files within 7 days. Key dates to track: core updates (quarterly), schema deprecations (schema-types.md), CWV threshold changes (cwv-thresholds.md).</li>
+</ol>
+<hr>
+<h4>Dependencies</h4>
+<h5>Optional Script Dependencies</h5>
+<ul>
+<li>Python 3.8+</li>
+<li><code>requests</code> (for network analysis scripts)</li>
+<li><code>beautifulsoup4</code> (for HTML parsing scripts)</li>
+<li>Playwright (for <code>capture_screenshot.py</code> and <code>analyze_visual.py</code>)
+  <code>bash
+  pip install playwright &amp;&amp; playwright install chromium</code>
+  Or if using conda: <code>conda activate pentest</code> (if Playwright is pre-installed)</li>
+</ul>
+<h5>Install Script Dependencies</h5>
+<pre><code>pip install requests beautifulsoup4
+</code></pre>

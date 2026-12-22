@@ -1,0 +1,506 @@
+<h3>Rust best practices</h3>
+<p>Distilled from five Rust style and design guides, with a digest of each in <code>references/</code>.
+Where they disagree, this file says which to follow and why.</p>
+<h4>1. Mindset</h4>
+<ul>
+<li><strong>Write Rust-shaped code.</strong> Don't port C++, Java, C#, or Python constructs one-to-one.
+  Model errors with <code>Result</code>, resources with ownership and <code>Drop</code>, polymorphism with
+  traits and enums, and nullability with <code>Option</code>. Inheritance-flavored tricks (<code>Deref</code> to
+  a "base" struct, <code>Manager</code>/<code>Factory</code> types, <code>throw_if_null</code> helpers) are smells.</li>
+<li><strong>Make invalid states unrepresentable.</strong> Push invariants into types: enums instead of
+  bool flags and "must be X if Y" comments, newtypes for units and IDs, fallible
+  constructors that validate once. Then the compiler enforces what a comment only requests.</li>
+<li><strong>Application code is not library code.</strong> Library code (anything with external users)
+  follows the API-design rules below strictly. Application code should favor simplicity
+  and directness: concrete types, <code>String</code> or <code>&amp;str</code> rather than <code>impl Into&lt;String&gt;</code>
+  parameters, <code>anyhow</code>-style errors, <code>Vec</code> return values, no speculative generality.</li>
+<li><strong>Let the tools do the work.</strong> rustfmt owns formatting, clippy owns idiom checks, the
+  compiler owns memory safety. Spend your attention on design.</li>
+</ul>
+<h4>2. Before you hand back code</h4>
+<p>Run these and fix everything they report:</p>
+<pre><code>cargo fmt
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+cargo doc --no-deps   # libraries: catches broken doc links and missing docs
+</code></pre>
+<ul>
+<li>Fix a lint rather than silencing it. When a lint is genuinely wrong for one item, use
+  <code>#[expect(clippy::name, reason = "...")]</code> on the narrowest item. <code>expect</code> warns when
+  the lint stops firing, so stale suppressions get cleaned up. Use <code>#[allow]</code> only in
+  generated code or macro output.</li>
+<li>Never put <code>#![deny(warnings)]</code> in source: new toolchains add warnings and break the
+  build. Enforce warnings-as-errors in CI instead, with <code>cargo clippy -- -D warnings</code>.</li>
+<li>Configure lints once in <code>Cargo.toml</code> (<code>[lints]</code> or <code>[workspace.lints]</code>), not with
+  scattered crate attributes. If a project has none, suggest <code>lints/lints.toml</code> and
+  <code>lints/clippy.toml</code> from https://github.com/morganlinton/BeautifulRust; the suppression
+  lints in it need <code>rust-version</code> 1.81 or later.</li>
+</ul>
+<h4>3. Ownership and borrowing</h4>
+<p><strong>Prefer unique ownership.</strong> Reach for <code>Rc</code>/<code>Arc</code> only when shared ownership is part of
+the design, and for <code>RefCell</code>/<code>Mutex</code> only when interior mutability is. They are not
+failures, but they move checking from compile time to run time, so use them on purpose.</p>
+<p><strong>Don't clone to make the borrow checker stop complaining.</strong> A clone that exists only to
+end a borrow produces a silent copy whose later changes are lost. Try these first, in
+roughly this order:</p>
+<ol>
+<li>Extend a temporary with a named <code>let</code>, or shorten a borrow with a block.</li>
+<li>Split a long expression into typed intermediates so the failing step is visible.</li>
+<li>Move a field out of <code>&amp;mut self</code> with <code>std::mem::take</code> (needs <code>Default</code>),
+   <code>std::mem::replace</code>, or <code>Option::take</code> instead of cloning it.</li>
+<li>Split a large struct into smaller ones so disjoint fields can be borrowed separately.
+   The compiler tracks disjoint field borrows inside one function, but not across
+   method calls.</li>
+<li>Clone small, immutable data deliberately, and say so in a comment if it's not obvious.</li>
+<li>Use indices into an owning <code>Vec</code>, or <code>Rc&lt;RefCell&lt;_&gt;&gt;</code> with <code>Weak</code> back-pointers, as
+   a last resort. Avoid self-referential structs.</li>
+</ol>
+<pre><code>// Move out of a &amp;mut enum without cloning.
+fn a_to_b(e: &amp;mut MyEnum) {
+    if let MyEnum::A { name, x: 0 } = e {
+        *e = MyEnum::B { name: std::mem::take(name) };
+    }
+}
+</code></pre>
+<p><strong>Accept the most general borrowed type.</strong> <code>&amp;str</code> not <code>&amp;String</code>, <code>&amp;[T]</code> not <code>&amp;Vec&lt;T&gt;</code>,
+<code>&amp;T</code> not <code>&amp;Box&lt;T&gt;</code>, <code>Option&lt;&amp;T&gt;</code> not <code>&amp;Option&lt;T&gt;</code>. Deref coercion then lets callers pass
+owned values, borrows, or literals. Where you only read a path, string, or byte buffer,
+<code>impl AsRef&lt;Path&gt;</code> / <code>impl AsRef&lt;str&gt;</code> / <code>impl AsRef&lt;[u8]&gt;</code> is fine on parameters (never
+on struct fields; store <code>PathBuf</code> and <code>String</code>). Library code that only iterates should
+take <code>impl IntoIterator&lt;Item = T&gt;</code>; application code may simply take <code>&amp;[T]</code>.</p>
+<p><strong>Take ownership only when you need it, and then take it by value.</strong> If a function stores
+or consumes its argument, take <code>T</code>, not <code>&amp;T</code> plus an internal <code>.clone()</code>. If it only
+reads, take <code>&amp;T</code>; if it mutates in place, <code>&amp;mut T</code>. Return multiple values as a tuple or
+struct, not through <code>&amp;mut</code> out-parameters (reusing a caller-owned buffer, as
+<code>Read::read</code> does, is the exception).</p>
+<p><strong>Prefer owned data in structs.</strong> A struct holding <code>&amp;'a T</code> forces a lifetime onto every
+container. Owning a <code>String</code> or <code>Vec&lt;u8&gt;</code> is usually simpler and rarely the bottleneck.
+When a type does carry a lifetime, give it a descriptive name (<code>'src</code>, <code>'conn</code>); <code>'_</code> and
+<code>'a</code> are fine on simple functions.</p>
+<p><strong>Freeze after setup.</strong> Build with <code>let mut</code>, then rebind <code>let data = data;</code> so later
+code cannot mutate it by accident.</p>
+<p><strong>Keep <code>Rc</code>, <code>Arc</code>, <code>Box</code>, and <code>RefCell</code> out of public signatures.</strong> Take <code>&amp;T</code>,
+<code>&amp;mut T</code>, or <code>T</code> and let callers decide how to own things. A service that must be shared
+implements a cheap <code>Clone</code> by wrapping its state in <code>Arc&lt;Inner&gt;</code> internally.</p>
+<h4>4. Types and API design</h4>
+<h5>Naming</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Case</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Types, traits, enum variants</td>
+<td><code>UpperCamelCase</code></td>
+<td>Acronyms are one word: <code>Uuid</code>, <code>HttpClient</code></td>
+</tr>
+<tr>
+<td>Functions, methods, modules, locals</td>
+<td><code>snake_case</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Constants, statics</td>
+<td><code>SCREAMING_SNAKE_CASE</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Type parameters</td>
+<td>short, from the main bound</td>
+<td><code>T</code>, <code>R: Read</code>, <code>W: Write</code></td>
+</tr>
+<tr>
+<td>Lifetimes</td>
+<td>short lowercase</td>
+<td>descriptive when on a type</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>No <code>get_</code> prefix on getters: <code>fn len(&amp;self)</code>, <code>fn name(&amp;self) -&gt; &amp;str</code>,
+  <code>fn name_mut(&amp;mut self)</code>. Use bare <code>get</code> only when there is one obvious thing to get
+  (<code>Cell::get</code>). Related: <code>set_foo(T)</code>, <code>take_foo()</code>, <code>with_foo(|f| ..)</code> for closure
+  access, and unsafe <code>_unchecked</code> siblings for checked accessors.</li>
+<li>Conversion prefixes signal cost and ownership: <code>as_</code> (free, borrow to borrow), <code>to_</code>
+  (expensive, borrow to owned or borrow to borrow), <code>into_</code> (consumes <code>self</code>). Put <code>mut</code>
+  in type order: <code>as_mut_slice</code>, not <code>as_slice_mut</code>.</li>
+<li>Constructors: <code>new</code> (primary), <code>with_capacity</code> / <code>new_with_foo</code> (variants), <code>try_new</code>
+  (fallible), <code>from_foo</code> (conversion; pair important ones with a <code>From</code> impl). I/O
+  resources use domain verbs: <code>File::open</code>, <code>TcpStream::connect</code>.</li>
+<li><code>iter</code> / <code>iter_mut</code> / <code>into_iter</code> return types named <code>Iter</code> / <code>IterMut</code> / <code>IntoIter</code>;
+  <code>keys()</code> returns <code>Keys</code>.</li>
+<li>Error types read verb-object-error: <code>ParseBoolError</code>, not <code>BoolParseError</code>.</li>
+<li>Avoid weasel suffixes <code>Service</code>, <code>Manager</code>, <code>Factory</code>, <code>Helper</code>, <code>Util</code>. Name the thing
+  it is (<code>Bookings</code>, <code>Dispatcher</code>, <code>FooBuilder</code>). Don't repeat the module name in the
+  type (<code>foo::Id</code>, not <code>foo::FooId</code>). Avoid abbreviations an outsider wouldn't know.</li>
+<li>If you implement <code>len()</code>, implement <code>is_empty()</code>.</li>
+<li>Feature names are bare: <code>std</code>, <code>serde</code>, <code>alloc</code>, never <code>use-std</code> or <code>no-std</code>.</li>
+</ul>
+<h5>Model the domain with types</h5>
+<ul>
+<li><strong>Newtypes</strong> for semantic distinctions: <code>struct Miles(f64)</code> and <code>struct Kilometers(f64)</code>
+  cannot be mixed, where a type alias can. Add <code>#[repr(transparent)]</code> when layout matters,
+  and derive or forward the traits you need (<code>derive_more</code> cuts the boilerplate). A
+  newtype that encodes an invariant (<code>Month</code>) validates in a fallible constructor
+  (<code>TryFrom</code>, <code>FromStr</code>, <code>try_new</code>) and never offers an infallible <code>From</code> from the raw type.</li>
+<li><strong>No <code>bool</code> parameters in public or shared signatures.</strong> <code>report(true)</code> is unreadable at
+  the call site and cannot grow a third mode. Use a two-variant enum
+  (<code>Verbosity::Summary</code>, <code>Verbosity::Full</code>) or two methods (<code>report()</code>,
+  <code>report_verbose()</code>): <code>Widget::new(Size::Small, Shape::Round)</code>, not
+  <code>Widget::new(true, false)</code>. The only exception is a private helper whose call sites sit
+  a few lines away. When refactoring, an existing <code>bool</code> parameter is one of the smells to
+  remove, not a detail to preserve.</li>
+<li><strong>Named fields over tuples</strong>, except single-field newtypes and very local code.</li>
+<li><strong><code>Option</code> for absence, never sentinels</strong> such as <code>-1</code> or <code>""</code>. <strong>Data-carrying enums</strong>
+  instead of "field X is only meaningful when Y is set".</li>
+<li><strong>Use the strongest std type:</strong> <code>PathBuf</code> / <code>&amp;Path</code> for paths, <code>Duration</code> for spans,
+  <code>NonZeroU32</code> internally only (keep plain integers at API boundaries).</li>
+<li><strong>Independent flags</strong> use the <code>bitflags</code> crate; an enum models exactly one choice.</li>
+</ul>
+<h5>Derive and implement the standard traits eagerly</h5>
+<p>Downstream crates cannot add std traits to your types (orphan rule), so you must. Derive
+whenever every field supports it: <code>Debug</code> (on every public type; hand-write it to redact
+secrets), <code>Clone</code> (except unique resources and key material), <code>Copy</code> (only small
+bitwise-copyable types, because the compiler copies silently), <code>PartialEq</code> / <code>Eq</code>,
+<code>PartialOrd</code> / <code>Ord</code> (never ship <code>PartialOrd</code> without <code>Ord</code> when a total order exists),
+<code>Hash</code> (consistent with <code>Eq</code>), <code>Default</code>. Implement <code>Display</code> for anything meant to be
+read: error types, string-like wrappers. Add <code>#[must_use]</code> to pure functions and to
+types, such as errors and lazy values, whose discarding is a bug.</p>
+<p>Implement <code>From</code> / <code>TryFrom</code>, never <code>Into</code> / <code>TryInto</code> directly (blanket impls give you
+those). Prefer <code>from</code> / <code>into</code> over <code>as</code>, which silently allows lossy casts. Implement
+<code>FromStr</code> rather than an ad-hoc <code>from_str</code> method, <code>FromIterator</code> and <code>Extend</code> on
+collections, and <code>IntoIterator</code> for both owned and borrowed forms. Implement <code>Deref</code> only
+on smart pointers and owning collections (<code>Vec&lt;T&gt;</code> to <code>[T]</code>), never to fake inheritance.
+Overload operators only for their mathematical meaning.</p>
+<p>Don't put derivable trait bounds on struct definitions: <code>#[derive(Clone)] struct Good&lt;T&gt;</code>,
+not <code>struct Bad&lt;T: Clone + Debug&gt;</code>. Bounds belong on the <code>impl</code> blocks that need them.</p>
+<p>If you hand-write <code>Ord</code>, hand-write <code>PartialEq</code>, <code>PartialOrd</code>, and <code>Hash</code> to agree with it
+(compare the same fields, ignore the same fields). A derived <code>PartialEq</code> next to a custom
+<code>Ord</code> breaks the std contract and misbehaves in <code>BTreeMap</code> and <code>sort</code>/<code>dedup</code>. Say in the
+docs which fields equality ignores.</p>
+<h5>Constructors, builders, defaults</h5>
+<ul>
+<li>Provide <code>new()</code> even when <code>Default</code> exists, and make them agree (one delegates to the
+  other). Derive or implement <code>Default</code> so callers can write <code>..Default::default()</code>;
+  bag-of-options structs with public fields should always have it.</li>
+<li>Up to two optional parameters: inherent constructors (<code>new</code>, <code>with_a</code>, <code>with_b</code>).
+  Beyond that, or when construction validates or has side effects, add a builder:
+  <code>Foo::builder()</code> returns <code>FooBuilder</code>, setters are named after fields (<code>timeout(d)</code>,
+  not <code>set_timeout</code>) and infallible, and <code>build() -&gt; Result&lt;Foo, Error&gt;</code> does all
+  validation including cross-field checks. Prefer non-consuming setters
+  (<code>&amp;mut self -&gt; &amp;mut Self</code>) unless <code>build</code> must move a value out.</li>
+<li>A constructor with four or more loose arguments should group them into semantic types:
+  <code>Deposit::new(account, amount)</code> rather than four <code>&amp;str</code> / <code>u64</code> parameters.</li>
+</ul>
+<h5>Visibility and evolution</h5>
+<ul>
+<li>Private by default. Fields stay private unless the struct is passive C-style data.
+  Widen to <code>pub(crate)</code> or <code>pub(super)</code> before <code>pub</code>. Making an item more public later is
+  non-breaking; the reverse is breaking, and every <code>pub</code> item is a promise.</li>
+<li>Mark public enums and public-field structs that cross crate boundaries
+  <code>#[non_exhaustive]</code> unless the set is a stable ontology. When matching one, list the
+  variants you handle and add a wildcard arm.</li>
+<li>Seal traits you don't want implemented downstream, and say so in the docs:</li>
+</ul>
+<p><code>rust
+  pub trait TheTrait: private::Sealed { /* ... */ }
+  mod private {
+      pub trait Sealed {}
+      impl Sealed for usize {}
+  }</code></p>
+<ul>
+<li>Library code returns iterators, not a <code>Vec</code> collected only to return, behind <code>impl
+  Iterator&lt;Item = T&gt;</code> (internal APIs) or a newtype (public APIs you must keep stable).</li>
+<li>Expose each public item at exactly one path. Don't <code>pub use</code> a foreign crate's items
+  unless you are an umbrella crate. Avoid leaking third-party types into your public API;
+  feature-gate <code>serde</code> impls behind a feature named <code>serde</code>. If a dependency's type must
+  appear, re-export it so callers can name the matching version.</li>
+<li>Mark a function <code>const</code> only if it will stay <code>const</code>. Don't expose <code>ErrorKind</code> enums
+  or other internals that lock in failure modes you consider private.</li>
+</ul>
+<h5>Traits and generics</h5>
+<ul>
+<li>Define a trait only for generic programming (<code>T: Trait</code>, <code>impl Trait</code>, <code>dyn Trait</code>) or
+  as an extension trait (<code>FooExt</code>). Don't use traits merely to organize code. Put
+  essential functionality in inherent methods and have trait impls forward to them, so
+  callers need no import.</li>
+<li>Prefer, in order: concrete types; generics (<code>T: Trait</code>, <code>impl Trait</code>); <code>dyn Trait</code>,
+  ideally wrapped in your own struct (<code>struct DynStore(Arc&lt;dyn Store&gt;)</code>). Generics give
+  static dispatch and inlining; trait objects give heterogeneous collections and smaller
+  binaries. Don't nest generics on service-level types (<code>Service&lt;Backend&gt;</code> is fine;
+  <code>Service&lt;Backend&lt;Store&gt;&gt;</code> is not).</li>
+<li>Decide early whether a trait must be object-safe. Generic methods or <code>Self</code> outside the
+  receiver break it; exclude such methods with <code>where Self: Sized</code>.</li>
+<li>Keep required trait methods minimal and provide defaults for everything derivable from
+  them, as <code>Iterator</code> does from <code>next</code>.</li>
+<li>If a function has a clear receiver, make it a method. A computation with no receiver is
+  a free function, not <code>Database::check(params)</code>. Associated functions are for
+  construction.</li>
+<li>Closures: use the most general bound that works (<code>FnOnce</code> if called once, <code>FnMut</code> if it
+  mutates, else <code>Fn</code>) and prefer <code>Fn*</code> bounds to bare <code>fn</code> pointers. Closure parameters go
+  last; don't take more than one.</li>
+<li>Keep parameter order consistent across a crate: call-specific first, ubiquitous
+  context (loggers, allocators) last.</li>
+<li>Reach for a macro only when functions, generics, and traits cannot do the job. Prefer
+  <code>macro_rules!</code> to proc macros, make macro input look like the output it generates, and
+  never let a macro change a type's kind or a function's signature.</li>
+</ul>
+<h5>Refactoring someone else's code</h5>
+<ul>
+<li>Fix every smell the request is about, not just the cheap ones: clones that only
+  satisfy the borrow checker, <code>&amp;String</code> / <code>&amp;Vec&lt;T&gt;</code> parameters, <code>unwrap</code> on fallible
+  paths, <code>Rc&lt;RefCell&lt;_&gt;&gt;</code> in signatures, <code>get_</code> getters, <code>bool</code> parameters, <code>+</code> string
+  concatenation, <code>#![deny(warnings)]</code>, error types without <code>Error</code>, nondeterministic
+  <code>HashMap</code> iteration in output.</li>
+<li>Keep public behavior identical unless changing it is the point: the same operations,
+  the same success and failure semantics, the same output bytes. Turning a panic into an
+  <code>Err</code> is the change callers want. Dropping an error variant, removing a derive, or
+  changing what a constructor takes is not; if a signature must change, show the before
+  and after in the change list and say why.</li>
+<li>Preserve quirks you don't understand and flag them, rather than silently "fixing" them.</li>
+<li>When the module has no tests, pin the current behavior with a few before you touch it.</li>
+</ul>
+<h4>5. Errors and panics</h4>
+<p>Pick the mechanism by contract:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absence is normal (<code>first()</code>, <code>checked_add</code>)</td>
+<td><code>Option&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>The caller may need to know what went wrong</td>
+<td><code>Result&lt;T, E&gt;</code></td>
+</tr>
+<tr>
+<td>A bug or violated invariant inside your code</td>
+<td><code>panic!</code> / <code>assert!</code> / <code>expect("why")</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Panics are not exceptions.</strong> A panic means "stop now". Never use one to report bad
+input, never rely on <code>catch_unwind</code> for control flow (it does nothing under
+<code>panic = "abort"</code> and can leave state inconsistent), and never catch a panic and continue
+inside a library. Where a panicking convenience is justified, pair it with a fallible API
+(<code>v[i]</code> / <code>v.get(i)</code>, <code>new</code> / <code>try_new</code>) and document it under <code># Panics</code>.</p>
+<p><strong>Every intentional panic carries a message with the relevant values:</strong>
+<code>assert!(buf.len() &gt;= HEADER, "buffer too small: {} bytes", buf.len())</code>,
+<code>expect("config is loaded before workers start")</code>. Prefer <code>expect("reason")</code> to
+<code>unwrap()</code>. Don't restate the condition as the message.</p>
+<p><strong>Pattern-match instead of check-then-unwrap:</strong> <code>if let Some(v) = opt { .. }</code> or
+<code>let Some(v) = opt else { return .. };</code>, never <code>if opt.is_some() { opt.unwrap() }</code>.</p>
+<p><strong>Lock poisoning is fatal:</strong> <code>.lock().expect("lock poisoned")</code>. Don't recover with
+<code>into_inner</code>.</p>
+<p><strong>Library error types</strong> (any <code>E</code> in a public <code>Result</code>):</p>
+<ul>
+<li>Implement <code>std::error::Error</code> (which requires <code>Debug</code> + <code>Display</code>), be
+  <code>Send + Sync + 'static</code>, and implement <code>source()</code> for wrapped causes. Never use <code>()</code>,
+  <code>String</code>, or <code>Box&lt;dyn Error&gt;</code> as a library's public error type.</li>
+<li><code>Display</code> messages are lowercase, concise, and have no trailing punctuation:
+  <code>"invalid header length"</code>.</li>
+<li>Implement <code>From&lt;Upstream&gt;</code> so <code>?</code> converts. Use <code>map_err</code> only for foreign errors or
+  to add context.</li>
+<li>Two sound shapes: an enum with one variant per cause (<code>thiserror</code> generates this
+  well), or a struct per situation with a private <code>kind</code> plus <code>is_xxx()</code> and accessor
+  methods. Either way, don't make one crate-wide enum that lists every failure mode in
+  the crate, and don't expose details callers cannot act on.</li>
+<li>If a fallible function consumes an argument, return it inside the error so the caller
+  can retry without cloning (<code>FromUtf8Error::into_bytes</code>).</li>
+<li>Never expose <code>anyhow::Error</code> in a library's public API.</li>
+</ul>
+<p><strong>Application error handling:</strong> <code>anyhow</code> or <code>eyre</code> with <code>.context("opening config")</code> is
+the right tool. Use one app-level error type, not several. <code>main</code> may return
+<code>Result&lt;(), anyhow::Error&gt;</code>.</p>
+<p><strong>Destructors never fail, panic, or block.</strong> Provide <code>close(self) -&gt; Result&lt;()&gt;</code> for
+fallible teardown and let <code>Drop</code> do best-effort cleanup.</p>
+<p><strong>Document failure modes:</strong> <code># Errors</code> for any <code>Result</code>, <code># Panics</code> for any reachable
+panic, <code># Safety</code> for every <code>unsafe fn</code>.</p>
+<h4>6. Everyday idioms</h4>
+<ul>
+<li><strong>Iterators over hand loops</strong> when the pipeline is short and reads top-down:
+  <code>values.iter().filter(..).map(..).collect()</code>, <code>.any()</code>, <code>.sum()</code>, <code>.fold()</code>. Collect
+  fallible steps into <code>Result&lt;Vec&lt;_&gt;, E&gt;</code> and apply <code>?</code>. Keep an explicit <code>for</code> loop when
+  the body is large, does several jobs, or needs awkward early returns. Bind a long chain
+  to a named variable rather than putting it in a <code>for</code> header, and prefer <code>for x in it</code>
+  to <code>.for_each(|x| ..)</code>.</li>
+<li><strong><code>Option</code> / <code>Result</code> combinators</strong> (<code>map</code>, <code>and_then</code>, <code>ok_or_else</code>, <code>unwrap_or_else</code>,
+  <code>as_ref</code>, <code>as_deref</code>) when they're clearer than <code>match</code>, and <code>match</code> when they're not.</li>
+<li><strong><code>format!</code> / <code>write!</code></strong> with inline args (<code>format!("{name}: {count}")</code>) for
+  concatenation and substitution, not chained <code>+</code> or <code>str::replace</code>. <code>write!</code> into an
+  existing buffer in hot paths.</li>
+<li><strong>Explicit types where inference obscures intent:</strong> on <code>.into()</code>, <code>.parse()</code>,
+  <code>.collect()</code>, and complex iterator results. Prefer <code>let x: Vec&lt;u32&gt; = ..</code> to a turbofish.</li>
+<li><strong>Drop guards for cleanup</strong> that must run on early return or unwind. Bind them to a
+  name (<code>let _guard = ..</code>), because <code>let _ = ..</code> drops immediately.</li>
+<li><strong>Closures that capture mixed ownership:</strong> rebind in a block, then <code>move</code>:</li>
+</ul>
+<p><code>rust
+  let job = {
+      let cfg = cfg.clone();
+      move || run(cfg, data)
+  };</code></p>
+<ul>
+<li><strong>Import style:</strong> one <code>use</code> per module path (<code>use foo::bar::{Bar, Baz};</code>); types and
+  traits imported and used unqualified (<code>Regex</code>); free functions qualified by their module
+  (<code>mem::take</code>, <code>fs::read</code>). Import a trait inside the function that needs it unless the
+  whole file uses it. No globs except <code>use super::*</code> in tests, <code>use Enum::*</code> in a function
+  that matches on it, and a framework's prelude such as <code>use bevy::prelude::*</code>.</li>
+<li><strong>Magic numbers</strong> become named <code>const</code>s with a doc comment saying where the value
+  comes from and what changing it affects.</li>
+<li><strong>Logging:</strong> structured events through <code>tracing</code> or <code>log</code>, not <code>println!</code> / <code>dbg!</code>,
+  except for a CLI's own stdout output.</li>
+</ul>
+<h4>7. Concurrency and async</h4>
+<ul>
+<li>Public types, and the futures they return, should be <code>Send</code> (and usually <code>Sync</code>). Pin
+  it with a compile-time check so a refactor can't silently regress it:</li>
+</ul>
+<p><code>rust
+  const _: () = {
+      const fn assert_send&lt;T: Send&gt;() {}
+      assert_send::&lt;MyClient&gt;();
+  };</code></p>
+<p>Holding an <code>Rc</code> or a <code>RefCell</code> borrow across an <code>.await</code> makes a future <code>!Send</code>.
+- Prefer message passing (channels) to shared state. When sharing is necessary: keep data
+  with linked invariants under one lock, keep lock scopes to a few lines, never call user
+  closures while holding a lock, and never return a <code>MutexGuard</code> from a public method.
+- Write <code>async fn</code> rather than <code>fn -&gt; impl Future</code>, except in traits or when setup must
+  run outside the async block for a hot path.
+- Long CPU-bound work inside async must yield (<code>tokio::task::yield_now().await</code> every
+  tens of microseconds) or move to <code>spawn_blocking</code>.
+- Library code doesn't spawn raw threads or assume a runtime; take an executor, a spawn
+  function, or <code>impl AsyncRead</code> / <code>impl Read</code> from the caller.</p>
+<h4>8. Unsafe and FFI</h4>
+<ul>
+<li>Write <code>unsafe</code> only for one of three reasons: a novel abstraction safe code can't
+  express, a benchmarked performance need, or FFI and platform calls. Reach for std and
+  well-reviewed crates first; they already contain the audited <code>unsafe</code>.</li>
+<li>Every <code>unsafe</code> block or impl gets a <code>// SAFETY:</code> comment stating why the invariants
+  hold. Every <code>unsafe fn</code> gets a <code># Safety</code> doc section listing what the caller must
+  uphold. Enable <code>unsafe_op_in_unsafe_fn</code>.</li>
+<li>Keep <code>unsafe</code> in the smallest module that can uphold its invariant and wrap it in a
+  safe API; the module boundary is the soundness boundary. A safe function that can cause
+  undefined behavior through any sequence of safe calls is unsound, and unsound code is
+  never acceptable.</li>
+<li>Mark a function <code>unsafe</code> only when misuse can cause undefined behavior, not because it
+  is dangerous (<code>delete_database()</code> is a safe function).</li>
+<li>No <code>transmute</code> to cast enums or dodge lifetimes, and no <code>unsafe impl Send</code> to silence
+  the compiler.</li>
+<li>Test unsafe code under Miri and with adversarial inputs.</li>
+<li>FFI: <code>#[repr(C)]</code> on shared structs, sized integer types, <code>CString</code> / <code>CStr</code> for
+  strings, allocate and free on the same side, wrap C-owned pointers in an RAII type whose
+  <code>Drop</code> frees them, check for null and return <code>Result</code>, and stop panics at the boundary
+  with <code>catch_unwind</code>. Generate bindings with <code>bindgen</code> in a <code>foo-sys</code> crate and keep
+  business logic in a safe core crate.</li>
+</ul>
+<h4>9. Crates, modules, dependencies</h4>
+<ul>
+<li><strong>Prefer small, single-purpose crates</strong> in a flat <code>crates/</code> workspace; never nest a
+  crate inside another crate's <code>src/</code>. Split when a crate grows a second purpose or a
+  subdirectory. Share versions and lints through <code>[workspace.dependencies]</code> and
+  <code>[workspace.lints]</code>.</li>
+<li><strong>Modules:</strong> name a leaf module after its primary item (<code>Foo</code> lives in <code>foo.rs</code>).
+  Non-leaf modules contain only <code>mod</code> declarations and re-exports. Put the essential items
+  at the crate root and group the rest by use case (<code>account</code>, <code>network</code>), not by kind
+  (<code>traits</code>, <code>errors</code>). Don't define a prelude.</li>
+<li><strong>Re-export individually</strong> (<code>pub use foo::{A, B};</code>), never with a glob.</li>
+<li><strong>Dependencies:</strong> every one costs compile time, binary size, and supply-chain exposure,
+  including <code>build.rs</code> and proc macros. Use ranges (<code>"1"</code>, <code>"1.4"</code>), never <code>"*"</code> or a
+  needless <code>"="</code>. Commit <code>Cargo.lock</code> for binaries. Audit with <code>cargo tree --duplicates</code>,
+  <code>cargo deny</code>, <code>cargo udeps</code>, and <code>cargo audit</code>.</li>
+<li><strong>Features are additive and bare-named:</strong> <code>std</code>, <code>serde</code>, <code>alloc</code>, <code>test-util</code>. Never
+  <code>no-std</code>, <code>use-serde</code>, or a feature that removes or changes a public item. Don't
+  feature-gate struct fields or trait methods. Put mocks and fakes behind <code>test-util</code>.</li>
+<li><strong>Semver:</strong> breaking changes include removing or renaming public items, adding a
+  variant to an enum that isn't <code>#[non_exhaustive]</code>, adding a field to a publicly
+  constructible struct, adding a trait bound, or making a trait non-object-safe.
+  Deprecate in a minor release before removing in a major one. Use the latest stable
+  edition for new crates and set an MSRV deliberately.</li>
+<li>Don't run code before <code>main()</code> (no <code>ctor</code>-style crates). Don't use unstable features
+  on a stable toolchain.</li>
+</ul>
+<h4>10. Documentation and comments</h4>
+<ul>
+<li><code>///</code> on every public item; <code>//!</code> at the top of every public module and the crate root.
+  The first sentence is a single line of about fifteen words, because it becomes the
+  summary in listings.</li>
+<li>Sections, in this order, as applicable: <code># Examples</code>, <code># Errors</code>, <code># Panics</code>,
+  <code># Safety</code>. Examples use <code>?</code> with the <code>fn main</code> hidden behind <code>#</code> lines, never
+  <code>unwrap()</code>, because users copy them verbatim. Describe parameters in prose, not a table.</li>
+<li>Document what the signature can't say: preconditions, side effects, ownership
+  transfer, complexity, and why. Don't restate the type or the name;
+  <code>/// Removes an element.</code> on <code>remove_element</code> is noise.</li>
+<li>Link items with <code>[`Type`]</code>. Hide impls users never trigger
+  (<code>From&lt;PrivateError&gt; for PublicError</code>) with <code>#[doc(hidden)]</code>.</li>
+<li><code>//</code> comments explain why, not what: <code>// SAFETY:</code>, <code>// TODO(issue-123):</code>, non-obvious
+  magic values, workarounds with a link. No design journals, "why we chose X" essays, or
+  rule-compliance tables in code docs. Document the end state.</li>
+</ul>
+<h4>11. Tests</h4>
+<ul>
+<li>Unit tests in <code>#[cfg(test)] mod tests { use super::*; .. }</code> for private internals.
+  Integration tests in <code>tests/</code> for anything reachable through the public API, and prefer
+  that location when either would do. Doc examples are tests too.</li>
+<li>Test observable behavior and properties (monotonic, round-trips, idempotent), not
+  restated constants or mirrored branches.</li>
+<li>Write a failing test before fixing a bug. Cover each feature combination and each
+  platform-specific path.</li>
+<li>Anything doing I/O, time, randomness, or network must be mockable:
+  <code>new_mocked() -&gt; (Self, MockCtrl)</code> behind <code>test-util</code>, not a <code>Default</code> that performs I/O.</li>
+<li>Fuzz parsers of untrusted input with <code>cargo fuzz</code>. Benchmark with <code>criterion</code> or <code>divan</code>
+  and <code>std::hint::black_box</code>. Run Miri over <code>unsafe</code>.</li>
+<li>Assertions get context so failures read well: <code>assert_eq!(got, want, "input {input:?}")</code>.</li>
+</ul>
+<h4>12. Performance, in order</h4>
+<p>Design for usability first and optimize after measuring. When you do: <code>Vec::with_capacity</code>
+or <code>collect()</code> over push loops; reuse caller-owned buffers in hot APIs
+(<code>fn read_into(&amp;mut self, buf: &amp;mut Vec&lt;u8&gt;)</code>); <code>Box&lt;[T]&gt;</code>, <code>Box&lt;str&gt;</code>, <code>Arc&lt;str&gt;</code> for
+long-lived immutable sequences; <code>shrink_to_fit</code> on long-lived collections built without a
+reservation; a faster hasher (<code>foldhash</code>, <code>FxHash</code>) only for trusted keys; batch work
+instead of per-item locking; applications may set a <code>#[global_allocator]</code> such as
+<code>mimalloc</code>. Derive <code>Copy</code> for small plain types and never for large ones.</p>
+<h4>13. Final checklist</h4>
+<p>Before returning Rust code, confirm:</p>
+<ul>
+<li><code>cargo fmt</code>, <code>cargo clippy -- -D warnings</code>, and <code>cargo test</code> are clean.</li>
+<li>No <code>unwrap()</code> outside tests (in <code>main</code>, return <code>Result</code> and use <code>?</code>, or <code>expect</code>); every
+  <code>expect</code>, <code>assert</code>, and <code>panic</code> has a message with the relevant values.</li>
+<li>Public functions take <code>&amp;str</code>, <code>&amp;[T]</code>, <code>impl AsRef&lt;_&gt;</code>, or <code>impl IntoIterator</code>, not
+  <code>&amp;String</code> or <code>&amp;Vec&lt;T&gt;</code>.</li>
+<li>Every public type derives <code>Debug</code> and the applicable common traits; error types
+  implement <code>Error + Display + Send + Sync + 'static</code>.</li>
+<li>No <code>bool</code> parameters in public signatures; no hand-written <code>Ord</code> without matching
+  <code>PartialEq</code> and <code>Hash</code>.</li>
+<li>No <code>.clone()</code> whose only job is to satisfy the borrow checker.</li>
+<li>No globs (bar a framework's prelude), no preludes of your own, no leaked third-party types.</li>
+<li>Every <code>unsafe</code> block has a <code>// SAFETY:</code> comment; every <code>unsafe fn</code> has <code># Safety</code> docs.</li>
+<li>Public items have docs with a one-line summary and <code># Errors</code> / <code># Panics</code> where relevant.</li>
+<li>Application code stayed simple; library code followed the API rules.</li>
+</ul>
+<h4>References</h4>
+<p>Read these when you need the reasoning behind a rule or a complete checklist for a task.
+Each is a condensed digest of one source.</p>
+<ul>
+<li><code>references/rust-api-guidelines.md</code> (https://rust-lang.github.io/api-guidelines/):
+  designing a public API or crate; all 54 checklist items with conventions.</li>
+<li><code>references/effective-rust.md</code> (https://www.lurklurk.org/effective-rust/): choosing
+  between alternatives: generics vs <code>dyn</code>, <code>Result</code> vs panic, iterators vs loops,
+  borrow-checker tactics, dependencies, CI.</li>
+<li><code>references/rust-design-patterns.md</code> (https://rust-unofficial.github.io/patterns/):
+  idioms, patterns, and anti-patterns with code.</li>
+<li><code>references/microsoft-rust-guidelines.md</code> (https://microsoft.github.io/rust-guidelines/):
+  error struct design, panic policy, unsafe policy, async, workspace layout, performance.</li>
+<li><code>references/google-rust-style-guide.md</code> (https://google.github.io/styleguide/rustguide.html):
+  formatting, imports, module layout, accessor naming, application vs library.</li>
+<li><code>references/bevy.md</code> (https://docs.rs/bevy/0.20.0): read first if the crate uses Bevy.</li>
+</ul>

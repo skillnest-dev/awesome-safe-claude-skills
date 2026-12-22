@@ -1,0 +1,130 @@
+<h3>Browser CDP 操作工具</h3>
+<p>通过 CDP（Chrome DevTools Protocol）连接 Chrome，复用登录态并执行浏览器操作。</p>
+<h4>前置条件</h4>
+<ul>
+<li>macOS / Linux / Windows（实验性），已安装并使用过 Google Chrome，来源 profile 已存在</li>
+<li>Node.js 20+</li>
+<li><code>agent-browser</code> 已安装：<code>npm install -g agent-browser</code></li>
+</ul>
+<blockquote>
+<p>启动或重建时，若需结束 Chrome 进程，先按下方流程征得同意；未保存的标签页或草稿可能丢失。</p>
+</blockquote>
+<hr>
+<h4>启动流程（每次都按这个顺序）</h4>
+<p>下文 <code>{SKILL_DIR}</code> 指本 skill（browser-cdp）的目录。</p>
+<p><strong>第一步：探测当前状态（无副作用）</strong></p>
+<pre><code>node {SKILL_DIR}/scripts/setup-cdp-chrome.js 9222 --detect-only
+</code></pre>
+<p>输出含 <code>CDP_STATUS=ready</code>（附 <code>CDP_URL</code>、<code>BROWSER</code>）或 <code>CDP_STATUS=needs-setup</code>（附 <code>CHROME_INSTALLED=no</code> 或 <code>CHROME_RUNNING=yes/no</code> 与 <code>CHROME_PID_COUNT</code>）。</p>
+<p><strong>第二步：根据探测结果分支</strong></p>
+<ul>
+<li><code>CDP_STATUS=needs-setup</code> 且 <code>CHROME_INSTALLED=no</code> → 本机没找到 Chrome，告诉用户先安装并用它登录一次需要的网站，不要运行 setup。</li>
+<li><code>CDP_STATUS=ready</code> 且本次只需连接 → 直接使用 <code>agent-browser --cdp 9222 ...</code>，<strong>不要运行 setup</strong>。</li>
+<li>明确请求 <code>--reset</code> / <code>--profile</code> → 即使 ready 也走重建，按下方「需要结束 Chrome 时」处理。</li>
+<li><code>CDP_STATUS=needs-setup</code> 且 <code>CHROME_RUNNING=no</code> → 安全启动：
+  <code>bash
+  node {SKILL_DIR}/scripts/setup-cdp-chrome.js 9222 --yes</code></li>
+<li><code>CDP_STATUS=needs-setup</code> 且 <code>CHROME_RUNNING=yes</code> → 按下方「需要结束 Chrome 时」处理。</li>
+</ul>
+<p><strong>需要结束 Chrome 时（同意流程）</strong>：凡是会结束正在运行的 Chrome 的命令（Chrome 在运行时启动、<code>--reset</code>、显式 <code>--profile</code>），都按这三步走：</p>
+<ol>
+<li>带上原定选项加 <code>--dry-run</code> 跑一次，看会结束几个 Chrome 进程；</li>
+<li>告诉用户会结束 N 个 Chrome 进程、未保存的标签页或草稿可能丢失，问是否继续；</li>
+<li>用户同意后，去掉 <code>--dry-run</code>、加 <code>--yes</code> 重跑；用户拒绝就放弃这次自动化。</li>
+</ol>
+<p>非 TTY 调用中，Chrome 在运行且未传 <code>--yes</code> 时，脚本以退出码 3 报 <code>NEEDS_CONSENT: ...</code> 并中止。取得同意后再重跑，不自动补 <code>--yes</code>。</p>
+<p><strong>换端口</strong>：9222 被别的程序占用时可以换一个端口（如 9333），之后所有 <code>agent-browser --cdp</code> 命令用同一个端口，扫榜脚本加 <code>--port 9333</code>，查资料助手传 <code>cdp_port: 9333</code>。</p>
+<hr>
+<h4>启动脚本选项</h4>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--detect-only</code></td>
+<td>只探测，不修改任何状态</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>已征得同意，跳过交互提示</td>
+</tr>
+<tr>
+<td><code>--reset</code></td>
+<td>启动前清空 <code>~/chrome-debug-profile</code>（登录失效时用）</td>
+</tr>
+<tr>
+<td><code>--profile &lt;name&gt;</code></td>
+<td>指定来源 profile（默认 <code>Default</code>，如 <code>"Profile 1"</code>）；显式传入即重建</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>打印将执行的步骤，不执行</td>
+</tr>
+</tbody>
+</table>
+<p>退出码：<code>0</code> 成功 / <code>1</code> 通用错误 / <code>2</code> 参数错误或用户拒绝（TTY）/ <code>3</code> 需同意但缺 <code>--yes</code>。</p>
+<hr>
+<h4>常用操作</h4>
+<pre><code>### 打开页面并等待加载
+agent-browser --cdp 9222 open &quot;&lt;URL&gt;&quot;
+agent-browser --cdp 9222 wait 3000
+
+### 提取页面文本或 Auth Token（实际存储位置按站点确认）
+agent-browser --cdp 9222 eval 'document.body.innerText.substring(0, 8000)'
+agent-browser --cdp 9222 eval 'localStorage.getItem(&quot;token&quot;) || document.cookie'
+
+### 页面交互（snapshot 拿交互元素引用）
+agent-browser --cdp 9222 snapshot -i
+agent-browser --cdp 9222 click &quot;&lt;CSS or @e1&gt;&quot;
+agent-browser --cdp 9222 type &quot;&lt;sel&gt;&quot; &quot;&lt;text&gt;&quot;
+
+### 复杂 JS（含引号 / $ / 反引号，用 base64 或 --stdin 防转义错误）
+agent-browser --cdp 9222 eval -b &quot;$(echo -n &quot;document.querySelectorAll('a').length&quot; | base64)&quot;
+cat &lt;&lt;'EOF' | agent-browser --cdp 9222 eval --stdin
+const links = document.querySelectorAll('a');
+links.length;
+EOF
+</code></pre>
+<hr>
+<h4>停止 / 清理</h4>
+<ul>
+<li>关掉 debug Chrome 窗口即可；无响应时须先按 <code>--user-data-dir</code> 核验 debug 实例 PID 再单独结束，<strong>严禁按 Chrome 可执行文件名批量结束进程</strong>：</li>
+<li>macOS / Linux：<code>pgrep -af chrome-debug-profile</code> → <code>kill -9 {PID}</code></li>
+<li>Windows（PowerShell）：<code>Get-CimInstance Win32_Process | Where-Object CommandLine -like '*chrome-debug-profile*' | Select-Object ProcessId,CommandLine</code> → <code>taskkill /F /PID {PID}</code></li>
+<li>登录态失效：按同意流程跑 <code>setup-cdp-chrome.js 9222 --reset</code>；Chrome 127+ 加密未带出 Cookie 时，直接在 debug 窗口登录一次（不传 <code>--reset</code> 会持久保留）。</li>
+</ul>
+<h4>超时与常见问题</h4>
+<p>耗时页面加载或批量采集应每页独立加 30s 超时（macOS 默认无 GNU <code>timeout</code>，用已有 Node 跨平台包装；Linux 也可用 <code>timeout 30</code>）：</p>
+<pre><code>node -e 'const {spawnSync}=require(&quot;child_process&quot;);const r=spawnSync(&quot;agent-browser&quot;,[&quot;--cdp&quot;,&quot;9222&quot;,&quot;eval&quot;,process.argv[1]],{timeout:30000,stdio:&quot;inherit&quot;});if(r.error?.code===&quot;ETIMEDOUT&quot;){console.error(&quot;⏱ CDP 操作超时（30s）&quot;);process.exit(124);}process.exit(r.status??1);' &quot;window.location.replace('https://www.qidian.com/rank/')&quot;
+</code></pre>
+<p>持续卡死由用户在宿主按 <code>ESC</code> 打断；失败后从断点继续。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEEDS_CONSENT</code>（退出码 3）/ <code>--reset</code> / <code>--profile</code></td>
+<td>走同意流程：先 <code>--dry-run</code>，同意后加 <code>--yes</code></td>
+</tr>
+<tr>
+<td><code>CHROME_INSTALLED=no</code> 或无来源 profile</td>
+<td>安装并登录 Chrome 一次；多 profile 传 <code>--profile "Profile 1"</code></td>
+</tr>
+<tr>
+<td>端口未监听 / 启动 30s 超时</td>
+<td><code>--detect-only</code> 确认；端口冲突就换端口并同步下游；profile 损坏则 <code>--reset</code></td>
+</tr>
+<tr>
+<td>跳转登录页 / <code>eval</code> 返回 <code>null</code></td>
+<td><code>snapshot -i</code> 操作登录；核对 storage key，复杂 JS 改用 <code>eval -b</code> 或 <code>--stdin</code></td>
+</tr>
+</tbody>
+</table>

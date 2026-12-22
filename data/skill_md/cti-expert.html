@@ -1,0 +1,1669 @@
+<h3>CTI Expert</h3>
+<p>Cyber threat intelligence and open-source intelligence skill. Turns Claude into a trained CTI/OSINT analyst. Generates precision search queries, interprets public data, builds case timelines, and delivers structured intelligence products — keyless by default; optional API keys add depth.</p>
+<blockquote>
+<p><strong>Runs anywhere.</strong> Works in <strong>Claude Code</strong> (Desktop &amp; CLI) and in <strong>OpenAI Codex / ChatGPT</strong> and other <code>AGENTS.md</code>-aware agents — see <a href="https://github.com/7onez/cti-expert/blob/HEAD/AGENTS.md" rel="nofollow noopener"><code>AGENTS.md</code></a> for the cross-agent runtime contract. Throughout this file, <strong><code>$SKILL_DIR</code></strong> = the directory containing this <code>SKILL.md</code> (Claude Code: <code>~/.claude/skills/cti-expert</code>; Codex/manual clone: the repo you are working in). Resolve it by locating <code>SKILL.md</code> — never hard-assume <code>~/.claude</code>. Detect the OS once (Windows/macOS/Linux) and prefer <strong>uv</strong> for all Python — see §Tool Auto-Install Policy.</p>
+</blockquote>
+<p>Collection method: the <strong>Camofox</strong> browser (installed by default; JavaScript-heavy sites, infinite-scroll, Cloudflare-challenged pages, screenshot evidence), with automatic fallback to web search / web fetch / direct URL fetch. Tool limitations are logged as collection gaps — never as case blockers.</p>
+<hr>
+<h4>1. Quick Start</h4>
+<pre><code>### Full autonomous case — runs every applicable technique
+/case target.com
+
+### Guided flow for first-time investigators
+/flow person
+
+### Summary of what's been found so far
+/brief
+</code></pre>
+<p>Append <code>--yolo</code> to any command to skip all interactive prompts and confirmations. The analyst makes every decision autonomously.</p>
+<hr>
+<h4>2. AEAD Case Lifecycle</h4>
+<p>Every investigation follows four phases:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Acquire</strong></td>
+<td>Collect raw data — <code>/sweep</code>, <code>/query</code>, <code>/username</code>, <code>/phone</code>, <code>/email-deep</code>, <code>/breach-deep</code>, <code>/subdomain</code>, <code>/webpivot</code> + <code>/icp</code> (domain/URL targets), <code>/dork-sweep</code> · <code>/docleak</code> · <code>/github-osint</code>/<code>/secrets</code>, <code>/cn-corp</code> · <code>/iban</code> · <code>/hash-id</code> on discovery</td>
+</tr>
+<tr>
+<td><strong>Enrich</strong></td>
+<td><strong>Recursive pivot loop</strong> — the <a href="https://github.com/7onez/cti-expert/blob/HEAD/engine/pivot-orchestration.md" rel="nofollow noopener">pivot orchestration engine</a> tracks candidate identifiers hop-by-hop; <code>/cti</code> executes each matching enrichment leg and re-enters <strong>verified owner-linked</strong> yields as seeds. Registrant email→<code>/email-deep</code> (not a second <code>/breach-deep</code> or <code>/intelx</code> on the same selector), username→<code>/username</code>, name→<code>/dork-sweep</code>+<code>/docleak</code>, apex→<code>intelx phonebook</code>+<code>/secrets</code>+<code>/github-osint</code> when keyed and allowed. The deterministic pipeline covers infrastructure; the slash-command agent runs the remaining identity/exposure legs and closes each frontier lead with evidence. Never treat a generated query or shared infrastructure as an operator link. Acquire↔Enrich iterate until the applicable frontier is addressed.</td>
+</tr>
+<tr>
+<td><strong>Assess</strong></td>
+<td>Score and verify — <code>/exposure</code>, <code>/threat-model</code>, <code>/validate</code>, <code>/coverage</code>, <code>/verify-finding</code>. Judgments carry <strong>likelihood terms</strong>, coverage gets the <strong>5W1H pass</strong>, attributions get an <strong>ACH matrix</strong> (<a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/analytic-standards.md" rel="nofollow noopener"><code>handbook/analytic-standards.md</code></a>). <strong>If the case has not converged</strong> (frontier still open after the pivot loop + deterministic pipeline) and posture is active, <code>/case</code> <strong>auto-escalates to the <code>/harness</code> deepening loop</strong> — keyless-first (the CLI's own model), egress hard-gated on hostile infra; <code>--no-harness</code> opts out</td>
+</tr>
+<tr>
+<td><strong>Deliver</strong></td>
+<td>Package output — <code>/report</code>, <code>/brief</code>, <code>/render</code>, <code>/workspace save</code> — <strong>first ASKS whether to import more evidence from manual investigation</strong> (merged into the report JSON before anything is built), <strong>always auto-saves the base data bundle (.md + .json + .csv + IOC bundle: .stix.json/.txt/.csv/.jsonl), then ASKS which presentation report to render — (a) PDF · (b) DOCX · (c) HTML · (d) all</strong> (both prompts skipped under <code>--yolo</code>/guided-auto, which default to HTML). When <code>CHONGLUADAO_API_KEY</code> is set, the IOC bundle also attaches CLD's <strong>STIX + MISP indicator feed</strong> as companion artifacts (<code>cld_api.py feed stix2\|misp --raw</code> → loadable bundle, not merged into the case graph). <strong>Deep-layer persist (automatic, ZERO extra egress):</strong> when <code>/backend</code> is live, <code>/case</code> <strong>reuses the pivots it already collected</strong> — never re-fetches — to persist the versioned case at <code>$SKILL_DIR/intel_engine/cases/&lt;CASE-ID&gt;/</code> and correlate it cross-case; see the auto-chain note below. See <a href="https://github.com/7onez/cti-expert/blob/HEAD/connectors/chongluadao-api.md" rel="nofollow noopener"><code>connectors/chongluadao-api.md</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Run <code>/progress</code> at any point to see which phase you're in and what's pending.</p>
+<blockquote>
+<p><strong>Intake before Acquire (<code>/cti</code> driver).</strong> <code>intel.py cti &lt;target&gt;</code> scopes the case <strong>before any
+collection</strong> (Quarry included): at a terminal it asks the <strong>target class</strong> and <strong>purpose</strong> (the
+<code>case_scope</code> fields — classes from <code>WebPivot/references/intake.json</code>) and persists the answers to
+<code>cases/&lt;case&gt;/scope.json</code>; a case that already has a stated scope is not re-asked. Scripted runs
+(no TTY, <code>--yes</code>, <code>INTEL_NO_PROMPT</code>, or nested inside a harness phase) never block on input:
+pass <code>--class &lt;class&gt;</code> / <code>--purpose &lt;purpose&gt;</code>, otherwise the run proceeds on the default
+(<code>unknown</code> / <code>triage</code>) and prints <code>[scope] DEFAULTED …</code>. The summary JSON carries <code>target_class</code>.</p>
+<p><strong><code>/case</code> and web-infra pivoting.</strong> For a <strong>domain or URL</strong> target, <code>/case</code> includes
+web-infrastructure pivoting (<code>/webpivot</code>) in the Acquire phase. It runs <strong>keyless by default</strong>
+(crt.sh + passive DNS + anonymous urlscan) and <strong>upgrades automatically when premium keys are
+set</strong> via <code>/apikeys</code> (Shodan/Censys/FOFA/Hunter.how/DNSLytics/SecurityTrails/urlscan-PRO/WhoisXML). With keys
+the pipeline also: reads the <strong>urlscan Pro hostname lifecycle</strong> (pre-registration NS/A eras on the
+timeline, verdict rows in Appendix B), runs the <strong>MO-neighbour pivot</strong> on the estate's non-CDN origin
+(co-tenants WHOIS-verified; only a registrant join-key ever seeds, same-MO personas render as a
+rung-10 <em>Related personas</em> table — <code>--mask-personas</code> to aggregate), <strong>measures entitlement</strong>
+(<code>meta.capability.plans</code>, per-case <code>capability_plans.json</code>; Censys' search is its own probe), and
+fires SecurityTrails DNS-history + DSL reverse-WHOIS, DNSLytics reverse-IP (co-tenancy-filtered),
+a once-per-case Censys cert search, Shodan cert/JARM search and IntelX (loop: <code>--full</code> only). Every
+metered leg is <code>--free-only</code>/<code>no_spend</code>-gated; IntelX selectors, WhoisXML/SecurityTrails reverse-WHOIS terms,
+MO-neighbour origins, DNSLytics reverse-IP and the Censys cert search are bought once per CASE (on-disk memo),
+while per-host legs (urlscan lifecycle, SecurityTrails subdomains/history, Shodan search) stay per host under
+per-case caps. Because
+<code>/webpivot</code> can fetch the target directly, for hostile infrastructure it prefers passive capture
+(urlscan/Wayback) — see <a href="https://github.com/7onez/cti-expert/blob/HEAD/techniques/web-pivot.md" rel="nofollow noopener"><code>techniques/web-pivot.md</code></a>. It is <strong>not</strong> run for
+username/phone/person targets.</p>
+<p><strong>Historical origin-IP sweep (automatic, offline join).</strong> Every A/AAAA record any source ever saw
+for a collected host or subdomain is merged into one dated <code>origin_history</code> block, classified
+(CDN / WAF edge, parking, bogon, ambiguous, origin), and each <strong>origin</strong> and <strong>ambiguous</strong> IP is
+collected as an IPPivot seed. Rails: an address last seen <strong>before the current registration</strong>
+is the previous owner's (lead, never collected); the <strong>current co-tenants</strong> of a
+<code>historical</code>/<code>undated</code> origin or of an <code>ambiguous</code> network are held as dated leads, never seeds or
+KB edges; a recent origin's co-tenants pass the usual shared-hosting guard and stay
+neighbour-rung. On a <strong>cloud/VPS</strong> network
+(Google Cloud, DigitalOcean, OVH, Hetzner, Vultr …) up to <strong>10</strong> co-tenants are queued and linked
+automatically — counted the same way by the frontier and the KB, with the reverse index's own total
+so a truncated list never hides a big shared host; above that <strong>every</strong> domain goes to
+approval (harness: a <code>proposal.json</code> item — auto-approved in <code>/cti</code>'s default auto mode, the
+analyst's via <code>case_approve</code> under <code>--review</code>; loop: an <em>APPROVAL REQUIRED</em> gap and
+<code>/approve-cohost</code>) and nothing is collected or linked until approved. Approval is <strong>per domain</strong>
+(a shared-platform tenant such as <code>kit.pages.dev</code> counts on its own, never the whole platform) and
+is the evidence: exactly the approved sites are seeded, linked, and may bind the cluster with the
+case host past both the shared-hosting bound and the clustering cap of 8 domains per indicator;
+automatically linked sites keep that cap. Every unapproved site on the box stays a held lead,
+never automatic. Without the CDN range cache an address is <code>undetermined</code> and never collected.
+Sources, classes, caps and report tables: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/case-pipeline-detail.md#historical-origin-ip-sweep" rel="nofollow noopener"><code>handbook/case-pipeline-detail.md</code></a>.</p>
+<p><strong>⭐ ChongLuaDao is the first-party premium upgrade.</strong> With <code>CHONGLUADAO_API_KEY</code> set
+(<code>/apikeys set chongluadao &lt;KEY&gt;</code>), Acquire/Enrich fold CLD's own datasets into <code>/scam-check</code>,
+<code>/threat-check</code>, <code>/phone</code>, <code>/breach-deep</code>, <code>/email-deep</code>, <code>/vuln-check</code> and <code>/impersonate</code>, and
+<code>/cld &lt;target&gt;</code> is the direct entry point. Your client connects <strong>only to ChongLuaDao, never
+to the target</strong> (provable from <code>scripts/cld/cld_api.py</code>); for URL/AI/IP checks CLD does any
+target fetch server-side — the safe first-touch verdict on a live scam funnel before a direct
+pivot. Full catalog + AEAD placement: <a href="https://github.com/7onez/cti-expert/blob/HEAD/connectors/chongluadao-api.md" rel="nofollow noopener"><code>connectors/chongluadao-api.md</code></a>.</p>
+<p><strong>Archive IOC harvest runs by default too.</strong> For domain/URL targets the Acquire phase also runs
+<code>wayback_harvest.py &lt;domain&gt; --indicators</code>, harvesting selectors from the whole Wayback history
+into <code>&lt;case&gt;/raw/harvest.indicators.json</code> and on into the auto-saved IOC bundle.
+Passive by construction — only web.archive.org (+ urlscan.io if keyed), never the target.
+Detail: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/case-pipeline-detail.md#archive-ioc-harvest" rel="nofollow noopener"><code>handbook/case-pipeline-detail.md</code></a>.</p>
+<p><strong>The five v2.6 commands are in the pipeline too — no flags.</strong> <code>/icp</code> runs for every
+domain/URL/org target (and an IP's resolved hostname); <code>/cn-corp</code>, <code>/iban</code> and <code>/hash-id</code>
+fire the moment a company name/USCC, payment detail, or hash appears — and all three feed
+their yields <strong>back into the recursive pivot loop</strong> as new seeds, so an ICP licence serial or
+a reused bank account expands the graph like any other node. <code>/redact</code> is the exception: it
+is <strong>opt-in</strong> (<code>--redact</code>), because a redacted report is a weaker artifact and that should
+always be a deliberate choice. Full trigger table: §Technique Activation Matrix.
+Narrow with <code>--no-cn</code>.</p>
+<p><strong>Two layers, one skill: broad collector → deep pipeline.</strong> cti-expert is the <strong>broad
+collector</strong> — the wide net of Acquire/Enrich commands (<code>/webpivot</code>, <code>/sweep</code>, <code>/subdomain</code>,
+<code>/icp</code>, <code>/username</code>, <code>/email-deep</code>, <code>/breach-deep</code>, …) that pull artifacts from anywhere. The
+<strong><code>intel_engine</code> engine is now vendored in-repo under <code>intel_engine/</code></strong> (<code>intel_engine/harness/</code>,
+<code>intel_engine/tools/</code>, <code>intel_engine/WebPivot/</code>, <code>intel_engine/IntelGraph|IntelReport|BinaryPivot|IntelAnalysis/</code>)
+and supplies the <strong>pipeline chains + deeper pivoting logic</strong>: a persistent knowledge base (<code>intel_engine/knowledge/</code>), versioned cases
+(<code>cases/</code>), cross-case correlation, calibrated assessment, and rendering.</p>
+<p><strong>The chain (automatic for <code>/case</code>, and it NEVER re-fetches):</strong> broad collection (cti-expert)
+already ran <code>pivot_extract</code> per host during Acquire. When <code>/backend</code> resolves to Tier 1/2 <strong>and</strong>
+the run produced ≥1 host seed (domain/URL/IP), <code>/case</code> hands what it already collected to the
+deterministic pipeline in <strong>reuse mode</strong> (<code>--no-collect</code>) — one command, a complete case dir, and
+nothing touches the target again:</p>
+<p>The three handoff steps are in <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/case-pipeline-detail.md#deep-pipeline-handoff-steps" rel="nofollow noopener"><code>handbook/case-pipeline-detail.md</code></a>:
+write the collected pivots, run <code>intel.py pipeline open &lt;CASE-ID&gt; &lt;abs-seeds.txt&gt; --no-collect</code>
+(zero egress, zero metered calls), then in a full <code>/cti</code> run <code>intel.py enrich &lt;CASE-ID&gt;</code>
+(third-party egress, may spend credits). Write each host's already-collected pivot JSON to
+<code>$SKILL_DIR/intel_engine/cases/&lt;CASE-ID&gt;/raw/&lt;host&gt;.json</code> and the host list to an absolute
+<code>&lt;CASE-ID&gt;-seeds.txt</code>, both <strong>anchored at the engine root</strong> (<code>ROOT=$SKILL_DIR/intel_engine</code>) —
+never a CWD-relative path.</p>
+<p><strong>The persisted case lands at <code>$SKILL_DIR/intel_engine/cases/&lt;CASE-ID&gt;/</code> — NOT the current working
+directory</strong> — as a complete case <code>intel.py pipeline status &lt;CASE-ID&gt;</code> accepts, with the same
+<code>&lt;CASE-ID&gt;</code> as the report filenames. Tier 3, or a target with no host seeds, skips the handoff
+silently and notes the tier. Detail: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/case-pipeline-detail.md#persisted-case-location" rel="nofollow noopener"><code>handbook/case-pipeline-detail.md</code></a>.</p>
+<p><strong>A collecting run never starts without the analyst's go-ahead.</strong> <code>/case</code>'s handoff stays
+<code>--no-collect</code>, and <code>/cti</code>'s default engine — the cross-type harness loop (<code>intel.py cti
+&lt;target&gt;</code>) — collects live. So <strong>confirm before launching it</strong>: target, case id, rounds,
+spend posture. <code>intel.py pipeline open</code> without <code>--no-collect</code> re-fetches every seed directly
+(<code>collect_many</code> on <code>https://&lt;host&gt;</code>) unless the case scope is hostile/no-direct-contact (then
+proxy exits or archives only). A blind auto-collect would therefore be a
+<strong>second live round</strong> against infra <code>/case</code> may have just classified hostile/no-touch.
+Collect only for a <strong>fresh</strong> case with no prior collection, after setting the egress posture
+(<code>/scope</code>, <code>/cti-proxy</code>, or <code>--passive</code>). <code>--passive</code> always takes the pipeline path (no chase
+loop, never the harness) and is <strong>archive-only</strong>: <code>pivot_extract --no-live</code>, no request to the target.</p>
+<p><strong>Quarry, when enabled, runs before any vendor spend.</strong> A configured Quarry
+(<code>QUARRY_MCP_URL</code> + <code>QUARRY_API_KEY</code>, <code>QUARRY_ENABLED=on|off|ask</code>) holds the vendor answers this
+skill would otherwise pay for again. <code>ask</code> (the default) asks once per case and remembers the
+answer; <code>--quarry</code> / <code>--no-quarry</code> override it. The driver reuses a finished scan for free, or
+starts one and <strong>waits for it with no time limit</strong> — hours or days on a large estate, resuming if interrupted —
+before the harness loop or pipeline collects. A no-spend or no-contact case reuses only.
+Imported rows go through the rung table: owner links become edges, co-tenancy and kit matches
+become facts only. Ask the user before the first scan of a case. Every bridge session lists
+Quarry's MCP tools first and re-lists on <code>tools/list_changed</code>; <code>intel.py quarry tools</code> reloads the
+list on demand (read-only) and flags any tool the bridge calls that Quarry no longer exposes.</p>
+<p><strong><code>/harness</code> deepening AUTO-ESCALATES on non-convergence</strong> (<code>--no-harness</code> opts out). After the
+<code>--no-collect</code> pipeline, if the case has <strong>not converged</strong> — <code>intel.py convergence &lt;case&gt;</code>
+reports status ≠ <code>converged</code> (<code>cold</code> = no free leads left = exhausted), or <code>intel.py frontier
+&lt;case&gt;</code> still lists open leads
+<strong>and</strong> posture is active (not <code>--passive</code>, infra not classified hostile/no-touch) — <code>/case</code> runs
+the harness Collect→Correlate→Assess loop to close the gap. Egress stays safe <strong>by construction</strong>:
+the harness's own <code>audit.py</code> PreToolUse gate turns <code>hostile=True</code> into a <strong>hard denial</strong> of
+outbound collection (<a href="https://github.com/7onez/cti-expert/blob/HEAD/intel_engine/harness/README.md" rel="nofollow noopener"><code>harness/README.md</code></a>), so an escalation can
+never re-touch no-touch infra — on hostile infra it deepens correlation/assessment only.
+<strong>Model — the CLI's own agent:</strong> run interactively in Claude Code, the IntelHarness skill
+front-end drives the same pipeline on your subscription with <strong>no separate LLM key</strong>; it falls
+back to <code>HARNESS_BACKEND=local</code> (Ollama/vLLM/LM Studio, keyless) or an API key only for unattended
+SDK runs. No reasoning backend reachable <strong>and</strong> non-interactive → the escalation is <strong>skipped and
+noted as a collection gap</strong>, never a blocker. A converged case, <code>--passive</code>, or hostile-only infra
+→ no escalation and the deterministic result stands.</p>
+<p><strong>Self-contained &amp; self-resolving.</strong> <code>/backend</code> resolves to <strong>SELF</strong> (in-repo) — no external
+setup, and an explicit <code>$INTEL_HOME</code> overrides it for a shared external KB. Install steps and
+pointers: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/case-pipeline-detail.md#self-contained--self-resolving" rel="nofollow noopener"><code>handbook/case-pipeline-detail.md</code></a>;
+architecture and op map: <a href="https://github.com/7onez/cti-expert/blob/HEAD/connectors/intel-backend.md" rel="nofollow noopener"><code>connectors/intel-backend.md</code></a>.</p>
+</blockquote>
+<hr>
+<h4>2.5. Pivot Priority &amp; False-Positive Control (CRITICAL)</h4>
+<p>Two failure modes ruin a cluster: asserting a link that isn't there, and missing one that is.
+This section governs both. Apply it in Enrich, before anything reaches a report.</p>
+<h5>Pivot priority ladder</h5>
+<p>Work <strong>down</strong> this ladder. Never assert same-operator on a lower rung when a higher rung is
+available or contradicts it. Tag every asserted link in the report with the rung it rests on.</p>
+<table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>Indicator</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Registrant email / phone / org — <strong>including historic WHOIS</strong></td>
+<td>decisive</td>
+</tr>
+<tr>
+<td>2</td>
+<td>One domain carrying <strong>two identities across its own WHOIS history</strong></td>
+<td>decisive — proves an alias</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Site-verification token (Google Search Console, etc.)</td>
+<td>decisive — proves account control</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Shared TLS certificate / SAN cross-cover</td>
+<td>strong</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Nameserver delegation to a host the operator <strong>runs themselves</strong></td>
+<td>strong — proves zone control</td>
+</tr>
+<tr>
+<td>6</td>
+<td>APK signing certificate</td>
+<td>strong</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Distinctive favicon / analytics / tracker / backend tenant ID</td>
+<td>moderate — verify below</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Co-tenancy on a <strong>dedicated</strong> host (few tenants)</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Site template / framework / kit</td>
+<td><strong>weak — kit-level, never operator-level</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Co-tenancy on <strong>shared/reseller</strong> hosting; managed-provider nameservers</td>
+<td>information, not a link</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reverse-WHOIS is the highest-yield pivot here.</strong> Always <code>mode=preview</code> first — the count is
+free. A term returning hundreds is shared boilerplate; do not purchase it.</p>
+<h5>Mandatory false-positive control</h5>
+<p>Before any indicator becomes a cluster edge, run <code>/reference check &lt;value&gt;</code>. If it returns
+UNKNOWN, <strong>decide and record it</strong> with <code>/reference add</code> so the next case inherits the judgement.</p>
+<p>Six traps, all of which have produced real false clusters:</p>
+<table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>Why it fools you</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Commodity site kit</strong></td>
+<td>A template sold to hundreds of unrelated fraud operators</td>
+<td>Search the template path in urlscan/FOFA — a large population means kit-level</td>
+</tr>
+<tr>
+<td><strong>Privacy-proxy contacts</strong></td>
+<td>The registrar's boilerplate phone/email, shared by every customer of that service</td>
+<td>Reverse-WHOIS it; a spread of unrelated domains means noise</td>
+</tr>
+<tr>
+<td><strong>Shared/reseller hosting IP</strong></td>
+<td>A 20+-tenant cPanel box links nothing</td>
+<td>Count tenants before clustering</td>
+</tr>
+<tr>
+<td><strong>Managed-provider nameservers</strong></td>
+<td>Cloudflare/GoDaddy/Gandi/Wix NS are shared by millions</td>
+<td>Self-hosted NS is rung 5; provider NS is rung 10</td>
+</tr>
+<tr>
+<td><strong>Org-name collision</strong></td>
+<td>A registrant org string that also matches a real, unrelated company</td>
+<td>Reverse-WHOIS the org; inspect what comes back before attributing</td>
+</tr>
+<tr>
+<td><strong>Shared analytics / tag container</strong></td>
+<td>Often one web developer reusing a container across unrelated clients</td>
+<td><strong>Check domain creation dates</strong> — a decade-old business sharing a tag with a new fraud domain is a third party</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Never put an unvalidated indicator into a report that recommends abuse reporting.</strong> Naming an
+uninvolved business is the most damaging error this skill can produce. When a cluster rests on a
+single rung-7-or-below indicator, label it <em>candidate, single-indicator</em> — not a cluster member.</p>
+</blockquote>
+<h5>Reusing recalled knowledge — the five-question gate</h5>
+<p>Anything the KB or <code>/recall</code> hands back is a <strong>prior claim</strong>, not a fresh finding. Before it
+shapes a pivot, a cluster or a sentence in a report, answer all five — and say which one failed
+when you drop it:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Check</th>
+<th>Fails when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Knowledge</strong> — what exactly is claimed?</td>
+<td>the fact/edge itself (<code>/kb --entity</code>) and the case <strong>abstract</strong> recall leads with</td>
+<td>you only have a case id or a vague "seen before"</td>
+</tr>
+<tr>
+<td><strong>Evidence</strong> — on what?</td>
+<td><code>source</code>/<code>collector</code>, <code>evidence_refs</code>, observation count (<code>seen … ×N</code>), the <code>cases</code> that recorded it</td>
+<td>no evidence ref, or a single sighting by an extractor-tier source</td>
+</tr>
+<tr>
+<td><strong>Validity</strong> — still true, and true <em>when it mattered</em>?</td>
+<td><code>valid from..until</code>; <code>/kb --as-of &lt;incident day&gt;</code> for the state on that day; a <code>[superseded]</code> value is history only</td>
+<td>the window ended before the incident, or the fact is superseded</td>
+</tr>
+<tr>
+<td><strong>Authority</strong> — who says so, and does anyone disagree?</td>
+<td>tier analyst &gt; registry &gt; vendor &gt; extractor; a <code>[DISPUTED vs …]</code> flag or the assessment's <strong>Conflicting Evidence</strong> table</td>
+<td>an unresolved dispute — resolve it before relying on either value</td>
+</tr>
+<tr>
+<td><strong>Utility</strong> — does it bear on <em>this</em> case's premise?</td>
+<td>the case intake (<code>case_scope</code>) claim</td>
+<td>relevant to the old case only — note it, don't import it</td>
+</tr>
+</tbody>
+</table>
+<p>A recalled link that fails Validity or Authority is reported as context ("seen in CASE-… in 2025,
+since superseded / disputed"), never as a current same-operator link (RULE 5).</p>
+<h5>Attribution rails — collecting ≠ attributing (RULE 5)</h5>
+<p>Provider-level / same-MO evidence (shared kit, IP co-tenancy, exchange-wallet flow) is ingested as
+<code>add_fact</code> only, never <code>operator_lead</code>, never an edge. The harness <strong>cross-type loop</strong> MAY collect
+such hosts (source <code>kit:</code> / <code>cotenant:</code> / <code>cpty:</code>) — typed nodes, <code>propose</code>, Plan phase with
+read-only <code>PLAN_TOOLS</code>, auto free/urlscan pivots with ≤ N=25 hits, otherwise a digest-bound
+<code>proposal.json</code> gated by <code>audit.gate</code> (auto-approved by the loop in <code>/cti</code>'s default auto mode,
+gated tools excepted; <code>--review</code>: <code>harness approve</code>, <code>case_approve</code>, TTY) — but they never
+cluster, never attribute, and render as <strong>kit siblings</strong> / <strong>neighbours</strong> with a rung caveat
+(<code>Assessment.kit_siblings</code> / <code>neighbours</code> / <code>mentions</code>). Owner-link classes only
+(WHOIS registrant email/phone, exact cert, analytics GA/GTM/gtag/FB/TikTok/Metrica, telegram
+bot-token, discord webhook, non-exchange wallet) may enter <code>cluster</code>. Rung table:
+<code>intel_engine/tools/kb/references/rungs.json</code>. Dispatcher ops <code>propose</code> and <code>corpus-search</code>
+(<code>corpus_search</code> MCP tool) feed the loop without elevating kit/neighbour hits. The identity /
+estate routes (<code>pgp.lookup</code>, <code>corp.registry</code>, <code>telegram.resolve</code>, <code>revimg.links</code>,
+<code>takedown.watch</code>, <code>container.registry</code>, <code>masked.hint</code> — free, auto; <code>telegram.phone</code>,
+<code>google.account</code>, <code>corp.opencorporates</code> — always a proposal item, offered only when the session /
+GHunt / token exists) return LEADS only: PGP UIDs, registry officers (homonym candidates),
+Telegram ids, reverse-image hits, registry labels and takedown successors are kit/neighbour facts;
+officer names, ids and hint verdicts never become pivot nodes. <code>commands/cti.md</code> has the table.</p>
+<p><strong>Person-profile mode</strong> (scope <code>subject_type: person</code>; default <code>infrastructure</code> = off): case
+enrichment adds <code>vn_corp --by-phone</code> (+84) / <code>--by-person</code> (confirmed names only, homonym gate
+kept), spoofability of the subject's domains and offline handle hints; the analyst fills
+<code>subject_profile</code> / <code>client_seeds</code> / <code>engagement</code> via <code>evidence_import</code> and runs
+<code>exposure_score model=executive</code> — ratings are analyst judgement, never auto-scored.</p>
+<h5>Claim discipline — what a hit can say (RULE 5)</h5>
+<p>Collection results carry their source's own semantics; the report may not widen them. Four rails:</p>
+<ol>
+<li><strong>Leak / stealer-log search hits = "selector appears in the leak corpus" — nothing more.</strong> A hit
+   count, a <code>by_bucket</code> tally or a <code>read_these</code> list says no machine was infected and no account was
+   compromised. Only a search with <code>status: clean</code> makes an absence a negative; <code>partial (…)</code>
+   means missing records are unknown, not absent.</li>
+<li><strong>Infection / compromise claims need an opened record.</strong> Open the item (<code>/intelx item
+   &lt;storageid&gt; --bucket &lt;bucket&gt;</code>, T1 <code>intelx_search</code> mode=<code>item</code>) and cite its storageid, bucket
+   and what the redacted preview shows. No opened item → the claim is not written.</li>
+<li><strong>Platform account linkage ≠ legal owner or person.</strong> A connected Instagram account, a page
+   role, a "managed by" label or a search typeahead tie two <em>accounts</em>; they do not name who owns
+   the page or the business. Owner/person claims need an owner-class source (registry, WHOIS
+   registrant, the subject's own signed statement) and stay <code>candidate</code> until then.</li>
+<li><strong>Metrics transcribed from a table keep the table's own semantics.</strong> Count vs value vs scope
+   (e.g. "orders" vs "total transaction value over all transactions") are separate cells — never
+   merge them into one sentence ("N orders worth X") unless the source itself states that
+   relation. Quote each metric with its own label, unit and period.</li>
+</ol>
+<h5>Binary downloads and ANY.RUN sandbox submissions (CRITICAL)</h5>
+<p>When <code>/cti</code> discovers an <code>app:apk</code> or <code>app:desktop_installer</code> URL, the pipeline downloads it to
+<code>cases/&lt;case&gt;/bin/&lt;sha256&gt;.&lt;extension&gt;</code> and runs BinaryPivot static analysis. It writes the result
+under <code>cases/&lt;case&gt;/bin/analysis/&lt;sha256&gt;.json</code>, explicitly ingested into the KB without adding a
+file-host row to the web estate, even without an ANY.RUN key. <code>--no-collect</code> skips this step;
+a hostile/no-direct-contact posture blocks the direct fetch. Failed, truncated or non-binary
+downloads are neither ingested nor submitted to the sandbox.</p>
+<p>Binary hashes and extracted identifiers attach to the file in the KB. Only a matching
+already-collected <strong>self-hosted</strong> web origin receives owner-specific identifier edges; a shared
+CDN/download host remains a provenance fact, never an operator cluster join. Consequence: when an
+APK is served off-site (a CDN, a file-locker), its signing cert / backend links live on the
+<code>file_hash</code> node, and <code>shared_indicators</code> (domain-sourced only) will not surface them — read the
+<code>file_hash</code> entity directly to corroborate two apps by a common cert or backend.</p>
+<p><strong>A configured ANYRUN_API_KEY authorizes automatic submission of complete downloaded binaries in
+spending runs.</strong> <code>--free-only</code>, <code>scope.json</code> <code>no_spend</code>, and the loop's default free-only mode suppress
+uploads; <code>loop --full</code> permits them. A case-local <code>anyrun/submissions.json</code> records attempts and
+task UUIDs by SHA-256; an ambiguous POST result is not retried on resume. This is outbound and
+irreversible: the operator may see a public task and rotate its infrastructure. Leave the key unset
+or use a no-spend run when that disclosure is unacceptable.</p>
+<p><code>/anyrun</code> remains <strong>lookup-only</strong>. Direct <code>anyrun_submit</code> (T1) / <code>bp_anyrun.py submit</code> calls still
+require a per-submission risk briefing and analyst confirmation. The automatic pipeline is the
+explicit key-configured exception: it calls the same <code>bp_anyrun.submit(confirm=True)</code> after static
+analysis and spend/egress checks. The sandbox client's remaining gates apply unchanged:</p>
+<ol>
+<li><strong>Private by default, public refused.</strong> Privacy defaults to <code>owner</code>; <code>public</code> is refused even
+   with <code>confirm</code> unless <code>allow_public</code> is separately authorised — per call, or as the analyst's
+   standing <code>ANYRUN_ALLOW_PUBLIC=1</code> in the gitignored <code>.env</code>. With that set, a plan that <em>cannot</em>
+   go private (<code>denied</code>) is downgraded to a public task <strong>explicitly</strong> — the result carries
+   <code>public_task</code>, <code>downgraded_from</code>, <code>public_authorized_by</code> — never silently, and never when the
+   plan can go private. Auto-delete defaults to a week.</li>
+<li><strong>Free plan fails closed.</strong> Pre-flight, before any POST, the engine checks the key's own
+   account record: <code>/user</code> → <code>limits.private</code> (observed live; <code>0</code> in any window = <strong>denied</strong>,
+   and the analyst attestation below cannot override that positive evidence; <code>-1</code>/positive =
+   entitled), else a prior non-public task in the account's history. Neither → <code>refused</code> +
+   <code>plan_evidence</code>, unless the analyst explicitly attests to a paid plan
+   (<code>allow_unverified_plan=true</code> / <code>--i-have-a-paid-plan</code>) — never set it on your own.</li>
+<li><strong>Post-submit read-back.</strong> The task record carries no privacy while the sandbox is running
+   (observed live: a <code>status: "in progress"</code> stub for ~2 min), so after the POST the engine polls
+   the report — bounded to <code>sandbox timeout + 60 s</code>, max 240 s — and, once finished, reads the
+   privacy ANY.RUN actually applied. A forbidden mode is withdrawn (task deleted) and the result
+   says <code>exposed: true</code>. If the task outlives the wait, the result says <code>privacy_verified: null</code>
+   with a <code>verify_command</code>; <strong>run it</strong> — <code>bp_anyrun.py verify-privacy &lt;uuid&gt;</code> / <code>anyrun_submit</code>
+   with <code>verify_task=true, target=&lt;uuid&gt;</code> — to finish the check and the withdrawal. Either way
+   this is <em>detected</em>, not <em>prevented</em>: deletion does not un-publish what the feed already
+   showed, so treat the infrastructure as tipped.</li>
+</ol>
+<p>Direct MCP <code>anyrun_submit</code> still requires <code>HARNESS_ALLOW_SUBMIT=1</code>; the pipeline does not use that
+tool and instead calls <code>bp_anyrun.submit()</code> after its own key, spend, file, and egress checks.
+<code>tests/test_no_sample_submission.py</code> protects the manual confirmation gate;
+<code>tests/test_binary_auto.py</code> covers the automatic path. Neither route bypasses private-plan proof
+or the post-submit privacy check. Uploads are <strong>outbound and irreversible</strong>:</p>
+<ul>
+<li>A public task is <strong>world-readable</strong>: the file, its hash, screenshots and full network log.</li>
+<li><strong>Operators watch for their own samples.</strong> The standard response is to rotate the backend,
+  revoke the signing key and re-skin the front — destroying the infrastructure the case is built
+  on, often days before a takedown or referral can land.</li>
+<li><strong>It cannot be recalled.</strong> Deleting a task does not un-publish what was already seen.</li>
+<li>A URL detonation <strong>fetches the live target</strong> from published sandbox egress: the operator learns
+  it was sandboxed, and a "clean" verdict may be the decoy served to datacenter IPs.</li>
+</ul>
+<p>For a manual submission, try static <code>analyze_artifact</code> and an existing detonation of the hash
+(<code>anyrun_lookup</code>, VirusTotal, MalwareBazaar, Triage, Koodous) first. The pipeline always submits
+the downloaded FILE rather than the live URL and names it by hash (never a case ID or client).
+<code>--submit</code> (urlscan/Wayback) is a separate action with its own approval policy.</p>
+<h5>A permuted email is a hypothesis, never a finding (CRITICAL)</h5>
+<p>When a case yields a <strong>real person's name</strong> or a <strong>username</strong>, and you already hold a domain that
+matters to the case, run <strong><code>/email-permute</code></strong>. An operator's mailbox is almost never published, but
+it is usually <em>derivable</em> — mail hosts use a small set of local-part conventions, and the operator's
+own domain is the highest-yield thing to permute against.</p>
+<p>That value comes with a matching hazard, so this rule is absolute:</p>
+<ul>
+<li><strong>Permute against the case's own domains.</strong> Name × the operator's domain is a narrow, high-prior
+  question. Name × <code>gmail.com</code> is volume with no prior behind it — <code>--free</code> exists, is capped, and
+  should be a deliberate choice, not a reflex.</li>
+<li><strong>Never ingest a candidate into the KB, cite one in a report, or contact one.</strong> A fabricated
+  address that reaches <code>kb_ingest</code> becomes a shared indicator, and a shared indicator merges two
+  operator clusters. A permutator wired straight into correlation does not enrich a case — it
+  silently names an innocent party. This is the same failure RULE 5 exists to prevent.</li>
+<li><strong>Candidates are not seeds.</strong> They never enter the spider-map frontier. Only an address in the
+  tool's <code>promote</code> list — corroborated by <em>independent</em> evidence (Gravatar registration, breach
+  corpus, a GitHub commit, a page/DOM hit, a dork) — may be treated as a real email seed, and that
+  promotion is an analyst decision.</li>
+<li><strong>Never validate over SMTP.</strong> <code>RCPT TO</code> probing connects to the <em>target's</em> mail server, which the
+  egress posture exists to prevent on a hostile case; and a catch-all domain answers <code>250</code> for
+  every address ever tried, so it manufactures confidence instead of measuring it. Use <code>--verify</code>,
+  which gates on MX (RFC 7505 null MX included) and checks Gravatar — both keyless, neither
+  touching the target.</li>
+</ul>
+<p>State the status in the turn. <em>"12 candidates, 0 corroborated"</em> is an honest result; presenting
+those 12 as discovered addresses is not.</p>
+<h5>Dead seed? Do not stop</h5>
+<p>Zero pivots, a parked page, or NXDOMAIN is not an answer. Run <strong><code>/fallback &lt;domain&gt;</code></strong> — crt.sh,
+the full Wayback timeline, archive.today, and the local KB. A parked apex frequently has live
+subdomains: enumerate CT and the Wayback CDX host histogram before writing a seed off. Report an
+empty result as empty; a collector that returned nothing is a finding, not something to omit.</p>
+<h5>Social-media seed intake — Facebook / Instagram / TikTok / LinkedIn</h5>
+<p>When the seed is a social URL, share link or handle, run this chain <strong>before</strong> any web-infra pivot:</p>
+<ol>
+<li><strong><code>/sharelink &lt;url&gt;</code></strong> — resolve share/short links and unwrap login walls; take the
+   <code>platform_ids</code> block (page/profile/owner id, story_fbid, shortcode, @user, sec_user_id). A URL the
+   analyst pasted from a login wall is parsed with <code>--no-follow</code> (nothing contacted).</li>
+<li><strong><code>/meta-transparency &lt;page-or-handle&gt;</code></strong> (Facebook / Instagram) — Page id, Ad Library About
+   tab (creation date, name-change dates, admin countries, confirmed owning organisation, linked
+   Instagram), IG public profile, Wayback name/bio/location history. Read each field's <code>status</code>:
+   <code>login_required</code> / <code>blocked</code> / <code>rate_limited</code> are <strong>collection gaps</strong>, never negatives. TikTok /
+   LinkedIn have no transparency collector — go straight to step 3.</li>
+<li><strong><code>/username &lt;handle&gt;</code></strong> and <strong><code>/email-permute &lt;name|handle&gt;</code></strong> on every handle and display
+   name discovered (<code>handles[]</code>) — hypotheses until confirmed.</li>
+<li><strong>Leak fan-out</strong> — the confirmed account usernames, business emails and phones go through
+   <code>/enrich &lt;case&gt; --leak-only</code> (<code>case_enrich</code>) like any other confirmed selector.</li>
+<li><strong>Ask early for logged-in screenshots.</strong> Relay the tool's <code>capture_checklist</code> to the analyst in
+   round 1 — Page transparency → <em>See all</em>, Ad Library Page → <em>About</em>, Instagram → <em>About this
+   account</em>, profile <em>About</em> tabs — taken in their own research account, with URL bar and clock
+   visible, then imported with <code>evidence_import</code>. <strong>Never ask for cookies, session tokens,
+   passwords or HAR exports</strong>, and never run a collector with them.</li>
+</ol>
+<p><strong>Account linkage ≠ owner identity.</strong> A linked Instagram, a confirmed owning organisation, an admin
+country, a shared ad disclaimer or a sharer id ties <em>accounts</em> together; who runs them needs an
+owner-class source (see Claim discipline rule 3) and stays <code>candidate</code> until then.</p>
+<h5>Egress control — proxy / rotation</h5>
+<p>On a hostile case your <strong>egress IP is a selector too</strong> — a direct fetch of scam
+infrastructure exposes your real address to the operator, and repeated lookups
+from one IP get you rate-limited or fingerprinted. The <code>/cti-proxy</code> layer routes
+every <strong>HTTP(S)</strong> request the collectors make (keyless crt.sh, Wayback/CDX,
+urlscan, the CLD connector, WHOIS, analytics reverses, <code>/apikeys test</code>) through a
+configured proxy — or a <strong>rotation pool</strong> with automatic failover — so collection
+egresses from an IP you choose, and successive calls can egress from different
+ones. It also tunnels the collector's raw-socket TLS cert probe (<code>/cert-pivot</code>
+leaf fingerprint) via CONNECT, <strong>failing closed</strong> rather than dialling direct.</p>
+<blockquote>
+<p><strong>Raw-socket TLS probes are handled too — nothing dials the target directly
+behind a proxy.</strong> The cert-SHA probes (<code>wp_pssl.py</code>, <code>wp_recon.py</code>) and JARM
+(<code>jarm.py</code>) all take their socket from <code>cti_proxy.proxied_connection</code>: under an
+HTTP pool it is <strong>CONNECT-tunnelled and fails closed</strong> (never a direct dial);
+under a SOCKS pool the in-process socket hook carries it (installed at import via
+<code>wp_common</code>, and <code>jarm.py</code>'s own bootstrap) <strong>when PySocks is present in that
+interpreter</strong> — if it is not (e.g. the <code>intel.py</code> pipeline runs tools under
+<code>$INTEL_PY</code>), the hook is absent and these probes <strong>fail closed instead of
+leaking</strong>, so install <code>pysocks</code> there; with no proxy it dials direct. As a
+policy choice the <code>/webpivot</code> analyze path additionally <strong>skips JARM under an
+HTTP pool</strong> (ten tunnelled handshakes are slow) and runs it under SOCKS / no
+proxy — that gate honors the env/pool proxy, not just an explicit <code>--proxy</code>.</p>
+</blockquote>
+<pre><code>uv run scripts/proxy/proxy.py add http://user:pass@host:3128 --label res-1
+uv run scripts/proxy/proxy.py add 1.2.3.4:8080        # bare host:port -&gt; http://
+uv run scripts/proxy/proxy.py rotation round-robin    # | random | sticky | off
+uv run scripts/proxy/proxy.py test                    # confirm each proxy's egress IP
+uv run scripts/proxy/proxy.py status                  # pool + policy + toggles
+uv run scripts/proxy/proxy.py disable                 # back to the real IP
+</code></pre>
+<ul>
+<li>It is <strong>opt-in and additive</strong> — with no proxy configured the skill runs exactly
+  as before, from your real IP. A pool, once added, is enabled by default.</li>
+<li><strong>No-leak default:</strong> with a pool set, a failed pool is <strong>not</strong> silently retried
+  direct — turn that on deliberately with <code>allow-direct on</code>.</li>
+<li><strong>Precedence:</strong> env <code>CTI_PROXY</code> / <code>CTI_PROXIES</code> (and standard <code>HTTPS_PROXY</code>)
+  override the stored pool for a one-off session; the store lives in
+  <code>scripts/proxy/proxies.json</code> (gitignored, chmod-600 — it may hold credentials).</li>
+<li><strong>Coverage:</strong> the broad collectors (<code>scripts/…</code>) get full in-process rotation +
+  failover; the deep pipeline (<code>/backend</code>, <code>/pipeline</code>, <code>/harness</code>) inherits the
+  egress for every tool it spawns (one proxy per run). For an ad-hoc tool call or
+  the MCP server, export first: <code>eval "$(python3 scripts/proxy/proxy.py use)"</code>.</li>
+<li><strong>Formats:</strong> <code>add</code> accepts a full URL, a bare <code>host:port</code>, a provider
+  <code>host:port:user:pass</code> export, a <code>user:pass@host:port</code> authority, or a pasted
+  <code>http_proxy="…"</code> line. HTTP/HTTPS get the full rotation + failover + <code>no_proxy</code>
+  behavior; <code>socks5://</code>/<code>socks5h://</code> auto-install PySocks on <code>add</code> but rotate only
+  per run — no in-process failover, and <code>no_proxy</code> is not enforced (the global
+  socket hook routes everything).</li>
+<li>Full reference: <code>/cti-proxy</code> (<code>commands/cti-proxy.md</code>).</li>
+</ul>
+<hr>
+<h4>3. Command Reference</h4>
+<blockquote>
+<p><strong>How to read this table — check the marker before you announce a command.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Marker</th>
+<th>Meaning</th>
+<th>What you may say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T2:</strong> / <strong>T1:</strong> shown</td>
+<td>Backed by a real CLI op and/or MCP tool.</td>
+<td>Call it, then report what it returned.</td>
+</tr>
+<tr>
+<td><strong>[model]</strong></td>
+<td>No code behind it, and none is needed — it names a way for <em>you</em> to work (a summary style, a checklist, a KB read-back).</td>
+<td>Do the thing. Never claim a tool ran.</td>
+</tr>
+<tr>
+<td><strong>[unimplemented]</strong></td>
+<td>The tradecraft is documented but nothing executes it yet.</td>
+<td>Say so, then follow the linked technique by hand. Do NOT narrate it as a tool call.</td>
+</tr>
+</tbody>
+</table>
+<p>A command with no marker and no <strong>T2:</strong>/<strong>T1:</strong> line has not been triaged yet — treat it as
+<strong>[unimplemented]</strong>. Announcing a tool call that cannot happen is the failure this table exists
+to prevent: the output looks identical to real collection and is not.</p>
+</blockquote>
+<h5>3.0 Entry point &amp; registered commands</h5>
+<p><strong><code>/cti &lt;target&gt;</code> is the single entry to this skill.</strong> It routes any target type — domain, IP,
+email, username, phone, wallet, hash, APK, Telegram handle, filename or string — through recall
+→ the <strong>cross-type harness loop</strong> (default engine: typed pivots, a read-only Plan phase, and
+<strong>auto mode</strong> — every paid / oversized pivot auto-approved and run round after round, except
+<code>engage_account</code> / <code>webamon_scan</code> / <code>misp_publish</code> / <code>misp_push</code>; <code>--review</code> = per-round analyst
+approval; the analyst's typed seeds collect keyed, found hosts free-only) → assess.
+<code>--pipeline</code>/<code>--quick</code>, or no available LLM backend, falls back to the
+deterministic pipeline. Plain English works identically ("analyze example.com and pivot the
+infrastructure"); the command form just removes ambiguity.</p>
+<p><strong><code>/case &lt;target&gt;</code> is an alias of <code>/cti &lt;target&gt;</code></strong> — the same full pipeline run; <code>/cti</code> is the canonical entry (and the only form that works from a cold prompt). Prefer <code>/cti</code>.</p>
+<p>Nine commands are <strong>registered with Claude Code</strong> by <code>bash scripts/register.sh</code> and work from a
+cold prompt in any project. The same run calls <code>scripts/register_agents.py</code>, which registers them
+with every other detected agent (omp, pi, OpenCode, Gemini CLI, Qwen Code, Factory droid,
+Windsurf) and installs <code>/cti</code> as the <code>cti</code> agent skill for Cursor and Copilot CLI (<code>/cti</code>), Codex
+(<code>$cti</code>) and the ChatGPT desktop app (<code>@cti</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+<th>Equivalent T2 op</th>
+<th>Equivalent T1 tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>/cti &lt;target&gt;</code></strong></td>
+<td><strong>entry point — routes by target type</strong>; AUTO mode by default (paid pivots auto-approved, <code>approved_by: auto</code> in <code>proposal.json</code> + ledger; gated: <code>engage_account</code>, <code>webamon_scan</code>, <code>misp_publish</code>, <code>misp_push</code>); <code>--review</code> = per-round approval; <code>--quarry</code> = wait for Quarry first</td>
+<td><em>(whole chain)</em></td>
+<td><em>(whole chain)</em></td>
+</tr>
+<tr>
+<td><code>/cti-recall &lt;seed&gt;</code></td>
+<td>seen before? <strong>run first, always</strong></td>
+<td><code>recall</code></td>
+<td><code>domain_verdict</code>, <code>which_cases</code></td>
+</tr>
+<tr>
+<td><code>/cti-case &lt;ID&gt; &lt;seeds&gt;</code></td>
+<td>full deterministic pipeline</td>
+<td><code>pipeline open</code></td>
+<td><em>(none — CLI only)</em></td>
+</tr>
+<tr>
+<td><code>/cti-pivot &lt;url\|ip&gt;</code></td>
+<td>collect one target</td>
+<td><code>pivot-extract</code></td>
+<td><code>pivot_extract</code></td>
+</tr>
+<tr>
+<td><code>/cti-cluster &lt;domain&gt;</code></td>
+<td>correlate &amp; expand</td>
+<td><code>kb</code>, <code>cert-overlap</code></td>
+<td><code>kb_cluster</code>, <code>cert_overlap</code></td>
+</tr>
+<tr>
+<td><code>/cti-check &lt;indicator&gt;</code></td>
+<td>false-positive control</td>
+<td><code>reference check</code></td>
+<td><code>reference_check</code>, <code>reference_add</code></td>
+</tr>
+<tr>
+<td><code>/cti-report &lt;ID&gt;</code></td>
+<td>render graph + PDF/DOCX</td>
+<td><code>graph</code>, <code>report</code></td>
+<td><code>render_diagram</code>, <code>render_report</code></td>
+</tr>
+<tr>
+<td><code>/cti-status</code></td>
+<td>backend / MCP / credits health</td>
+<td><code>backend.py status</code></td>
+<td><code>api_usage</code></td>
+</tr>
+<tr>
+<td><code>/cti-proxy [op]</code></td>
+<td>egress proxy / rotation pool for <strong>all</strong> outbound calls; <code>status [--probe]</code> shows the effective pool and allow_direct with their sources (env / .env / proxies.json, credentials masked) and probes each exit; <code>/cti</code> refuses with <code>egress-unavailable</code> when the pool is dead and direct is off; vendor API hosts go direct when every exit refuses or is dead (targets never do)</td>
+<td><em>(none — CLI only)</em></td>
+<td><em>(none — CLI only)</em></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Every other <code>/command</code> in §3 is a convention read from this file, not a registered command.</strong>
+Once the skill is loaded they are unambiguous instructions; typed at a cold prompt they do
+nothing. When in doubt use <code>/cti</code> and describe the goal.</p>
+</blockquote>
+<p><strong>Three layers, one operation.</strong> The same capability is reachable three ways and the names differ
+by layer — T0 uses <code>kebab-case</code> after a slash, T2 uses <code>kebab-case</code> ops, T1 uses <code>snake_case</code>
+tools. The table above is the canonical mapping; when you add a capability, add a row here in the
+same commit or the layers drift apart again.</p>
+<p>Capabilities that are <em>not</em> registered commands still carry their layer mapping inline in the §3
+tables. The engine's WebPivot/BinaryPivot collectors add these: <code>/capabilities</code> (T2 <code>capabilities</code>,
+T1 <code>capability_check</code>), <code>/impersonate</code> (T2 <code>impersonate</code>, T1 <code>impersonation_hunt</code>), <code>/search-pivot</code>
+(T2 <code>search-pivot</code>, T1 <code>search_pivot</code>), <code>/censys</code> (T2 <code>censys</code>, T1 <code>censys</code>), <code>/intelx</code>
+(T2 <code>intelx</code>, T1 <code>intelx_search</code>) and <code>/anyrun</code> (T2 <code>anyrun</code>, T1 <code>anyrun_lookup</code>).</p>
+<hr>
+<p>Commands grouped by AEAD phase.</p>
+<h5>Command index</h5>
+<p>One line per command, grouped by AEAD phase. <strong>Before running a command, read its row in
+<a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md" rel="nofollow noopener"><code>handbook/command-reference.md</code></a></strong> — the row holds the flags, the
+backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails and an example.</p>
+<p><strong>Acquire</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#acquire" rel="nofollow noopener"><code>handbook/command-reference.md#acquire</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/case [target]</code></td>
+<td>Full pipeline — runs every applicable technique</td>
+</tr>
+<tr>
+<td><code>/sweep [target]</code></td>
+<td>Multi-vector recon on any target type</td>
+</tr>
+<tr>
+<td><code>/query [subject]</code></td>
+<td>Builds 12–15 advanced search operator queries</td>
+</tr>
+<tr>
+<td><code>/username [handle] [--offline]</code></td>
+<td>Enumerate handle across 3000+ platforms</td>
+</tr>
+<tr>
+<td><code>/google-account [email\|gaia-id]</code></td>
+<td>Google-account leads through an installed GHunt</td>
+</tr>
+<tr>
+<td><code>/telegram [phone\|@user\|t.me link]</code></td>
+<td>Telegram from the analyst's research account</td>
+</tr>
+<tr>
+<td><code>/reverse-image [url\|file]</code></td>
+<td>Where else does this picture appear?</td>
+</tr>
+<tr>
+<td><code>/phone [number]</code></td>
+<td>Carrier, line type, reputation, public associations</td>
+</tr>
+<tr>
+<td><code>/vn-corp [mst\|company]</code></td>
+<td>Keyless Vietnamese business registry</td>
+</tr>
+<tr>
+<td><code>/email-deep [email]</code></td>
+<td>Accounts, breach history, infrastructure</td>
+</tr>
+<tr>
+<td><code>/subdomain [domain]</code></td>
+<td>CT logs, brute-force, passive enumeration</td>
+</tr>
+<tr>
+<td><code>/breach-deep [email]</code></td>
+<td>Multi-source breach lookup</td>
+</tr>
+<tr>
+<td><code>/traffic [domain]</code></td>
+<td>Traffic estimation, ranking, audience data</td>
+</tr>
+<tr>
+<td><code>/visitors [domain]</code></td>
+<td>Full visitor intelligence: tech, geo, sources, analytics</td>
+</tr>
+<tr>
+<td><code>/techstack [domain]</code></td>
+<td>Technology fingerprint (CMS, analytics, CDN, server)</td>
+</tr>
+<tr>
+<td><code>/competitors [domain]</code></td>
+<td>Competitor &amp; related site discovery</td>
+</tr>
+<tr>
+<td><code>/secrets [target]</code></td>
+<td>Exposed credentials in repos and paste sites</td>
+</tr>
+<tr>
+<td><code>/grayhatwarfare [mode] [selector]</code></td>
+<td>GrayHatWarfare: buckets, shortener and git corpora</td>
+</tr>
+<tr>
+<td><code>/github-osint [target]</code></td>
+<td>GitHub user/org/repo recon; committer-identity harvest</td>
+</tr>
+<tr>
+<td><code>/cld [target]</code></td>
+<td>ChongLuaDao first-party premium connector</td>
+</tr>
+<tr>
+<td><code>/threat-check [target]</code></td>
+<td>IP/domain/URL/hash threat intelligence</td>
+</tr>
+<tr>
+<td><code>/scam-check [domain]</code></td>
+<td>Phishing/scam/malicious domain check</td>
+</tr>
+<tr>
+<td><code>/webpivot [url]</code></td>
+<td>Web-infra pivoting — extract page artifacts</td>
+</tr>
+<tr>
+<td><em>(automatic — no flag)</em></td>
+<td>Four layers run on every collection</td>
+</tr>
+<tr>
+<td><code>/capabilities</code></td>
+<td>Which optional API keys are configured</td>
+</tr>
+<tr>
+<td><code>/impersonate [domain]</code></td>
+<td>Hunt lookalike / typosquat domains of a seed</td>
+</tr>
+<tr>
+<td><code>/search-pivot [indicator]</code></td>
+<td>Multi-engine search-engine pivot</td>
+</tr>
+<tr>
+<td><code>/censys [mode] [value]</code></td>
+<td>Censys Platform — the server-side view</td>
+</tr>
+<tr>
+<td><code>/intelx [selector]</code></td>
+<td>Intelligence X — search ONE strong selector</td>
+</tr>
+<tr>
+<td><code>/osint-industries [type] [selector]</code></td>
+<td>OSINT Industries account existence for ONE selector</td>
+</tr>
+<tr>
+<td><code>/filmot [mode] [query]</code></td>
+<td>Filmot — search YouTube subtitles, titles, channel history</td>
+</tr>
+<tr>
+<td><code>/anyrun [indicator]</code></td>
+<td>ANY.RUN TI Lookup — READ-ONLY</td>
+</tr>
+<tr>
+<td><code>/webamon [domain\|url]</code></td>
+<td>Webamon scan corpus and kit fingerprints</td>
+</tr>
+<tr>
+<td><code>/cert-pivot [domain]</code></td>
+<td>Cert-fingerprint pivot — hosts serving the same cert</td>
+</tr>
+<tr>
+<td><code>/sensitive-paths [list]</code></td>
+<td>Classify a Wayback/URL list for exposed paths</td>
+</tr>
+<tr>
+<td><code>/email-hygiene [email]</code></td>
+<td>Grade an email domain 0–100 + A–F</td>
+</tr>
+<tr>
+<td><code>/vuln-check [query]</code></td>
+<td>CVE/vulnerability lookup (CIRCL + NVD)</td>
+</tr>
+<tr>
+<td><code>/ransomware-check [org]</code></td>
+<td>Check if org is a ransomware victim</td>
+</tr>
+<tr>
+<td><code>/stealer-log [folder]</code></td>
+<td>Triage an infostealer-log folder</td>
+</tr>
+<tr>
+<td><code>/gdoc [url]</code></td>
+<td>Extract metadata/owner from Google document</td>
+</tr>
+<tr>
+<td><code>/msftrecon [domain]</code></td>
+<td>M365/Azure tenant recon</td>
+</tr>
+<tr>
+<td><code>/icp [domain\|serial]</code></td>
+<td>ICP filing → registered PRC entity, licence number</td>
+</tr>
+<tr>
+<td><code>/cn-corp [name\|USCC]</code></td>
+<td>PRC corporate registry chain</td>
+</tr>
+<tr>
+<td><code>/iban [value]</code></td>
+<td>Validate and decompose a bank account selector</td>
+</tr>
+<tr>
+<td><code>/hash-id [hash]</code></td>
+<td>Identify a hash's algorithm before lookup</td>
+</tr>
+<tr>
+<td><code>/appliance-scan [domain\|ip]</code></td>
+<td>Passive edge/VPN appliance scan</td>
+</tr>
+<tr>
+<td><code>/saas-map [domain]</code></td>
+<td>Map SaaS tenancy + identity fabric</td>
+</tr>
+<tr>
+<td><code>/suppliers &lt;CASE&gt; --subject &lt;apex[,apex]&gt;</code></td>
+<td>The subject's supplier map from stored raws</td>
+</tr>
+<tr>
+<td><code>/sharelink [url]</code></td>
+<td>Extract sharer identity from a share link</td>
+</tr>
+<tr>
+<td><code>/meta-transparency [fb-page\|@ig-handle]</code></td>
+<td>Keyless Meta account transparency</td>
+</tr>
+<tr>
+<td><code>/binary [file\|url\|dir]</code></td>
+<td>Static IOC extraction from a scam/fraud binary</td>
+</tr>
+<tr>
+<td><code>/container-registry [namespace\|image]</code></td>
+<td>Public container-registry OSINT</td>
+</tr>
+<tr>
+<td><code>/dork-sweep [target] [--telegram\|--docs\|--filetype\|--all] [--after DATE] [--clean]</code></td>
+<td>Dork sweep: Telegram ecosystem, doc-hosts, filetype families</td>
+</tr>
+<tr>
+<td><code>/docleak [target] [--platform list] [--severity high]</code></td>
+<td>18-platform document leak hunt with severity classification</td>
+</tr>
+<tr>
+<td><code>/dns-history [domain]</code></td>
+<td>Historical DNS record changes via passive DNS</td>
+</tr>
+<tr>
+<td><code>/cert-history [domain]</code></td>
+<td>Certificate-transparency timeline with per-source status</td>
+</tr>
+<tr>
+<td><code>/proton-check [email]</code></td>
+<td>Proton Mail account age via its PGP key</td>
+</tr>
+<tr>
+<td><code>/pgp-lookup [email\|fingerprint\|keyid]</code></td>
+<td>Keyless keyserver pivot</td>
+</tr>
+<tr>
+<td><code>/wifi [ssid]</code></td>
+<td>WiFi SSID geolocation via Wigle.net</td>
+</tr>
+<tr>
+<td><code>/wifi --bssid [mac]</code></td>
+<td>Exact AP lookup by MAC address</td>
+</tr>
+<tr>
+<td><code>/takedown-watch [domain…\|--case ID]</code></td>
+<td>Was the name held / suspended / deleted?</td>
+</tr>
+<tr>
+<td><code>/register [name]</code></td>
+<td>Add a subject to the case workspace</td>
+</tr>
+<tr>
+<td><code>/snapshots [url]</code></td>
+<td>List/fetch archived Wayback snapshots</td>
+</tr>
+<tr>
+<td><code>/archive-harvest [domain]</code></td>
+<td>Sweep a domain's whole Wayback history for indicators</td>
+</tr>
+<tr>
+<td><code>/fallback [domain]</code></td>
+<td>Dead-seed recovery</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enrich</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#enrich" rel="nofollow noopener"><code>handbook/command-reference.md#enrich</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/branch [data]</code></td>
+<td>Expand a discovered identifier laterally</td>
+</tr>
+<tr>
+<td><code>/pivot-suggest</code></td>
+<td>Rank "what to pivot on next" from findings</td>
+</tr>
+<tr>
+<td><code>/email-permute [name\|handle]</code></td>
+<td>Derive email candidates from a name or username</td>
+</tr>
+<tr>
+<td><code>/rank-relations</code></td>
+<td>Score + rank same-operator relations across analyzed pages</td>
+</tr>
+<tr>
+<td><code>/crypto-balance [addr]</code></td>
+<td>On-chain balance + lifetime flow for a wallet</td>
+</tr>
+<tr>
+<td><code>/masked-hint [hints]</code></td>
+<td>Test masked recovery hints against the case's selectors</td>
+</tr>
+<tr>
+<td><code>/sellers [pub-id…]</code></td>
+<td>AdSense publisher id → the legal payee</td>
+</tr>
+<tr>
+<td><code>/app-developer [package\|app-id]</code></td>
+<td>App-store developer account behind an app</td>
+</tr>
+<tr>
+<td><code>/timeline [subject]</code></td>
+<td>Assemble dated event sequence</td>
+</tr>
+<tr>
+<td><code>/crossref</code></td>
+<td>Detect shared identifiers across subjects</td>
+</tr>
+<tr>
+<td><code>/link-subjects [A] [B]</code></td>
+<td>Define a connection between two subjects</td>
+</tr>
+<tr>
+<td><code>/show-connections</code></td>
+<td>Display all logged connections</td>
+</tr>
+<tr>
+<td><code>/show-trail [subject]</code></td>
+<td>Show the evidence chain for a subject</td>
+</tr>
+<tr>
+<td><code>/watch [subject]</code></td>
+<td>Add subject to active tracking list</td>
+</tr>
+<tr>
+<td><code>/record-finding</code></td>
+<td>Log a finding with source and confidence</td>
+</tr>
+<tr>
+<td><code>/show-findings</code></td>
+<td>List all recorded findings</td>
+</tr>
+<tr>
+<td><code>/graph</code></td>
+<td>Full ASCII subject relationship map</td>
+</tr>
+<tr>
+<td><code>/pathfind [A] [B]</code></td>
+<td>Discover connection path between subjects</td>
+</tr>
+<tr>
+<td><code>/diff [url]</code></td>
+<td>Diff archived versions of a URL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Assess</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#assess" rel="nofollow noopener"><code>handbook/command-reference.md#assess</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/exposure [target]</code></td>
+<td>Composite exposure score (0–100)</td>
+</tr>
+<tr>
+<td><code>/threat-model</code></td>
+<td>Build threat model from findings</td>
+</tr>
+<tr>
+<td><code>/signatures</code></td>
+<td>Surface recurring behavioral patterns</td>
+</tr>
+<tr>
+<td><code>/validate</code></td>
+<td>Quality audit — score 0–100</td>
+</tr>
+<tr>
+<td><code>/coverage</code></td>
+<td>Coverage matrix with identified gaps</td>
+</tr>
+<tr>
+<td><code>/verify-finding [id]</code></td>
+<td>Re-check a specific finding's sources</td>
+</tr>
+<tr>
+<td><code>/subject [name]</code></td>
+<td>View or create subject record</td>
+</tr>
+<tr>
+<td><code>/lookup [name]</code></td>
+<td>Retrieve a registered subject</td>
+</tr>
+<tr>
+<td><code>/modify [name]</code></td>
+<td>Update a subject record</td>
+</tr>
+<tr>
+<td><code>/archive-subject [name]</code></td>
+<td>Remove subject from active tracking</td>
+</tr>
+<tr>
+<td><code>/find [query]</code></td>
+<td>Search across all subjects</td>
+</tr>
+<tr>
+<td><code>/blind-spots</code></td>
+<td>Prioritized investigation gap analysis</td>
+</tr>
+<tr>
+<td><code>/source-check</code></td>
+<td>Batch source URL accessibility check</td>
+</tr>
+<tr>
+<td><code>/drift [subject]</code></td>
+<td>Temporal risk score tracking</td>
+</tr>
+<tr>
+<td><code>/clarify [finding]</code></td>
+<td>Plain-language finding explanation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deliver</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#deliver" rel="nofollow noopener"><code>handbook/command-reference.md#deliver</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/report</code></td>
+<td>Full report — base bundle, then presentation prompt</td>
+</tr>
+<tr>
+<td><code>/report html</code></td>
+<td>Interactive self-contained HTML report (primary deliverable)</td>
+</tr>
+<tr>
+<td><code>/report brief</code></td>
+<td>Single-page executive brief</td>
+</tr>
+<tr>
+<td><code>/report json</code></td>
+<td>Raw data as JSON</td>
+</tr>
+<tr>
+<td><code>/report csv</code></td>
+<td>Spreadsheet-compatible export</td>
+</tr>
+<tr>
+<td><code>/report docx</code></td>
+<td>Word document in the PDF house style</td>
+</tr>
+<tr>
+<td><code>/report legal</code></td>
+<td>Evidence-formatted for legal proceedings (adds DOCX/PDF)</td>
+</tr>
+<tr>
+<td><code>/report journalist</code></td>
+<td>Source-citation-heavy format</td>
+</tr>
+<tr>
+<td><code>/brief</code></td>
+<td>Plain-language summary (non-technical)</td>
+</tr>
+<tr>
+<td><code>/render entities</code></td>
+<td>ASCII subject relationship diagram</td>
+</tr>
+<tr>
+<td><code>/render timeline</code></td>
+<td>Chronological event chart</td>
+</tr>
+<tr>
+<td><code>/render risk</code></td>
+<td>Exposure heatmap</td>
+</tr>
+<tr>
+<td><code>/render network</code></td>
+<td>Network topology of connections</td>
+</tr>
+<tr>
+<td><code>/stats</code></td>
+<td>Counts and coverage statistics</td>
+</tr>
+<tr>
+<td><code>/workspace save [name]</code></td>
+<td>Persist case state</td>
+</tr>
+<tr>
+<td><code>/workspace open [name]</code></td>
+<td>Resume a saved case</td>
+</tr>
+<tr>
+<td><code>/workspace list</code></td>
+<td>Show saved cases</td>
+</tr>
+<tr>
+<td><code>/workspace diff [a] [b]</code></td>
+<td>Diff two saved workspaces</td>
+</tr>
+<tr>
+<td><code>/render threat-path</code></td>
+<td>ASCII attack path flow diagram</td>
+</tr>
+<tr>
+<td><code>/render attack-surface</code></td>
+<td>ASCII attack surface exposure map</td>
+</tr>
+<tr>
+<td><code>/report ioc</code></td>
+<td>Export IOCs as STIX 2.1 or flat list</td>
+</tr>
+<tr>
+<td><code>/redact [file]</code></td>
+<td>Shareable variant of a report (opt-in)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>UX &amp; Navigation</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#ux--navigation" rel="nofollow noopener"><code>handbook/command-reference.md#ux--navigation</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/flow [type]</code></td>
+<td>Guided step-by-step case workflow</td>
+</tr>
+<tr>
+<td><code>/template list</code></td>
+<td>Browse pre-built case templates</td>
+</tr>
+<tr>
+<td><code>/template run [name]</code></td>
+<td>Run a pre-built template</td>
+</tr>
+<tr>
+<td><code>/novice</code></td>
+<td>Toggle simplified, low-jargon mode</td>
+</tr>
+<tr>
+<td><code>/terms</code></td>
+<td>OSINT term glossary</td>
+</tr>
+<tr>
+<td><code>/progress</code></td>
+<td>Current case phase and coverage</td>
+</tr>
+<tr>
+<td><code>/opsec</code></td>
+<td>OPSEC checklist for current task</td>
+</tr>
+<tr>
+<td><code>/onboard</code></td>
+<td>Interactive first-time onboarding guide</td>
+</tr>
+<tr>
+<td><code>/quality</code></td>
+<td>Investigation quality composite score</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Configure</strong> — full rows: <a href="https://github.com/7onez/cti-expert/blob/HEAD/handbook/command-reference.md#configure" rel="nofollow noopener"><code>handbook/command-reference.md#configure</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/apikeys</code></td>
+<td>Manage premium/pro API keys</td>
+</tr>
+<tr>
+<td><code>/backend</code></td>
+<td>Detect/report the optional persistent-intelligence backend</td>
+</tr>
+<tr>
+<td><code>/kb [query]</code></td>
+<td>Query the shared knowledge base</td>
+</tr>
+<tr>
+<td><code>/recall [seed]</code></td>
+<td>"Have I seen this before?"</td>
+</tr>
+<tr>
+<td><code>/kb-forget [case]</code></td>
+<td>Remove one case's contribution from the KB</td>
+</tr>
+<tr>
+<td><code>/risk [case]</code></td>
+<td>Score a case's hosts for red flags</td>
+</tr>
+<tr>
+<td><code>/evidence import &lt;case&gt; &lt;findings.json&gt;</code></td>
+<td>Import the analyst's graded findings</td>
+</tr>
+<tr>
+<td><code>/report-sections [load\|sources\|lint\|lint-brief\|lint-prose] [case]</code></td>
+<td>The analyst report block: load, sources, lint; brief↔report and prose QA</td>
+</tr>
+<tr>
+<td><code>/reverse-whois [email\|name]</code></td>
+<td>Reverse-WHOIS a registrant identity</td>
+</tr>
+<tr>
+<td><code>/cert-overlap [d1 d2 …]</code></td>
+<td>KB-aware TLS/SAN same-operator verdict</td>
+</tr>
+<tr>
+<td><code>/reference [check\|add\|list]</code></td>
+<td>Curated false-positive control ledger</td>
+</tr>
+<tr>
+<td><code>/pipeline [open\|status] &lt;case&gt; &lt;domains-file&gt;</code></td>
+<td>The deterministic chain (no LLM key)</td>
+</tr>
+<tr>
+<td><code>/harness [open\|continue\|status]</code></td>
+<td>The agent-driven whole-case orchestration (IntelHarness)</td>
+</tr>
+<tr>
+<td><code>/close &lt;case&gt; --outcome &lt;o&gt;</code></td>
+<td>Close a case with a disposition; no expansion until reopen</td>
+</tr>
+<tr>
+<td><code>/action-log &lt;case&gt; --notice &lt;file&gt;</code></td>
+<td>Record a drafted notice as sent, or its result</td>
+</tr>
+<tr>
+<td><code>/notice &lt;case&gt;</code></td>
+<td>Draft registrar/host/CDN/platform/bank/referral notices (nothing sent)</td>
+</tr>
+<tr>
+<td><code>/watch [add\|list\|run\|rm]</code></td>
+<td>Watch-list over CT / lookalike / takedown / drift monitors (leads only)</td>
+</tr>
+<tr>
+<td><code>/graph --render</code></td>
+<td>IntelGraph publication-quality render of a case graph</td>
+</tr>
+<tr>
+<td><code>/report pdf</code></td>
+<td>IntelReport pandoc render → PDF + DOCX</td>
+</tr>
+<tr>
+<td><code>/clusters [case]</code></td>
+<td>Partition a case into same-operator clusters</td>
+</tr>
+<tr>
+<td><code>/frontier [case]</code></td>
+<td>Next free apex seeds, deferred pivots, open leads</td>
+</tr>
+<tr>
+<td><code>/enrich [case]</code></td>
+<td>Resume machine-executable enrichment from stored raw pivots</td>
+</tr>
+<tr>
+<td><code>/loop [case]</code></td>
+<td>Collect → assess repeatedly until the case converges</td>
+</tr>
+<tr>
+<td><code>/scope [case]</code></td>
+<td>Case intake: no-touch class, ownership, egress gate</td>
+</tr>
+<tr>
+<td><code>/liveness [domain]</code></td>
+<td>Is it actually alive?</td>
+</tr>
+<tr>
+<td><code>/pssl [domain\|cert]</code></td>
+<td>Passive SSL — historical cert → IP direction</td>
+</tr>
+<tr>
+<td><code>/origin-history [case] [--host H]</code></td>
+<td>Every address each collected host ever resolved to</td>
+</tr>
+<tr>
+<td><code>/approve-cohost [case] [ip] [domain…\|--all]</code></td>
+<td>Approve named co-tenants of an origin IP (analyst-run)</td>
+</tr>
+<tr>
+<td><code>/paths [url]</code></td>
+<td>The URL path as a clustering indicator</td>
+</tr>
+<tr>
+<td><code>/kit-rules [update\|status]</code></td>
+<td>Import the public IOK kit rules into the local cache (never automatic)</td>
+</tr>
+<tr>
+<td><code>/serp [domain]</code></td>
+<td>The advertising layer — Google Ads Transparency</td>
+</tr>
+<tr>
+<td><code>/docmeta [url\|file]</code></td>
+<td>Document/image metadata</td>
+</tr>
+<tr>
+<td><code>/screenshot [url]</code></td>
+<td>Rendered full-page PNG as hashed visual evidence</td>
+</tr>
+<tr>
+<td><code>/exhaust [case]</code></td>
+<td>Which collection layers actually RAN</td>
+</tr>
+<tr>
+<td><code>/misp-export [case]</code></td>
+<td>Build a MISP event from the case's pivots</td>
+</tr>
+<tr>
+<td><code>/misp [search\|push\|publish]</code></td>
+<td>MISP search, stage, publish — separate decisions</td>
+</tr>
+<tr>
+<td><code>/pivot-extract &lt;.eml&gt;</code></td>
+<td>pivot_extract on a victim's saved email</td>
+</tr>
+<tr>
+<td><code>/victims [case]</code></td>
+<td>Infer the access vector from the victim set</td>
+</tr>
+<tr>
+<td><code>/case-timeline [case]</code></td>
+<td>IntelGraph infrastructure-lifecycle timeline</td>
+</tr>
+<tr>
+<td><code>/tool-calls [case]</code></td>
+<td>Audit what the model actually called</td>
+</tr>
+<tr>
+<td><code>/login-detect [url]</code></td>
+<td>Find the login form, password field, registration page</td>
+</tr>
+<tr>
+<td><code>/engage [url]</code></td>
+<td>GATED — synthetic-persona account in the members area</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>4. Subject &amp; Connection Model</h4>
+<p>Reference: <code>engine/case-schema.json</code>, <code>engine/subject-registry.md</code></p>
+<h5>Subject Types</h5>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Emoji</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Person</td>
+<td>👤</td>
+<td>Full name, alias</td>
+</tr>
+<tr>
+<td>Username</td>
+<td>@</td>
+<td>Social handle</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>📧</td>
+<td>Address, domain</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>🌐</td>
+<td>Site, subdomain</td>
+</tr>
+<tr>
+<td>IP Address</td>
+<td>🖥</td>
+<td>IPv4, IPv6</td>
+</tr>
+<tr>
+<td>Organization</td>
+<td>🏢</td>
+<td>Company, group</td>
+</tr>
+<tr>
+<td>Phone</td>
+<td>📱</td>
+<td>E.164 format</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>📍</td>
+<td>GPS, address</td>
+</tr>
+<tr>
+<td>Asset</td>
+<td>📦</td>
+<td>Document, image</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>📅</td>
+<td>Dated occurrence</td>
+</tr>
+<tr>
+<td>Device</td>
+<td>🖥️</td>
+<td>IoT device, server, workstation</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>🖼️</td>
+<td>Photograph, screenshot</td>
+</tr>
+<tr>
+<td>Crypto Address</td>
+<td>💰</td>
+<td>Bitcoin, Ethereum wallet</td>
+</tr>
+<tr>
+<td>Bank Account</td>
+<td>🏦</td>
+<td>IBAN, local account no., BIC</td>
+</tr>
+<tr>
+<td>ICP Filing</td>
+<td>📋</td>
+<td>PRC licence serial (one registrant, many sites)</td>
+</tr>
+<tr>
+<td>Custom</td>
+<td>🏷️</td>
+<td>User-defined entity type</td>
+</tr>
+</tbody>
+</table>
+<h5>Connection Types</h5>
+<pre><code>owns         — domain, email, or asset ownership
+uses         — platform account or tool usage
+works_at     — employment or affiliation
+linked_to    — general association
+alias        — same identity, different handle
+communicated_with — observed contact
+</code></pre>
+<h5>Finding Trust Scores</h5>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Label</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>PRIMARY</td>
+<td>Authoritative or official source</td>
+</tr>
+<tr>
+<td>4</td>
+<td>DERIVED</td>
+<td>Confirmed by 2+ independent sources</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CONFIRMED</td>
+<td>Single reliable source, verified</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ANECDOTAL</td>
+<td>Reported but unverified</td>
+</tr>
+<tr>
+<td>1</td>
+<td>CONTESTED</td>
+<td>Conflicting data exists</td>
+</tr>
+</tbody>
+</table>
+<h5>Source Reliability Scale</h5>
+<p>Complements numeric trust scores with source-level grading. Trust score rates finding content; source reliability rates the source itself.</p>
+<table>
+<thead>
+<tr>
+<th>Grade</th>
+<th>Label</th>
+<th>Typical Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Completely Reliable</td>
+<td>Official registries, government records</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Usually Reliable</td>
+<td>Established outlets, corporate sources</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Fairly Reliable</td>
+<td>Known blogs, industry publications</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Not Usually Reliable</td>
+<td>Anonymous forums, unverified claims</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Unreliable</td>
+<td>Known disinformation, fabricated content</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Cannot Be Judged</td>
+<td>Insufficient information to assess</td>
+</tr>
+</tbody>
+</table>
+<h5>Confidence Levels</h5>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Label</th>
+<th>Use When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VERIFIED</td>
+<td>Direct observation, primary source</td>
+<td></td>
+</tr>
+<tr>
+<td>STRONG</td>
+<td>Multiple corroborating sources</td>
+<td></td>
+</tr>
+<tr>
+<td>MODERATE</td>
+<td>Single reliable source</td>
+<td></td>
+</tr>
+<tr>
+<td>WEAK</td>
+<td>Circumstantial or inferred</td>
+<td></td>
+</tr>
+<tr>
+<td>TENTATIVE</td>
+<td>Analyst deduction only</td>
+<td></td>
+</tr>
+<tr>
+<td>CHALLENGED</td>
+<td>Contradicted by other findings</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h5>Likelihood Language (judgments, not findings)</h5>
+<p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

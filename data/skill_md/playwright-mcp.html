@@ -1,0 +1,13 @@
+<p>The server runs with <code>uvx invisible-playwright-mcp</code> and needs its browser engine on this machine once, about a quarter of a gigabyte. It downloads it on its own when it starts; while that is in flight, <code>browser_open</code> answers with how far the download is instead of opening a browser, and asking again a minute later is all that is needed.</p>
+<p>To do the download ahead of time, or again after it failed, in a terminal where the user can watch it, run the block for the user's system:</p>
+<p>Windows, in PowerShell:</p>
+<pre><code>powershell -ExecutionPolicy ByPass -c &quot;irm https://astral.sh/uv/install.ps1 | iex&quot;
+$env:Path = &quot;$env:USERPROFILE\.local\bin;$env:Path&quot;
+uvx invisible-playwright fetch
+</code></pre>
+<p>Linux:</p>
+<pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+uvx invisible-playwright fetch
+</code></pre>
+<p>Nothing else to configure: no account, no key. Over MCP the model is the client's own.</p>

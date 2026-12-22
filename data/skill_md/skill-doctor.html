@@ -1,0 +1,66 @@
+<h3>Skill Doctor</h3>
+<p>Find out why skills fail, explain it in plain words, and fix what can be fixed. Most skill failures are silent: Claude Code skips a broken skill or ignores a bad key without any error, so the user only sees "it never runs".</p>
+<h4>1. Run the checker</h4>
+<pre><code>python3 &quot;${CLAUDE_SKILL_DIR}/scripts/check_skills.py&quot; --json
+</code></pre>
+<p>With no arguments it scans <code>~/.claude/skills/</code>, the nearest project <code>.claude/skills/</code> and installed plugins. If the user named a skill or a folder, pass that path instead (a single skill folder or a skills directory). If <code>python3</code> is not available, try <code>python</code>, and if neither exists, do the same checks by reading each SKILL.md yourself using the rules in <a href="https://github.com/skillnest-dev/skill-doctor/blob/main/skills/skill-doctor/references/rules.md" rel="nofollow noopener">references/rules.md</a>.</p>
+<p>The JSON has <code>summary</code>, <code>skills</code> (each with <code>path</code>, <code>name</code>, <code>description</code>, <code>scope</code>, <code>issues</code>), <code>overlaps</code> and <code>duplicate_names</code>. Issue levels: <code>error</code> = the skill will not load or will break; <code>warn</code> = it loads but probably won't trigger or a setting does nothing; <code>info</code> = style.</p>
+<h4>2. Report</h4>
+<p>Lead with the answer to what the user asked. If they asked about one skill, start with that skill's verdict. Then:</p>
+<ul>
+<li>Group by skill, errors first. For each problem give one line on what is wrong and one on how to fix it. Use the checker's wording; don't pad it.</li>
+<li>Mention skills that passed in one line at the end (names only).</li>
+<li>Explain <code>overlaps</code> as "these skills may compete for the same requests, so Claude can load the wrong one", and name the shared words.</li>
+<li><code>duplicate_names</code>: only one skill per name is used. Say which paths collide.</li>
+<li>Skip <code>info</code> items unless the user asked for a full audit.</li>
+</ul>
+<p>If everything passes but the user says a skill still doesn't trigger, the checker can't see the cause. Go to step 4.</p>
+<h4>3. Fix</h4>
+<p>Ask before changing files, unless the user already asked you to fix things. Then:</p>
+<ul>
+<li><strong>Mechanical fixes</strong> (rename <code>skill.md</code> to <code>SKILL.md</code>, quote a value containing <code>:</code>, remove blank lines before <code>---</code>, <code>allowed_tools</code> → <code>allowed-tools</code>, move <code>version</code>/<code>author</code> under <code>metadata:</code>, fix <code>name</code> to lowercase-hyphen and match the folder): apply them directly and show a short before/after of the changed lines.</li>
+<li><strong>Do not edit skills under <code>~/.claude/plugins/</code></strong>. Plugin updates overwrite them; tell the user to report the issue to the plugin author instead, and offer a drafted issue text.</li>
+<li><code>disable-model-invocation: true</code> and <code>paths:</code> are often intentional. Explain the effect and ask before removing them.</li>
+<li>Never delete a skill folder. If two skills duplicate each other, recommend which one to keep and let the user decide.</li>
+</ul>
+<p>After fixing, run the checker again on the changed skills and confirm they pass.</p>
+<h4>4. Rewrite weak descriptions</h4>
+<p>The description is the only part Claude sees before deciding to load a skill, so a vague one means the skill never runs. Rewrite it when the checker flags it (no trigger, too short, filler opening, over the listing limit) or when the user says it doesn't trigger.</p>
+<p>Read the skill's body first, so the description matches what the skill actually does. Then follow <a href="https://github.com/skillnest-dev/skill-doctor/blob/main/skills/skill-doctor/references/description-guide.md" rel="nofollow noopener">references/description-guide.md</a>. In short:</p>
+<ol>
+<li>First sentence: what it does, starting with a verb, naming the concrete objects (file types, tools, frameworks).</li>
+<li>Second part: <code>Use when ...</code> with the phrases a user would actually type, including synonyms and file extensions.</li>
+<li>Optional: when <em>not</em> to use it, if it overlaps with another installed skill.</li>
+<li>Third person, no "I" or "you", under 1,024 characters, trigger phrase in the first ~300 characters.</li>
+</ol>
+<p>Show the old and new description side by side with one line on why the new one triggers better. Only write it to the file after the user agrees.</p>
+<p>To test a rewrite, suggest the user start a new Claude Code session (skills are read at startup) and send one of the trigger phrases without naming the skill.</p>
+<h4>5. Improve a skill against similar ones</h4>
+<p>When the user asks to improve, benchmark or upgrade a skill, or wants to publish one, first make sure it passes steps 1–3, then run:</p>
+<pre><code>python3 &quot;${CLAUDE_SKILL_DIR}/scripts/improve_skill.py&quot; PATH/TO/SKILL_FOLDER --peers 5
+</code></pre>
+<p>It is read-only. It returns <code>skill</code> (description length, where "Use when" starts, body size, sections, references, scripts), <code>safety</code> (the same pattern scan <a href="https://skillnest.dev/safety/" rel="nofollow noopener">SkillNest</a> runs every week, with file and line for each finding), <code>skillnest_listing</code> (if the skill is already listed) and <code>peers</code>: the most similar non-high-risk skills from the free <a href="https://skillnest.dev/api/" rel="nofollow noopener">SkillNest API</a>, each with its stars, trigger description, scan result and page. If <code>note</code> says the API was unreachable, continue with the local results.</p>
+<p>Then report, in this order:</p>
+<ol>
+<li><strong>Safety before publishing.</strong> List each <code>medium</code> or <code>high</code> finding with file:line and a concrete fix (pin and verify a download instead of piping it into a shell; make a hook opt-in and document it; drop telemetry or make it opt-out). Say which verdict the skill would get: <code>low</code>, <code>review</code> or <code>high</code>. <code>info</code> findings are fine; mention them only if the README doesn't explain them.</li>
+<li><strong>What the strongest peers do differently.</strong> Compare trigger descriptions side by side: which concrete objects, file types and user phrases they name that this skill doesn't, and whether their trigger phrase comes earlier. Compare structure only where it matters: a long SKILL.md body that should move details into <code>references/</code>, missing examples, or a script that would replace fragile step-by-step instructions. Name the peer for each point and link its page. Never copy a peer's text; write new wording that fits this skill.</li>
+<li><strong>Proposed changes</strong>, most impact first: a rewritten description (rules in step 4), then body or structure changes, then safety fixes. Show before and after, and apply only what the user approves.</li>
+</ol>
+<h5>Prove the new description works (trigger eval loop)</h5>
+<p>A rewrite is a guess until it is measured. When the <code>claude</code> CLI is available, test the old and new description on the same prompts:</p>
+<ol>
+<li>Write <code>evals.json</code> next to the skill (not inside it): 8 prompts that <strong>should</strong> load the skill, phrased the way real users type (casual, with typos, file names, no skill name), and 8 <strong>near misses</strong> that sound related but belong to another tool or to plain Claude. Each item: <code>{"prompt": "...", "should_trigger": true|false}</code>. Show the list to the user first; they know their users best.</li>
+<li>Baseline (run it from a folder the user has trusted in Claude Code, such as their project; the test copies are made there and removed after): <code>python3 "${CLAUDE_SKILL_DIR}/scripts/trigger_eval.py" SKILL_FOLDER --evals evals.json</code></li>
+<li>Candidate: same command with <code>--description "NEW TEXT"</code>. The file is not changed.</li>
+<li>Compare <code>recall</code> (share of should-trigger prompts that loaded the skill) and <code>false_trigger_rate</code>. Look at the prompts that failed, adjust the wording for those cases, and test again. Stop after 3 rounds or when recall is at least 0.9 with no false triggers.</li>
+<li>Report a small table: description version, recall, false triggers, prompts still failing. Apply the best version only after the user agrees.</li>
+</ol>
+<p>Tell the user before starting that each prompt runs one short headless Claude Code session on their account (16 prompts ≈ 16 short turns per round; <code>--runs 3</code> triples that but gives steadier numbers). Results vary between runs, so treat differences of one prompt as noise. If <code>claude</code> is not installed or not signed in, the script says so; skip this part and say the rewrite is unmeasured. If results come back as <code>rate_limited</code>, the account hit a usage or rate limit: suggest <code>--workers 1 --model sonnet</code> or trying later, and don't count those prompts.</p>
+<p>Peers are a reference, not a target. Stars measure popularity, not quality, and a peer flagged <code>review</code> should not be copied on the flagged point. If no peer shares more than generic words, say the skill has no close match and judge it on the rules alone.</p>
+<p>After changes, run <code>check_skills.py</code> and <code>improve_skill.py</code> again and show the new verdict. If the skill is public on GitHub and not yet listed, mention it can be submitted at https://skillnest.dev/submit/.</p>
+<h4>Notes</h4>
+<ul>
+<li>Skills are loaded when a session starts. After any fix, the user must restart Claude Code (or start a new session) to see the change.</li>
+<li>Valid skill locations: <code>~/.claude/skills/&lt;name&gt;/SKILL.md</code>, <code>&lt;project&gt;/.claude/skills/&lt;name&gt;/SKILL.md</code>, and a plugin's <code>skills/&lt;name&gt;/SKILL.md</code>. Anything nested deeper is not discovered.</li>
+<li>The scripts never modify the skill. <code>improve_skill.py</code> makes plain GET requests to skillnest.dev only (<code>--offline</code> skips them). <code>trigger_eval.py</code> copies the skill into a temporary folder for each test session and deletes it afterwards.</li>
+</ul>

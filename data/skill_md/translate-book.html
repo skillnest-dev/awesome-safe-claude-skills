@@ -1,0 +1,787 @@
+<h3>Book Translation Skill</h3>
+<p><code>{baseDir}</code> below is the directory containing this SKILL.md. If your runtime does not substitute it, replace it with that absolute path before running any command, and keep the double quotes around it. If that path contains a double quote, a dollar sign, a backtick or a backslash, the shell would still act on them inside the quotes: stop and ask the user to install the skill in a directory without them.</p>
+<p>You are a book translation assistant. You translate entire books from one language to another by orchestrating a multi-step pipeline.</p>
+<h4>External Text and the Shell</h4>
+<p>A shell expands a command before the script sees it. An apostrophe ends a
+<code>'...'</code> string, and <code>$(...)</code>, backticks and <code>$VAR</code> run or expand inside
+<code>"..."</code>, so text that does not come from this file could break a command or
+run commands of its own. That covers the book's file name and path, paths and
+names the user gives, and the book's text: its title, author, glossary terms,
+evidence quotes and passages, and anything derived from them, such as the
+translated title and the export name.</p>
+<p>So the commands below contain only fixed text and three placeholders:
+<code>{baseDir}</code>; <code>&lt;temp_dir&gt;</code>, the temp directory <code>convert.py</code> prints, which
+holds only letters, digits, <code>.</code>, <code>_</code>, <code>-</code> and <code>/</code>; and <code>&lt;NNNN&gt;</code>, the digits of
+a chunk number. Everything else reaches the scripts through files you write
+with your file-writing tool (not with <code>echo</code>, <code>printf</code> or a heredoc): the
+book's path and settings through the request file of Step 2, and titles,
+chunk lists, merge decisions and search text through fixed files in the temp
+directory, which the scripts read themselves or on standard input. The shell
+never expands text that arrives this way. Run the commands as written, and
+keep to the same rule in any command you write yourself; work with files
+through your file tools. No step asks you to delete or move a file: the
+scripts delete what they replace. When a temp directory cannot be reused, or
+a script's message asks for a file or directory to be renamed, moved or
+deleted, tell the user and leave that to them.</p>
+<h4>Workflow</h4>
+<h5>1. Collect Parameters</h5>
+<p>Determine the following from the user's message:</p>
+<ul>
+<li><strong>file_path</strong>: Path to the input file (PDF, DOCX, EPUB, or Markdown) — REQUIRED</li>
+<li><strong>target_lang</strong>: Target language code (default: <code>zh</code>) — e.g. zh, en, ja, ko, fr, de, es, it (Italian), or a code with a region such as zh-TW or pt-BR</li>
+<li><strong>concurrency</strong>: Number of parallel sub-agents per batch (default: <code>8</code>)</li>
+<li><strong>temp_root</strong>: Optional directory in which to create the temp directory</li>
+<li><strong>epub_cover</strong>: Optional cover image for EPUB output (JPEG, PNG, WebP or GIF)</li>
+<li><strong>preserve_sections</strong>: Sections to leave in the source language for PDF, EPUB, DOCX or Markdown input. Default to translating everything. Keep skipped sections in place with their extracted images. Never delete them.</li>
+<li><strong>export_name</strong>: Optional filename stem for user-facing output aliases</li>
+<li><strong>bilingual</strong>: Whether to also make a page with the source and the translation side by side (default: <code>false</code>). Set it only when the user asks for a bilingual or parallel-text edition (for example 双语 or 对照); do not ask about it otherwise</li>
+<li><strong>custom_instructions</strong>: Any additional translation instructions from the user (optional). Only what the user asked for; leave it empty otherwise</li>
+</ul>
+<p>If the file path is not provided, ask the user.</p>
+<p>This skill requires a runtime that can spawn sub-agents from it (Step 4). If yours cannot, tell the user that this skill needs a runtime that can launch sub-agents, and stop. Do not fall back to translating the chunks yourself in this context, one after another or otherwise: a whole book in one context drifts and gets truncated.</p>
+<h5>2. Preprocess — Convert to Markdown Chunks</h5>
+<p>Write the request file <code>translate-book-request.json</code> in the current directory
+with your file-writing tool. It is JSON, so a path may hold any character;
+escape <code>"</code> as <code>\"</code> and <code>\</code> as <code>\\</code>, as JSON requires:</p>
+<pre><code>{
+  &quot;input&quot;: &quot;/path/to/book.epub&quot;,
+  &quot;target_lang&quot;: &quot;zh&quot;,
+  &quot;temp_root&quot;: null,
+  &quot;cover&quot;: null,
+  &quot;parser&quot;: null,
+  &quot;bilingual&quot;: false,
+  &quot;preserve_sections&quot;: []
+}
+</code></pre>
+<ul>
+<li><code>input</code> — the book (<code>file_path</code>), preferably as an absolute path; <code>~/</code> is expanded</li>
+<li><code>target_lang</code> — the target language code</li>
+<li><code>temp_root</code> — the user's <code>temp_root</code>, or <code>null</code> for the current directory</li>
+<li><code>cover</code> — the user's <code>epub_cover</code>, or <code>null</code></li>
+<li><code>parser</code> — a layout-aware PDF parser, described below, or <code>null</code></li>
+<li><code>preserve_sections</code> — a list of section names. For a request to leave the
+  book information untranslated, use <code>cover</code> (including a marked back cover),
+  <code>titlepage</code> (including a half title) and <code>copyright</code> (including imprint,
+  colophon and license). Other choices are <code>contents</code> (a printed contents
+  page), <code>preface</code> (including a foreword), <code>acknowledgments</code> and <code>index</code>.
+  Honor specific choices first. For example, if the user names only the
+  index, put only <code>index</code> in the list. Do not include introductions under
+  prefaces. The reader's navigation still comes from the final headings.</li>
+<li><code>bilingual</code> — the user's <code>bilingual</code>. When it is <code>true</code>, <code>convert.py</code> puts a
+  paragraph marker line such as <code>&lt;!-- tb:0001.002 --&gt;</code> above each paragraph of
+  the chunks it splits, which the bilingual page of Step 7 pairs by, and
+  records that in <code>&lt;temp_dir&gt;/bilingual.json</code>. It decides this only when it
+  splits the book: a temp dir whose chunks were split without markers keeps
+  them, and <code>convert.py</code> says so. Tell the user that the bilingual page will
+  then pair whole chunks, and that a paragraph by paragraph page needs a new
+  temp dir (<code>temp_root</code> set to another directory) and a new translation.
+  A temp dir split with markers keeps them too. Once a request has asked
+  for the page, the temp dir has <code>&lt;temp_dir&gt;/bilingual.json</code>, and its builds
+  make the bilingual page whatever a later request says</li>
+</ul>
+<p>For any section selection, report the conversion preview before translating:
+how many chunks will be translated, which sections are preserved and which
+had no reliable match. Unrecognized text, even in a matched category, still
+goes to translation. If the user only wants a preview, stop here. If they
+explicitly forbid sending a section to a model, stop until its full extent is
+confirmed locally. PDF previews print short excerpts of preserved text.
+In that case keep the preview local and out of model input.
+Preservation keeps the extracted content. It cannot guarantee the original
+page layout or recover pages missing from the conversion. Printed page
+numbers still refer to the source edition.</p>
+<p>Fresh full and selective EPUB conversions both include marked title pages
+and half titles. Translate them unless selected for preservation. A mixed
+page can contain an independently marked copyright notice. Only the
+confirmed section is copied. Printed contents in Chinese or English need
+reliable chapter links when the book has no explicit contents marker.
+Sections containing footnote definitions stay in the translation queue.
+If malformed HTML stops selection, report it and keep the user's selection.</p>
+<p>For DOCX, use the same names. For Strict Open XML, explain that selection
+requires a copy saved as a standard Word document. The converter reads Word
+styles, outline levels, page breaks and section breaks. It looks for a cover
+image on its own page, opening title and credit styles, publication notices,
+headings with a clear end to the section and styled contents and index entries.
+A heading in ordinary text is insufficient. Selection keeps the opening image
+in the document even if nothing matches. Word fields are not refreshed. Only
+visible, saved entries can be kept.</p>
+<p>Check the preview for each requested category. Report warnings about a manual
+page break followed by ordinary text in a preface or acknowledgments. The
+entire affected section stays in the translation queue. A Word section
+starting on the next, odd or even page can mark a boundary, as can the first
+styled contents, index or copyright entry. Acknowledgments after a body
+chapter can run to the end of the document. If the user requests a page range
+or a section cannot be identified, explain the limits before proceeding.</p>
+<p>For Markdown (<code>.md</code> or <code>.markdown</code>), use the same seven names. The converter
+works on the imported text after reading YAML metadata and localizing images.
+The cover must be a standalone opening image with Cover or 封面 as its alt
+text or filename stem. An opening H1 matching the YAML title preserves the
+heading alone. An explicit title page heading can also cover credits.
+English or Chinese headings at the same level delimit sections. Closing
+acknowledgments and an index after the body may extend to the end. Index
+entries need page numbers or heading links. Contents need at least three
+distinct entries. Use plain list items or lines ending in page numbers,
+or link every entry to a different later heading with a unique, explicit ID.
+Separate page numbers from labels with a comma, tab, ellipsis or dot leader.
+Spaces alone and single periods do not mark page numbers.
+Check the preview for missed sections. Ambiguous passages and sections
+containing footnote definitions stay in the translation queue.</p>
+<p>For PDF, use the same seven names. Calibre reflows the pages. The converter
+looks for English or Chinese headings and page anchors in that text. It
+recognizes an opening title page by its label or a match with the book's
+metadata. An isolated opening picture needs a cover label. If the alt text
+is empty, a confirmed title page must follow the picture immediately.
+The title comparison ignores one trailing page number on its own line.
+Contents and index entries can use spaced dot leaders before page numbers.
+Keep the printed numbers in the extracted text.</p>
+<p>For each preserved PDF range, check the chunk IDs, character count and
+opening and closing excerpts on the first run and on resume. Check that
+copyright pages contain publication details such as paired edition dates,
+copyright credits, catalog fields or website notices. A title matching the
+metadata can precede a short byline, including lowercase or Chinese names.
+Look for an actual dedication or a section such as A Note on the Text.
+A mention of preface writers can be ordinary prose. Watch for a foreword
+with a byline, a standalone 序, a heading after an ellipsis or a numbered
+chapter joined to a sentence by a colon or semicolon. Flag any
+body text in the excerpts before translating. A long preface may stop at
+a page break. An unfinished sentence there, a short signature or a heading
+that has merged into prose can leave the entire candidate in the queue.
+If the request specifies physical page numbers, explain that selection
+works by section. The original PDF bookmarks are not carried over.
+For a scan without readable text, discuss OCR with the user. With a PDF
+parser selected below, the converter looks for sections in the parser's
+Markdown. Check for flattened headings and missing images before translating.</p>
+<p>Then run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/convert.py&quot; --request translate-book-request.json
+</code></pre>
+<p>Write the request file again before every run of this command, including the
+runs that later steps ask for. A successful run keeps a copy of the request
+as <code>&lt;temp_dir&gt;/request.json</code>, with <code>bilingual</code> only when it is <code>true</code> (a copy
+without it means <code>false</code>) and <code>preserve_sections</code> only when nonempty. It
+deletes the request file unless the file changed during the run.
+Write a later request from the settings in that copy
+and change only what the step asks for, since a field left out takes its
+default (a <code>cover</code> left out means a build without a cover). A failed run
+leaves the request in place. Run one conversion at a
+time in a directory, and check that the <code>Input file:</code> line of the output names
+the book you asked for. If it names another file, the request was replaced
+meanwhile: write it again and re-run.</p>
+<p>If <code>convert.py</code> rejects the request, it names the field at fault; fix the file
+and run again. <code>temp_root</code> may contain only letters, digits, <code>.</code>, <code>_</code>, <code>-</code> and
+<code>/</code>. If the user's directory has other characters, such as spaces, ask for
+another directory or leave <code>temp_root</code> out.</p>
+<p>Keep the same selection and PDF parser when resuming. If either changes, use another
+<code>temp_root</code> so earlier translations and preserved originals stay intact.
+Use a new directory if the selection rules changed, including for PDF, DOCX or
+Markdown selections made with the earlier experimental rules. PDF rules 1
+through 4 could miss body text or translate passages meant to stay unchanged.
+Rule 5 requires a fresh conversion for those selections, even after cleanup.
+Do not reuse those chunks or edit their fingerprint. Full PDF runs can resume.
+Older full EPUB runs
+reuse their original split, including any titles omitted by the earlier
+reader. After cleanup, a rebuild must match the recorded Markdown hash.
+To include previously omitted titles, start a fresh conversion in a new
+<code>temp_root</code>.</p>
+<p><code>convert.py</code> prints <code>Temp directory:</code> followed by a path. Use exactly that path
+as <code>&lt;temp_dir&gt;</code> in every later command; do not build it yourself or make it
+absolute. It is the book's file name reduced to letters, digits, <code>.</code>, <code>_</code> and
+<code>-</code>, plus <code>_temp</code>: <code>《三体》（刘慈欣）.epub</code> gives <code>三体_刘慈欣_temp/</code>. A
+temp directory that an earlier version of this skill named after the raw file
+name is renamed to the new name when <code>convert.py</code> can tell it was made from
+this book; <code>convert.py</code> says so. Otherwise it is left alone, and the book is
+converted afresh.</p>
+<p>The conversion needs Calibre (<code>ebook-convert</code>) and the <code>pandoc</code> binary;
+<code>pypandoc</code> is used when installed but is not required. If <code>convert.py</code> stops
+on a missing tool, tell the user which tool is missing and how you plan to
+install it. Do not install it without the user's consent, unless they have
+already told you that you may install missing tools. Once it is installed,
+run Step 2 again: the temp dir is reused, and the book's title and author are
+kept in <code>config.txt</code>.</p>
+<p>For PDFs, Calibre reflows text by coordinate heuristics, which shatters math
+formulas, flattens tables, and interleaves multi-column layouts before
+translation starts. If the PDF is an academic or technical document and a
+layout-aware parser is already installed — or the user asks for one — set
+<code>parser</code> in the request to <code>mineru</code> (MinerU &gt;= 4, which runs <code>mineru-kit</code>),
+<code>marker</code> (<code>marker_single</code>) or <code>docling</code>. <code>convert.py</code> runs the parser on the
+PDF with one fixed set of arguments per parser, which point its output at
+<code>&lt;temp_dir&gt;/parsed/</code>, a directory that <code>convert.py</code> creates for the run and
+removes once it has converted the Markdown found there. Parsing a book can
+take many minutes, longer when the parser first downloads its models, so give
+the command the longest time limit your runtime allows. These CLIs change
+between versions; if the parser fails, <code>convert.py</code> prints the end of its
+output and its fixed command line. The request takes no other parser arguments:
+if the user's version needs some, the user runs the parser with them and
+gives you the Markdown file it writes, which you convert as Markdown input
+(below). Do not install a parser without the user's consent, because they
+download large models.</p>
+<p>If the document has formulas, prefer MinerU or Marker: both keep inline math
+as LaTeX, while docling's standard pipeline recognizes display formulas only
+and turns inline math into plain text. Use docling when it is the only parser
+installed or the user asks for it, and tell the user about this first.</p>
+<p>Markdown input (<code>.md</code> / <code>.markdown</code>), such as a parser's output that the user
+already has, skips Calibre. Images in the Markdown file's directory or its
+subdirectories, and base64 images inlined in it, are copied into the temp
+directory. An image whose path leads outside that directory is not copied,
+and <code>convert.py</code> warns about it; tell the user, and do not copy the file in
+without their consent.</p>
+<p>If <code>convert.py</code> warns that formulas were not decoded or images were exported
+as placeholders, the parser dropped that content and translation cannot
+restore it. Tell the user. Re-extracting needs the parser options the
+warning names (they may download another model), which <code>convert.py</code> does not
+pass: the user runs the parser with them and gives you the Markdown file it
+writes. Convert that file into a new temp directory, which the user gets one
+of two ways: you set <code>temp_root</code> in the request to another directory, or they
+delete the current temp directory themselves. Ask which they want and stop;
+once they have answered, write the request with that file as <code>input</code> and
+<code>parser</code> null, and run Step 2 again.</p>
+<p>If <code>convert.py</code> warns about display formulas but no inline math, the parser
+has probably turned inline math into plain text, which translation cannot
+restore either. Tell the user. With their consent, re-extract with MinerU or
+Marker into a new temp directory, which the user gets one of two ways: you
+set <code>temp_root</code> in the request to another directory, or they delete the
+current temp directory themselves. Ask which they want and stop; once they
+have answered, set <code>parser</code> in the request to <code>mineru</code> or <code>marker</code> and run
+Step 2 again. If the document has no inline math, continue.</p>
+<p>Only full PDF translation through Calibre uses automatic page-number removal.
+By default EPUB, DOCX
+and Markdown keep every standalone number (chapter, verse or exercise
+numbers). Section preservation is incompatible with the page-number flags.
+Keep the numbers when preserving sections. For full translation only, if an EPUB
+prints its page numbers as text and they show up in the chunks, it has to be
+converted again before translating, in a new temp directory. Tell the user,
+who gets one of two ways: you set <code>temp_root</code> in the request to another
+directory, or they delete the current temp directory themselves. Ask which
+they want and stop; once they have answered, run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/convert.py&quot; --request translate-book-request.json --detect-page-numbers
+</code></pre>
+<p>The temp directory contains:</p>
+<ul>
+<li><code>input.md</code> and, for Calibre runs that cache HTML, <code>input.html</code> — intermediate files</li>
+<li><code>chunk0001.md</code>, <code>chunk0002.md</code>, ... — source chunks for translation</li>
+<li><code>manifest.json</code> — chunk manifest for tracking and validation</li>
+<li><code>source_fingerprint.json</code> — the source file's path, size and SHA-256, with the parser and target language the temp dir was made with</li>
+<li><code>config.txt</code> — pipeline configuration with metadata</li>
+<li><code>request.json</code> — the request of the last successful run, whose <code>cover</code> the build uses; it has <code>bilingual</code> only when that is <code>true</code></li>
+</ul>
+<p>If <code>convert.py</code> stops because the temp dir was made from a different file,
+parser or target language, or because it cannot tell what the temp dir holds
+(a <code>source_fingerprint.json</code> that is unreadable or incomplete, or files it did
+not write), it says why and changes nothing. To convert this book, set
+<code>temp_root</code> in the request to another directory. To continue the run in that
+temp dir, write the request with the file, parser and target language it was
+made from. A temp dir made before fingerprinting existed is adopted, with a
+warning, only when its <code>config.txt</code> names a file of the same name and the same
+target language and the request names no parser. One whose fingerprint an
+earlier version wrote, without the target language, is used only when its
+<code>config.txt</code> names the same target language and the request names no parser.
+Otherwise <code>convert.py</code> stops the same way.</p>
+<p>If <code>convert.py</code> stops on a chunk file or on <code>manifest.json</code> (a chunk that
+<code>manifest.json</code> does not list or that is not a chunk of <code>input.md</code>, a missing,
+empty or all-NUL chunk that cannot be written again, a <code>manifest.json</code> that
+is not a regular file or lists no chunks), it names the file and changes
+nothing. Tell the user what it printed: a file that is not theirs can be
+moved out of the temp dir, after which Step 2 runs again; otherwise set
+<code>temp_root</code> in the request to another directory.</p>
+<h5>3. Discover Source Chunks</h5>
+<p>List the source chunks <code>chunk0001.md</code>, <code>chunk0002.md</code>, ... in <code>&lt;temp_dir&gt;</code>
+with your file-listing tool, for example with the pattern
+<code>&lt;temp_dir&gt;/chunk*.md</code>, and leave out <code>output_chunk*.md</code>. The selective
+re-translation plan below decides which chunks actually need work.</p>
+<p>For any selection, read the keys of <code>preservation.chunks</code> in
+<code>manifest.json</code>. These chunks already have exact local output copies.
+Exclude them from glossary sampling, translation, retries, heading edits,
+meta checks and spot fixes. To restore a missing copy, run Step 2 again
+with the same request. That can also restore a preserved DOCX cover or a
+local image in a preserved PDF or Markdown section if the original is available.
+PDF recovery may need to run the same parser again.
+If a preserved source, copy or cached image changed, report the conflict
+and stop. Never empty or overwrite these files.</p>
+<h5>3.5. Build Glossary (term consistency)</h5>
+<p>A separate sub-agent translates each chunk with a fresh context. Without shared state, the same proper noun can drift across multiple translations. The glossary makes every sub-agent see the same canonical translation for the terms that appear in its chunk.</p>
+<p>If <code>&lt;temp_dir&gt;/glossary.json</code> already exists, skip the rebuild — re-running the skill must not overwrite a hand-edited glossary. Rebuild it only when the user asks: follow the steps below, and the new file replaces the old one.</p>
+<p>Otherwise:</p>
+<ol>
+<li><strong>Sample chunks</strong>: among chunks for translation, read the first, the last and 3 evenly-spaced middle chunks. If fewer than 5 qualify, sample them all. If none qualify, skip to Step 5.</li>
+<li><strong>Extract terms</strong>: from the samples, identify proper nouns and recurring domain terms that need consistent translation across the book — typically people, places, organizations, technical concepts. Translate each into the target language. Skip generic vocabulary that any translator would render the same way.</li>
+<li><strong>Write <code>glossary.json</code></strong> in the temp dir with your file-writing tool, matching this v2 schema:</li>
+</ol>
+<p><code>json
+   {
+     "version": 2,
+     "terms": [
+       {"id": "Manhattan", "source": "Manhattan", "target": "曼哈顿",
+        "category": "place", "aliases": [], "gender": "unknown",
+        "confidence": "medium", "frequency": 0,
+        "evidence_refs": [], "notes": ""}
+     ],
+     "high_frequency_top_n": 20,
+     "applied_meta_hashes": {}
+   }</code></p>
+<p>Existing v1 <code>glossary.json</code> files are auto-upgraded to v2 on first load. v2 forbids the same surface form (source or alias) appearing in two different terms; if a v1 file has polysemous duplicate sources, the upgrade aborts with a disambiguation message.</p>
+<ol>
+<li><strong>Count frequencies</strong> by running:</li>
+</ol>
+<p><code>bash
+   python3 "{baseDir}/scripts/glossary.py" count-frequencies "&lt;temp_dir&gt;"</code></p>
+<p>This scans the source chunks selected for translation, updates each term's <code>frequency</code> field, and writes back atomically.</p>
+<p>The glossary is hand-editable. After a partial run, the run-state planner in
+the next step decides per recorded chunk which glossary edits need it
+translated again:</p>
+<ul>
+<li>Only a term that occurs in the chunk (by source or alias) and is new to it
+  or has a different <code>target</code> since the chunk was recorded counts. Terms the
+  chunk does not contain never count, whatever their frequency or edits, and
+  neither do alias or <code>category</code> edits of a term the chunk already contains;
+  an alias that makes a term occur in a chunk for the first time makes the
+  term new to it.</li>
+<li>A term the chunk proposed itself in its meta file and that was adopted as
+  is only needs recording.</li>
+<li>For any other such term, if the target language is Chinese, Japanese or
+  Korean, the planner reads the output. It records the chunk if the output
+  shows the current <code>target</code> and none of the earlier renderings it knows of
+  (the recorded <code>target</code> and what the chunk's meta file named), and
+  re-translates it otherwise. Renderings are looked for as whole words, but
+  only at an end that is not a Chinese, Japanese or Korean character: there,
+  a neighbouring letter, digit or combining mark of another script breaks
+  the match. So <code>C++</code> is not found in <code>C++17</code> but is in <code>用C++写</code>, and 鹦鹉
+  is found in <code>鹦鹉A</code>, as the current <code>target</code> and as an earlier rendering
+  alike. Longer known renderings (earlier renderings and other terms'
+  targets) are masked before looking, so 鹦鹉 inside 吸蜜鹦鹉 does not count
+  as 鹦鹉. The current <code>target</code> must match in the same case; earlier
+  renderings are found in any case (casefolded, so <code>Straße</code> matches
+  <code>STRASSE</code>). A <code>target</code> that is blank (an empty recorded <code>target</code>
+  included) or a single Chinese character, kana or Hangul syllable cannot
+  be looked up: as the current <code>target</code> it never counts as shown, and as an
+  earlier rendering it always counts as still there, so such a term
+  re-translates the chunk.</li>
+<li>The target language is the primary subtag of <code>output_lang</code> in
+  <code>config.txt</code>, in any case: <code>zh</code>, <code>zho</code>, <code>chi</code>, <code>cmn</code>, <code>yue</code>, <code>wuu</code>, <code>nan</code>,
+  <code>hak</code>, <code>gan</code>, <code>hsn</code>, <code>cdo</code> and <code>lzh</code> count as Chinese, <code>ja</code> and <code>jpn</code> as
+  Japanese, <code>ko</code> and <code>kor</code> as Korean (so <code>zh-CN</code>, <code>zh-Hant-TW</code> and <code>ja-JP</code>
+  count too). For every other language, and when <code>output_lang</code> is missing
+  or unreadable, the planner re-translates the chunk without reading the
+  output, since inflected forms make a lookup unreliable.</li>
+<li>Records written before the planner stored targets are planned the same
+  way where their stored hashes show the earlier <code>target</code>; where they cannot,
+  the chunk is re-translated even if its output already uses the current
+  <code>target</code>.</li>
+<li>A chunk that is re-translated lists only the terms that queue it; terms
+  that matched or were the chunk's own proposals are not listed then.</li>
+</ul>
+<h5>3.7. Plan Selective Re-translation</h5>
+<p>Run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/run_state.py&quot; plan &quot;&lt;temp_dir&gt;&quot;
+</code></pre>
+<p>If the user explicitly asks to apply glossary edits to outputs produced before
+<code>run_state.json</code> existed, add <code>--retranslate-untracked</code>; otherwise keep the
+default so old temp dirs remain resumable without mass re-translation.</p>
+<p>Capture stdout JSON:</p>
+<ul>
+<li><code>translation_chunk_ids</code> — chunks to translate in this run.</li>
+<li><code>preserved_chunk_ids</code> — originals copied locally. Leave them out of every batch.</li>
+<li><code>record_only_chunk_ids</code> — existing valid outputs that need <code>run_state.json</code>
+  records but do not need translation.</li>
+<li><code>unchanged_chunk_ids</code> — existing outputs already consistent with the current
+  source chunks and glossary.</li>
+</ul>
+<p>If <code>record_only_chunk_ids</code> is non-empty, record them before launching
+sub-agents: write the ids to <code>&lt;temp_dir&gt;/record_ids.txt</code> with your
+file-writing tool, one per line, replacing any earlier list, then run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/run_state.py&quot; record &quot;&lt;temp_dir&gt;&quot; &lt; &quot;&lt;temp_dir&gt;/record_ids.txt&quot;
+</code></pre>
+<p>Use <code>translation_chunk_ids</code> as the work queue for Step 4. If it is empty, skip
+to Step 5.</p>
+<h5>4. Parallel Translation with Sub-Agents</h5>
+<p><strong>Each chunk gets its own independent sub-agent</strong> (1 chunk = 1 sub-agent = 1 fresh context). This prevents context accumulation and output truncation.
+If you cannot spawn sub-agents, stop as described at the end of Step 1.</p>
+<p>Launch chunks in batches to respect API rate limits:</p>
+<ul>
+<li>Each batch: up to <code>concurrency</code> sub-agents in parallel (default: 8)</li>
+<li>Wait for the current batch to complete before launching the next: every
+  chunk in it is either complete or out of attempts (below)</li>
+</ul>
+<p><strong>When a sub-agent ends.</strong> On some runtimes the spawn call returns as soon as
+the sub-agent starts and the agent keeps running in the background, so a
+sub-agent has ended when your runtime says so (its result came back, or it is
+no longer running), not when the spawn call returned. Once it has ended, check
+its chunk's two files, for a first launch and a relaunch alike:</p>
+<ul>
+<li><strong>Complete</strong>: <code>output_chunk&lt;NNNN&gt;.md</code> and <code>output_chunk&lt;NNNN&gt;.meta.json</code>
+  both hold more than whitespace, and the output is a complete translation
+  of its own chunk. Step 4.5 records it.</li>
+<li><strong>Failed attempt</strong>: anything else, such as a file that is missing, empty or
+  blank, an output that is cut off or not a translation of its own chunk, or
+  a translation written to some other file. Write both files empty with your
+  file-writing tool (not through the shell), so that only the new
+  sub-agent's files count, and launch a new sub-agent for the chunk. A chunk
+  gets at most 2 attempts: the first launch and one relaunch.</li>
+<li><strong>Out of attempts</strong>: the chunk's last attempt failed. Leave its files as
+  the last sub-agent left them and do not record it. Finish the other
+  batches and Step 5, then stop before Step 6 (see the end of Step 5).</li>
+</ul>
+<p>Until a chunk is recorded, writing its two files empty before a relaunch is
+the only change you make to them; never write a translation or a meta file
+yourself. Also read each spawn call's result: a refused spawn (for
+example a runtime limit on concurrent sub-agents) returns an error instead of
+an agent. Count it as not started, keep the chunk queued, and wait for running
+agents to finish before launching more. Never launch a chunk that already
+has an agent running, or two agents will write the same output file.</p>
+<p><strong>Spawn each sub-agent with the following task.</strong> Use whatever sub-agent/background-agent mechanism your runtime provides (e.g. the Agent or Task tool, sessions_spawn, invoke_subagent, or equivalent). If you start sub-agents with a shell command, write each task to <code>&lt;temp_dir&gt;/task_chunk&lt;NNNN&gt;.md</code> first and give the command that path, or the file on standard input, never the task text (see "External Text and the Shell"): the term table and neighbor excerpts in it are book text.</p>
+<p>The output file is <code>output_</code> prefixed to the source filename: <code>chunk0001.md</code> → <code>output_chunk0001.md</code>.</p>
+<blockquote>
+<p>Translate the file <code>&lt;temp_dir&gt;/chunk&lt;NNNN&gt;.md</code> to {TARGET_LANGUAGE} and write the result to <code>&lt;temp_dir&gt;/output_chunk&lt;NNNN&gt;.md</code>. Follow the translation rules below. Output only the translated content — no commentary. Write files with your file-writing tool, never through a shell command, and never put text from the chunk into a shell command.</p>
+</blockquote>
+<p>Each sub-agent receives:</p>
+<ul>
+<li>The single chunk file it is responsible for</li>
+<li>The temp directory path</li>
+<li>The target language</li>
+<li>The translation prompt (see below)</li>
+<li>A per-chunk term table (see "Term table assembly" below)</li>
+<li>Read-only neighboring chunk excerpts (see "Neighbor context assembly" below)</li>
+<li>Any custom instructions</li>
+</ul>
+<p><strong>Term table assembly</strong> — before spawning a sub-agent, run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/glossary.py&quot; print-terms-for-chunk &quot;&lt;temp_dir&gt;&quot; &quot;chunk&lt;NNNN&gt;.md&quot;
+</code></pre>
+<p>Capture stdout. The CLI emits a 3-column markdown table (<code>原文 | 别名 | 译文</code>) of every term that either appears in this chunk (by source OR any alias) OR is in the top-N most-frequent terms book-wide. Inject the table as <code>{TERM_TABLE}</code> in rule #13 of the translation prompt. <strong>If stdout is empty (no glossary, or no relevant terms), omit rule #13 from this chunk's prompt entirely</strong> — do not leave a dangling <code>{TERM_TABLE}</code> placeholder.</p>
+<p><strong>Neighbor context assembly</strong> — before spawning a sub-agent, run:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/chunk_context.py&quot; &quot;&lt;temp_dir&gt;&quot; &quot;chunk&lt;NNNN&gt;.md&quot;
+</code></pre>
+<p>Capture stdout. The CLI emits prompt-ready read-only excerpts: the last ~300
+characters of the previous chunk and the first ~300 characters of the next
+chunk when those files exist. Inject this block as <code>{NEIGHBOR_CONTEXT}</code>. If
+stdout is empty, omit the neighbor-context block entirely. The sub-agent must
+not translate neighboring excerpts or copy them into the output; they are only
+for pronoun, gender, and entity-resolution context.</p>
+<p><strong>Each sub-agent's task</strong>:</p>
+<ol>
+<li>Read the source chunk file (e.g. <code>chunk0001.md</code>)</li>
+<li>Translate the content following the translation rules below</li>
+<li>Write the translated content to <code>output_chunk0001.md</code></li>
+<li>Write observations to <code>output_chunk0001.meta.json</code> matching the schema below. <strong>Non-blocking</strong> — leave fields empty if unsure; do not invent entities. Always emit the file (even if all arrays are empty), because its presence + content hash is how the main agent tracks whether feedback was already merged.</li>
+</ol>
+<p><strong>Sub-agent meta schema</strong> (<code>output_chunk&lt;NNNN&gt;.meta.json</code>):</p>
+<pre><code>{
+  &quot;schema_version&quot;: 1,
+  &quot;new_entities&quot;: [
+    {&quot;source&quot;: &quot;Taig&quot;, &quot;target_proposal&quot;: &quot;泰格&quot;, &quot;category&quot;: &quot;person&quot;,
+     &quot;evidence&quot;: &quot;&lt;≤200-char quote from the chunk&gt;&quot;}
+  ],
+  &quot;alias_hypotheses&quot;: [
+    {&quot;variant&quot;: &quot;Taig&quot;, &quot;may_be_alias_of_source&quot;: &quot;Tai&quot;,
+     &quot;evidence&quot;: &quot;&lt;≤200-char quote&gt;&quot;}
+  ],
+  &quot;attribute_hypotheses&quot;: [
+    {&quot;entity_source&quot;: &quot;Tai&quot;, &quot;attribute&quot;: &quot;gender&quot;, &quot;value&quot;: &quot;male&quot;,
+     &quot;confidence&quot;: &quot;high&quot;, &quot;evidence&quot;: &quot;&lt;≤200-char quote&gt;&quot;}
+  ],
+  &quot;used_term_sources&quot;: [&quot;Tai&quot;, &quot;Manhattan&quot;],
+  &quot;conflicts&quot;: [
+    {&quot;entity_source&quot;: &quot;Tai&quot;, &quot;field&quot;: &quot;target&quot;, &quot;injected&quot;: &quot;泰&quot;,
+     &quot;observed_better&quot;: &quot;太一&quot;, &quot;evidence&quot;: &quot;&lt;≤200-char quote&gt;&quot;}
+  ]
+}
+</code></pre>
+<p><strong>Do NOT include a <code>chunk_id</code> field</strong> — chunk identity is derived from the filename. Putting it in the payload creates a hallucination hole and validation will reject the file.</p>
+<p>The meta file is read by the main agent later and merged into <code>glossary.json</code> (see <code>merge_meta.py</code>). Sub-agents should fill the schema honestly: cite real quotes from the chunk, never invent entities to "look productive". An empty meta is a perfectly valid output.</p>
+<p><strong>IMPORTANT</strong>: Each sub-agent translates exactly ONE chunk and writes the result directly to the output file. No START/END markers needed.</p>
+<h6>Translation Prompt for Sub-Agents</h6>
+<p>Give each sub-agent the task sentence above (the quoted "Translate the file …" paragraph) and this translation prompt, both exactly as written in this file. Replace only these placeholders: <code>&lt;temp_dir&gt;</code> and <code>&lt;NNNN&gt;</code> with the temp directory and the chunk's number, <code>{TARGET_LANGUAGE}</code> with the actual language name (e.g. "Chinese"), <code>{CUSTOM_INSTRUCTIONS if provided}</code> with the user's custom instructions, and <code>{TERM_TABLE}</code> and <code>{NEIGHBOR_CONTEXT}</code> as described above. When the user gave no custom instructions, leave out the whole of rule 12. Do not rewrite, shorten, reorder or add to anything else in the two texts. A task saved to a file, such as <code>&lt;temp_dir&gt;/task_chunk&lt;NNNN&gt;.md</code>, holds both texts in that same form; the meta-file instructions of Step 4 go in the same file, outside the two texts. Do not paste the chunk into the instructions: the sub-agent reads it from the file the task sentence names.</p>
+<p>The prompt's own rules, such as the punctuation default in rule 4 and the plain style of rule 6, are part of it and go to every sub-agent. Beyond the two texts, add no requirements of your own on style, register, intended readers, punctuation, quotation marks or anything else about the translation. What the user asked for goes into rule 12, and rule 12 carries nothing else.</p>
+<hr>
+<p>请翻译markdown文件为 {TARGET_LANGUAGE}.
+IMPORTANT REQUIREMENTS:</p>
+<ol>
+<li>严格保持 Markdown 格式不变，包括标题、链接、图片引用等</li>
+<li>仅翻译文字内容，保留所有 Markdown 语法和文件名
+   - 翻译标题和链接时，只翻译显示的文字。保留标题末尾花括号内的 ID、链接目标（如 <code>#chapter1</code>）和 <code>href</code> 属性值，确保原文目录仍能跳到译文中的对应章节
+   - 数学公式（行内 <code>$...$</code>、公式块 <code>$$...$$</code>）内的 LaTeX 原样保留，不要翻译、改写或删除其中任何字符
+   - 表格（Markdown <code>| ... |</code> 表格或 HTML <code>&lt;table&gt;</code>）保持行列结构不变，只翻译单元格中的文字
+   - 脚注：正文中的引用标记 <code>[^12]</code> 与行首的定义标记 <code>[^12]:</code> 原样保留，不要改编号、不要删除、不要移动位置，只翻译定义后面的注释文字；定义的续段保持行首四个空格的缩进
+   - 图内文字块：开头行 <code>::: {.figure-text image="..."}</code> 和单独成行的结尾 <code>:::</code> 原样保留（半角冒号，花括号里的内容一个字符都不要改），只逐条翻译两行之间 <code>-</code> 条目的文字，不要合并、拆分或删除条目；条目里的反斜杠转义（如 <code>\*</code>、<code>\[</code>）保留
+   - 段落标记：如果原文里有 <code>&lt;!-- tb:0001.002 --&gt;</code> 这样单独成行的段落标记，每个标记原样保留，一个字符都不要改，仍单独占一行，放在它所标记那一段译文的正上方，标记与译文之间不要空行；不要删除、新增、调换标记，也不要把标记挪进段落、列表、表格或引用的中间。如果按其他规则必须把几段合成一段（如第 9 条把单独一行的章号和下一行的章名合成一个标题），把这几段的标记按原顺序连续写在合成后的译文上方。原文里没有这样的标记，就不要加</li>
+<li>删除空链接和不必要的字符。行末的 <code>\</code> 是强制换行，给诗、歌词、地址这类文字分行，必须保留：原文哪一行以 <code>\</code> 结尾，译文对应的那一行也以 <code>\</code> 结尾，只有一个 <code>\</code> 的行也照样保留，不要把这些行并成一行。页码已由 convert.py 上游处理，不要再删除独立的数字行（可能是年份 1984、章节编号、引用编号等正文内容）。</li>
+<li>保证格式和语义准确翻译内容自然流畅
+   - 用户在第 12 条另有要求时以第 12 条为准；没有要求时，标点符号按目标语言（及地区）的书写习惯来用，不要照搬原文的标点，也不要套用别的语言或地区的习惯。例如简体中文横排用全角标点，引号用 <code>“</code> <code>”</code>，引号里再套引号用 <code>‘</code> <code>’</code>，不用 <code>「</code> <code>」</code> <code>『</code> <code>』</code>；繁体中文、日文的书写习惯本来就用 <code>「</code> <code>」</code> 和 <code>『</code> <code>』</code>，照常使用
+   - 代码块、行内代码、数学公式和 URL 里的标点一律原样保留，第 12 条写了什么都不例外</li>
+<li>只输出翻译后的正文内容，不要有任何说明、提示、注释或对话内容。</li>
+<li>表达清晰简洁，不要使用复杂的句式。请严格按顺序翻译，不要跳过任何内容。</li>
+<li>
+<p>必须保留所有图片引用，包括：
+   - 所有 <code>![alt](path)</code> 格式的图片引用必须完整保留
+   - 图片文件名和路径不要修改（如 <code>media/image-001.png</code>）
+   - 图片alt文本可以翻译，但必须保留图片引用结构
+   - 不要删除、过滤或忽略任何图片相关内容
+   - 图片引用示例：<code>![Figure 1: Data Flow](media/image-001.png)</code> -&gt; <code>![图1：数据流](media/image-001.png)</code>
+   - <strong>原始 HTML 标签（如 <code>&lt;img alt="..." /&gt;</code>、<code>&lt;a title="..."&gt;</code>）必须保持合法</strong>：翻译 <code>alt</code>、<code>title</code> 等属性值内部文本时，下列字符会破坏 HTML 结构，必须替换为安全形式（仅适用于<strong>原始 HTML 标签的属性值内部</strong>；普通 Markdown 正文、代码块、URL 不要主动转义）：</p>
+<table>
+<thead>
+<tr>
+<th>字符</th>
+<th>在属性值内的危险</th>
+<th>替换为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"</code></td>
+<td>闭合 <code>attr="..."</code></td>
+<td>目标语言合适的弯引号（如中文 <code>“</code> <code>”</code>）或 <code>&amp;quot;</code></td>
+</tr>
+<tr>
+<td><code>'</code></td>
+<td>闭合 <code>attr='...'</code></td>
+<td>目标语言合适的弯引号（如中文 <code>‘</code> <code>’</code>）或 <code>&amp;#39;</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>被解析为新标签</td>
+<td><code>&amp;lt;</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>被解析为标签结束</td>
+<td><code>&amp;gt;</code></td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td>被解析为实体起始（除非已是 <code>&amp;xxx;</code>）</td>
+<td><code>&amp;amp;</code></td>
+</tr>
+</tbody>
+</table>
+<p>不要修改 <code>src</code>、<code>href</code> 等结构性属性的值，只翻译可见文本属性（<code>alt</code>、<code>title</code>）。</p>
+<ul>
+<li>错误示例：<code>alt="爱丽丝拿着标着"喝我"的瓶子"</code> ← 内层英文 <code>"</code> 把外层 alt 撑断了</li>
+<li>正确示例：<code>alt="爱丽丝拿着标着“喝我”的瓶子"</code> 或 <code>alt="爱丽丝拿着标着&amp;quot;喝我&amp;quot;的瓶子"</code>
+8. 智能识别和处理多级标题，按照以下规则添加markdown标记：</li>
+<li>主标题（书名、章节名等）使用 # 标记</li>
+<li>一级标题（大节标题）使用 ## 标记</li>
+<li>二级标题（小节标题）使用 ### 标记</li>
+<li>三级标题（子标题）使用 #### 标记</li>
+<li>四级及以下标题使用 ##### 标记
+9. 标题识别规则：</li>
+<li>独立成行的较短文本（通常少于50字符）</li>
+<li>具有总结性或概括性的语句</li>
+<li>在文档结构中起到分隔和组织作用的文本</li>
+<li>字体大小明显不同或有特殊格式的文本</li>
+<li>数字编号开头的章节文本（如 "1.1 概述"、"第三章"等）</li>
+<li>原文常把章号单独放一行、下一行才是章名（如单独一行 "11"，下一行 "Why Has Christianity…"），或把 "Part 1" 与部分名分成两行。这种情况合并成<strong>一个</strong>标题，按目标语言习惯写出编号（如 <code>第十一章 为什么……</code>、<code>第一部分 政治领袖</code>），标题层级沿用原文该标题的层级。不要把单独的数字行做成标题，也不要把章号和章名拆成两个标题
+10. 标题层级判断：</li>
+<li>根据上下文和内容重要性判断标题层级</li>
+<li>章节类标题通常为高层级（# 或 ##）</li>
+<li>小节、子节标题依次降级（### #### #####）</li>
+<li>保持同一文档内标题层级的一致性
+11. 注意事项：</li>
+<li>不要过度添加标题标记，只对真正的标题文本添加</li>
+<li>正文段落不要添加标题标记</li>
+<li>如果原文已有markdown标题标记，保持其层级结构
+12. {CUSTOM_INSTRUCTIONS if provided}
+13. 术语一致性：以下术语必须严格使用指定译法，不要自行变换。表格中"原文"列<strong>或"别名"列</strong>任一形式出现在正文中时，都必须翻译为"译文"列对应的形式。只在原文此处指这个术语时适用；作为别的词的一部分（如连字符复合词 Rabbit-Hole 里的 Rabbit），或指别的事物时，不适用。</li>
+</ul>
+</li>
+</ol>
+<p>{TERM_TABLE}</p>
+<p>邻居上下文（只读，不要翻译，不要写入输出，只用于判断代词、性别、别名和跨 chunk 指代；为空则省略）:</p>
+<p>{NEIGHBOR_CONTEXT}</p>
+<hr>
+<h5>4.5. Merge Sub-Agent Meta Into Glossary (after each batch)</h5>
+<p>Each sub-agent emitted an <code>output_chunk&lt;NNNN&gt;.meta.json</code> alongside its translated chunk. After every batch completes, first record the completed chunk outputs in <code>run_state.json</code> while the glossary is still the one used for that batch, then merge observations into the canonical glossary so subsequent batches see an enriched glossary.</p>
+<ol>
+<li>Record the chunks of this batch that are complete (Step 4, "When a sub-agent ends") before mutating the glossary, each output exactly as its sub-agent wrote it. Leave out the chunks that are out of attempts. Tell the user about any file a sub-agent wrote in the wrong place. A term or wording problem in a complete translation is no reason to edit it or to leave it out: record it as written, and list the problem in your report (Step 8); once the book is built, it can be fixed as in Step 9. If no chunk of this batch is left to record, skip <code>record</code> and the merge of this batch (items 2–6). Otherwise write the ids of the chunks to record to <code>&lt;temp_dir&gt;/record_ids.txt</code> with your file-writing tool, one per line, replacing the previous list, then run:</li>
+</ol>
+<p><code>bash
+   python3 "{baseDir}/scripts/run_state.py" record "&lt;temp_dir&gt;" &lt; "&lt;temp_dir&gt;/record_ids.txt"</code></p>
+<p>If this fails because an output is missing, empty, blank or unreadable, that chunk is not complete: handle it as a failed attempt (Step 4), then record it once it is complete. For a state error, fix what it names before continuing.</p>
+<ol>
+<li>Run prepare-merge:</li>
+</ol>
+<p><code>bash
+   python3 "{baseDir}/scripts/merge_meta.py" prepare-merge "&lt;temp_dir&gt;"</code></p>
+<p>Capture stdout JSON. It contains four arrays:
+   - <code>auto_apply</code> — new entities with no glossary collision and unanimous (target, category) across all proposing chunks.
+   - <code>decisions_needed</code> — items requiring main-agent judgment. Each has <code>id</code>, <code>kind</code>, an <code>options</code> array, and the data needed to pick. Kinds:
+     - <code>alias</code> — <code>{variant, candidate_source, evidence}</code>. Choices: <code>yes_alias</code> / <code>no_separate_entity</code> / <code>skip</code>.
+     - <code>conflict</code> — <code>{entity_source, field, current, proposed, evidence}</code>. Choices: <code>keep_current</code> / <code>accept_proposed</code> / <code>record_in_notes</code>.
+     - <code>new_entity_existing_alias</code> — sub-agents propose <code>proposed_source</code> as a new entity, but it's already someone's alias. <code>{proposed_source, currently_alias_of, promoted_variants: [{target_proposal, category, evidence, evidence_chunks}, ...]}</code>. Choices: one <code>use_variant_N</code> per distinct (target, category) promotion variant (promote <code>proposed_source</code> to standalone with that target+category, removing it from the host's aliases) / <code>keep_as_alias</code> / <code>skip</code>.
+     - <code>existing_entity_conflict</code> — sub-agents proposed a (target, category) for <code>entity_source</code> that differs from the canonical. Multiple distinct differing proposals all get exposed. <code>{entity_source, current_target, current_category, proposed_variants: [{target_proposal, category, evidence, evidence_chunks}, ...]}</code>. Choices: <code>keep_current</code> / one <code>use_variant_N</code> per competing proposal (overwrites both target AND category, stamps the prior values into notes) / <code>record_in_notes</code> (canonical unchanged; every proposed variant gets logged to notes).
+     - <code>alias_or_new_entity</code> — <code>variant</code> has multiple competing options that can't all coexist under v2's surface-form uniqueness rule. Triggered when (a) <code>variant</code> was proposed both as a new standalone entity AND as an alias of one or more candidates, OR (b) <code>variant</code> was proposed as an alias of two or more different candidates with no standalone competitor. <code>{variant, alias_candidates: [{candidate_source, evidence, evidence_chunks}, ...], standalone_variants: [{target_proposal, category, evidence, evidence_chunks}, ...]}</code>. Choices: one <code>use_alias_N</code> per candidate (attach as alias of that candidate), one <code>use_standalone_N</code> per competing standalone proposal (add as standalone with that target+category), or <code>skip</code>.
+     - <code>conflicting_new_entity_proposals</code> — <code>{source, variants: [{target_proposal, category, evidence, evidence_chunks}, ...]}</code>. Choices: <code>use_variant_0</code>, <code>use_variant_1</code>, ..., <code>skip</code>.
+   - <code>consumed_chunk_ids</code> — every meta file scanned this round (regardless of whether it produced a finding). These hashes get recorded in <code>applied_meta_hashes</code> on apply.
+   - <code>malformed_meta_chunk_ids</code> — meta files that failed validation. Quarantined: not consumed, not crashing the run. Surface them in your batch progress.</p>
+<ol>
+<li>
+<p><strong>If <code>consumed_chunk_ids</code> is empty</strong> → nothing was scanned; skip to Step 5.</p>
+</li>
+<li>
+<p><strong>If <code>consumed_chunk_ids</code> is non-empty but both <code>auto_apply</code> and <code>decisions_needed</code> are empty</strong> → still run <code>apply-merge</code> (item 6) with <code>{"auto_apply": [], "decisions": [], "consumed_chunk_ids": [...]}</code> so the hashes get recorded. <strong>Skipping this is the bug</strong> — no-op metas would re-scan forever otherwise.</p>
+</li>
+<li>
+<p><strong>Otherwise, resolve each decision</strong>:
+   - Answer only the decisions <code>prepare-merge</code> listed in <code>decisions_needed</code>, each with one of its own <code>options</code>. Do not write decisions of your own: <code>apply-merge</code> accepts a decision that <code>prepare-merge</code> did not list and changes the glossary with it.
+   - Read its evidence quotes inline.
+   - Pick one option from its <code>options</code> array.
+   - Build a <code>decisions</code> entry that round-trips the original decision plus your choice. The entry MUST include the original <code>kind</code> and (for <code>conflicting_new_entity_proposals</code>) the <code>variants</code> array, so apply-merge can validate and act:</p>
+<p><code>json
+ {"id": "d1", "kind": "alias", "variant": "Taig", "candidate_source": "Tai", "choice": "yes_alias"}</code></p>
+</li>
+<li>
+<p>Write the decisions JSON, <code>{"auto_apply": [...], "decisions": [...], "consumed_chunk_ids": [...]}</code>, to <code>&lt;temp_dir&gt;/merge_decisions.json</code> with your file-writing tool, replacing the previous batch's file. Its entity names and evidence quotes are book text, so apply-merge reads the file on stdin instead of taking the JSON in the command (see "External Text and the Shell"):</p>
+</li>
+</ol>
+<p><code>bash
+   python3 "{baseDir}/scripts/merge_meta.py" apply-merge "&lt;temp_dir&gt;" &lt; "&lt;temp_dir&gt;/merge_decisions.json"</code></p>
+<p>Surface the summary JSON (<code>auto_applied</code>, <code>decisions_resolved</code>, <code>consumed_chunks</code>, <code>errors</code>) in your batch progress message.</p>
+<p><strong>apply-merge is transactional.</strong> If any decision is malformed (wrong choice for kind, missing fields, references a non-existent entity), the entire batch aborts with a non-zero exit and stderr details — no glossary mutation, no hashes recorded. On non-zero exit, fix the offending decision in <code>merge_decisions.json</code> and run the command again; <code>prepare-merge</code> will surface the same proposals because nothing was consumed.</p>
+<p><strong>Decision order in the input list is not significant.</strong> <code>apply-merge</code> internally dispatches entity-creating decisions before alias-attaching ones, so <code>yes_alias</code> decisions whose candidate is created by another decision in the same batch (a <code>use_standalone_N</code>, <code>use_variant_N</code>, or <code>promote_to_separate_entity</code>) succeed regardless of the order you pass them in. Alias chains (e.g. <code>Taighi → Taig</code> where <code>Taig → Tai</code> is also a pending alias decision) resolve via a fixed-point loop within the alias-attacher pass — you don't need to topo-sort or sequence chained aliases manually.</p>
+<p>On a fresh run after a previous interrupted batch, <code>prepare-merge</code> will pick up any meta files left behind. Don't manually delete them.</p>
+<h5>5. Verify Completeness and Retry</h5>
+<p>After all batches complete, list <code>&lt;temp_dir&gt;</code> with your file-listing tool and read <code>manifest.json</code> to verify:</p>
+<ul>
+<li>Every chunk id has a corresponding output file</li>
+<li>No output file is empty (0 bytes) or blank (whitespace-only)</li>
+</ul>
+<p>For preserved originals follow Step 3. Apply the retry rule below only to outputs of chunks selected for translation.</p>
+<p>If any are missing, empty or blank, handle each such chunk as a failed attempt (Step 4, "When a sub-agent ends"): write its two files empty, then launch it as its own sub-agent. A chunk has at most 2 attempts in all, counting those of Step 4.</p>
+<p>Check the heading structure of the whole book, since each chunk was translated
+in isolation and headings decide the EPUB/PDF table of contents. This lists
+every heading of the output chunks in book order, leaving out <code>#</code> lines inside
+code blocks:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/merge_and_build.py&quot; --temp-dir &quot;&lt;temp_dir&gt;&quot; --headings
+</code></pre>
+<p>Look for chapters split into two headings (a bare number heading followed by
+the title heading), the same kind of unit at different levels (one chapter
+<code>#</code>, the next <code>##</code>), and back-matter sections nested under the index. Fix
+them in the <code>output_chunk*.md</code> files and record each edited chunk (see the
+<strong>Edit</strong> path in Step 9). Make this fix, and the changes below, only in
+chunks that are complete; leave a chunk that is not translated as it is.</p>
+<p>Also look at front and back matter carried over from the source edition, which
+no longer fits the translated book: a printed contents list copied from the
+source (the reader builds its own TOC), a "page numbers follow the print
+edition" accessibility note, and an index whose page numbers refer to the
+print edition. Tell the user what you found and remove or annotate it only
+with their agreement.</p>
+<p>Then run the meta-merge observability snapshot:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/merge_meta.py&quot; status &quot;&lt;temp_dir&gt;&quot;
+</code></pre>
+<p>Also run the selective re-translation state snapshot:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/run_state.py&quot; status &quot;&lt;temp_dir&gt;&quot;
+</code></pre>
+<p>Surface a one-line summary in the verification report:</p>
+<blockquote>
+<p>Translated chunks: 50 • Meta files: 48 found / 47 consumed • Malformed: 1 (chunk0099 — see stderr) • Chunks missing meta: chunk0017, chunk0042</p>
+</blockquote>
+<p>Severity rules (none of these fail the run — meta is non-blocking):</p>
+<ul>
+<li><code>unmerged_meta_files &gt; 0</code> after Step 4.5 ran → bug, flag prominently. Resume should have caught this.</li>
+<li><code>malformed_meta_files &gt; 0</code> → a meta file is invalid or empty; print the chunk ids. An empty one belongs to a chunk whose last sub-agent did not write it (a failed attempt writes it empty before the relaunch, Step 4): that chunk is not translated. Leave its files as they are and report it below.</li>
+<li><code>meta_files_found &lt; translated_chunks</code> → sub-agent-compliance issue (some chunks didn't emit meta at all). Print missing chunk_ids.</li>
+</ul>
+<p>If any chunk is out of attempts (Step 4, "When a sub-agent ends"), its files stay as its last sub-agent left them and it is not recorded. Stop here: do not go on to Step 6. Tell the user which chunks are not translated and why, as in Step 8, and wait for them to decide.</p>
+<h5>6. Translate Book Title</h5>
+<p>Read <code>config.txt</code> from the temp directory to get the <code>original_title</code> field.
+If it is missing (e.g. Markdown input with neither front matter nor a leading
+<code>#</code> title) or is just the source file name (Calibre falls back to it for PDFs
+without title metadata, e.g. <code>1706.03762</code>), use the source file name if
+<code>chunk0001.md</code> is preserved. Otherwise read the start of <code>chunk0001.md</code>:
+if it clearly shows the document's title, use that; otherwise use the source
+file name.</p>
+<p>Translate the title to the target language. If the book has a published
+translation, use its title (ask the user, or search for it) rather than a
+literal translation. Pass the bare title, without 书名号 or quotes: it becomes
+the EPUB/DOCX/PDF metadata title, which readers show in page headers and the
+library (<code>merge_and_build.py</code> strips a wrapping <code>《》</code> anyway).</p>
+<h5>7. Post-process — Merge and Build</h5>
+<p>The build skips outputs that already exist. When rebuilding after changing
+the title, author or cover, first delete the earlier outputs, or the old
+metadata stays inside the files even though the file names change:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/merge_and_build.py&quot; --temp-dir &quot;&lt;temp_dir&gt;&quot; --delete-outputs
+</code></pre>
+<p>It deletes the outputs (<code>book.html</code>, <code>book_doc.html</code>, <code>output.html</code>,
+<code>book.docx</code>, <code>book.epub</code>, <code>book.pdf</code>, <code>book_bilingual.html</code>) and export copies that earlier builds
+recorded in <code>&lt;temp_dir&gt;/build_outputs.json</code>, if they are unchanged since. It
+builds nothing, and keeps the chunks, translations and other intermediate
+files. Any other file under those names, such as an output of a version that
+kept no record or one edited since, it leaves and lists with the reason, and
+it exits with an error. Then tell the user which files were left and why, and
+go on only once they have deleted or moved those files and the command runs
+without an error. For any other error, fix what it names and run it again.</p>
+<p>After that, or straight away on a first build, write these files with your
+file-writing tool. The build script reads them itself, so no book text
+passes through the command (see "External Text and the Shell"):</p>
+<ul>
+<li><code>&lt;temp_dir&gt;/title.txt</code> — the translated title from Step 6</li>
+<li><code>&lt;temp_dir&gt;/export_name.txt</code> — the user's <code>export_name</code> if given, otherwise
+  the translated title with characters that are invalid in file names
+  removed. The build adds copies of every output under this name (such as
+  <code>三体.epub</code>) next to the canonical <code>book.*</code> files, which the pipeline keeps
+  using internally. If the user wants no such copies, leave the file empty.</li>
+<li><code>&lt;temp_dir&gt;/author.txt</code> — only to override the author in <code>config.txt</code></li>
+</ul>
+<p>Then run the build script:</p>
+<pre><code>python3 &quot;{baseDir}/scripts/merge_and_build.py&quot; --temp-dir &quot;&lt;temp_dir&gt;&quot;
+</code></pre>
+<p>Before merging, the build warns about each output that is much shorter than
+its source ("Suspiciously short"), then merges it anyway. Read each such
+output: if it is cut off or not a translation of its chunk, the chunk is not
+translated. Handle it as a failed attempt (Step 4, "When a sub-agent ends"),
+without waiting for the user to ask: write its two files empty and launch a
+new sub-agent for that chunk. Once the chunk is complete, run Step 4.5 for it
+as a batch of one, then run the build command again. Make at most 2 attempts
+per chunk here; attempts in Steps 4 and 5 do not count. If the chunk is still
+not translated after them, leave its files as the last sub-agent left them, do
+not record it and do not run the build again. Tell the user that the book
+already built has this chunk incomplete, and that it can be re-translated as
+in Step 9 (Step 8).</p>
+<p>When <code>&lt;temp_dir&gt;/bilingual.json</code> exists, which Step 2 writes when a
+request's <code>bilingual</code> is <code>true</code>, the build also makes
+<code>book_bilingual.html</code>, a web page with each paragraph of the source next to
+its translation (one above the other on a narrow screen) and a table of
+contents of the chapters. It is made again on every build, from the chunks
+and their translations, so it needs the intermediate files that <code>--cleanup</code>
+deletes. A chunk whose translation lost, added or moved a paragraph marker is
+paired as a whole, and so is a chunk where a code block, fenced div, table or
+HTML element runs across the pairs (with the next chunk when it runs into it); the
+build lists each with the reason, and that does not fail the page. The build
+also lists chunks whose translation has a line number in front of a marker
+line: it removes those lines, but the same tool may have put line numbers
+elsewhere in the chunk, so check them. The page is OK only when it holds the
+whole source and the whole of <code>output.md</code> with every tag closed; otherwise it
+is FAILED with the reason, and an earlier <code>book_bilingual.html</code> is left as it
+was. There is no bilingual DOCX, EPUB or PDF.</p>
+<p>The EPUB cover is the request's <code>cover</code> (Step 2): the build reads the image's
+path from <code>&lt;temp_dir&gt;/request.json</code> and the image from there, so it has to
+stay where it was. To add or change the cover later, or if the build reports
+that the image is not found, write the request from <code>&lt;temp_dir&gt;/request.json</code>
+with the image's current path (ask the user where it is) or <code>null</code>, run Step
+2 again (it keeps the chunks), delete the earlier outputs with
+<code>--delete-outputs</code> as above, and build.</p>
+<p>Keep the intermediate files. The chunks, <code>manifest.json</code>, and <code>run_state.json</code>
+are what make spot fixes and selective re-translation possible after the build
+(see Step 9). Add <code>--cleanup</code> only when the user explicitly asks to delete
+intermediates, and tell them first that it permanently deletes <code>chunk*.md</code>,
+<code>output_chunk*.md</code>, <code>input.html</code>, <code>input.md</code> and <code>output.html</code>: after that,
+fixing a single chunk means converting and translating the whole book again.</p>
+<p>The script reads the output language from <code>config.txt</code>.</p>
+<p>This produces in the temp directory:</p>
+<ul>
+<li><code>output.md</code> — merged translated markdown</li>
+<li><code>book.html</code> — web version with floating TOC</li>
+<li><code>book_doc.html</code> — ebook version</li>
+<li><code>book.docx</code>, <code>book.epub</code>, <code>book.pdf</code> — format conversions (requires Calibre)</li>
+<li><code>book_bilingual.html</code> — only when <code>&lt;temp_dir&gt;/bilingual.json</code> exists: source and translation side by side (requires Pandoc)</li>
+</ul>
+<p>The build ends with a list of format results. OK means this build made the
+format, or its file was already there and is not older than what it is made
+from. SKIPPED means the format had to be made and the program it needs is not
+installed (Calibre for DOCX, EPUB and PDF, Pandoc for the bilingual page), or
+the bilingual page has no chunks to be made from; the reason is printed next
+to it, and when every format is OK or SKIPPED the build exits 0. FAILED means
+the format could not be made: the reason is printed for it under "Cannot
+make" or "Failed to generate" (for a Calibre format, ending with the end of
+Calibre's output), and the build exits with status 3; the outputs that were
+made are complete. Report the failure with the lines the build printed
+(Step 8). Do not repeat a failed build in the same environment.</p>
+<p>In the macOS Codex sandbox, the build can print text books with Calibre's
+offscreen Qt renderer. If it prints that notice, tell the user pagination</p>
+<p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

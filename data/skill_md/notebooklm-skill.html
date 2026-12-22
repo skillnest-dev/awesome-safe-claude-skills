@@ -1,0 +1,153 @@
+<h3>NotebookLM Research</h3>
+<p>Use the installed commands or the 13 MCP tools to turn user-provided sources into
+grounded answers and NotebookLM artifacts. Commands emit JSON on stdout and progress
+or diagnostics on stderr, so preserve stdout when another tool will consume it.</p>
+<p>This integration uses NotebookLM's browser session and unofficial web API through
+<code>notebooklm-py</code>. Do not promise that Google-side availability, quotas, or generation
+time are stable.</p>
+<h4>Authentication</h4>
+<p>Prefer the profile-aware helper:</p>
+<pre><code>notebooklm-auth setup
+notebooklm-auth verify
+</code></pre>
+<p>Use <code>notebooklm-auth setup --browser chrome --fresh</code> when the user explicitly
+wants the locally installed Google Chrome instead of bundled Chromium.</p>
+<p>For a zero-install login:</p>
+<pre><code>uvx --from notebooklm-py notebooklm login
+</code></pre>
+<p>Profiles are supported through <code>--profile NAME</code> before the subcommand or through
+<code>NOTEBOOKLM_PROFILE</code>. Current sessions are normally stored below
+<code>~/.notebooklm/profiles/&lt;profile&gt;/storage_state.json</code>; never read, print, copy, or
+commit that file. If authentication expires, run setup again.</p>
+<h4>Core CLI</h4>
+<p>Create a notebook from mixed sources:</p>
+<pre><code>notebooklm-skill create \
+  --title &quot;AI safety evidence&quot; \
+  --sources https://example.com/article https://youtu.be/example \
+  --files ./paper.pdf \
+  --text-sources &quot;A user-supplied observation&quot; \
+  --strict
+</code></pre>
+<p>Inspect and ask:</p>
+<pre><code>notebooklm-skill list
+notebooklm-skill list-sources --notebook &quot;AI safety evidence&quot;
+notebooklm-skill summarize --notebook &quot;AI safety evidence&quot;
+notebooklm-skill ask --notebook &quot;AI safety evidence&quot; --query &quot;What findings conflict?&quot;
+</code></pre>
+<p>Add exactly one source:</p>
+<pre><code>notebooklm-skill add-source --notebook &quot;AI safety evidence&quot; --url https://example.com/new
+notebooklm-skill add-source --notebook &quot;AI safety evidence&quot; --file ./appendix.docx
+notebooklm-skill add-source --notebook &quot;AI safety evidence&quot; \
+  --text &quot;Raw notes&quot; --text-title &quot;Interview notes&quot;
+</code></pre>
+<p>Run NotebookLM web research and import results:</p>
+<pre><code>notebooklm-skill research \
+  --notebook &quot;AI safety evidence&quot; \
+  --query &quot;Recent empirical evaluations&quot; \
+  --mode deep --max-sources 10
+</code></pre>
+<p>Use <code>--no-wait</code> for a task ID without waiting. Use <code>--no-import-results</code> when the
+research results should not become notebook sources.</p>
+<p>Notebook titles may be used only when they resolve uniquely. Prefer IDs in automation.</p>
+<h4>Artifact generation</h4>
+<p>Supported canonical types:</p>
+<p><code>audio</code>, <code>video</code>, <code>cinematic</code>, <code>slides</code>, <code>report</code>, <code>study-guide</code>, <code>quiz</code>,
+<code>flashcards</code>, <code>mind-map</code>, <code>infographic</code>, <code>data-table</code>.</p>
+<p>Generate and optionally download in one operation:</p>
+<pre><code>notebooklm-skill generate \
+  --notebook &quot;AI safety evidence&quot; \
+  --type slides --lang zh-TW \
+  --slide-format presenter-slides \
+  --output ./output/deck.pptx --output-format pptx
+</code></pre>
+<p>Long media jobs can be detached and downloaded later by exact ID:</p>
+<pre><code>notebooklm-skill generate --notebook NOTEBOOK_ID --type audio --no-wait
+notebooklm-skill list-artifacts --notebook NOTEBOOK_ID --type audio
+notebooklm-skill download --notebook NOTEBOOK_ID --type audio \
+  --artifact-id ARTIFACT_ID --output ./output/podcast.m4a
+</code></pre>
+<p>Convenience commands:</p>
+<pre><code>notebooklm-skill podcast --notebook NOTEBOOK_ID --output podcast.m4a
+notebooklm-skill qa --notebook NOTEBOOK_ID --difficulty hard --output quiz.json
+</code></pre>
+<p>Generation supports per-type options, including <code>--video-format short</code> for a
+vertical short video (fixed style, so no <code>--video-style</code> or <code>--style-prompt</code>) and
+<code>--quantity more</code> for larger quizzes and flashcard sets. Inspect the live contract
+before composing an unfamiliar call:</p>
+<pre><code>notebooklm-skill generate --help
+</code></pre>
+<p>Existing output files and symlinks are rejected. Use <code>--force</code> only when the user
+explicitly wants an overwrite. Quiz and flashcard downloads support JSON, Markdown,
+or HTML; slide downloads support PDF or PPTX.</p>
+<h4>High-level pipelines</h4>
+<pre><code>notebooklm-pipeline research-to-article \
+  --sources https://example.com/a https://example.com/b \
+  --title &quot;Evidence review&quot; --language zh-TW --audience &quot;engineers&quot;
+
+notebooklm-pipeline research-to-social \
+  --sources https://example.com/a --platform threads --variants 3
+
+notebooklm-pipeline batch-digest \
+  --rss https://example.com/feed.xml --max-entries 20 --qa-count 5
+
+notebooklm-pipeline generate-all \
+  --files ./paper.pdf --types audio slides report mind-map \
+  --output-dir ./output --artifact-concurrency 2
+</code></pre>
+<p><code>trend-to-content</code> requires a separately installed <code>trend-pulse</code> command. Override
+its executable safely with <code>TREND_PULSE_CMD</code>; the integration does not invoke a shell.</p>
+<p>Pipelines create drafts and local artifacts. They do not publish to social networks,
+CMS products, or other remote destinations.</p>
+<h4>MCP server</h4>
+<p>Start stdio mode for an MCP client:</p>
+<pre><code>notebooklm-mcp
+</code></pre>
+<p>Example configuration:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;notebooklm&quot;: {
+      &quot;command&quot;: &quot;uvx&quot;,
+      &quot;args&quot;: [&quot;--from&quot;, &quot;notebooklm-skill&quot;, &quot;notebooklm-mcp&quot;]
+    }
+  }
+}
+</code></pre>
+<p>Available tools:</p>
+<ul>
+<li><code>nlm_create_notebook</code>, <code>nlm_list</code>, <code>nlm_delete</code></li>
+<li><code>nlm_add_source</code>, <code>nlm_list_sources</code></li>
+<li><code>nlm_ask</code>, <code>nlm_summarize</code></li>
+<li><code>nlm_generate</code>, <code>nlm_download</code>, <code>nlm_list_artifacts</code></li>
+<li><code>nlm_research</code>, <code>nlm_research_pipeline</code>, <code>nlm_trend_research</code></li>
+</ul>
+<p>Notebook deletion requires <code>confirm=true</code>. HTTP mode binds only to loopback:</p>
+<pre><code>notebooklm-mcp --http --host 127.0.0.1 --port 8765
+</code></pre>
+<p>Do not expose HTTP mode directly to a network. If remote access is unavoidable, put
+it behind an authenticated TLS proxy and apply host-level access controls.</p>
+<h4>Operating rules</h4>
+<ol>
+<li>Verify authentication before a long workflow.</li>
+<li>Confirm sources were ingested; treat <code>partial</code> or failed source entries honestly.</li>
+<li>Ask focused questions and retain returned citation metadata.</li>
+<li>Use exact notebook and artifact IDs in repeated automation.</li>
+<li>Use bounded source/artifact concurrency; generation is quota-sensitive.</li>
+<li>Do not delete notebooks or overwrite output without explicit user intent.</li>
+<li>Do not claim a draft was published; no publishing integration exists here.</li>
+<li>Return the JSON result or a faithful summary, including partial failures.</li>
+</ol>
+<h4>Exit codes and recovery</h4>
+<ul>
+<li><code>0</code>: operation completed successfully.</li>
+<li><code>2</code>: invalid or ambiguous arguments.</li>
+<li><code>4</code>: authentication required.</li>
+<li><code>1</code>: upstream, network, generation, or other operational failure.</li>
+<li><code>130</code>: interrupted by the user.</li>
+</ul>
+<p>Common recovery:</p>
+<pre><code>notebooklm-auth verify
+notebooklm-auth setup                 # missing or expired session
+notebooklm-skill list-artifacts --notebook NOTEBOOK_ID  # inspect a timed-out job
+</code></pre>
+<p>Use <code>notebooklm-skill --help</code>, <code>notebooklm-pipeline --help</code>, and the relevant
+subcommand's <code>--help</code> as the authoritative local command contract.</p>

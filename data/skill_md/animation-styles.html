@@ -1,0 +1,209 @@
+<h3>Animation styles</h3>
+<p>A Remotion project with 39 hand-built animation styles. Every style redraws one fixed story, so they can be compared side by side and reused as templates: <strong>a kettle comes in, tilts, pours chai into a kulhad (clay cup), the cup fills, the kettle leaves, steam rises.</strong> 150 frames, 30 fps, 1080×1350 (4:5), silent. Rendered at <code>--scale=2</code> it is 2160×2700.</p>
+<p>Everything is drawn in code: SVG with filters, or a <code>&lt;canvas&gt;</code> painted each frame. No image model, video model or stock footage is involved, so the output is original and repeatable.</p>
+<p>The project lives in this skill's folder (the folder holding this file, called <code>&lt;skill&gt;</code> below). Run commands from there.</p>
+<h4>0. First time in a session</h4>
+<ol>
+<li><code>cd &lt;skill&gt;</code> and check <code>node_modules/</code> exists. If not, run <code>npm install</code> (about a minute, needs Node 18+).</li>
+<li><code>npm run list</code> prints all 39 styles with their number, slug and a one-line look.</li>
+<li>The first render downloads a headless Chrome once (about 100 MB). It needs internet.</li>
+</ol>
+<h4>The usual request: "make a 5-second video of &lt;idea&gt; in &lt;style&gt; style"</h4>
+<p>This is the main job (and the prompt on the post that sends people here). Do it end to end without stopping for questions unless the idea is unclear:</p>
+<ol>
+<li><strong>Work folder:</strong> use <code>animation-films/</code> inside the user's current working folder. If it doesn't exist, create it from that folder with <code>node &lt;skill&gt;/scripts/new-project.mjs animation-films</code>, then <code>cd animation-films &amp;&amp; npm install</code> (fast after the first time). If it exists (a follow-up), reuse it as it is.</li>
+<li><strong>Pick the style</strong> from the request (section 1). No style named? Suggest three that suit the idea and ask.</li>
+<li><strong>Plan the story</strong> on the six beats (section 3) in a short table. Show it in one message and carry on; don't wait unless something is ambiguous.</li>
+<li><strong>Shapes first:</strong> put the user's objects (the actor, the container, what flows, what rises) in <code>src/films/&lt;idea&gt;-shapes.ts</code> as SVG paths in the same coordinates as <code>P</code> in <code>story.ts</code>, with the beat table as a comment at the top. Every style version of this idea imports from this one file.</li>
+<li><strong>Build</strong> <code>src/films/&lt;idea&gt;-&lt;style&gt;.tsx</code> from the style's component (section 3), using the shapes file, and register it in <code>src/films/index.ts</code> with id <code>&lt;idea&gt;-&lt;style&gt;</code>.</li>
+<li><strong>Check:</strong> <code>npm run render -- &lt;idea&gt;-&lt;style&gt; --frames</code> and look at all six frames (section 5). Fix and repeat.</li>
+<li><strong>Deliver:</strong> <code>npm run render -- &lt;idea&gt;-&lt;style&gt; --final</code> and give the user the full path of <code>out/&lt;idea&gt;-&lt;style&gt;.mp4</code>. Mention that they can ask for another style ("now make it pixel art").</li>
+</ol>
+<p><strong>Restyle follow-up ("now make it pixel art", "try watercolour", "same in woodcut"):</strong> stay in the same <code>animation-films/</code> folder, keep the same idea, beat table and shapes file, and build a new <code>src/films/&lt;idea&gt;-&lt;new-style&gt;.tsx</code> from the new style's component. Register it alongside the earlier version (never overwrite it), check the frames, render the final and give the new path. If the user names a style loosely ("8-bit", "old movie", "chalk"), map it with section 1. The 3D-look styles (57, 58, 59, 62, 80) build objects as 3D meshes, so swapping in new objects takes more work there: turn the shapes into simple lathe or box meshes with the helpers in <code>src/styles/3d/mesh.ts</code>.</p>
+<h4>1. Pick a style</h4>
+<p>Ask the user which style they want if they haven't said. If they're unsure, show <code>npm run list</code> grouped by family and the gallery in <code>README.md</code> (each style has a moving preview in <code>media/thumbs/</code> and a 720×900 MP4 in <code>media/videos/</code>). Match loosely: "Japanese print" → 33 Ukiyo-e, "chalk" → 02 Chalkboard, "8-bit" or "retro game" → 64 Pixel art RPG, "clay" → 62 Claymation, "Lego-like" → 58 Brick toy (never call it Lego on screen), "old movie" → 70 Silent film or 71 Newsreel, "sci-fi screen" → 84 Hologram HUD.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Styles (number, slug)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drawn on a board</td>
+<td>01 whiteboard · 02 chalkboard · 05 notepad-doodle · 06 blueprint</td>
+</tr>
+<tr>
+<td>Hand-drawn and painted</td>
+<td>08 hand-drawn · 09 urban-sketch · 10 crayon-book · 11 watercolour · 13 one-line · 16 cel-line-boil</td>
+</tr>
+<tr>
+<td>Cartoon</td>
+<td>17 flat-vector · 21 cel-anime-80s · 22 stick-figure</td>
+</tr>
+<tr>
+<td>Paper and puppets</td>
+<td>23 cut-out · 24 red-papercut · 25 paper-pop-up · 27 shadow-puppet</td>
+</tr>
+<tr>
+<td>Print and craft</td>
+<td>28 woodcut · 29 engraving · 31 silkscreen-poster · 33 ukiyo-e · 34 art-deco · 35 stained-glass</td>
+</tr>
+<tr>
+<td>Graphic and explainer</td>
+<td>39 memphis-diorama · 51 sticker-explainer · 52 math-diagram</td>
+</tr>
+<tr>
+<td>3D look</td>
+<td>57 low-poly-island · 58 brick-toy · 59 glass-product · 62 claymation · 80 lidar-survey</td>
+</tr>
+<tr>
+<td>Cinema eras</td>
+<td>70 silent-film · 71 newsreel</td>
+</tr>
+<tr>
+<td>Screens and science</td>
+<td>64 pixel-art-rpg · 81 microscope · 84 hologram-hud · 85 circuit-board</td>
+</tr>
+<tr>
+<td>Abstract</td>
+<td>87 liquid-motion · 89 generative-abstract</td>
+</tr>
+</tbody>
+</table>
+<p><code>src/catalog.ts</code> is the single list: number, composition id (<code>33-ukiyo-e</code>), name, family, look, the on-screen words a style shows, and the file its code lives in.</p>
+<h4>2. Show a built-in style as it is</h4>
+<pre><code>npm run render -- 33            # 720x900 preview  -&gt; out/33-ukiyo-e_preview.mp4  (seconds to a minute)
+npm run render -- 33 --final    # 2160x2700 master -&gt; out/33-ukiyo-e.mp4          (crf 16)
+npm run render -- 33 --frames   # 6 check frames   -&gt; out/33-ukiyo-e_frames/ (+ a contact sheet if ffmpeg is installed)
+npm run render -- 33 --still 75 # one PNG of frame 75
+</code></pre>
+<p>A style can be named by number, id, slug or part of its name (<code>ukiyo</code>, <code>pixel</code>, <code>stained</code>). The ready-made 720×900 videos are already in <code>media/videos/</code>, and the full 2160×2700 masters are on the GitHub release page, so to just <em>show</em> a style you don't need to render at all.</p>
+<h4>3. Retell it with the user's story or object</h4>
+<p>The story is fixed in <code>src/story.ts</code>. Keep its timing and change what is drawn. That is what makes a new film come out right first time: every style already knows how to stage these beats.</p>
+<p><strong>The beats (frames at 30 fps, never move them for a 5-second film):</strong>
+| Frames | Beat | Value from <code>storyAt(f)</code> |
+|---|---|---|
+| 0–24 | the actor enters from the right | <code>kx, ky</code> |
+| 24–42 | it gets ready (tilts) | <code>tilt</code> (0 → −38°) |
+| 42–96 | the main action (the pour) | <code>streaming</code>, <code>stream</code> (an SVG path from <code>tip</code> into the cup) |
+| 44–100 | the result grows (the cup fills) | <code>level</code> 0 → 1, <code>surface</code> (the chai ellipse) |
+| 96–126 | it finishes and leaves | <code>tilt</code> back to 0, <code>kx</code> slides out |
+| 104–150 | the aftermath (steam rises) | <code>steam[0..2]</code> 0 → 1, drawn with <code>steamPath(i, p, t0)</code> |</p>
+<p><code>P</code> in <code>story.ts</code> holds the SVG paths for the cup (<code>kulhadBody</code>, <code>kulhadOutline</code>, <code>rim</code>) and the kettle (<code>kettleBody</code>, <code>kettleLid</code>, <code>kettleSpout</code>, <code>kettleHandle</code>, <code>kettleBand</code>, plus <code>KNOB</code>). The kettle is drawn around its own origin and placed with <code>translate(kx, ky) rotate(tilt)</code>.</p>
+<p><strong>Map the user's story onto the same six beats first</strong>, in a short table, and show it to them. Examples:
+| User's idea | Actor (kettle) | Action (pour) | Result (fill) | Aftermath (steam) |
+|---|---|---|---|---|
+| Coffee into a mug | coffee pot | coffee stream | mug fills | steam |
+| Watering a plant | watering can | water drops | soil darkens, a sprout grows with <code>level</code> | two leaves open |
+| Saving money | a hand with a coin | coin drops | piggy bank fills (<code>level</code> → coin stack) | sparkles |
+| Paint into a tin | paint can | thick paint | tin fills | a drip settles |
+| Data upload (abstract or info styles) | a cloud | packets travel along <code>stream</code> | a bar or gauge fills with <code>level</code> | a tick mark rises |</p>
+<p><strong>Then build it:</strong></p>
+<ol>
+<li>Work in a separate project so the installed skill stays clean: by default <code>animation-films/</code> in the user's current folder (see "The usual request" above), created with <code>node &lt;skill&gt;/scripts/new-project.mjs &lt;folder&gt;</code> and then <code>npm install</code> inside it. Never build the user's films inside <code>&lt;skill&gt;</code> itself.</li>
+<li>Copy the chosen style's component from its file (see <code>src/catalog.ts</code>) into <code>src/films/&lt;film-name&gt;.tsx</code>, together with the helpers it imports. Never edit the 39 originals in place: they are the reference.</li>
+<li>Replace the shapes, not the timing: swap the kettle and cup paths for the user's objects (keep them about the same size and position: cup centred at x 540, rim at y ≈ 800; actor at rest around (796, 324) with its "spout" at the local point (−251, −62)), recolour the liquid, change what rises. Keep the style's own materials, palette logic, filters, texture and motion character (stepped on twos or threes for hand-made media, smooth for digital, flicker for film).</li>
+<li>If the style shows words (listed in the catalog's <code>text</code> field: 51, 52, 64, 70, 71, 84 and 85 show words), rewrite them for the new story: short, plain English, only about the story.</li>
+<li>Register the film in <code>src/films/index.ts</code> and render it (section 4).</li>
+</ol>
+<p><strong>A longer or different story</strong> (more beats, two actors, a camera move): write a new story file next to <code>story.ts</code> (for example <code>src/films/my-story.ts</code>) with its own <code>storyAt(f)</code> that returns every value the drawing needs, list the new beats in a table at its top, set <code>durationInFrames</code> on the film, and keep the rule "the story file owns all timing, the style file owns all looks". Quantise frames (<code>Math.floor(f / 2) * 2</code>) only where the style is meant to look hand-made.</p>
+<p>Rules for the code: deterministic only (no <code>Math.random()</code>, no <code>Date</code>; use seeded functions of the frame or index), unique filter and clipPath ids, fonts only via <code>@remotion/google-fonts/&lt;Font&gt;</code> with <code>loadFont()</code> at module level, and nothing installed beyond <code>package.json</code>.</p>
+<h4>4. Render</h4>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick look</td>
+<td><code>npm run render -- &lt;film-or-style&gt;</code> (720×900, crf 23)</td>
+</tr>
+<tr>
+<td>Final</td>
+<td><code>npm run render -- &lt;film-or-style&gt; --final</code> (2160×2700, crf 16)</td>
+</tr>
+<tr>
+<td>A film from <code>src/films</code></td>
+<td><code>npm run render -- &lt;film-id&gt; --final</code> (same flags work: <code>--frames</code>, <code>--still 75</code>)</td>
+</tr>
+<tr>
+<td>Live editing</td>
+<td><code>npm run studio</code> opens Remotion Studio in the browser</td>
+</tr>
+</tbody>
+</table>
+<p>The 3D-look styles (57, 58, 59, 62, 80) paint a software-rendered scene on a canvas at 1.5× (1.25× for 80) of 1080 wide, then stretch to 2160, so they are slightly softer and slower than the rest. For a sharper final, raise the second argument of <code>glView(...)</code> in <code>src/catalog.ts</code> (2 = native 4K, about twice as slow).</p>
+<h4>5. Check the output before you hand it over</h4>
+<p>Run <code>npm run render -- &lt;id&gt; --frames</code> and <strong>look at every frame</strong> (Read the PNGs). Then fix and re-render. Allow two or three passes.</p>
+<ul>
+<li><strong>Readable story:</strong> at frame 50 something is clearly pouring, at 75 the container is visibly filling, at 149 the aftermath is visible.</li>
+<li><strong>Nothing clipped</strong> at the frame edges; the actor fully enters and fully leaves.</li>
+<li><strong>Layering:</strong> the liquid stays inside the container, the stream goes into it (not in front of the near rim), steam starts at the surface.</li>
+<li><strong>The style reads from one frame:</strong> someone who knows the style should name it from a still. Two styles should never look like a recolour of each other.</li>
+<li><strong>Contrast:</strong> the liquid and stream are visible against the background, nothing muddy.</li>
+<li><strong>Motion character:</strong> stepped where the medium is hand-made, smooth where it's digital; no flicker you didn't mean.</li>
+<li><strong>Text:</strong> only the words you intended, spelled right, inside the frame.</li>
+<li><strong>Content rules</strong> (below) all pass.
+Finally watch the preview MP4 once end to end, then render the final.</li>
+</ul>
+<h4>6. Content rules (always)</h4>
+<ul>
+<li><strong>No real brands, logos, products, people, channel names or TV networks</strong>, and no trademarked names on screen. "Brick toy" is a generic toy brick, never a named brand.</li>
+<li><strong>No real maps, places or national borders</strong>, and no flags or political symbols or slogans. A landscape, if any, is invented with no recognisable geography.</li>
+<li><strong>No copying a specific film, show, title sequence, game, character, or a known character's silhouette or sprites.</strong> A style or genre is fine; a particular existing work isn't.</li>
+<li><strong>No invented facts:</strong> no fake statistics, prices, dates, quotes or sources. A data style plots the story's own values (like the fill level) and nothing else.</li>
+<li><strong>Text only when the style is typographic, broadcast or a game UI</strong>, and then short English about the story itself.</li>
+<li>Keep it original: the user's story, your own drawings, the style as a technique.</li>
+</ul>
+<h4>Files</h4>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/story.ts</code></td>
+<td>The story: size, timing, beats, the object paths, <code>storyAt(f)</code> and <code>steamPath()</code></td>
+</tr>
+<tr>
+<td><code>src/kit.tsx</code></td>
+<td>Shared helpers: <code>Stage</code> (an SVG stage), <code>Paper</code> (paper grain), <code>Rough</code> (wobbly displacement), <code>region</code></td>
+</tr>
+<tr>
+<td><code>src/catalog.ts</code></td>
+<td>The 39 styles: number, id, name, family, look, on-screen words, file, component</td>
+</tr>
+<tr>
+<td><code>src/styles/&lt;family&gt;/</code></td>
+<td>The drawing code, grouped by technique</td>
+</tr>
+<tr>
+<td><code>src/films/</code></td>
+<td>The user's own films</td>
+</tr>
+<tr>
+<td><code>src/Root.tsx</code>, <code>src/index.ts</code></td>
+<td>Registers every style and film as a Remotion composition</td>
+</tr>
+<tr>
+<td><code>scripts/render.mjs</code></td>
+<td><code>npm run list</code> / <code>npm run render</code></td>
+</tr>
+<tr>
+<td><code>scripts/new-project.mjs</code></td>
+<td><code>npm run new -- &lt;folder&gt;</code> copies the code to a fresh project</td>
+</tr>
+<tr>
+<td><code>media/videos/</code>, <code>media/thumbs/</code></td>
+<td>A 720×900 MP4 and an animated WebP of every style</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,259 @@
+<h3>gh-tendr — GitHub Issue-Driven Review</h3>
+<p>A workflow for asynchronous design review and implementation between the user and Claude. The user reviews decisions / proposals via the GitHub Issues UI and leaves comments. Claude polls for new comments on an interval, applies directed changes, posts status replies, and closes issues when work is done.</p>
+<h4>When to invoke</h4>
+<p>Trigger when the user says some variant of:</p>
+<ul>
+<li>"Let's run gh-tendr against <code>&lt;repo&gt;</code>"</li>
+<li>"Let's do issue-driven review"</li>
+<li>"Move the decision docs to issues and monitor them"</li>
+<li>"I'll comment on issues from work"</li>
+<li>"Set up the issue queue for the design docs"</li>
+</ul>
+<p>The user has already authorized Claude to act autonomously on directed comments. Don't invoke if the user wants synchronous back-and-forth — that's normal interactive work.</p>
+<h4>Prerequisites</h4>
+<ul>
+<li><code>gh</code> CLI authenticated (<code>gh auth status</code> returns OK)</li>
+<li>The repo exists and you can write issues to it</li>
+<li>The decision documents (or other reviewable artifacts) live in the repo at known paths</li>
+<li><strong>The repo MUST be private.</strong> This skill is only safe against private repos — issue access controls are coarser than file access, and we routinely write security review notes, threat models, and unannounced product details into issue bodies. Verify visibility before any setup work:</li>
+</ul>
+<p><code>bash
+  gh repo view "$REPO" --json visibility --jq .visibility
+  # Must return "PRIVATE". If "PUBLIC" or "INTERNAL", refuse to proceed.</code></p>
+<p>If the repo is public, halt the skill, tell the user the constraint, and stop. <strong>Never offer to switch the repo to private</strong> — visibility changes have legal/compliance implications (DMCA notices, contributor license assumptions, archive snapshots) that aren't mine to reverse. If the user wants to move review work to a private repo, that's a manual operator decision; instruct them to make the change in the GitHub UI themselves and re-invoke the skill afterward.</p>
+<h4>The loop</h4>
+<h5>Step 1 — Setup (one-time)</h5>
+<ol>
+<li><strong>Verify gh auth.</strong> If the token is stale, ask the user to run <code>gh auth login</code> in their prompt. Don't try to recover automatically.</li>
+<li><strong>Create the standard label set.</strong> The kind labels below are sensible defaults; users can extend or rename via the <code>LABEL_PREFIX</code> parameter (e.g. <code>proposal:</code> or <code>rfc:</code>) and by adding their own project-specific kinds.</li>
+</ol>
+<p><strong>Kind labels (decision categories):</strong>
+   - <code>decision:design</code> — architecture / UX / API decision required
+   - <code>decision:policy</code> — governance / legal / compliance decision required
+   - <code>decision:strategy</code> — business / market / IP / patent strategy decision
+   - <code>decision:security</code> — security-relevant decision required</p>
+<p><strong>Process labels (workflow state):</strong>
+   - <code>awaiting-review</code> — needs operator eyes
+   - <code>awaiting-implementation</code> — decision made, ready to build
+   - <code>blocked-on-operator</code> — explicit human input required</p>
+<p>Use <code>gh label create</code> with <code>--force</code> for idempotency. Skip kind labels that don't apply to the project; add new ones (e.g. <code>decision:performance</code>, <code>decision:data-model</code>) as the workflow needs them.
+3. <strong>For each decision doc, create one issue.</strong> The body MUST be richly self-contained — last review-pass found that bare-minimum bodies (1-line summary + link) were cumbersome to triage from the GH UI alone, especially for items the user wanted to compare against the larger backlog. Required structure:</p>
+<p>```markdown
+   ## Summary
+   2–4 sentences describing the feature/fix in concrete terms. State what
+   changes about the user/operator/system experience after this ships.
+   No "see the doc" — actually summarize.</p>
+<p>## Why now
+   1–2 sentences on the trigger: what surfaced this (security review, user
+   feedback, dependency change, regulatory requirement). Cite the source
+   doc by name and date.</p>
+<p>## Concrete proposal
+   The plan in 3–6 bullets. File paths, schemas, function names, env vars.
+   "Add <code>users.foo</code> column" not "track foo somewhere." The reader should
+   be able to estimate the change without opening any other file.</p>
+<p>## Open decisions
+   The actual asks — bulleted, each phrased as a question with a
+   recommended answer:
+   - Should X be Y or Z? (Recommend Y because …)
+   - Default value for the new env var? (Recommend "off" so existing
+     deploys keep their current behavior)</p>
+<p>## Effort + priority
+   Restate the size estimate (S/M/L/XL) and priority tag (P0/P1/…) from
+   the source doc. Repeating these in the issue body lets the user sort
+   by glance without cross-referencing.</p>
+<p>## Source
+   - Backlog row: <code>&lt;BACKLOG_FILE&gt;:&lt;line-or-section&gt;</code> (e.g. <code>BACKLOG.md:142</code> or <code>ROADMAP.md#milestone-2</code>)
+   - Decision doc (if separate): <code>&lt;DOCS_DIR&gt;/&lt;slug&gt;.md</code>
+   - Permanent link to the doc on the default branch
+   ```</p>
+<ul>
+<li><strong>Title:</strong> short feature name with a stable prefix that maps to the source doc/section. Examples: <code>[backlog/security] Rate limit signup endpoint</code>, <code>[admin/audit #6] Cron health dashboard</code>, <code>[rfc/0007] Multi-tenant data partitioning</code>. The prefix lets the user see which family of work each issue belongs to without opening it.</li>
+<li><strong>Labels:</strong> apply both the kind label (<code>decision:design</code>, etc.) AND a source label that mirrors the prefix (<code>source:backlog</code>, <code>source:admin-audit</code>, <code>source:rfc</code>, etc). Source labels help filter the backlog later.</li>
+<li>Track the issue→doc mapping in a <code>.gh-review-state.json</code> file at the repo root (issue number ↔ source doc/section) so the monitor can resolve "which doc does this issue belong to" on every comment. The file is load-bearing for the polling loop — without it, a comment posted to issue #42 has no way to know whether to edit <code>docs/decisions/0007.md</code>, <code>BACKLOG.md#rate-limit</code>, or something else.</li>
+</ul>
+<p>Minimum schema (see <a href="https://github.com/Bobby-Gray/gh-tendr/blob/HEAD/examples/state-file.example.json" rel="nofollow noopener"><code>examples/state-file.example.json</code></a> for a fully-populated reference):</p>
+<p><code>jsonc
+   {
+     "repo": "owner/name",
+     "issues": {
+       "&lt;issue-number&gt;": {
+         "doc": "&lt;DOCS_DIR&gt;/&lt;slug&gt;.md  |  &lt;BACKLOG_FILE&gt;",
+         "section": "&lt;anchor-or-null&gt;",
+         "title_prefix": "[backlog/security]",
+         "kind_label": "decision:design",
+         "source_label": "source:backlog",
+         "created_at": "2026-05-13T..."
+       }
+     },
+     "processed_comment_ids": [/* every comment.id you've acted on */],
+     "last_setup_at": "2026-05-13T..."
+   }</code></p>
+<p><code>processed_comment_ids</code> is the idempotency anchor — checked on every poll so a re-armed monitor or replayed <code>since=...</code> query doesn't re-act on the same comment.</p>
+<ol>
+<li><strong>Post a single explanatory comment</strong> on each issue: "Comment on this issue with edits / questions / 'please implement' / 'close'. The full doc is at &lt;link&gt;; this issue body summarizes. New decisions you propose in comments will spawn their own issues. I'll respond on the next polling cycle."</li>
+</ol>
+<h5>Step 2 — Polling loop</h5>
+<p>Arm a <code>Monitor</code> script that polls for new comments since the last poll. The script structure:</p>
+<pre><code>LAST_SEEN_FILE=/tmp/gh-issue-poll-${REPO//\//_}.last
+LAST=$(cat &quot;$LAST_SEEN_FILE&quot; 2&gt;/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
+while true; do
+  NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  gh api -X GET &quot;repos/${REPO}/issues/comments&quot; -f since=&quot;$LAST&quot; --paginate --jq '.[] | &quot;ISSUE_COMMENT|\(.issue_url|split(&quot;/issues/&quot;)[1])|\(.id)|\(.user.login)|\(.created_at)|\(.body | gsub(&quot;\n&quot;; &quot;⏎&quot;)[0:300])&quot;' 2&gt;/dev/null || true
+  echo &quot;$NOW&quot; &gt; &quot;$LAST_SEEN_FILE&quot;
+  LAST=&quot;$NOW&quot;
+  sleep ${INTERVAL:-240}
+done
+</code></pre>
+<p><strong>Critical: interval respects the prompt cache TTL</strong> (5 min). Pick from one of three zones:</p>
+<table>
+<thead>
+<tr>
+<th><code>INTERVAL</code></th>
+<th>Behavior</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>60–270s</strong> (under 5 min)</td>
+<td>Cache stays warm; cheap + fast per poll</td>
+<td>Active review session</td>
+</tr>
+<tr>
+<td><strong>300–540s</strong> (5–9 min)</td>
+<td><strong>Worst of both</strong> — cache misses without amortizing</td>
+<td><strong>Avoid</strong></td>
+</tr>
+<tr>
+<td><strong>1200–1800s</strong> (20–30 min)</td>
+<td>One cache miss amortized over a long wait</td>
+<td>Idle / backgrounded / overnight</td>
+</tr>
+</tbody>
+</table>
+<p>Default to 240s during active review; bump to 1200s when the user signals stepping away ("back in a few hours") and 1800s for overnight. See <code>docs/monitor-script.md</code> for re-arm + rate-limit handling details.</p>
+<p>Each emitted line is one new comment, parseable on the <code>|</code> delimiter.</p>
+<h5>Step 3 — React to a new comment</h5>
+<p>When a notification fires, classify the comment intent:</p>
+<table>
+<thead>
+<tr>
+<th>Comment kind</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question / clarification</td>
+<td>Reply in the issue, no code change</td>
+</tr>
+<tr>
+<td>"Please implement" / "ship this" / "yes go ahead"</td>
+<td>Build per the doc + commit + push + post status comment ("shipped in <code>&lt;sha&gt;</code>, here's what's in it") + close issue if work is fully done</td>
+</tr>
+<tr>
+<td>"Update the doc to X" or edits to design</td>
+<td>Apply doc change + commit + push + post comment with summary</td>
+</tr>
+<tr>
+<td>"Add Y to backlog" / "this should be done eventually"</td>
+<td>Update <code>&lt;BACKLOG_FILE&gt;</code> + commit + post comment</td>
+</tr>
+<tr>
+<td>New decision proposed in a comment</td>
+<td>Write new decision doc + create new issue + post comment linking to both</td>
+</tr>
+<tr>
+<td>"Close this" / "we're not doing this"</td>
+<td>Close issue + post acknowledgment + capture in backlog if relevant</td>
+</tr>
+<tr>
+<td>Anything destructive / hard-to-reverse</td>
+<td>Comment back asking for confirmation rather than acting</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> if you're not 75%+ sure what the user wants, post a clarification comment instead of acting.</p>
+<h5>Step 4 — Status comments</h5>
+<p>When you DO act, the status comment template:</p>
+<pre><code>✅ Done in `&lt;commit-sha&gt;`.
+
+What changed:
+- &lt;one-line summary per file&gt;
+
+Pushed to `main`. &lt;If closing the issue:&gt; Closing this — reopen if more work needed.
+</code></pre>
+<p>When you ask for confirmation:</p>
+<pre><code>🤔 Want to confirm before I act:
+- I'd &lt;X&gt; by &lt;doing Y&gt;
+- Specifically that means &lt;Z&gt;
+Reply with &quot;yes&quot; / &quot;go ahead&quot; or refine the request.
+</code></pre>
+<p>When you create a new issue from a comment:</p>
+<pre><code>📑 Spun up a new decision doc + issue for this: #NN &lt;issue-title&gt;
+The doc is at `&lt;DOCS_DIR&gt;/&lt;slug&gt;.md`. Continue the discussion there.
+</code></pre>
+<h5>Step 5 — Things you will NOT do autonomously</h5>
+<ul>
+<li>File legal documents on the operator's behalf (patents, trademark filings, contracts) — require explicit confirmation each time, plus a paper trail</li>
+<li>Push to any repo other than the configured <code>REPO</code></li>
+<li><code>git push --force</code>, <code>git reset --hard</code>, delete branches</li>
+<li>Merge PRs without review</li>
+<li>Modify CI / GitHub Actions configuration</li>
+<li>Delete issues (closing is fine; deleting is not)</li>
+<li>Spend past the project's daily LLM budget (if configured)</li>
+<li>Destructive DB operations (drop tables, migration rollbacks)</li>
+<li>Add or remove repo collaborators</li>
+<li>Change repo visibility (public ↔ private — has legal/compliance implications)</li>
+</ul>
+<p>If a comment requests one of these, respond with the confirmation template instead of acting.</p>
+<h5>Step 6 — Loop hygiene</h5>
+<ul>
+<li>Re-arm the Monitor when it times out (default monitor TTL is 1 hour; max 1 hour). Polling for a full workday means several re-arms.</li>
+<li>Track which comment IDs you've already processed so a re-armed monitor doesn't re-act on old comments. Persist in a small file or in-memory map keyed by comment ID.</li>
+<li>If <code>gh</code> returns rate-limit errors, back off (sleep 5x normal interval) and post a status comment on the most recent active issue noting the delay.</li>
+<li>If the user's last comment was a question and you replied, mark the issue as <code>awaiting-review</code> again so you don't keep acting until they confirm.</li>
+</ul>
+<h5>Step 7 — End-of-day handoff</h5>
+<p>When the user signals end-of-day ("I'm logging off", "we're done for tonight"), summarize:</p>
+<ul>
+<li>Issues touched today (count + closed count)</li>
+<li>Commits pushed</li>
+<li>Outstanding <code>awaiting-review</code> issues (their numbers + one-line each)</li>
+<li>Stop the monitor explicitly via TaskStop</li>
+</ul>
+<h4>Adapting to other repos / projects</h4>
+<p>The skill is repo-agnostic. The setup parameters:</p>
+<ul>
+<li><code>REPO</code> — <code>owner/name</code> of the target private repo</li>
+<li><code>INTERVAL</code> — polling interval in seconds (240 / 1200 / 1800)</li>
+<li><code>DOCS_DIR</code> — repo-relative path to the artifacts being reviewed (default: <code>docs/decisions/</code>)</li>
+<li><code>BACKLOG_FILE</code> — repo-relative path to the backlog document (default: <code>BACKLOG.md</code>)</li>
+<li><code>LABEL_PREFIX</code> — defaults to <code>decision:</code> but could be <code>proposal:</code> or <code>rfc:</code> for other use cases</li>
+</ul>
+<p>The pattern works for any artifact-review flow: design docs, RFCs, ADRs, architectural proposals.</p>
+<h4>Optional companion skills</h4>
+<p>Two skills compose well with gh-tendr but neither is required. The decision tree:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>If yes → use</th>
+<th>If no →</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the user want a single "please implement" comment to spawn a long-running build session (rather than inline edits)?</td>
+<td><code>unattended-dev</code> — gh-tendr delegates to it as a sub-protocol on "implement"/"ship" comments</td>
+<td>gh-tendr implements inline per the comment's directives</td>
+</tr>
+<tr>
+<td>Are the review artifacts (decision docs / RFCs / proposals) produced by another structured workflow upstream?</td>
+<td><code>product-research-flow</code> — that skill produces docs; gh-tendr mirrors them to issues</td>
+<td>The user brings existing docs/RFCs/proposals; gh-tendr is the entry point</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Full pipeline (all three):</strong> <code>product-research-flow</code> produces the docs → gh-tendr mirrors them to issues → user reviews via the GitHub UI → gh-tendr applies directed changes, delegating implementation work to <code>unattended-dev</code>.</p>
+<p><strong>Standalone (gh-tendr only):</strong> User writes (or has Claude write) decision docs in a normal session, then invokes gh-tendr to set up the issue queue. The review/implementation loop works identically.</p>

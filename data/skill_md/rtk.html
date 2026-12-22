@@ -1,0 +1,133 @@
+<h3>RTK Code Simplifier</h3>
+<p>Review and simplify Rust code in RTK while respecting the project's constraints.</p>
+<h4>Constraints (never simplify away)</h4>
+<ul>
+<li><code>LazyLock</code> regex — cannot be moved inside functions even if "simpler"</li>
+<li><code>.context()</code> on every <code>?</code> — verbose but mandatory</li>
+<li>Fallback to raw command — never remove even if it looks like dead code</li>
+<li>Exit code propagation — never simplify to <code>Ok(())</code></li>
+<li><code>#[cfg(test)] mod tests</code> — never remove test modules</li>
+</ul>
+<h4>Simplification Patterns</h4>
+<h5>1. Iterator chains over manual loops</h5>
+<pre><code>// ❌ Verbose
+let mut result = Vec::new();
+for line in input.lines() {
+    let trimmed = line.trim();
+    if !trimmed.is_empty() &amp;&amp; trimmed.starts_with(&quot;error&quot;) {
+        result.push(trimmed.to_string());
+    }
+}
+
+// ✅ Idiomatic
+let result: Vec&lt;String&gt; = input.lines()
+    .map(|l| l.trim())
+    .filter(|l| !l.is_empty() &amp;&amp; l.starts_with(&quot;error&quot;))
+    .map(str::to_string)
+    .collect();
+</code></pre>
+<h5>2. String building</h5>
+<pre><code>// ❌ Verbose push loop
+let mut out = String::new();
+for (i, line) in lines.iter().enumerate() {
+    out.push_str(line);
+    if i &lt; lines.len() - 1 {
+        out.push('\n');
+    }
+}
+
+// ✅ join
+let out = lines.join(&quot;\n&quot;);
+</code></pre>
+<h5>3. Option/Result chaining</h5>
+<pre><code>// ❌ Nested match
+let result = match maybe_value {
+    Some(v) =&gt; match transform(v) {
+        Ok(r) =&gt; r,
+        Err(_) =&gt; default,
+    },
+    None =&gt; default,
+};
+
+// ✅ Chained
+let result = maybe_value
+    .and_then(|v| transform(v).ok())
+    .unwrap_or(default);
+</code></pre>
+<h5>4. Struct destructuring</h5>
+<pre><code>// ❌ Repeated field access
+fn process(args: &amp;MyArgs) -&gt; String {
+    format!(&quot;{} {}&quot;, args.command, args.subcommand)
+}
+
+// ✅ Destructure
+fn process(&amp;MyArgs { ref command, ref subcommand, .. }: &amp;MyArgs) -&gt; String {
+    format!(&quot;{} {}&quot;, command, subcommand)
+}
+</code></pre>
+<h5>5. Early returns over nesting</h5>
+<pre><code>// ❌ Deeply nested
+fn filter(input: &amp;str) -&gt; Option&lt;String&gt; {
+    if !input.is_empty() {
+        if let Some(line) = input.lines().next() {
+            if line.starts_with(&quot;error&quot;) {
+                return Some(line.to_string());
+            }
+        }
+    }
+    None
+}
+
+// ✅ Early return
+fn filter(input: &amp;str) -&gt; Option&lt;String&gt; {
+    if input.is_empty() { return None; }
+    let line = input.lines().next()?;
+    if !line.starts_with(&quot;error&quot;) { return None; }
+    Some(line.to_string())
+}
+</code></pre>
+<h5>6. Avoid redundant clones</h5>
+<pre><code>// ❌ Unnecessary clone
+fn filter_output(input: &amp;str) -&gt; String {
+    let s = input.to_string();  // Pointless clone
+    s.lines().filter(|l| !l.is_empty()).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot;\n&quot;)
+}
+
+// ✅ Work with &amp;str
+fn filter_output(input: &amp;str) -&gt; String {
+    input.lines().filter(|l| !l.is_empty()).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot;\n&quot;)
+}
+</code></pre>
+<h5>7. Use <code>if let</code> for single-variant match</h5>
+<pre><code>// ❌ Full match for one variant
+match output {
+    Ok(s) =&gt; process(&amp;s),
+    Err(_) =&gt; {},
+}
+
+// ✅ if let (but still handle errors in RTK — don't silently drop)
+if let Ok(s) = output {
+    process(&amp;s);
+}
+// Note: in RTK filters, always handle Err with eprintln! + fallback
+</code></pre>
+<h4>RTK-Specific Checks</h4>
+<p>Run these after simplification:</p>
+<pre><code>### Verify no regressions
+cargo fmt --all &amp;&amp; cargo clippy --all-targets &amp;&amp; cargo test
+
+### Verify no new regex in functions
+grep -n &quot;Regex::new&quot; src/&lt;file&gt;.rs
+### Fixed, reused patterns should be in `LazyLock&lt;Regex&gt;` statics
+
+### Verify no new unwrap in production
+grep -n &quot;\.unwrap()&quot; src/&lt;file&gt;.rs
+### Should only appear inside #[cfg(test)] blocks
+</code></pre>
+<h4>What NOT to Simplify</h4>
+<ul>
+<li><code>static RE: LazyLock&lt;Regex&gt; = LazyLock::new(|| Regex::new(...).unwrap());</code> — the <code>.unwrap()</code> here is acceptable, it's init-time</li>
+<li><code>.context("description")?</code> chains — verbose but required</li>
+<li>The fallback match arm <code>Err(e) =&gt; { eprintln!(...); raw_output }</code> — looks redundant but is the safety net</li>
+<li><code>std::process::exit(code)</code> at end of run() — looks like it could be <code>Ok(())</code>but it isn't</li>
+</ul>

@@ -1,0 +1,141 @@
+<h3>Flow-Next Task Management</h3>
+<p>Quick task operations in <code>.flow/</code>. To build or plan a feature use <code>/flow-next:flow</code>; it picks the route.</p>
+<h4>Preamble</h4>
+<p><strong>CRITICAL: flowctl is BUNDLED — NOT installed globally.</strong> <code>which flowctl</code> will fail (expected). Define once; subsequent blocks use <code>$FLOWCTL</code>:</p>
+<pre><code>FLOWCTL=&quot;${DROID_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/flowctl&quot;
+[ -x &quot;$FLOWCTL&quot; ] || FLOWCTL=&quot;&lt;plugin-root&gt;/scripts/flowctl&quot;   # &lt;plugin-root&gt; = the directory two levels above this skill's SKILL.md file (the harness gave you that file's absolute path when the skill loaded); substitute it literally
+[ -x &quot;$FLOWCTL&quot; ] || FLOWCTL=&quot;.flow/bin/flowctl&quot;
+</code></pre>
+<p><strong>Discover all commands/options:</strong></p>
+<pre><code>$FLOWCTL --help
+$FLOWCTL &lt;command&gt; --help   # e.g., $FLOWCTL task --help
+</code></pre>
+<h4>Quick Reference</h4>
+<pre><code>### Check if .flow exists
+$FLOWCTL detect --json
+
+### Initialize (if needed)
+$FLOWCTL init --json
+
+### List everything (specs + tasks grouped)
+$FLOWCTL list --json
+
+### List all specs
+$FLOWCTL specs --json
+
+### List all tasks (or filter by spec/status)
+$FLOWCTL tasks --json
+$FLOWCTL tasks --spec fn-1-add-oauth --json
+$FLOWCTL tasks --status todo --json
+
+### View spec with all tasks
+$FLOWCTL show fn-1-add-oauth --json
+$FLOWCTL cat fn-1-add-oauth              # Spec markdown
+
+### View single task
+$FLOWCTL show fn-1-add-oauth.2 --json
+$FLOWCTL cat fn-1-add-oauth.2            # Task spec
+
+### What's ready to work on?
+$FLOWCTL ready --spec fn-1-add-oauth --json
+
+### Create task under existing spec
+$FLOWCTL task create --spec fn-1-add-oauth --title &quot;Fix bug X&quot; --json
+
+### Set task description and acceptance (combined, fewer writes; unique per-task temp paths)
+$FLOWCTL task set-spec fn-1-add-oauth.2 --description &quot;${TMPDIR:-/tmp}/flow-desc-fn-1-add-oauth.2.md&quot; --acceptance &quot;${TMPDIR:-/tmp}/flow-accept-fn-1-add-oauth.2.md&quot; --json
+
+### Or use stdin with heredoc (no temp file):
+$FLOWCTL task set-description fn-1-add-oauth.2 --file - --json &lt;&lt;'EOF'
+Description here
+EOF
+
+### Start working on task
+$FLOWCTL start fn-1-add-oauth.2 --json
+
+### Mark task done (unique per-task temp paths)
+echo &quot;What was done&quot; &gt; &quot;${TMPDIR:-/tmp}/flow-summary-fn-1-add-oauth.2.md&quot;
+echo '{&quot;commits&quot;:[&quot;abc123&quot;],&quot;tests&quot;:[&quot;npm test&quot;],&quot;prs&quot;:[]}' &gt; &quot;${TMPDIR:-/tmp}/flow-evidence-fn-1-add-oauth.2.json&quot;
+$FLOWCTL done fn-1-add-oauth.2 --summary-file &quot;${TMPDIR:-/tmp}/flow-summary-fn-1-add-oauth.2.md&quot; --evidence-json &quot;${TMPDIR:-/tmp}/flow-evidence-fn-1-add-oauth.2.json&quot; --json
+
+### Validate structure (one spec; repo-wide through a counts-and-errors projection)
+$FLOWCTL validate --spec fn-1-add-oauth --json
+$FLOWCTL validate --all --json | jq '{valid, total_specs, total_tasks, total_errors, total_warnings, root_errors, failing: [.specs[] | select(.errors | length &gt; 0) | {spec, errors}]}'
+</code></pre>
+<h4>Common Patterns</h4>
+<h5>"Add a task for X"</h5>
+<ol>
+<li>Find relevant spec:
+   ```bash
+   # List open specs (drop select(...) to include done specs)
+   $FLOWCTL specs --json | jq -c '[.specs[]? | select(.status == "open") | {id, title, status}]'</li>
+</ol>
+<p># Or show a specific spec to check its scope
+   $FLOWCTL show fn-1 --json
+   ```</p>
+<ol>
+<li>
+<p>Create task:
+   <code>bash
+   $FLOWCTL task create --spec fn-N --title "Short title" --json</code></p>
+</li>
+<li>
+<p>Add description + acceptance (combined):
+   ```bash
+   # Unique per-task temp paths — written + consumed in this one block
+   cat &gt; "${TMPDIR:-/tmp}/flow-desc-fn-N.M.md" &lt;&lt; 'EOF'
+   <strong>Bug/Feature:</strong> Brief description</p>
+</li>
+</ol>
+<p><strong>Details:</strong>
+   - Point 1
+   - Point 2
+   EOF
+   cat &gt; "${TMPDIR:-/tmp}/flow-accept-fn-N.M.md" &lt;&lt; 'EOF'
+   - [ ] Criterion 1
+   - [ ] Criterion 2
+   EOF
+   $FLOWCTL task set-spec fn-N.M --description "${TMPDIR:-/tmp}/flow-desc-fn-N.M.md" --acceptance "${TMPDIR:-/tmp}/flow-accept-fn-N.M.md" --json
+   ```</p>
+<h5>"What tasks are there?"</h5>
+<pre><code>### Open tasks under open specs (add --spec fn-1-add-oauth on `tasks --json` for one spec)
+$FLOWCTL list --json | jq -c '([.specs[]? | select(.status == &quot;open&quot;) | .id]) as $open | [.tasks[]? | select((.spec as $s | $open | index($s) != null) and .status != &quot;done&quot; and .status != &quot;retired&quot;) | {id, title, status, spec}]'
+
+### Ready tasks for a spec
+$FLOWCTL ready --spec fn-1-add-oauth --json
+</code></pre>
+<h5>"What's next?"</h5>
+<pre><code>$FLOWCTL brief
+</code></pre>
+<p><code>brief</code> is orientation only: it omits blocked and dependency-waiting tasks, so never answer a task listing from it.</p>
+<h5>"Show me task X"</h5>
+<pre><code>$FLOWCTL show fn-1-add-oauth.2 --json   # Metadata
+$FLOWCTL cat fn-1-add-oauth.2           # Full spec
+</code></pre>
+<p>(Legacy <code>fn-1.2</code> / <code>fn-1-xxx.2</code> still works.)</p>
+<h5>Create new spec (rare - usually via /flow-next:flow or /flow-next:capture)</h5>
+<pre><code>$FLOWCTL spec create --title &quot;Spec title&quot; --json
+### Returns: {&quot;success&quot;: true, &quot;id&quot;: &quot;fn-N-spec-title&quot;, ...}
+</code></pre>
+<h5>Close a spec as won't-do</h5>
+<pre><code>$FLOWCTL spec close fn-1-add-oauth --retire superseded --by fn-2-sso --json
+</code></pre>
+<p>Pick the reason that is true: <code>superseded</code> (another spec replaced it), <code>delivered-elsewhere</code> (it shipped
+under another spec or pull request) or <code>moot</code> (it is no longer needed, including a decision not to build
+it). Name each successor with <code>--by</code>. Its never-run tasks read <code>retired</code>, not <code>done</code>.</p>
+<p>Before closing any spec: read <a href="https://github.com/gmickel/flow-next/blob/HEAD/plugins/flow-next/skills/flow-next/references/declined.md" rel="nofollow noopener">references/declined.md</a>; it decides whether the
+close earns a <code>.flow/memory/declined/</code> file.</p>
+<h4>ID Format</h4>
+<ul>
+<li>Spec: <code>fn-N-slug</code> where slug is derived from title (e.g., <code>fn-1-add-oauth</code>, <code>fn-2-fix-login-bug</code>)</li>
+<li>Task: <code>fn-N-slug.M</code> (e.g., <code>fn-1-add-oauth.1</code>, <code>fn-2-fix-login-bug.2</code>)</li>
+</ul>
+<p>Legacy formats <code>fn-N</code> and <code>fn-N-xxx</code> (random 3-char suffix) are still supported.</p>
+<h4>Notes</h4>
+<ul>
+<li>Run <code>$FLOWCTL --help</code> to discover all commands and options</li>
+<li><strong>Every write goes through a flowctl subcommand</strong>, except the <code>.flow/memory/declined/*.md</code> file above, which has no flowctl verb. A session that edits <code>.flow/</code> JSON or task markdown by hand has broken this.</li>
+<li><strong>Every read comes from <code>.flow/</code> state</strong>, via <code>--json</code> (<code>detect</code>, <code>list</code>, <code>specs</code>, <code>tasks</code>, <code>show</code>, <code>ready</code>) or <code>cat</code> for markdown. An answer assembled from files skimmed by hand has broken this.</li>
+<li><strong>A task marked complete is closed with <code>flowctl done</code> carrying both <code>--summary-file</code> and <code>--evidence-json</code>.</strong> A bare status flip has broken this.</li>
+<li><strong>Requests that need real planning or execution are handed off</strong> to <code>flow-next:flow-next-flow</code>, which picks the route. Improvising them here has broken this.</li>
+</ul>

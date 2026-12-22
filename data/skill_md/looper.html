@@ -1,0 +1,190 @@
+<h3>Looper</h3>
+<p>Use Looper as a loop design coach and scaffolder. During design, interview,
+critique, validate, and write files. After emission, offer to run the loop in
+the current session using <code>RUN_IN_SESSION.md</code>; keep <code>run-loop.py</code> as the
+advanced external runner.</p>
+<h4>Workflow</h4>
+<ol>
+<li>Resolve the target path and optional <code>--template &lt;name&gt;</code> from the
+   <code>/looper</code> arguments. If no target is given, use <code>./looper-output</code>. If the
+   target contains an existing <code>loop.yaml</code>, treat the task as an edit/resume
+   instead of a fresh scaffold. If a template was requested, follow Template
+   Mode below instead of the blank-slate interview in step 3.</li>
+<li>Load the relevant rubric only when entering that stage:
+   - Goal stage: <code>references/goal-rubric.md</code>.
+   - Verification stage: <code>references/verification-rubric.md</code>.
+   - Council stage: <code>references/council-rubric.md</code>.
+   - Control stage: <code>references/control-rubric.md</code>.
+   - Model detection or privacy details: <code>references/model-detection.md</code>.</li>
+<li>Interview in seven stages: goal, verification, host model, council,
+   gates/control, confirmation flow preview, emit/run option. In the control
+   stage, cover execution boundary, isolation, no-progress signals, state, and
+   run logging.</li>
+<li>Critique each stage before accepting it. Prefer concrete alternatives over
+   vague warnings. Push weak goals toward outcome, scope, context, and done
+   state. Push weak verification toward programmatic checks first, then judge
+   rubrics, then human signoff.</li>
+<li>Keep reviewer and judge roles distinct. A reviewer writes notes. A judge
+   returns a structured verdict. <code>revise_until_clean</code> must name a judge member
+   or <code>human</code> as <code>verdict_source</code>.</li>
+<li>Require multiple termination guards: <code>max_iterations</code>, a revision cap on
+   each gate, a no-progress stop, and either a budget cap or an explicit human
+   stop point.</li>
+<li>Before any cross-vendor council member is selected, state what context will
+   leave the user's machine, which CLI receives it, which redaction globs apply,
+   and that both execution paths require first-send consent.</li>
+<li>Show an ASCII flow preview of the planned loop and ask for confirmation
+   before final emission. Optimize for Claude Code CLI readability.</li>
+<li>Emit these files into the target:
+   - <code>loop.yaml</code>
+   - <code>loop.resolved.json</code>
+   - <code>LOOP.md</code>
+   - <code>RUN_IN_SESSION.md</code>
+   - <code>run-loop.py</code>
+   - <code>loop-workspace/</code>
+   - <code>README.md</code></li>
+<li>After writing <code>loop.yaml</code>, resolve the helper Python (see Helper Python
+   below) and run:
+   <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py compile &lt;target&gt;/loop.yaml --out &lt;target&gt;/loop.resolved.json --render &lt;target&gt;/LOOP.md --session-prompt &lt;target&gt;/RUN_IN_SESSION.md</code>
+   Then run
+   <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py lint &lt;target&gt;/loop.yaml</code>
+   and relay the findings: fix any <code>error[...]</code> before continuing (the spec
+   would not behave as written), and surface <code>warning[...]</code> lines to the user
+   as design coaching they may accept or address.</li>
+<li>Ask whether the user wants to run the loop now in this session. If yes,
+   follow <code>RUN_IN_SESSION.md</code> directly as the active task. If no, explain that
+   the same file is the easy restart path and <code>run-loop.py</code> is available for
+   advanced external execution.</li>
+</ol>
+<h4>Template Mode</h4>
+<p>The pattern library lives at <code>${CLAUDE_SKILL_DIR}/templates/loops/</code> — one
+directory per template containing a complete, compilable <code>loop.yaml</code> (with
+<code>{{PLACEHOLDER}}</code> tokens marking project-specific slots), a <code>README.md</code>
+(use-when, placeholder table, customization notes), and optionally
+<code>scripts/</code> with helper checkers. The catalog index is
+<code>templates/loops/README.md</code>.</p>
+<p>A template is a pre-answered interview, not a bypass of design review:</p>
+<ol>
+<li>If the target directory already contains a <code>loop.yaml</code>, the edit/resume
+   rule in step 1 wins: do <strong>not</strong> overwrite it with a template. Say the
+   directory already has a loop and ask the user to pick an empty target or
+   confirm they want it replaced before continuing.</li>
+<li>If <code>--template</code> has no name, an unknown name, or the user asks what is
+   available, show the catalog table (template + use-when) and let them pick.</li>
+<li>Read the template's <code>loop.yaml</code> and <code>README.md</code>. Use the template as the
+   seed instead of a blank spec.</li>
+<li>Run a compressed interview in place of the seven blank-slate stages:
+   ask for each <code>{{PLACEHOLDER}}</code> slot named in the template README, run
+   the host-model stage against detected CLIs (<code>detect-models</code>) and swap
+   <code>host</code> / <code>council</code> invocations to what is actually installed and authed,
+   then confirm target and workspace paths.</li>
+<li>Everything after the interview still applies unchanged: critique each
+   pre-filled stage against its rubric (step 4), the structural rules
+   (steps 5–8) including the cross-vendor egress statement, the ASCII flow
+   preview, confirmation, emission, and compile.</li>
+<li>Never emit while any <code>{{</code> token remains in <code>loop.yaml</code>. The compiler
+   prints <code>looper: warning: unresolved template placeholders remain ...</code>
+   for this case — treat that warning as a blocker, not advice.</li>
+<li>At emission, copy the template's <code>scripts/</code> directory (when present)
+   into <code>&lt;target&gt;/scripts/</code> alongside the standard emitted files, before
+   running compile.</li>
+</ol>
+<h4>File Rules</h4>
+<ul>
+<li>Write argv arrays, never shell command strings, for all model and check
+  invocations.</li>
+<li>Do not write API keys, access tokens, passwords, or CLI auth material into
+  <code>loop.yaml</code>, <code>loop.resolved.json</code>, or model registries.</li>
+<li>Default redaction globs are <code>.env</code>, <code>.env.*</code>, <code>secrets/**</code>, and <code>**/*.key</code>.</li>
+<li>Keep <code>loop.yaml</code> human-readable and commented where useful. The emitted
+  runner reads only <code>loop.resolved.json</code>.</li>
+<li>Keep <code>RUN_IN_SESSION.md</code> as the default/easy execution handoff. It is meant
+  for the current LLM session or a future pasted prompt.</li>
+<li>Copy <code>templates/run-loop.py</code> exactly unless the user explicitly asks to edit
+  the external runner contract.</li>
+</ul>
+<h4>Helper Python</h4>
+<p>The installer creates a private venv inside the skill directory. Its Python
+lives at <code>.venv/bin/python</code> on macOS/Linux and <code>.venv/Scripts/python.exe</code> on
+Windows. Shell state does not persist between commands, so prefix every helper
+invocation below with this resolution (works in POSIX shells and Git Bash on
+Windows):</p>
+<pre><code>LOOPER_PYTHON=&quot;${CLAUDE_SKILL_DIR}/.venv/bin/python&quot;; [ -x &quot;$LOOPER_PYTHON&quot; ] || LOOPER_PYTHON=&quot;${CLAUDE_SKILL_DIR}/.venv/Scripts/python.exe&quot;; [ -x &quot;$LOOPER_PYTHON&quot; ] || { LOOPER_PYTHON=python3; &quot;$LOOPER_PYTHON&quot; -c &quot;&quot; &gt;/dev/null 2&gt;&amp;1 || LOOPER_PYTHON=python; }
+</code></pre>
+<p>The final fallback executes the candidate rather than just locating it: on
+Windows, <code>python3</code> on PATH is often the Microsoft Store alias stub, which
+exists but cannot run scripts. If no candidate can execute <code>-c ""</code>, tell the
+user to rerun the Looper installer (it creates the venv).</p>
+<h4>Helper Scripts</h4>
+<p>Each command below assumes the Helper Python resolution is prefixed in the
+same shell invocation:</p>
+<ul>
+<li>Detect model CLIs:
+  <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py detect-models --write</code></li>
+<li>Register a custom CLI (quote the whole invocation if it contains flags):
+  <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py register-model &lt;id&gt; --invoke "&lt;cmd&gt; [args...]"</code></li>
+<li>Compile and render:
+  <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py compile &lt;target&gt;/loop.yaml --out &lt;target&gt;/loop.resolved.json --render &lt;target&gt;/LOOP.md --session-prompt &lt;target&gt;/RUN_IN_SESSION.md</code></li>
+<li>Lint against the design-rubric anti-patterns (add <code>--strict</code> to fail on warnings, <code>--json</code> for tooling):
+  <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py lint &lt;target&gt;/loop.yaml</code></li>
+<li>Render only the in-session handoff:
+  <code>"$LOOPER_PYTHON" ${CLAUDE_SKILL_DIR}/scripts/looper.py session-prompt &lt;target&gt;/loop.resolved.json --out &lt;target&gt;/RUN_IN_SESSION.md</code></li>
+</ul>
+<h4>Confirmation Flow Preview</h4>
+<p>Use this shape and customize labels:</p>
+<pre><code>+--------------------------------+
+| 1. Goal + context              |
+| read sources                   |
++--------------------------------+
+               |
+               v
++--------------------------------+
+| 2. Draft plan.md               |
+| state -&gt; state.json            |
++--------------------------------+
+               |
+               v
++--------------------------------+
+| 3. Plan gate                   |
+| verdict: reviewer-1            |
++--------------------------------+
+               | needs work -&gt; revise &lt;= 3 -&gt; step 2
+               | pass
+               v
++--------------------------------+
+| 4. Write delivery-N.md         |
+| log -&gt; run-log.md              |
++--------------------------------+
+               |
+               v
++--------------------------------+
+| 5. Delivery gate               |
+| verdict: reviewer-1            |
++--------------------------------+
+               | needs work -&gt; revise &lt;= 3 -&gt; step 4
+               | pass
+               v
++--------------------------------+
+| 6. Final output                |
+| all gates clean                |
++--------------------------------+
+
+Stops: pass gates | max 12 iterations | no progress x2 | budget 30m, $5.0, 2000000 tokens
+</code></pre>
+<h4>Emit Checklist</h4>
+<ul>
+<li>The goal has a clear outcome, scope boundary, context sources, and done state.</li>
+<li>Verification criteria are typed as <code>programmatic</code>, <code>judge</code>, or <code>human</code>.</li>
+<li>At least one criterion is not purely vibe-based unless the user explicitly
+  accepts that risk.</li>
+<li>Each <code>revise_until_clean</code> gate has a valid <code>verdict_source</code>.</li>
+<li>Every external invocation is an argv array with a timeout.</li>
+<li>Cross-vendor egress is scoped, redacted, and consent-gated.</li>
+<li><code>loop_control</code> has iteration, revision, no-progress, and wall-clock or budget
+  caps.</li>
+<li>Execution boundary and isolation are explicit, even when the choice is the
+  current workspace.</li>
+<li>Observability names a <code>run-log.md</code> and <code>state.json</code> path.</li>
+<li><code>loop.resolved.json</code>, <code>LOOP.md</code>, and <code>RUN_IN_SESSION.md</code> compile
+  successfully before handoff.</li>
+</ul>

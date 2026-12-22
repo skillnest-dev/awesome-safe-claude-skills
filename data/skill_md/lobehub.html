@@ -1,0 +1,139 @@
+<h3>Create Pull Request</h3>
+<h4>Branch Strategy</h4>
+<ul>
+<li><strong>Target branch</strong>: <code>canary</code> (development branch, cloud production)</li>
+<li><code>main</code> is the release branch — never PR directly to main</li>
+</ul>
+<h4>Steps</h4>
+<h5>1. Gather context (run in parallel)</h5>
+<ul>
+<li><code>git branch --show-current</code> — current branch name</li>
+<li><code>git status --short</code> — uncommitted changes</li>
+<li><code>git rev-parse --abbrev-ref @{u} 2&gt;/dev/null</code> — remote tracking status</li>
+<li><code>git log --oneline origin/canary..HEAD</code> — unpushed commits</li>
+<li><code>gh pr list --head "$(git branch --show-current)" --json number,title,state,url</code> — existing PR</li>
+<li><code>git diff --stat --stat-count=20 origin/canary..HEAD</code> — change summary</li>
+<li>Reuse an existing acceptance link from the task when it covers the delivered behavior. If a lookup is needed, first follow <a href="https://github.com/lobehub/lobehub/blob/HEAD/.agents/skills/pr/acceptance/PROCESS.md#publish-auth-preflight" rel="nofollow noopener">Publish auth preflight</a>, then run <code>publish_lh acceptance run list --json</code> and match on <code>branch</code>. Do not blindly unset API keys: the production credential may exist only in the environment. A lookup never requires creating a new round.</li>
+</ul>
+<h5>2. Handle uncommitted changes on default branch</h5>
+<p>If current branch is <code>canary</code> (or <code>main</code>) AND there are uncommitted changes:</p>
+<ol>
+<li>Analyze the diff (<code>git diff</code>) to understand the changes</li>
+<li>Infer a branch name from the changes, format: <code>&lt;type&gt;/&lt;short-description&gt;</code> (e.g. <code>fix/i18n-cjk-spacing</code>)</li>
+<li>Create and switch to the new branch: <code>git checkout -b &lt;branch-name&gt;</code></li>
+<li>Stage relevant files: <code>git add &lt;files&gt;</code> (prefer explicit file paths over <code>git add .</code>)</li>
+<li>Commit with a proper gitmoji message</li>
+<li>Continue to step 3</li>
+</ol>
+<p>If current branch is <code>canary</code>/<code>main</code> but there are NO uncommitted changes and no unpushed commits, abort — nothing to create a PR for.</p>
+<h5>3. Push if needed</h5>
+<ul>
+<li>No upstream: <code>git push -u origin $(git branch --show-current)</code></li>
+<li>Has upstream: <code>git push origin $(git branch --show-current)</code></li>
+</ul>
+<h5>4. Search related GitHub issues</h5>
+<ul>
+<li><code>gh issue list --search "&lt;keywords&gt;" --state all --limit 10</code></li>
+<li>Only link issues with matching scope (avoid large umbrella issues)</li>
+<li>Skip if no matching issue found</li>
+</ul>
+<h5>5. Acceptance gate</h5>
+<p>A feature or fix needs a published acceptance round before the PR is opened (AGENTS.md → Acceptance). If step 1 found none for this branch, run the <code>acceptance</code> skill first and come back with its <code>https://app.lobehub.com/acceptance/&lt;id&gt;</code> link. When the delivery was already verified on the real product earlier in the session, that skill's ingest path publishes the existing observations and artifacts directly — no re-run, no re-plan. Pure refactors or tooling changes with no user-visible outcome may skip it — state that in the PR body instead of leaving the line out.</p>
+<h5>6. Create PR with <code>gh pr create --base canary</code></h5>
+<ul>
+<li>Title: <code>&lt;gitmoji&gt; &lt;type&gt;(&lt;scope&gt;): &lt;description&gt;</code></li>
+<li>Body: based on PR template (<code>.github/PULL_REQUEST_TEMPLATE.md</code>)</li>
+<li>Obey the <code>AGENT-INSTRUCTIONS</code> HTML comments in that template. Keep them commented out, and do not copy them into the visible description.</li>
+<li>Link related GitHub issues using magic keywords (<code>Fixes #123</code>, <code>Closes #123</code>)</li>
+<li>Link the LobeHub task if applicable (<code>LobeHub task: [T-&lt;n&gt;](url)</code>)</li>
+<li>Put the acceptance link (or the explicit skip reason) under <strong>Test</strong> in the Summary section.</li>
+<li>Follow the source-label, privacy, and AI assistance rules in <strong>PR Template</strong> below when creating or updating a PR. Do not request prompt disclosure or block the normal PR workflow waiting for consent to publish a conversation.</li>
+<li>Write the body to a temporary file and use <code>--body-file</code> to preserve formatting.</li>
+</ul>
+<h5>7. Link the PR to its acceptance</h5>
+<p>An acceptance round published before the PR existed carries no PR, and reusing that round is correct, so nothing else ever tells the acceptance about the PR. Right after <code>gh pr create</code>, record the link through the production publish environment. If step 1 reused a known acceptance and skipped the lookup, <code>publish_lh</code> is not defined yet: run <a href="https://github.com/lobehub/lobehub/blob/HEAD/.agents/skills/pr/acceptance/PROCESS.md#publish-auth-preflight" rel="nofollow noopener">Publish auth preflight</a> now to define and verify it.</p>
+<pre><code>publish_lh acceptance link-pr &lt;acceptanceId&gt; &quot;$(gh pr view --json url --jq .url)&quot;
+</code></pre>
+<p>Do this for each PR in a stack; they share one acceptance. Skip it when the PR states that no acceptance is needed. A later round links itself only when its <code>result.json</code> names the PR (<code>pullRequest</code>); a PR inferred from the branch is recorded on the round but never linked. If the installed CLI lacks <code>link-pr</code>, or the server rejects it as unknown, mention that in the reply instead of retrying.</p>
+<h5>8. Open in browser</h5>
+<p><code>gh pr view --web</code></p>
+<h4>PR Template</h4>
+<p>Use <a href="https://github.com/lobehub/lobehub/blob/HEAD/.agents/skills/pr/github/PULL_REQUEST_TEMPLATE.md" rel="nofollow noopener"><code>.github/PULL_REQUEST_TEMPLATE.md</code></a> as the source of truth for body structure, contribution classification, disclosure eligibility, and required fields. Follow its <code>AGENT-INSTRUCTIONS</code> when filling these sections:</p>
+<ul>
+<li><strong>Summary</strong>: fill for every PR, including the required Contribution source label. AI-assisted work remains labeled <code>AI-assisted</code> even when organization membership exempts the author from disclosing details; human review does not make it human-only. Use <code>Unknown</code> when the source cannot be established.</li>
+<li><strong>AI assistance</strong>: apply the template's organization-member exemption to details only, never to the source label. When required, fill its six fields using the final diff and verification evidence, not private conversation summaries. Use one section per PR, combining tools/models across sessions; report unknown metadata and unperformed review/checks honestly.</li>
+</ul>
+<p>Prompts and transcripts are private by default and are not required fields. Only if the author explicitly requests sharing them, review the exact proposed text for sensitive information and obtain confirmation before publishing that text. Authorization to create or update a PR is not consent to publish a conversation. Check attached logs and screenshots for sensitive information too.</p>
+<h5>No production data identifiers</h5>
+<p>PR titles, bodies, comments and review replies are public. Never put an identifier or detail taken from production data in them, even when that is where the bug was found:</p>
+<ul>
+<li>Record ids: topic (<code>tpc_…</code>), message (<code>msg_…</code>), operation (<code>op_…</code>), agent (<code>agt_…</code>), document (<code>docs_…</code>), user, device and bot ids. This includes agent vent ids and ids of internal reproduction reports.</li>
+<li>User details: device or host names, local paths, file names, quoted user text, and app links to a user's agent or topic.</li>
+</ul>
+<p>Describe the evidence instead: "observed in a production topic", "a user with two desktops (device A and device B)". Obvious placeholders (<code>tpc_xxx</code>, <code>C:\Users\user</code>) are fine in examples. Commit hashes, deployment ids and code identifiers are not production data. The same rule applies to commit messages and code comments.</p>
+<h4>Notes</h4>
+<ul>
+<li><strong>Language</strong>: All PR content must be in English</li>
+<li>If a PR already exists for the branch, inform the user instead of creating a duplicate</li>
+</ul>
+<hr>
+<h3>Stacked PRs (cross-layer feature)</h3>
+<p>The steps above create <strong>one</strong> PR for the current branch. When a single branch lands across layers — <code>packages/database</code> schema/model → a shared <code>packages/*</code> lib → <code>apps/server/src</code> TRPC → <code>apps/desktop</code> + <code>apps/cli</code> callers → <code>src/features</code> UI — shipping it as one PR can't merge safely: the clients call an endpoint that doesn't exist on the trunk until the same PR merges, so any partial/rollback or independent review breaks. Split it into <strong>ordered PRs</strong>, lower layer first.</p>
+<h4>The ordering rule</h4>
+<p>A PR may only merge <strong>after</strong> every layer it calls is already on the trunk.</p>
+<ul>
+<li>The <strong>server contract</strong> (new TRPC procedure, changed return shape, new table/model) merges first.</li>
+<li>The <strong>callers</strong> (desktop, CLI, UI) merge after — they invoke that contract.</li>
+<li>Tie-break with one question: <em>"if this merged alone to <code>canary</code> right now, would it build and behave?"</em> If no, it belongs in a later PR.</li>
+</ul>
+<h4>Which file goes in which PR</h4>
+<p>The non-obvious calls:</p>
+<ul>
+<li><strong>Frontend that adapts to a contract change goes WITH the server PR.</strong> If you widen a TRPC return shape (e.g. <code>listDevices</code> now returns <code>platform: string | null</code>), the component consuming it must change in the <em>same</em> PR — otherwise the server PR breaks the build on its own. Contract + its in-repo consumers ship together.</li>
+<li><strong>A new shared package goes with its consumer</strong>, not the server, unless the server imports it too. A <code>@lobechat/*</code> package imported only by desktop/CLI ships in the client PR. Don't carry an unused package in the lower PR.</li>
+<li><strong>Workspace dep declarations</strong> (<code>package.json</code> <code>workspace:*</code>, <code>pnpm-workspace.yaml</code>) travel with the code that imports the package.</li>
+</ul>
+<h4>The git recipe — split an existing full branch</h4>
+<p>Starting point: one branch (<code>feat/x</code>) with a single commit <code>&lt;FULL&gt;</code> containing everything, already pushed (so it's also safe on the remote).</p>
+<pre><code>### 1. Safety nets — make the full work unloseable before rewriting anything
+git branch backup/x-full &lt;FULL&gt;          # local ref to the full commit
+git branch feat/x-clients &lt;FULL&gt;         # the higher-layer branch starts here
+
+### 2. Rewrite the lower-layer branch to lower-layer files only
+git checkout feat/x                      # this becomes the SERVER PR
+git reset --hard origin/canary
+git checkout &lt;FULL&gt; -- &lt;server/db files…&gt;   # stages just those paths
+git commit -m &quot;✨ feat(...): &lt;server half&gt;&quot;
+git push --force-with-lease origin feat/x   # never --force; never push to canary
+
+### 3. Build the higher-layer branch STACKED on the lower branch
+git checkout feat/x-clients
+git reset --hard feat/x                  # base = the just-rewritten server HEAD
+git checkout backup/x-full -- &lt;client/ui files…&gt;   # only the remaining paths
+git commit -m &quot;✨ feat(...): &lt;client half&gt;&quot;
+git push -u origin feat/x-clients
+</code></pre>
+<p>Then open the higher PR <strong>based on the lower branch</strong>, not the trunk:</p>
+<pre><code>gh pr create --base feat/x --head feat/x-clients --title &quot;…&quot; --body &quot;…&quot;
+</code></pre>
+<p><code>--base feat/x</code> keeps the diff client-only (no server files leak in) and makes it physically impossible to merge the clients before the server. <strong>After the server PR merges to <code>canary</code>, retarget the client PR's base to <code>canary</code></strong> (GitHub usually auto-retargets when the base branch merges; note it in the PR body so a human confirms).</p>
+<h4>Verify the dependency actually holds</h4>
+<p>The whole point is the higher layer needs the lower one. Prove it: on the stacked higher branch, type-check the caller and confirm the symbol the lower layer introduced resolves.</p>
+<pre><code>cd apps/cli &amp;&amp; bun run type-check 2&gt;&amp;1 | grep -iE &quot;connect\.ts|device\.register&quot;
+### empty (re: your change) = the stacked base supplies device.register ✓
+</code></pre>
+<p>Filter to your touched files — this repo's standalone type-check emits pre-existing env noise (<code>__ELECTRON__</code>, <code>@/types/llm</code>, unbuilt <code>@lobechat/types</code>) that isn't yours.</p>
+<h4>PR + task bookkeeping</h4>
+<ul>
+<li><strong>Each PR links only its own layer's LobeHub tasks.</strong> Server PR: <code>LobeHub task: [T-&lt;server&gt;](url)</code>. Client PR: the <code>&lt;pkg&gt;</code> / <code>&lt;desktop&gt;</code> / <code>&lt;cli&gt;</code> tasks. Don't let one PR's body claim another layer's task.</li>
+<li>Both PRs are <code>Part of T-&lt;parent&gt;</code>.</li>
+<li>On PR creation, add a completion comment to each linked subtask with <code>lh task comment &lt;id&gt; -m</code>, finish the rest of the stack bookkeeping, and only then set the subtasks to <code>paused</code> with <code>lh task edit &lt;id&gt; --status paused</code>: pausing a task interrupts its running operations, including the agent doing this bookkeeping. Complete each with <code>lh task complete &lt;id&gt;</code> only after merge.</li>
+</ul>
+<h4>Gotchas</h4>
+<ul>
+<li><strong>Never push to <code>canary</code>.</strong> A split branch cut with <code>git checkout -b feat/x origin/canary</code> <em>tracks</em> <code>origin/canary</code>, so a bare <code>git push</code> targets canary. Always <code>git push origin feat/x</code> with the explicit branch name.</li>
+<li><strong><code>--force-with-lease</code>, not <code>--force</code></strong> when rewriting the lower branch — it aborts if the remote moved under you.</li>
+<li><strong>Back up before <code>reset --hard</code>.</strong> Step 1's <code>backup/x-full</code> + the pushed remote branch mean the full commit is referenced by ≥3 refs before you rewrite anything. Verify with <code>git branch --contains &lt;FULL&gt;</code>.</li>
+<li><strong>Lockfiles:</strong> this monorepo commits no root <code>pnpm-lock.yaml</code>, so a new <code>workspace:*</code> dep needs no lockfile churn. In a repo that <em>does</em> commit one, regenerate it on each branch after the split.</li>
+<li><strong>Don't over-split.</strong> Two PRs (contract / callers) is usually enough. A UI page that only reads an existing endpoint can be its own later PR, but don't fragment a single layer across PRs for its own sake.</li>
+</ul>

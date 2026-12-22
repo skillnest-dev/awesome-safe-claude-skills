@@ -1,0 +1,622 @@
+<h3>T3 Code workflows</h3>
+<p>A workflow is a TypeScript function the T3 Code server runs durably on Effect v4 (<code>effect/workflow</code>). Every step's result is stored, so restarts replay to where the run left off and a failing step pauses the run instead of losing it. Runs can sleep for days, wait on signals or pull requests, ask a person a question, and launch agents in ordinary threads.</p>
+<p>Use a workflow for multi-stage work that must not be lost or repeated (triage → fix → verify, nightly reports, webhook reactions). For a single prompt on a timer, use a scheduled task instead.</p>
+<h4>Quick start</h4>
+<p>Workflows are a Labs feature, off by default. If <code>t3 workflow</code> says workflows are off, ask the user to turn them on in Settings → Labs → Workflows; do not edit their settings yourself.</p>
+<p>Put a <code>.ts</code> file in <code>~/.t3/workflows/</code> (the <code>workflows</code> folder of T3 home, or the path in <code>T3CODE_WORKFLOWS</code>). Once workflows are on, the server watches the folder and reloads files automatically—nothing to restart. A file name with a space or other unusual character (<code>fix issue.ts</code>) is skipped with a warning in the server log: use letters, digits, <code>-</code>, <code>_</code> and <code>.</code>. Files run with Node's type stripping, so only erasable TypeScript works: no <code>enum</code>, <code>namespace</code> or parameter properties.</p>
+<p>Workflow files import nothing from T3 or Effect. <code>T3</code>, <code>Effect</code>, <code>Schema</code>, <code>Option</code>, <code>Duration</code>, and <code>Schedule</code> are injected as globals. Never <code>import</code> from <code>effect</code> (that loads a second runtime copy the engine cannot run). Node built-ins (<code>node:fs</code>, <code>node:crypto</code>) can be imported normally.</p>
+<pre><code>const { workflow, agent, ask, stop, title, every, Tick } = T3;
+
+workflow(
+  &quot;dependency-report&quot;,
+  { version: 1, payload: Tick, triggers: [every(&quot;1 day&quot;)] },
+  Effect.fn(function* (tick) {
+    yield* title(`Dependencies ${tick.scheduledAt.slice(0, 10)}`);
+
+    const audit = yield* agent(&quot;audit&quot;, {
+      project: &quot;/home/me/app&quot;, // the project's folder, or its id
+      brief: &quot;List this repository's outdated dependencies. Do not change any file.&quot;,
+      returns: Schema.Struct({
+        outdated: Schema.Array(Schema.Struct({ name: Schema.String, latest: Schema.String })),
+      }),
+    });
+    if (audit.value.outdated.length === 0) return yield* stop(&quot;nothing is outdated&quot;);
+
+    const answer = yield* ask(&quot;approve-upgrade&quot;, {
+      title: `Upgrade ${audit.value.outdated.length} dependencies?`,
+      choices: [&quot;upgrade&quot;, &quot;skip&quot;],
+      data: audit.value,
+      timeout: &quot;2 days&quot;,
+    });
+    if (Option.isNone(answer) || answer.value.choice === &quot;skip&quot;) {
+      return yield* stop(&quot;not approved&quot;);
+    }
+
+    yield* agent(&quot;upgrade&quot;, {
+      thread: audit.thread,
+      brief: &quot;Upgrade the dependencies you listed, run the tests, and say what changed.&quot;,
+    });
+  }),
+);
+</code></pre>
+<h5>What <code>T3</code> holds</h5>
+<p>Only <code>T3</code>, <code>Effect</code>, <code>Schema</code>, <code>Option</code>, <code>Duration</code> and <code>Schedule</code> are globals. Everything below is a
+property of <code>T3</code>: take what you use at the top of the file, as the quick start does
+(<code>const { workflow, step, daily } = T3;</code>), or write <code>T3.step(…)</code> in full. A bare <code>daily(…)</code> or
+<code>step(…)</code> without that line is a <code>ReferenceError</code>.</p>
+<ul>
+<li><strong>Definitions &amp; body</strong>: <code>workflow</code>, <code>step</code>, <code>agent</code>, <code>ask</code>, <code>wait</code>, <code>sleep</code>, <code>title</code>, <code>stop</code>, <code>skip</code>, <code>invoke</code>, <code>within</code></li>
+<li><strong>Inside <code>step</code> / <code>onEnd</code> only</strong>: <code>store</code>, <code>signal</code>, <code>signalAll</code>, <code>start</code>, <code>runs</code>, <code>cancel</code></li>
+<li><strong>Trackers &amp; hosts</strong>: <code>issues</code>, <code>pullRequests</code> (triggers, step calls, and <code>pullRequests.wait</code> in the body)</li>
+<li><strong>Triggers</strong>: <code>every</code>, <code>daily</code>, <code>webhook</code></li>
+<li><strong>Schemas</strong>: <code>Tick</code>, <code>WebhookRequest</code>, <code>Issue</code>, <code>IssueDetail</code>, <code>PullRequest</code>, <code>PullRequestStanding</code></li>
+</ul>
+<h5>Effect v4 <code>Schema</code> cheatsheet</h5>
+<pre><code>Schema.String;
+Schema.Number;
+Schema.Boolean;
+Schema.Void;
+Schema.Null;
+Schema.Struct({ name: Schema.String, count: Schema.optional(Schema.Number) });
+Schema.Array(Schema.String);
+Schema.Literals([&quot;open&quot;, &quot;closed&quot;]);
+Schema.NullOr(Schema.String);
+Schema.Record(Schema.String, Schema.Number); // two arguments, not an object
+</code></pre>
+<h4>Defining a workflow</h4>
+<p><code>workflow(name, options, body)</code> registers a workflow and returns a handle you can pass to <code>invoke</code>, <code>start</code>, <code>runs</code>, or <code>signal</code>. Each <code>(name, version)</code> pair must be unique across all files.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>Yes</td>
+<td>Integer version. Raise it whenever the body changes (see rules below).</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>Yes</td>
+<td><code>Schema</code> of the run's input.</td>
+</tr>
+<tr>
+<td><code>returns</code></td>
+<td>No</td>
+<td><code>Schema</code> of the body's return value. If omitted, any JSON value (or <code>undefined</code>) is accepted.</td>
+</tr>
+<tr>
+<td><code>triggers</code></td>
+<td>No</td>
+<td>Array of triggers that start runs automatically.</td>
+</tr>
+<tr>
+<td><code>resumeAfter</code></td>
+<td>No</td>
+<td>Durations to wait before auto-resuming a paused run. Defaults to <code>["5 minutes", "20 minutes", "80 minutes"]</code>. The server checks about every 15 seconds, so shorter waits act as 15 seconds.</td>
+</tr>
+<tr>
+<td><code>asks</code></td>
+<td>No</td>
+<td>The kinds of question it asks, each with a label: <code>{ feature: "Feature wanted?" }</code>. An <code>ask</code> names one as its <code>kind</code>; a question of a kind not listed here shows under Other.</td>
+</tr>
+<tr>
+<td><code>concurrency</code></td>
+<td>No</td>
+<td>At most this many runs of the workflow at once; later ones queue (see Pools and limits).</td>
+</tr>
+<tr>
+<td><code>onEnd</code></td>
+<td>No</td>
+<td><code>(payload, { id, outcome, reason }) =&gt; Effect</code>: cleanup hook run once when the run ends.</td>
+</tr>
+</tbody>
+</table>
+<p>The body is <code>Effect.fn(function* (payload, run) { … })</code>, where <code>run.id</code> is the run's id. Use <code>yield*</code> on every primitive.</p>
+<h5>Cleanup with <code>onEnd</code></h5>
+<p><code>onEnd</code> runs once when a run completes, stops, is skipped, or is cancelled—not when it pauses. It runs with step services (<code>store</code>, <code>signal</code>, <code>issues</code>, etc.), receives <code>(payload, { id, outcome, reason })</code>, and cannot see local variables from the body. Name external resources after <code>run.id</code>, and make <code>onEnd</code> safe if the run was cancelled before acquiring anything.</p>
+<pre><code>const { workflow, step, agent, Issue } = T3;
+
+workflow(
+  &quot;fix&quot;,
+  {
+    version: 1,
+    payload: Issue,
+    onEnd: (issue, end) =&gt; exec(&quot;machines.sh&quot;, [&quot;delete&quot;, `fix-${end.id}`]),
+  },
+  Effect.fn(function* (issue, run) {
+    const environment = yield* step(
+      &quot;machine&quot;,
+      { returns: Schema.String },
+      exec(&quot;machines.sh&quot;, [&quot;create-and-link&quot;, `fix-${run.id}`]),
+    );
+    yield* agent(&quot;fix&quot;, { environment, project: &quot;/home/user/app&quot;, brief: issue.title });
+  }),
+);
+</code></pre>
+<p>(<code>exec</code> above is your own Effect helper, not part of <code>T3</code>.) On normal end, <code>onEnd</code> retries 3 times before pausing at the <code>onEnd</code> step; on cancel, it waits for any in-flight step to finish, then tries up to 5 times, 5 minutes, 20 minutes, 80 minutes and 5 hours apart. The workflow version stays required until one try succeeds; after the last failed try the <code>onEnd</code> step stays <code>failed</code> on the run and nothing retries it, so make cleanup something a person can redo by hand.</p>
+<h4>Body primitives</h4>
+<p>Call these directly in the workflow body with <code>yield*</code>. Every named primitive stores its result under <code>name</code>, which must be unique across all primitives in the run (an <code>ask("fix", …)</code> and <code>agent("fix", …)</code> collide).</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Behavior</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step(name, { returns, retry? }, effect)</code></td>
+<td>Runs code once per run and journals the result. Failure pauses the run.</td>
+<td><code>A</code></td>
+</tr>
+<tr>
+<td><code>step.try(name, { returns, retry? }, effect)</code></td>
+<td>Same as <code>step</code>, but returns failure as data instead of pausing.</td>
+<td><code>{ outcome: "done", value }</code> or <code>{ outcome: "failed", reason }</code></td>
+</tr>
+<tr>
+<td><code>agent(name, { brief, project? \| thread?, returns?, … })</code></td>
+<td>Runs an agent in a thread. Failure pauses the run for a person.</td>
+<td><code>{ value, thread }</code> (<code>value</code> matches <code>returns</code>, or last reply string)</td>
+</tr>
+<tr>
+<td><code>agent.try(name, { brief, project? \| thread?, returns?, … })</code></td>
+<td>Same as <code>agent</code>, but returns failure as data instead of pausing.</td>
+<td><code>{ outcome: "done", value, thread }</code> or <code>{ outcome: "failed", reason, thread? }</code></td>
+</tr>
+<tr>
+<td><code>ask(name, { title, choices, kind?, data?, timeout? })</code></td>
+<td>Puts a multiple-choice question to a person. <code>kind</code> is one of the workflow's <code>asks</code>, which people filter their questions by.</td>
+<td><code>Option&lt;{ choice, reason? }&gt;</code> (<code>None</code> on timeout)</td>
+</tr>
+<tr>
+<td><code>wait(name, { returns, timeout?, channel? })</code></td>
+<td>Sleeps until signalled by <code>{ runId, wait }</code> or <code>{ workflow, channel }</code>.</td>
+<td><code>Option&lt;A&gt;</code> (<code>None</code> on timeout)</td>
+</tr>
+<tr>
+<td><code>pullRequests.wait(name, pr, { until, timeout? })</code></td>
+<td>Sleeps until PR checks settle, or the PR merges or closes.</td>
+<td><code>Option&lt;PullRequestStanding&gt;</code> (<code>None</code> on timeout)</td>
+</tr>
+<tr>
+<td><code>sleep(name, duration)</code></td>
+<td>Durable sleep across restarts (e.g. <code>"1 hour"</code>, <code>"2 days"</code>).</td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>invoke(name, workflow, payload, { key? })</code></td>
+<td>Runs another workflow as a child run and waits for it to end.</td>
+<td><code>{ outcome: "completed", value }</code> or <code>{ outcome: "stopped" \| "skipped" \| "cancelled", reason }</code></td>
+</tr>
+<tr>
+<td><code>title(text)</code></td>
+<td>Sets the run's display title in lists (cut to 200 characters). Takes no step name.</td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>tags(["pr", "backlog"])</code></td>
+<td>Tags the run, replacing earlier tags, for <code>t3 workflow list --tag</code> and <code>runs({ tag })</code>. Takes no step name.</td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>subject(issue)</code></td>
+<td>Names the one thing the run is about, replacing an earlier subject: an <code>Issue</code> or <code>PullRequest</code> row (with its <code>projectId</code> and <code>host</code>), <code>{ threadId }</code>, or a web address; not a project. Lists link it; <code>runs({ subject })</code> and <code>t3 workflow list --subject</code> find the run by it. Takes no step name.</td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>stop(reason)</code></td>
+<td>Ends the run on purpose as <code>stopped</code> (not a failure). Body only: inside a <code>step</code> it fails the step and pauses the run, and so does <code>skip</code>.</td>
+<td><code>never</code></td>
+</tr>
+<tr>
+<td><code>skip(reason)</code></td>
+<td>Ends the run as <code>skipped</code>, which run lists leave out unless asked (<code>runs()</code> includes them).</td>
+<td><code>never</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Retries and failures:</strong> A <code>step</code> runs once by default. For idempotent work, pass <code>retry: { times: 3, schedule: Schedule.exponential("2 seconds") }</code>. Nothing in the body can catch a failed <code>step</code> or <code>agent</code> because the engine pauses the run—use <code>step.try</code> or <code>agent.try</code> whenever the workflow should branch on failure.</li>
+<li><strong>Timeouts are checked about every 15 seconds:</strong> a <code>wait</code> or <code>ask</code> timeout can end up to 15 seconds late, and a signal that arrives before the check still wins.</li>
+<li><strong><code>Option</code> results:</strong> <code>wait</code>, <code>ask</code> and <code>pullRequests.wait</code> always give an <code>Option</code>, with or without a <code>timeout</code>. Check <code>Option.isNone(result)</code> first, then read <code>result.value</code>. Never put the <code>Option</code> itself into a string or a return value.</li>
+<li><strong>Concurrency:</strong> Run steps or agents in parallel with <code>Effect.all([agent("a", …), agent("b", …)], { concurrency: 2 })</code>.</li>
+<li><strong>Strict options:</strong> Every call refuses an option it does not take, naming the ones it does, since workflow files are not type-checked. So does <code>every</code> under a minute and a <code>daily</code> time it cannot read.</li>
+</ul>
+<h4>Agents (<code>agent</code> and <code>agent.try</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Applies to</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brief</code></td>
+<td>All</td>
+<td>Full task instructions. The agent sees only this brief and its project.</td>
+</tr>
+<tr>
+<td><code>project</code></td>
+<td>New thread</td>
+<td>Project id (from <code>t3_project_list</code>) or absolute folder path.</td>
+</tr>
+<tr>
+<td><code>thread</code></td>
+<td>Continue</td>
+<td><code>thread</code> returned by an earlier <code>agent</code> step. Continues it as it started, so the New thread options are refused alongside it.</td>
+</tr>
+<tr>
+<td><code>returns</code></td>
+<td>All</td>
+<td>Optional <code>Schema</code>. Completes only when the agent submits valid data (up to 2 correction prompts).</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>New thread</td>
+<td><code>{ instanceId, model, options? }</code>; <code>options</code> is <code>[{ id, value }]</code> (e.g. <code>[{ id: "reasoningEffort", value: "high" }]</code>). Defaults to project default.</td>
+</tr>
+<tr>
+<td><code>workspace</code></td>
+<td>New thread</td>
+<td><code>{ type: "root" }</code> (default) or <code>{ type: "worktree", baseRef: "origin/main", startFromOrigin: true }</code>.</td>
+</tr>
+<tr>
+<td><code>runtimeMode</code></td>
+<td>New thread</td>
+<td><code>"full-access" \| "auto" \| "auto-accept-edits" \| "approval-required"</code> (waits on thread approvals). Project default if omitted.</td>
+</tr>
+<tr>
+<td><code>interactionMode</code></td>
+<td>New thread</td>
+<td><code>"default" \| "plan"</code>.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>New thread</td>
+<td>Thread title. Defaults to <code>&lt;workflow&gt;: &lt;step&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>New thread</td>
+<td>Linked environment id (<code>t3 environment list</code>). Folder paths not yet registered there are registered automatically.</td>
+</tr>
+<tr>
+<td><code>issue</code></td>
+<td>Local only</td>
+<td><code>Issue</code> or <code>{ project, url }</code>. Links the thread to that issue (not applied in linked environments).</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>All</td>
+<td>Time limit for each attempt (e.g. <code>"2 hours"</code>); an automatic retry or a resume starts a new one. Past it, the turn is stopped and the step fails.</td>
+</tr>
+<tr>
+<td><code>quiet</code></td>
+<td>All</td>
+<td>Idle grace period (e.g. <code>"45 minutes"</code>) for agents that wait across turns before submitting <code>returns</code>.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Worktrees:</strong> Use a <code>worktree</code> workspace whenever two agents can edit the same repo at once (concurrent runs or parallel <code>agent</code> calls).</li>
+<li><strong>Waiting across turns (<code>quiet</code>):</strong> If an agent watches PR checks or background work and ends its turn while waiting to be woken, set <code>quiet: "45 minutes"</code> and tell it in <code>brief</code> to end waiting turns without submitting. The step prompts for the result only after the thread has been idle for <code>quiet</code>. Without <code>quiet</code>, it prompts as soon as a turn ends without output. Always set a <code>timeout</code> alongside <code>quiet</code>.</li>
+<li><strong>Retries and pauses:</strong> If a turn dies (crashes or is cut off), <code>agent</code> automatically tries once more (on a fresh thread, or the same thread if continuing <code>thread</code>). An agent that finishes its turn without valid <code>returns</code> is asked to correct it twice in the same thread, and then gives up without starting the job again. A timeout or manual stop does not auto-retry. A run paused by an agent that ran and gave up or timed out waits for a person—<code>resumeAfter</code> does not auto-resume it (<code>t3 workflow resume</code> starts a fresh attempt). An agent that could not be started at all (no project at that folder, linked environment unreachable) pauses like a failed <code>step</code> and resumes on its own; <code>agent.try</code> returns that failure as data instead.</li>
+<li><strong>Fallback with <code>agent.try</code>:</strong></li>
+</ul>
+<pre><code>Effect.fn(function* () {
+  let fix = yield* agent.try(&quot;fix&quot;, { project, brief, returns: Fix, timeout: &quot;2 hours&quot; });
+  if (fix.outcome === &quot;failed&quot;) {
+    fix = yield* agent.try(&quot;fix-again&quot;, { project, brief, returns: Fix, model: stronger });
+  }
+  if (fix.outcome === &quot;failed&quot;) return yield* stop(`no fix: ${fix.reason}`);
+});
+</code></pre>
+<ul>
+<li><strong>Linked environments:</strong> The run stays on this server; only the thread runs remotely, bounded by the link's paired access. For a machine per run, create and link it in a <code>step</code> (<code>t3 auth pairing create --json</code> on the remote, <code>t3 environment link &lt;url&gt; --pairing-code &lt;code&gt; --access &lt;access&gt;</code> here), return its id, and delete it in <code>onEnd</code>.</li>
+</ul>
+<h4>Other workflows</h4>
+<p>Define caller and callee in the same file and keep the callee in a variable so its payload and return type flow through:</p>
+<pre><code>const { workflow, invoke, stop } = T3;
+
+const review = workflow(&quot;review&quot;, { version: 1, payload: Change, returns: Verdict }, reviewBody);
+
+workflow(
+  &quot;fix&quot;,
+  { version: 1, payload: Issue },
+  Effect.fn(function* (issue) {
+    const ended = yield* invoke(&quot;review&quot;, review, { branch: `fix/${issue.key}` });
+    if (ended.outcome !== &quot;completed&quot;) {
+      return yield* stop(`review ${ended.outcome}: ${ended.reason}`);
+    }
+    return ended.value; // Verdict
+  }),
+);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Where</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>invoke(name, workflow, payload, { key? })</code></td>
+<td>Body</td>
+<td>Starts a child run and waits for it (including while it is paused). Listed and resumed independently; cancelling the parent cancels the child. Pass the definition <code>workflow(…)</code> returned, not its name. <code>key</code> names the child run; one already started under that key by something else is refused.</td>
+</tr>
+<tr>
+<td><code>start(workflow, payload, { key, subject? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td>Fire-and-forget. Returns <code>{ runId }</code>. Same <code>key</code> returns the same run. Use for fan-out. <code>subject</code> is what a new run is about, as <code>subject(…)</code> takes it.</td>
+</tr>
+<tr>
+<td><code>runs({ workflow?, status?, keyPrefix?, kind?, tag?, subject?, limit?, before? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td>Lists up to <code>limit</code> matching runs (1–500, default 500; skipped runs included), newest first; for the next page pass the last run's <code>id</code> as <code>before</code>, until a page comes back shorter than <code>limit</code>: <code>{ id, workflow, key, title, status, detail, tags, subject, startedAt, endedAt }</code>. <code>workflow</code> is a definition or its name; <code>tag</code> is one of the run's <code>tags</code>; <code>subject</code> takes what <code>subject(…)</code> does; <code>kind</code> matches runs with an open question of that kind.</td>
+</tr>
+<tr>
+<td><code>cancel(runId, reason)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td>Cancels another run (stops agents, withdraws questions, cancels invoked children, runs <code>onEnd</code>). Cannot cancel self—use <code>stop</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>To find the runs about an issue or pull request, give them a <code>subject</code> and use <code>runs({ subject: issue })</code>. When matching on keys instead, end them with a separator (e.g. <code>issue/412/</code>), so <code>runs({ workflow: fix, keyPrefix: "issue/412/" })</code> does not match <code>issue/4120</code>.</p>
+<h4>Pools and limits</h4>
+<p><code>within(pool, { limit }, body)</code> runs <code>body</code> (one call, or an <code>Effect.gen</code> of several) holding one of <code>limit</code> places in the named pool, and returns what <code>body</code> returns. A pool is shared by every run of every workflow on the server. When all places are taken, the call waits in arrival order and its run shows as queued (<code>waiting</code>, detail <code>queue &lt;pool&gt;</code>). The place is given back when <code>body</code> ends or fails, and when the run ends, is cancelled or pauses. A resumed run goes ahead of the queue and takes back every place it held, in every pool, all at once; until they are all free it holds none and shows as queued.</p>
+<p><code>limit: 1</code> is a lock. When calls on one pool name ask for different limits, a call goes in only while the pool holds fewer than its own limit and fewer than the smallest limit of those already inside, and nobody who asked later goes in ahead of it. So a <code>limit: 1</code> call always runs alone, but it waits for whoever is inside, two <code>limit: 2</code> calls included. Prefer one limit per pool name.</p>
+<p>A run holds several places in one pool only by calling <code>within</code> side by side (<code>Effect.all</code> over several <code>within</code> calls). Never call <code>within</code> for a pool from inside that same pool, or for the workflow's own name when it has a <code>concurrency</code>: the run could wait for itself, so it pauses with an error instead. A run that <code>invoke</code>s another while holding a place the other needs is not caught and waits forever; keep <code>invoke</code> outside such a <code>within</code>. Step and wait names starting with <code>@pool:</code> are reserved for the queue steps (<code>@pool:&lt;pool&gt;</code>, then <code>@pool:&lt;pool&gt;#2</code> for a second call in the same run) and pause the run if you use one. A queue step cannot be signalled: <code>signal</code> to it is refused.</p>
+<p><code>concurrency: N</code> in the workflow's options does the same for whole runs: its runs, across versions, share a pool named after the workflow, and each keeps its place until it ends, <code>onEnd</code> included.</p>
+<pre><code>const { workflow, within, agent, step } = T3;
+
+workflow(
+  &quot;release&quot;,
+  { version: 1, payload: Schema.Struct({ branch: Schema.String }), concurrency: 8 },
+  Effect.fn(function* (payload) {
+    const built = yield* within(
+      &quot;builders&quot;,
+      { limit: 2 },
+      agent(&quot;build&quot;, { project: &quot;/home/me/app&quot;, brief: `Build ${payload.branch}.` }),
+    );
+    yield* within(
+      &quot;deploy&quot;,
+      { limit: 1 },
+      step(&quot;deploy&quot;, { returns: Schema.Void }, deploy(built.value)),
+    );
+  }),
+);
+</code></pre>
+<p>(<code>deploy</code> is your own Effect helper.)</p>
+<p>A paused or cancelled run gives its place back at once, so anything of it still finishing, such as the other calls of an <code>Effect.all</code> inside the <code>within</code>, can overlap with the next holder.</p>
+<h4>Store and signals</h4>
+<p><code>store</code> holds durable key-value state shared across all workflows on the server (cursors, switches, counters, queues). Call <code>store</code>, <code>signal</code>, and <code>signalAll</code> <strong>only inside <code>step</code> or <code>onEnd</code></strong>—never directly in the body.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>store.entry(key, Schema)</code></td>
+<td>Handle for one key: <code>.get</code> (<code>Option&lt;A&gt;</code>), <code>.set(value)</code>, <code>.delete</code>.</td>
+</tr>
+<tr>
+<td><code>entry.update((current) =&gt; next)</code></td>
+<td>Atomic read-modify-write; <code>current</code> is <code>Option&lt;A&gt;</code>. Return <code>undefined</code> to delete. Returns <code>Option&lt;A&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>store.entries(prefix, Schema)</code></td>
+<td>Every <code>{ key, value }</code> starting with <code>prefix</code>, in key order. Fails if any matching row does not fit <code>Schema</code>.</td>
+</tr>
+<tr>
+<td><code>store.transaction(effect)</code></td>
+<td>Runs all store reads and writes in <code>effect</code> atomically (all or nothing).</td>
+</tr>
+<tr>
+<td><code>signal(address, value, { id?, ttl? })</code></td>
+<td>Wakes one <code>wait</code> at <code>{ runId, wait }</code> or <code>{ workflow, channel }</code>. Buffered until a wait opens or <code>ttl</code> (default 7 days) expires. Returns <code>"delivered" \| "buffered"</code>. <code>"buffered"</code> checks neither the address nor the shape: a wrong workflow or wait name, or a run that has ended, also buffers. A value that does not fit an open wait fails the sending step.</td>
+</tr>
+<tr>
+<td><code>signalAll({ channel, workflow? }, value)</code></td>
+<td>Wakes every run currently waiting on <code>channel</code> (one workflow or all). Returns count woken. Buffers nothing.</td>
+</tr>
+</tbody>
+</table>
+<pre><code>const { step, store, Issue } = T3;
+const seen = store.entry(&quot;issues/seen&quot;, Schema.String);
+
+Effect.fn(function* () {
+  const fresh = yield* step(
+    &quot;fetch&quot;,
+    { returns: Schema.Array(Issue) },
+    Effect.gen(function* () {
+      const since = yield* seen.get;
+      const batch = yield* fetchIssuesAfter(Option.getOrUndefined(since));
+      if (batch[0]) yield* seen.set(batch[0].createdAt);
+      return batch;
+    }),
+  );
+});
+</code></pre>
+<ul>
+<li><strong>Shared gate pattern (<code>signalAll</code>):</strong> Because <code>signalAll</code> keeps nothing for late arrivals, check the switch in a <code>step</code>, then while it is on call <code>wait</code> with <code>{ channel: "main-green", timeout: "10 minutes", returns: Schema.Null }</code> and re-check in a loop. Number step names per iteration (<code>switch/1</code>, <code>released/1</code>, <code>switch/2</code>, <code>released/2</code>). Whoever clears the switch calls <code>signalAll({ channel: "main-green" }, null)</code>.</li>
+<li><strong>Transactions:</strong> Use <code>entry.update</code> or <code>store.transaction</code> whenever a write depends on a read, or when a step might fail after writing.</li>
+<li><strong>CLI access:</strong> Inspect or flip keys with <code>t3 workflow store list [prefix]</code>, <code>store set &lt;key&gt; '&lt;json&gt;'</code>, and <code>store delete &lt;key&gt;</code>.</li>
+</ul>
+<h4>Issues and pull requests</h4>
+<p>Reads and writes the project's configured tracker (GitHub, GitLab, Linear, etc.) and git host using the project's credentials. Pass an issue/PR object from a trigger or <code>list</code>, or <code>{ project, url }</code> (useful when an agent returns a URL).</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Where</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>issues.list({ project, state?, labels?, query?, assignee?, sort?, limit? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>Issue[]</code> (<code>state</code> defaults to <code>"open"</code>)</td>
+</tr>
+<tr>
+<td><code>issues.read(issue)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>IssueDetail</code> (body, comments, valid <code>states</code>)</td>
+</tr>
+<tr>
+<td><code>issues.comment(issue, body)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>issues.setState(issue, name)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>void</code> (<code>name</code> from <code>issues.read(issue).states</code>)</td>
+</tr>
+<tr>
+<td><code>issues.create({ project, title, body?, labels?, assignees? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>{ key, displayKey, url }</code></td>
+</tr>
+<tr>
+<td><code>pullRequests.list({ project, state?, query?, limit? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>PullRequest[]</code> (<code>state</code> defaults to <code>"open"</code>)</td>
+</tr>
+<tr>
+<td><code>pullRequests.read(pr)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td>State, checks, reviews, mergeability</td>
+</tr>
+<tr>
+<td><code>pullRequests.comment(pr, body)</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>void</code></td>
+</tr>
+<tr>
+<td><code>pullRequests.act(pr, action, { mergeMethod? })</code></td>
+<td><code>step</code> / <code>onEnd</code></td>
+<td><code>void</code> (<code>merge</code>, <code>close</code>, <code>ready</code>, <code>update-branch</code>, etc.)</td>
+</tr>
+<tr>
+<td><code>pullRequests.wait(name, pr, { until, timeout? })</code></td>
+<td><strong>Body</strong></td>
+<td><code>Option&lt;PullRequestStanding&gt;</code> (<code>{ state, checks, mergeability, url }</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Keep one comment or mutation per <code>step</code> so a retry does not post twice.</p>
+<pre><code>const { workflow, title, agent, step, issues, Issue } = T3;
+
+workflow(
+  &quot;triage&quot;,
+  { version: 1, payload: Issue, triggers: [issues.opened({ project: &quot;/home/me/app&quot; })] },
+  Effect.fn(function* (issue) {
+    yield* title(`${issue.displayKey} ${issue.title}`);
+    const found = yield* agent(&quot;reproduce&quot;, {
+      project: &quot;/home/me/app&quot;,
+      issue,
+      brief: `Reproduce this on main. Change nothing.\n\n${issue.url}`,
+      returns: Schema.Struct({ reproduced: Schema.Boolean, summary: Schema.String }),
+    });
+    yield* step(&quot;report&quot;, { returns: Schema.Void }, issues.comment(issue, found.value.summary));
+  }),
+);
+</code></pre>
+<p><code>pullRequests.wait</code> polls about once a minute. <code>until</code> is <code>"checks"</code> (no checks still pending), <code>"merged"</code>, or <code>"closed"</code>. Merging or closing ends any wait, so always check <code>state</code> before <code>checks</code> (<code>"passing" | "failing" | "pending" | "none"</code>):</p>
+<pre><code>Effect.fn(function* () {
+  const at = yield* pullRequests.wait(
+    &quot;checks&quot;,
+    { project, url },
+    { until: &quot;checks&quot;, timeout: &quot;2 hours&quot; },
+  );
+  if (Option.isNone(at) || at.value.state !== &quot;open&quot; || at.value.checks !== &quot;passing&quot;) {
+    return yield* stop(&quot;not ready to merge&quot;);
+  }
+  yield* step(&quot;merge&quot;, { returns: Schema.Void }, pullRequests.act({ project, url }, &quot;merge&quot;));
+});
+</code></pre>
+<h4>Triggers</h4>
+<p>A workflow's <code>payload</code> schema must match what its <code>triggers</code> emit.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Payload</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>every("1 hour")</code></td>
+<td><code>Tick</code></td>
+<td><code>{ scheduledAt }</code>. Minimum 1 minute. The first run comes one interval after the file loads, not at load. Downtime collapses into one run, not one per missed interval.</td>
+</tr>
+<tr>
+<td><code>daily("09:00", { weekdays?: [1, 2, 3, 4, 5] })</code></td>
+<td><code>Tick</code></td>
+<td>Server local time; <code>0</code> is Sunday. Missed by more than 10 minutes is skipped.</td>
+</tr>
+<tr>
+<td><code>webhook("name", { key? })</code></td>
+<td><code>WebhookRequest</code></td>
+<td><code>{ method, headers, query, body }</code> (lowercase header names, text <code>query</code>/<code>body</code>). Set <code>payload: WebhookRequest</code>, taken from <code>T3</code>; never write its shape out yourself. Read the workflow definition for trigger names. Use <code>t3 workflow hooks</code> to get paths for sender setup. Each path includes its hook’s secret. A retry that repeats a delivery header (<code>X-GitHub-Delivery</code>, <code>Idempotency-Key</code>, <code>webhook-id</code>, and the Gitea, GitLab and Linear ones) starts no second run; for other senders, <code>key: (r) =&gt; …</code> names the run from the request. Bodies over 1 MiB are refused.</td>
+</tr>
+<tr>
+<td><code>issues.opened({ project, labels?, query? })</code></td>
+<td><code>Issue</code></td>
+<td>Polls ~once a minute. Only issues opened after the workflow first loaded. Issue must carry all <code>labels</code>.</td>
+</tr>
+<tr>
+<td><code>pullRequests.opened({ project, query? })</code></td>
+<td><code>PullRequest</code></td>
+<td>Polls ~once a minute. Only pull requests opened after the workflow first loaded.</td>
+</tr>
+</tbody>
+</table>
+<p>Filter unwanted deliveries in the body with <code>skip("not a push to main")</code> so they stay out of run lists. Verify webhook signatures inside a <code>step</code>.</p>
+<p>Start any workflow manually with <code>t3 workflow start &lt;name&gt; --input '&lt;json&gt;' --key &lt;key&gt;</code>. A <code>key</code> identifies one run of that workflow across all versions.</p>
+<h4>Rules you must not break</h4>
+<ol>
+<li><strong>The body is replayed from the top.</strong> After every wait or restart, the body runs again and completed primitives return their stored values. Put all side effects, I/O, clock reads, randomness, and <code>store</code>/API reads inside <code>step</code> or <code>agent</code>. Code between calls must be deterministic given <code>payload</code> and earlier results.</li>
+<li><strong>Names are journal keys.</strong> Every named primitive (<code>step</code>, <code>agent</code>, <code>ask</code>, <code>wait</code>, <code>sleep</code>, <code>invoke</code>, <code>pullRequests.wait</code>) must have a unique name within the run, across all kinds. Loops need distinct names (<code>step(`check-${i}`, …)</code>). Never name a body step <code>"onEnd"</code> (reserved for cleanup). <code>invoke("x", …)</code> also takes <code>x/start</code>, <code>title(…)</code> takes <code>title/0</code>, <code>title/1</code>, …, <code>tags(…)</code> takes <code>tags/0</code>, <code>tags/1</code>, …, and <code>subject(…)</code> takes <code>subject/0</code>, <code>subject/1</code>, ….</li>
+<li><strong>Bump <code>version</code> when changing a live workflow.</strong> Do not reorder, rename, or change the stored schema of steps in a version that still has unfinished runs. Register the updated body under a higher <code>version</code> and keep the old version in the file until its runs finish. Runs started by the CLI, a trigger or a webhook use the highest version; <code>start</code> and <code>invoke</code> run the version of the definition you pass them, so point callers at the new definition when you bump. Keys still deduplicate across versions.</li>
+<li><strong>Never import <code>effect</code>, and take every <code>T3</code> name you use.</strong> The globals are <code>T3</code>, <code>Effect</code>, <code>Schema</code>, <code>Option</code>, <code>Duration</code> and <code>Schedule</code>; <code>step</code>, <code>daily</code>, <code>WebhookRequest</code> and the rest come from <code>const { … } = T3;</code> at the top of the file, and one left out of that line is a <code>ReferenceError</code>. Shared helpers go in a subfolder (dotfiles and folders are ignored by the loader), and changing an imported helper requires a server restart.</li>
+<li><strong>Payloads and step results must fit their <code>Schema</code>.</strong> Everything journaled is serialized as JSON; a value that fails encoding fails the step.</li>
+<li><strong>Steps can run more than once.</strong> A crash mid-step, a retry, or a manual resume re-runs the step. Make external side effects idempotent (derive idempotency keys from <code>payload</code> or <code>run.id</code>, keep one comment/post per step, wrap dependent store writes in <code>store.transaction</code>).</li>
+</ol>
+<h4>Files, reloading, and CLI</h4>
+<p>If an edited file fails to load, its last good version keeps running and the server logs <code>A workflow definitions file was not loaded</code> with the reason. A change that defines the same <code>(name, version)</code> twice or removes a version with unfinished runs is rejected. The Workflows page shows these errors, and its Definitions view validates files on save.</p>
+<pre><code>t3 workflow start &lt;name&gt; --input '&lt;json&gt;' --key &lt;key&gt;
+t3 workflow list [--status paused] [--tag &lt;tag&gt;] [--subject &lt;url or id&gt;]
+t3 workflow show &lt;run&gt; [--json]
+t3 workflow resume &lt;run&gt;
+t3 workflow cancel &lt;run&gt; [--reason '&lt;why&gt;']
+t3 workflow questions [--kind &lt;kind&gt;]
+t3 workflow signal '{&quot;choice&quot;:&quot;upgrade&quot;}' --run &lt;run&gt; --wait approve-upgrade
+t3 workflow signal '&lt;json&gt;' --workflow &lt;name&gt; --channel &lt;channel&gt;
+t3 workflow hooks
+t3 workflow store list [prefix]
+t3 workflow store set &lt;key&gt; '&lt;json&gt;'
+t3 workflow store delete &lt;key&gt;
+</code></pre>
+<ul>
+<li><strong>Run states:</strong> <code>running</code>, <code>waiting</code> (agent, signal, question, PR wait, or sleep), <code>paused</code> (step failed), <code>completed</code>, <code>stopped</code>, <code>skipped</code>, <code>cancelled</code>.</li>
+<li><strong>Resuming:</strong> Check the failing step and error with <code>show</code>, fix the cause, then <code>resume</code> (only the failed step re-runs). A paused run also resumes by itself on <code>resumeAfter</code> (default 5, 20, 80 minutes), unless it paused because its agent gave up.</li>
+<li><strong>Retired runs:</strong> A run whose version was removed shows <code>"retired": true</code> in <code>show --json</code> and cannot continue until that version is restored.</li>
+<li><strong>Stuck agents:</strong> An agent step's thread is an ordinary thread—open it to inspect or steer the agent. The step finishes as soon as the agent submits its result.</li>
+</ul>

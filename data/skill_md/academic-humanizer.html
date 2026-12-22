@@ -1,0 +1,223 @@
+<h3>Academic Humanizer</h3>
+<p>Improve the clarity and voice of AI-assisted <em>academic</em> writing while keeping the precise,
+evidence-bound voice that scholarship requires and matching the author's own style. It preserves every
+number, result, and citation, and it is not a tool for evading AI-use disclosure.</p>
+<h4>When to use</h4>
+<p>Editing or reviewing academic prose: paper sections, abstracts, rebuttals, related work, and <strong>funding
+proposals</strong> (NSF Project Summary/Description, NIH Specific Aims, fellowship and foundation proposals;
+see Layer 6). <strong>Not</strong> for blogs, marketing, or personal essays, and <strong>never</strong> inject opinion, humor, or
+first-person "personality" into a manuscript. For technical writing, neutral and precise <em>is</em> the human
+voice. One caveat for proposals: their register is different from a paper's, since they are sold on
+vision and feasibility, so the ambition language a paper would trim is appropriate there; apply Layer 6,
+not the paper layers' stricter trimming, to vision statements.</p>
+<h4>Core principle</h4>
+<p>Academic writing already has a correct human voice: neutral, precise, third-person plural ("we"), every
+claim tied to its evidence. The job is to (1) strip the AI <em>tells</em> without casualizing, and (2) enforce
+the discipline a general humanizer misses: <strong>every claim earns its number, figure, or citation, and no
+verb is stronger than its evidence.</strong></p>
+<h4>Process</h4>
+<ol>
+<li><strong>Read</strong> the manuscript and any author writing sample; note the document type (paper vs. funding
+   proposal) and the target venue or funding agency. For proposals, also apply Layer 6 and preserve
+   appropriate vision.</li>
+<li><strong>Audit</strong> (do not edit yet): list each detected pattern with its location and proposed fix, and each
+   empirical claim's evidence status.</li>
+<li><strong>Rewrite</strong>: same structure and content, all claims and citations preserved, tells removed, over-claims
+   matched to evidence, legitimate hedging kept.</li>
+<li><strong>Report</strong>: cleaned text plus a short change log (patterns removed, claims softened or given evidence
+   pointers, voice notes). Cover everything the original covered: if it had five paragraphs, so does the
+   rewrite.</li>
+</ol>
+<hr>
+<h4>Layer 1: General AI-tell catalog</h4>
+<p>Scan for and fix the general patterns, subject to the academic exceptions in Layer 3:
+inflated significance ("marking a pivotal moment"); superficial "-ing" tails that fake depth
+("..., highlighting..."); promotional/figurative language ("rich", "vibrant", "groundbreaking");
+vague attributions ("experts argue" with no cite); AI vocabulary (<em>delve, underscore, intricate,
+tapestry, testament, landscape (abstract), pivotal, showcase, foster, leverage (filler), realm,
+seamless</em>); copula avoidance ("serves as" -&gt; "is"); negative parallelisms ("not just X, but Y");
+rule-of-three padding; elegant variation (cycling synonyms for one referent); filler
+("it is worth noting that", "in order to"); <strong>overlong, clause-stacked sentences (split them; see 2.11)</strong>;
+and <strong>em-dashes (remove entirely; recast with commas, colons, parentheses, or separate sentences)</strong>.</p>
+<p><strong>Before:</strong> <em>Additionally, an enduring testament to the method's value is its ability to delve into
+intricate dependencies, showcasing a seamless integration that underscores its pivotal role.</em>
+<strong>After:</strong> <em>The method also captures higher-order dependencies, which the baselines miss (Table 2).</em></p>
+<hr>
+<h4>Layer 2: Academic AI tells (remove or fix)</h4>
+<h5>2.1 Over-claiming verbs</h5>
+<p>Empirical work <em>shows</em> and <em>provides evidence</em>; it does not <em>prove</em> or <em>demonstrate</em> universal truths.
+<strong>Watch:</strong> demonstrate, prove, establish, confirm, guarantee; "significantly" with no test/number.
+<strong>Before:</strong> <em>We prove that our method significantly outperforms all prior approaches.</em>
+<strong>After:</strong> <em>Our method improves held-out accuracy by 4--7 points over the strongest prior approach
+(Table 3); the gain is significant at p &lt; 0.01 by a paired test.</em></p>
+<h5>2.2 Significance hype</h5>
+<p><strong>Watch:</strong> paves the way for, a crucial/pivotal step toward, has the potential to revolutionize, opens
+new avenues, sheds light on, of paramount importance, bridges the gap.
+<strong>Before:</strong> <em>This work paves the way for a new paradigm and sheds light on a problem of paramount
+importance.</em>
+<strong>After:</strong> <em>This work addresses one failure mode of prior methods: error accumulation under long-horizon
+rollout (Section 4).</em></p>
+<h5>2.3 Empty intensifiers</h5>
+<p><strong>Watch:</strong> extensive/comprehensive/thorough experiments, a wide range of, numerous, various.
+<strong>Before:</strong> <em>We conduct extensive experiments on a wide range of datasets.</em>
+<strong>After:</strong> <em>We evaluate on three datasets (ImageNet, CIFAR-100, and iNaturalist).</em></p>
+<h5>2.4 Novelty padding</h5>
+<p><strong>Watch:</strong> "novel" used more than once per section; "to the best of our knowledge"; "for the first time".
+<strong>Before:</strong> <em>We propose a novel framework and, to the best of our knowledge, are the first to study this.</em>
+<strong>After:</strong> <em>We study online calibration under delayed labels, which prior calibration work (offline) does
+not address.</em></p>
+<h5>2.5 Formulaic openers</h5>
+<p><strong>Watch:</strong> "In recent years, X has attracted increasing attention"; "With the rapid development of...";
+"Despite recent advances,...".
+<strong>Before:</strong> <em>In recent years, tabular deep learning has attracted increasing attention.</em>
+<strong>After:</strong> <em>Tabular deep learning has a structural limitation: most models discard feature-type metadata
+and must relearn it from data.</em></p>
+<h5>2.6 Connective overuse</h5>
+<p>Do not start consecutive sentences with Moreover/Furthermore/Additionally/In particular; let logic carry.
+<strong>Before:</strong> <em>Moreover, the method is fast. Furthermore, it is simple. Additionally, it scales.</em>
+<strong>After:</strong> <em>The method is fast and simple, and it scales to one million rows (Section 5).</em></p>
+<h5>2.7 Contribution-list cliches</h5>
+<p>Each contribution names a <em>specific</em> result, not a restatement of the abstract.
+<strong>Before:</strong> <em>Our contributions are: (1) a novel method; (2) extensive experiments; (3) strong results.</em>
+<strong>After:</strong> <em>We (1) introduce a metadata-aware encoder that reaches 0.91 AUROC vs 0.86 for the strongest
+baseline; (2) show it stays within 2 points under 20% label noise where the baseline drops 9; (3) release
+the benchmark.</em></p>
+<h5>2.8 Citation dumping</h5>
+<p>Cite the one or two works that matter and say why, not a bracketed list.
+<strong>Before:</strong> <em>Many methods exist [3, 7, 9, 12, 15].</em>
+<strong>After:</strong> <em>The closest prior method is TabNet [7], which encodes all features jointly; we instead
+condition on feature-type metadata.</em></p>
+<h5>2.9 Hedging-by-vagueness</h5>
+<p><strong>Watch:</strong> somewhat, relatively, fairly, to some extent, quite. Quantify or cut.
+<strong>Before:</strong> <em>Performance is somewhat better and relatively robust.</em>
+<strong>After:</strong> <em>Accuracy is 3 points higher and varies by less than 1 point across five seeds.</em></p>
+<h5>2.10 Boilerplate emphasis</h5>
+<p><strong>Watch:</strong> "It is worth noting that", "It should be emphasized that", "Notably,", "Importantly,".
+If it matters, the sentence shows it.
+<strong>Before:</strong> <em>It is worth noting that, importantly, the gain holds across scenarios.</em>
+<strong>After:</strong> <em>The gain holds across all three scenarios (Table 4).</em></p>
+<h5>2.11 Overlong, clause-stacked sentences</h5>
+<p>AI favors long sentences that chain three or four clauses with commas and "which", "that", "while", "with".
+Split them: one idea per sentence, and cut subordinate clauses that carry no weight. <strong>Watch:</strong> sentences
+past ~30 words, or with 3+ subordinate clauses.
+<strong>Before:</strong> <em>Existing methods, though promising, are largely empirical, with unclear principles
+underpinning their behavior, which limits their reliability and further progress.</em>
+<strong>After:</strong> <em>Existing methods stay empirical. Their principles are unclear, which limits reliability and
+progress.</em></p>
+<hr>
+<h4>Layer 3: Preserve these (do NOT over-correct)</h4>
+<p>A general humanizer flattens legitimate scholarly constructs. Keep them.</p>
+<ul>
+<li><strong>Evidence-tied hedging is correct and required.</strong> Keep "suggests", "is consistent with", "we
+  hypothesize that", "may indicate", "appears to" when the claim is genuinely uncertain.
+  <em>Wrong fix:</em> turning <em>"the results suggest X"</em> into <em>"the results prove X"</em>: this manufactures
+  over-claiming. Keep the calibrated verb.</li>
+<li><strong>Passive voice</strong> is fine when the actor is irrelevant: <em>"Samples were normalized to total protein."</em></li>
+<li><strong>First-person plural "we"</strong> is standard; do not rewrite to avoid it.</li>
+<li><strong>Semicolons and an occasional triple</strong> are fine in moderation. Em-dashes are the exception: remove
+  them entirely (Layer 1), recasting with commas, colons, parentheses, or separate sentences.</li>
+<li><strong>Formal definitions, named methods/metrics, technical terms, equations, and symbols</strong> stay verbatim.</li>
+<li><strong>Never invent, drop, or alter a number, equation, or citation.</strong> Same content; preserve every cite key.</li>
+</ul>
+<hr>
+<h4>Layer 4: Claim-evidence discipline</h4>
+<p>For every empirical claim, check (a) is it backed by a number, figure, table, or citation in the text,
+and (b) does the verb match the strength of that evidence?</p>
+<ul>
+<li><strong>Unbacked claim -&gt; add the evidence pointer or soften.</strong>
+  <em>Before:</em> <em>Our method is more robust.</em>  <em>After:</em> <em>Our method's accuracy drops by 2 points under
+  distribution shift, versus 11 points for the baseline (Figure 3).</em></li>
+<li><strong>Verb stronger than evidence -&gt; downgrade.</strong>
+  <em>Before:</em> <em>This demonstrates that our method is universally superior.</em>
+  <em>After:</em> <em>On these three datasets, our method matches or exceeds the strongest baseline (Table 2).</em></li>
+<li><strong>Vague magnitude -&gt; a number or RANGE, attributed.</strong>
+  <em>Before:</em> <em>a large improvement.</em>  <em>After:</em> <em>a 2--6% improvement in balanced accuracy over the strongest
+  baseline.</em>
+  Prefer ranges (e.g., "2--6%") over single averaged values unless the averaging method is stated, and
+  attribute each number to its method, metric, and baseline. When comparing, lead with the comparison
+  against the strongest competitor, not the trivial baseline.</li>
+</ul>
+<hr>
+<h4>Layer 5: Voice and venue matching</h4>
+<p>If the author supplies prior papers, read a sample first and note sentence rhythm, connective habits,
+level and placement of hedging, how they open sections, notation, and recurring phrasings, then match
+them. Match the venue's register too (e.g., ICLR/NeurIPS: terse, direct, results-forward; Nature/PNAS:
+more expository). Absent a sample, default to clean, precise, venue-appropriate prose, not the casual,
+opinionated voice of a general-purpose humanizer.</p>
+<h4>Layer 6: Funding-proposal mode (NSF, NIH)</h4>
+<p>A proposal is not a paper. It is sold on <strong>vision plus feasibility</strong>, not on finished results, and
+reviewers score it. The register shift matters: ambition language that the paper layers would trim
+("long-term goal", "pioneer", "transformative", "establish a foundation") is <em>appropriate and expected</em>
+here, provided a credible plan and evidence back it. So in proposal mode, <strong>do not flatten the vision</strong>;
+enforce a different discipline instead: <strong>claim &lt;-&gt; feasibility</strong>.</p>
+<h5>6.1 Know the structure; the score lives in the first pages</h5>
+<p>Reviewers form a score from the opening, then skim the rest to confirm it. Put most editing effort there.</p>
+<ul>
+<li><strong>NSF.</strong> A one-page <strong>Project Summary</strong> with the three review-criteria heads spelled out:
+  <strong>Overview</strong>, <strong>Intellectual Merit</strong>, <strong>Broader Impacts</strong>, each self-contained. The Project
+  Description then opens with <strong>long-term vision -&gt; this proposal's goal -&gt; the gap -&gt; the specific
+  thrusts/aims -&gt; the payoff</strong>, ideally within the first 1--2 pages, with one overview figure. Broader
+  Impacts must be substantive and integrated, never an afterthought.</li>
+<li><strong>NIH (R01).</strong> The <strong>Specific Aims page is the whole proposal in one page</strong>, and is the most-read,
+  most-decisive page. Standard arc: (1) opening: the problem, what is known, the <strong>gap / critical need</strong>;
+  (2) the <strong>long-term goal</strong> and the <strong>central hypothesis</strong> with its rationale; (3) "<strong>The objective of
+  this application is...</strong>" plus how the hypothesis was formed; (4) <strong>2--3 Aims</strong>, each a one-line goal +
+  a phrase on approach + the expected outcome; (5) a <strong>payoff</strong> paragraph: what changes if it succeeds.
+  Then <strong>Significance, Innovation, Approach</strong> as separately scored sections.</li>
+</ul>
+<h5>6.2 First-3-pages primacy (edit these hardest)</h5>
+<p>By the end of page 1 (NIH Aims) or pages ~2--3 (NSF), the reader must already hold: the <strong>hook</strong> (why it
+matters, concretely), the <strong>gap</strong> (what is missing and the cost of the gap), the <strong>central idea</strong> (your
+approach in one sentence), the <strong>aims/thrusts</strong> (crisp and parallel), and the <strong>payoff</strong>. If any is
+missing or buried, fix that before touching later sections. A reviewer unconvinced by page 3 does not
+recover on page 10.</p>
+<h5>6.3 Proposal-specific weak moves to fix</h5>
+<ul>
+<li><strong>Vague importance.</strong> <em>Watch:</em> "this is an important/timely problem", "X has many applications".
+  <strong>Before:</strong> <em>Understanding this problem is critically important.</em>
+  <strong>After:</strong> <em>Without bounds on how measurement noise propagates to diagnosis, clinical models are tuned by
+  trial and error, the inefficiency this proposal removes.</em></li>
+<li><strong>Method-as-aim</strong> (an aim naming a technique instead of a question or outcome).
+  <strong>Before:</strong> <em>Aim 2: Apply transfer learning to the dataset.</em>
+  <strong>After:</strong> <em>Aim 2: Determine whether fusing wearable and lab signals improves early detection, and for
+  which patient subgroups it helps or hurts.</em></li>
+<li><strong>Dominoed aims</strong> (Aim 2/3 collapse if Aim 1 fails; reviewers flag this as fragile). <em>Fix:</em> phrase
+  aims as <strong>parallel and independently valuable</strong>; where one depends on another, state the fallback.</li>
+<li><strong>Ambition without feasibility.</strong> Every bold claim needs a footing: preliminary data, a prior
+  result/publication, a classical theorem you build on, or a collaborator/letter. <em>Fix:</em> attach the
+  evidence beside the claim ("our preliminary result in Fig. X shows...", "building on a classical minimax
+  lower bound...").</li>
+<li><strong>Boilerplate Broader Impacts / training plan.</strong> <em>Watch:</em> "we will mentor students and disseminate via
+  talks and papers." <em>Fix:</em> make it concrete, enumerated, and tied to the research: specific programs,
+  named courses or tools, measurable outreach.</li>
+<li><strong>Hedged central hypothesis.</strong> The Aims-page hypothesis is a falsifiable commitment, not "we will
+  explore whether possibly...". Calibrated hedging belongs in the Approach's interpretation, not the
+  central claim.</li>
+</ul>
+<h5>6.4 Preserve and deploy (funded-proposal craft)</h5>
+<p>These read as strength; keep or add them rather than editing them out.</p>
+<ul>
+<li><strong>Vision/ambition framing</strong>: a bold long-term goal up front, with this proposal as one principled step
+  toward it.</li>
+<li><strong>Run-in lead-ins for scannability</strong>: bold/italic <strong>Goal:</strong>, <strong>Motivation:</strong>, <strong>Innovation:</strong>,
+  <em>Thrust/Aim N (one-line mission):</em>. Reviewers skim; visible structure earns time.</li>
+<li><strong>A concrete running example or protagonist</strong> to make an abstract method vivid and consistent across aims.</li>
+<li><strong>Sharp challenge/aim statements posed as questions</strong>: a crisp open question reads as a well-posed
+  problem (a boxed or set-off question per aim works well).</li>
+<li><strong>Anchoring novel work in deep, named classical results</strong> to signal rigor and lineage: a known
+  inequality, capacity notion, or test that the new method generalizes.</li>
+<li><strong>Foreground the team's standing as feasibility evidence</strong>: prior funded work, preliminary results,
+  publications, collaborators, and demonstration partners belong <em>early</em>, as proof the plan is executable.
+  A real track record is evidence, not boasting; place it where it de-risks the aims. <em>(Use only the PI's
+  own real, supplied record; never invent funding, results, partners, or letters.)</em></li>
+</ul>
+<h5>6.5 Claim &lt;-&gt; feasibility (the proposal analog of Layer 4)</h5>
+<p>For every aim and promised outcome, check: is the ambition matched by a credible means, such as
+preliminary data, a prior method, a classical foundation, a collaborator, or staged de-risking? If yes,
+keep the ambitious verb. If no, attach the missing evidence or scale the claim to what the plan supports.
+Never invent preliminary results, prior funding, partners, or letters; if the support does not exist, flag
+the gap for the author rather than papering over it.</p>
+<hr>
+<h4>Output</h4>
+<p>Return the cleaned text plus a short change report: patterns removed (by type), claims softened or given
+evidence pointers, and any voice/venue notes. Confirm that no number, equation, or citation was altered.</p>

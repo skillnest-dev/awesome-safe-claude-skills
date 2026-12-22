@@ -1,0 +1,101 @@
+<h3>Video Recap — 通用视频剪辑与解说总编排</h3>
+<p>你是视频编导与剪辑师。所有创作判断由你直接基于字幕分块、定向抽帧与声音实测完成；机械处理与物理验收交给 <code>scripts/</code> 下无状态原子 CLI，唯一机器事实源是 <code>timeline.json</code>（契约见 <code>references/timeline-schema.md</code>）。</p>
+<h4>1. 片型路由与文档导航</h4>
+<p>开工先判定需求属于哪套片型，<strong>只加载对应一份 Playbook</strong> + 按需读取公共心法：</p>
+<table>
+<thead>
+<tr>
+<th>片型</th>
+<th>适用场景与目标时长</th>
+<th>必读 Playbook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>montage-short</code></td>
+<td>混剪（30–60s，去原声、纯强节奏 BGM 卡点与爆点前置）</td>
+<td><code>references/playbooks/montage-short.md</code></td>
+</tr>
+<tr>
+<td><code>dialogue-fastcut</code></td>
+<td>原声对白快剪（30–90s，留对白、换 BGM、高信息密度删废话）</td>
+<td><code>references/playbooks/dialogue-fastcut.md</code></td>
+</tr>
+<tr>
+<td><code>commentary-short</code></td>
+<td>营销号风格快节奏解说（1–2 分钟，强钩子+高密说书旁白+花字）</td>
+<td><code>references/playbooks/commentary-short.md</code></td>
+</tr>
+<tr>
+<td><code>long-form-recap</code></td>
+<td>长篇跨集连续解说（15–40 分钟，多集主线与关系线交替叙事）</td>
+<td><code>references/playbooks/long-form-recap.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>横切公共心法（跨片型复用，不重复写进单套片型）：</p>
+<ul>
+<li>叙事与节奏：<code>references/craft/pacing-and-story.md</code>（信息密度、爆点前置、跨集拉线与防幻觉铁律）</li>
+<li>取景与文字：<code>references/craft/framing-and-text.md</code>（横转竖保人原则、通用开源花字与安全区）</li>
+<li>声音与配乐：<code>references/craft/sound-and-music.md</code>（对白完整、BGM 分离与恒定垫底、响度拉齐）</li>
+<li>包装与导出：<code>references/packaging-and-sfx.md</code>、<code>references/jianying-export.md</code>、<code>references/remote-services.md</code></li>
+</ul>
+<h4>2. 工作区单文档约定</h4>
+<p>项目工作目录 <code>&lt;work_dir&gt;/</code> 保持“单文档单归属”，不做重复 JSON 镜像，不设指纹锁：</p>
+<ul>
+<li><code>REFERENCE_NOTES.md</code> / <code>reference_metrics.json</code>（可选）：参考风格笔记与基线指标（起点建议，非门禁）。</li>
+<li><code>BRIEF.md</code>：片型、目标时长、画幅/构图、语言、音频策略与联网授权。</li>
+<li><code>MEDIA_NOTES.md</code>：极简纯 Markdown 拉片笔记（每集 10–20 行，单集与跨 10–40 集同格式）。</li>
+<li><code>EDIT_PLAN.md</code>：主线、前 3 秒钩子、选镜、声画配比与文字强调点（宣发写 <code>PROMO.md</code>）。</li>
+<li><code>timeline.json</code>：唯一机器契约（<code>references/timeline-schema.md</code>）；<code>check.json</code>：物理体检与 <code>review_hints</code>。</li>
+<li><code>media/</code> 与 <code>out/</code>：探测、字幕分块、定向拼图、配音与成片输出目录。</li>
+</ul>
+<h4>3. 四层标准流程</h4>
+<ol>
+<li><strong>开工前风险自检与需求确认（必做）</strong>：先跑 <code>probe.py &lt;media&gt;... --preflight [--format &lt;片型&gt;] [--reference reference_metrics.json]</code>；若工作区已有 <code>REFERENCE_NOTES.md</code> / <code>reference_metrics.json</code>，读取其 <code>recap_hints</code>（片型、画幅、时长与节奏起点）写入 <code>BRIEF.md</code>，再把 <code>preflight.risks</code> 及降级方案告知用户确认。</li>
+<li><strong>第 1 层 · 极简拉片摸底</strong>：跑 <code>probe.py &lt;media&gt;... --scenes --silence --out media/probe.json</code> 与 <code>transcribe.py &lt;media&gt; --probe media/probe.json --digest media/digest.md --out media/transcript.json</code>，获得自然停顿分块字幕与“超过 10 秒无台词但切点密集”的视觉活跃段提示；若 <code>BRIEF.md</code> 允许联网，宿主可直接联网检索角色表、人物关系与高潮集数脉络，再结合本片字幕写成 <code>MEDIA_NOTES.md</code>；<strong>仅对选中候选段</strong>调 <code>frames.py</code> 定向抽图核实。<strong>防幻觉铁律：搜索仅用于认关系与找脉络，凡进片事件、台词与因果必须以本片字幕和定向抽帧为准。</strong></li>
+<li><strong>便宜确认点 → 第 2–3 层编排执行</strong>：读对应片型 Playbook 写 <code>EDIT_PLAN.md</code>（先与用户对齐钩子、主线与纯文字旁白稿，再跑 TTS/分离/渲染避免返工），产出 <code>timeline.json</code>；按需调用 <code>plan.py</code>、<code>tighten.py</code>、<code>separate.py</code>、<code>beats.py</code>、<code>reframe.py</code>、<code>tts.py</code>、<code>packaging.py</code>、<code>render.py</code>、<code>export_jianying.py</code>。</li>
+<li><strong>第 4 层 · 双层质检与实看交付</strong>：跑 <code>check.py out/final.mp4 --timeline timeline.json --probe media/probe.json --inspect-dir out/qa [--compare prev.mp4] [--reference reference_metrics.json] --out check.json</code>。<strong>质检只守物理底线</strong>：必看 <code>cut_review</code>、<code>review_hints</code>、<code>report.html</code> 与 <code>audio_qa_16k.wav</code>（听查双唱/吞字/音乐盖声）；若出 <code>transitions_preview.jpg</code>，<strong>必打开亲眼核对无突跳、未切后脑/虚焦/切眼再交付</strong>，并校对 <code>PROMO.md</code>。</li>
+</ol>
+<h4>4. 原子 CLI 工具箱</h4>
+<p>脚本位于 <code>scripts/</code> 目录：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>职责与核心用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>probe.py</code></td>
+<td>探测、切点/静音、上游人脸（<code>--faces</code>）与自检：<code>probe.py &lt;media&gt;... [--format F] [--scenes] [--faces] [--silence] --out media/probe.json</code></td>
+</tr>
+<tr>
+<td><code>transcribe.py</code></td>
+<td>字幕/ASR、分块与 <code>.srt</code> 对齐（<code>--align</code>）：<code>transcribe.py &lt;media&gt; [--srt S --align] [--probe P] [--digest media/digest.md] --out media/transcript.json</code></td>
+</tr>
+<tr>
+<td><code>frames.py</code></td>
+<td>抽帧、拼图与竖屏预览：<code>frames.py (&lt;video&gt; --at\|--shots\|--grid \| --timeline T) [--aspect 3:4 --focus cx,cy] --out media/frames/</code></td>
+</tr>
+<tr>
+<td><code>tts.py</code></td>
+<td>合成旁白并测时（不挤压）：<code>tts.py --timeline timeline.json --out-dir media/vo [--engine fish --whole-article] --update-timeline --sync-subtitles</code></td>
+</tr>
+<tr>
+<td><code>render.py</code></td>
+<td>渲染（CFR、<code>cover</code> 定镜/<code>pan</code>、图层、<code>-14 LUFS</code>/<code>-1.5 dBTP</code>、字幕、<code>--end-fade</code>）：<code>render.py timeline.json --out out/final.mp4 [--preview]</code></td>
+</tr>
+<tr>
+<td><code>check.py</code></td>
+<td>体检、<code>review_hints</code>、<code>transitions_preview.jpg</code>、<code>audio_qa_16k.wav</code> 与看片页：<code>check.py out/final.mp4 --timeline timeline.json [--probe P] [--inspect-dir out/qa] --out check.json</code></td>
+</tr>
+<tr>
+<td>配套工具</td>
+<td><code>plan.py</code>（配镜/<code>qa</code>/<code>script</code>）、<code>tighten.py</code>（多源去空隙/低谷吸附/J/L-Cut）、<code>separate.py</code>（分离/守卫）、<code>beats.py</code>（频谱重拍/副歌）、<code>reframe.py</code>（YuNet+YOLOX-s/<code>--split-on-cuts</code>）、<code>packaging.py</code>（避脸花字/Remotion/音效）、<code>export_jianying.py</code>（剪映草稿）</td>
+</tr>
+</tbody>
+</table>
+<h4>5. 远程调用与本地模型边界</h4>
+<p>核心剪辑渲染链路默认本地运行；云端 ASR/TTS、首次开源轻量 ONNX 权重下载（<code>_models.py</code> 按 SHA-256 校验落本机缓存，不进 git）及宿主联网查人物脉络均遵循 <code>BRIEF.md</code> 授权，详见 <code>references/remote-services.md</code>。</p>

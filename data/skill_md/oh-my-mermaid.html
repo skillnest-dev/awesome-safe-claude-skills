@@ -1,0 +1,45 @@
+<h3>omm-push — Cloud Push Workflow</h3>
+<h4>Purpose</h4>
+<p>Automate the full workflow of pushing .omm/ architecture docs to the oh-my-mermaid cloud service.</p>
+<h4>Prerequisites</h4>
+<p>Ensure the <code>omm</code> CLI is available:</p>
+<pre><code>command -v omm || npm install -g oh-my-mermaid
+</code></pre>
+<p>If the install command fails (permission denied), tell the user:
+"Please run <code>npm install -g oh-my-mermaid</code> in your terminal, then try again."</p>
+<h4>Workflow</h4>
+<h5>Step 1: Check Login Status</h5>
+<p>Run <code>omm share</code> via Bash. If it errors with "not logged in":</p>
+<ul>
+<li>Tell the user: "You need to log in first."</li>
+<li>Run <code>omm login</code> — this opens a browser for GitHub OAuth</li>
+<li>Wait for the user to complete login</li>
+</ul>
+<h5>Step 2: Check Project Link</h5>
+<p>Run <code>omm share</code> via Bash. If it errors with "no project slug":</p>
+<ul>
+<li>Run <code>omm link</code> — this sets the cloud project slug from the directory name</li>
+<li>Confirm: "Linked to {slug}"</li>
+</ul>
+<h5>Step 3: Push</h5>
+<p>Run <code>omm push</code> via Bash.</p>
+<p>Handle errors:</p>
+<ul>
+<li><strong>401 Unauthorized</strong>: "Login expired. Run <code>omm login</code> again."</li>
+<li><strong>403 Free plan limit</strong>: "Free plan allows 1 project. Upgrade at https://ohmymermaid.com/pricing"</li>
+<li><strong>Network error</strong>: "Cannot reach server. Check your connection."</li>
+</ul>
+<h5>Step 4: Report</h5>
+<p>On success, output:</p>
+<ul>
+<li>Number of files uploaded</li>
+<li>View URL: <code>https://ohmymermaid.com/p/{slug}</code></li>
+<li>Share URL (if Pro): "Run <code>omm share</code> to get the shareable link"</li>
+</ul>
+<h4>Rules</h4>
+<ul>
+<li>Always check login before pushing</li>
+<li>Always check link before pushing</li>
+<li>Do NOT skip steps — each depends on the previous</li>
+<li>If any step fails, stop and report the error with guidance</li>
+</ul>

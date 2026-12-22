@@ -1,0 +1,96 @@
+<h3>aelf Skills Hub</h3>
+<p>One-stop meta-skill for discovering, downloading, configuring, and routing all aelf ecosystem skills.</p>
+<h4>Available Skills</h4>
+<p>Read <code>skills-catalog.json</code> for the full machine-readable registry. Current skills:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>portkey-ca-agent-skills</code></td>
+<td>CA wallet: registration, auth, guardian, transfer</td>
+</tr>
+<tr>
+<td><code>portkey-eoa-agent-skills</code></td>
+<td>EOA wallet: create, import, assets, transfer</td>
+</tr>
+<tr>
+<td><code>aelf-node-skill</code></td>
+<td>Node: chain status, block, tx, contract view/send</td>
+</tr>
+<tr>
+<td><code>aelfscan-skill</code></td>
+<td>Explorer: address, token, NFT, statistics analytics</td>
+</tr>
+<tr>
+<td><code>awaken-agent-skills</code></td>
+<td>DEX: quote, swap, liquidity, K-line</td>
+</tr>
+<tr>
+<td><code>eforest-agent-skills</code></td>
+<td>NFT marketplace: symbol, collection, listing, trade</td>
+</tr>
+<tr>
+<td><code>tomorrowdao-agent-skills</code></td>
+<td>Governance: DAO, proposals, BP election, resources</td>
+</tr>
+</tbody>
+</table>
+<h4>Workflow</h4>
+<h5>1. Route user intent</h5>
+<p>Read <a href="https://github.com/AElfProject/aelf-skills/blob/HEAD/docs/SKILL_ROUTING_MATRIX.md" rel="nofollow noopener">docs/SKILL_ROUTING_MATRIX.md</a> to map intent → skill.</p>
+<p>Key rules:</p>
+<ul>
+<li>Wallet: default EOA; switch to CA on guardian/register/recover/CA-hash signals.</li>
+<li>Chain data: <code>aelf-node-skill</code> for raw node interaction; <code>aelfscan-skill</code> for aggregated analytics.</li>
+<li>DEX/NFT: domain skill handles logic; wallet skill provides signing identity.</li>
+<li>Ambiguous: return Recommended / Alternative / Reason.</li>
+</ul>
+<h5>2. Bootstrap the skill</h5>
+<pre><code>./bootstrap.sh --only &lt;skill-id&gt;
+</code></pre>
+<p>Options: <code>--source auto|npm|github|local</code>, <code>--skip-install</code>, <code>--skip-health</code>, <code>--dest &lt;dir&gt;</code>.</p>
+<h5>3. Configure for client</h5>
+<p>After bootstrap, run setup inside the downloaded skill directory:</p>
+<pre><code>cd downloaded-skills/&lt;skill-id&gt;
+bun run setup openclaw   # for OpenClaw
+bun run setup cursor     # for Cursor
+bun run setup claude     # for Claude Desktop
+</code></pre>
+<h5>4. Health check</h5>
+<pre><code>bun run health:check -- --skills-root ./downloaded-skills
+</code></pre>
+<h4>Recovery</h4>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dependency download failed</td>
+<td><code>./bootstrap.sh --source github --only &lt;skill-id&gt;</code></td>
+</tr>
+<tr>
+<td>skill-id not found</td>
+<td><code>bun run catalog:generate</code>, then retry</td>
+</tr>
+<tr>
+<td>Health check failed</td>
+<td>Follow <code>health:check</code> output, add missing artifacts</td>
+</tr>
+</tbody>
+</table>
+<h4>References</h4>
+<ul>
+<li>Catalog field semantics: <a href="https://github.com/AElfProject/aelf-skills/blob/HEAD/docs/CATALOG_SCHEMA.md" rel="nofollow noopener">docs/CATALOG_SCHEMA.md</a></li>
+<li>Intent routing matrix: <a href="https://github.com/AElfProject/aelf-skills/blob/HEAD/docs/SKILL_ROUTING_MATRIX.md" rel="nofollow noopener">docs/SKILL_ROUTING_MATRIX.md</a></li>
+<li>E2E scenarios with recovery: <a href="https://github.com/AElfProject/aelf-skills/blob/HEAD/docs/AI_E2E_SCENARIOS.md" rel="nofollow noopener">docs/AI_E2E_SCENARIOS.md</a></li>
+<li>Security audit: <code>bun run security:audit</code></li>
+</ul>

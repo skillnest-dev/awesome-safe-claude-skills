@@ -1,0 +1,127 @@
+<h3>anymove</h3>
+<p>Animate any rigged creature from one AI video. The trick is the frame: one image holds two orthographic views of the
+creature at the same scale, front on the left and side on the right, sharing the vertical axis. A joint sits on the
+same pixel row in both halves, so the front view gives left-right and height, the side view gives front-back and
+height, and together they pin the joint in 3D. The method is @CanItCode's; the LoRA step is @Graalitoo's idea.</p>
+<h4>The pipeline</h4>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>once per</th>
+<th>what happens</th>
+<th>skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. mesh</td>
+<td>creature</td>
+<td>a textured 3D model (Tripo H3.1 from one image, or your own GLB), facing -Y, real size</td>
+<td>anymove-rig</td>
+</tr>
+<tr>
+<td>2. skeleton</td>
+<td>creature</td>
+<td>joints placed in <code>assets/&lt;c&gt;/rig.json</code>, rig built and skinned in Blender</td>
+<td>anymove-rig</td>
+</tr>
+<tr>
+<td>3. limb colours</td>
+<td>creature</td>
+<td>each limb painted its own colour so left and right never swap</td>
+<td>anymove-rig</td>
+</tr>
+<tr>
+<td>4. two cameras</td>
+<td>move</td>
+<td>the painted reference frame plus a strict prompt go to MiniMax H3 Max on fal</td>
+<td>anymove-film</td>
+</tr>
+<tr>
+<td>5. teach a reader</td>
+<td>creature</td>
+<td>2,200 random poses rendered with known joints; DINOv2 learns this creature</td>
+<td>anymove-reader</td>
+</tr>
+<tr>
+<td>6. read every joint</td>
+<td>clip</td>
+<td>the reader finds every joint in both views, every frame</td>
+<td>anymove-capture</td>
+</tr>
+<tr>
+<td>7. two views, 3D</td>
+<td>clip</td>
+<td>shared heights tie the views; the pair gives each joint in 3D</td>
+<td>anymove-capture</td>
+</tr>
+<tr>
+<td>8. the rig follows</td>
+<td>clip</td>
+<td>forward kinematics in torch fitted to both views; GLB out</td>
+<td>anymove-capture</td>
+</tr>
+<tr>
+<td>9. the pack</td>
+<td>creature</td>
+<td>score the takes, keep the best, cut loops and root motion; one GLB with every move</td>
+<td>anymove-pack</td>
+</tr>
+<tr>
+<td>optional</td>
+<td>creature</td>
+<td>a MiniMax H3 LoRA that keeps the two-camera layout and colours more reliably</td>
+<td>anymove-lora</td>
+</tr>
+</tbody>
+</table>
+<h4>Before anything</h4>
+<ol>
+<li><strong>Check it's the right tool.</strong> If the person only wants a creature, look in Patch's Assets first: nine are ready.
+   anymove suits big single gestures, and doesn't do eight-legged walking, lying down, bird wings or tail swipes (see the
+   README). Check there's an NVIDIA card before anything else; without one, stop and say so.</li>
+<li>Work in an anymove checkout. If the working directory has no <code>tools/capture.sh</code>, clone it:
+   <code>git clone https://github.com/Patch-gg/anymove &amp;&amp; cd anymove</code>.</li>
+<li>Set up once: <code>python3.11 -m venv .venv</code>, then
+   <code>.venv/bin/pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128</code> and
+   <code>.venv/bin/pip install -r requirements.txt</code>. Blender 5.x must be on PATH, or set <code>BLENDER=/path/to/blender</code>.
+   <strong>On Windows,</strong> run everything in Git Bash, use <code>py -3.11 -m venv .venv</code> and <code>.venv/Scripts/</code> where these say
+   <code>.venv/bin/</code>, and set <code>BLENDER</code>. <code>tools/*.sh</code> handle the rest. If you call Blender yourself rather than through them,
+   give it absolute paths: on Windows it reads a relative output path from the drive root.</li>
+<li>For video generation and LoRA training, put <code>FAL_KEY=...</code> in <code>.env</code> (git ignores it) or export it. Never print it.</li>
+<li>Every command takes a creature name; its config is <code>assets/&lt;c&gt;/creature.json</code> and every output lands in
+   <code>runs/&lt;c&gt;/</code> (reference frame, dataset, <code>reader.pt</code>, videos, clips). The scripts set <code>MOCAP_CREATURE</code> for you; when
+   you run a <code>python -m mocap...</code> module by hand, set <code>MOCAP_CREATURE=assets/&lt;c&gt;</code> first, or the wolf's layout applies.</li>
+</ol>
+<h4>Which step next</h4>
+<ul>
+<li>No <code>assets/&lt;c&gt;/model.glb</code>: make or fetch the mesh. Examples: <code>tools/fetch_examples.sh &lt;c&gt;</code> (wolf, dragon, spider,
+  demon). New creature: anymove-rig.</li>
+<li>No <code>assets/&lt;c&gt;/rigged/rigged.blend</code> or <code>runs/&lt;c&gt;/ref/ref.png</code>: <code>tools/prep.sh &lt;c&gt;</code> then <code>tools/rig.sh &lt;c&gt;</code>
+  (anymove-rig).</li>
+<li>No <code>runs/&lt;c&gt;/reader.pt</code>: anymove-reader (about 45 min on one RTX 4090), or <code>tools/fetch_examples.sh &lt;c&gt; --readers</code>.</li>
+<li>No clip for the move: anymove-film (about $0.26 a 5 s clip, and about 7 clips for a usable move).</li>
+<li>A clip: anymove-capture, <code>tools/capture.sh &lt;c&gt; &lt;video.mp4&gt; &lt;name&gt;</code>.</li>
+<li>Several good takes: anymove-pack, <code>tools/pack.sh &lt;c&gt;</code>.</li>
+<li>The pack is in a game that runs: offer to publish it on Patch (anymove-pack, last section).</li>
+<li>Clips keep swapping limb colours or the halves drift apart: anymove-lora.</li>
+</ul>
+<h4>Try it without a GPU</h4>
+<p>The repo carries the dragon's roar as read by its reader. Fit it on the CPU in about a minute and a half:</p>
+<pre><code>mkdir -p runs/dragon/clips/roar
+MOCAP_CREATURE=assets/dragon .venv/bin/python -m mocap.solve examples/dragon_roar/det.npz \
+  assets/dragon/rigged/rig_info.json runs/dragon/clips/roar/motion.json
+</code></pre>
+<p>It prints the paw agreement (about 0.93) and the reprojection error per view; <code>motion.json</code> holds the keyframes.</p>
+<h4>Costs and time (October 2026, one RTX 4090)</h4>
+<p><strong>Quote the all-in numbers, not the price of one clip:</strong> about $3 for a usable move, and about $17 and a couple of hours
+for a new creature with about 5 moves (about $11 of AI services on the person's own card). A move took about 7 clips on
+average ($1.80), and 58% of captured clips passed the checks.</p>
+<ul>
+<li>Tripo H3.1 mesh with HD texture: $0.40. MiniMax H3 Max clip: about $0.26 for 5 s (H3: $0.30).</li>
+<li>Dataset and reader training: about 75 min on one RTX 4090. Reading a clip: about 12 s. Fitting: about 45 s. GLB and
+  renders: about 3 min.</li>
+<li>A LoRA: $0.01 a training step, so 1,200 steps cost about $12 and take about 2 h on fal.</li>
+</ul>
+<p>Say what a step will cost before calling fal, and confirm with the person before spending on a batch.</p>

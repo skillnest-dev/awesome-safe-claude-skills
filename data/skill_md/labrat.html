@@ -1,0 +1,85 @@
+<h3>Debug: evidence-before-action investigation</h3>
+<p>The most expensive class of mistake in ML debugging is asserting a cause based on plausibility, then attempting a "fix" that masks the real problem. This skill enforces the discipline of probe → hypothesis → smoke → controls → claim, in that order.</p>
+<p>The agentic Stop hook routes here from <code>reason</code> when an assistant claims a cause without backing tool output.</p>
+<h4>When to run</h4>
+<p>The user just said any of:</p>
+<ul>
+<li>"why is X failing / diverging / NaN / OOM / hung / slow / crashed"</li>
+<li>"the loss is going up", "metrics look weird", "GPU util is 0"</li>
+<li>"debug this", "diagnose", "troubleshoot", "investigate this run"</li>
+<li>pasted a log excerpt asking what's wrong</li>
+</ul>
+<h4>Five-step protocol</h4>
+<h5>Step 1: cheap probes</h5>
+<p>Before forming any hypothesis, gather the cheap evidence. None of these cost more than a few seconds:</p>
+<p><strong>Process state:</strong></p>
+<pre><code>ps aux | grep -E '(python|train|torchrun|accelerate)' | grep -v grep
+</code></pre>
+<p>Is the process still running? Zombie? Defunct? Multiple instances?</p>
+<p><strong>Kernel / system events:</strong></p>
+<pre><code>dmesg | tail -100 # OOM kills, hardware errors, NFS errors
+journalctl -xe --since &quot;1 hour ago&quot; | tail -50
+</code></pre>
+<p><strong>GPU state:</strong></p>
+<pre><code>nvidia-smi
+nvidia-smi --query-gpu=utilization.gpu,memory.used,temperature.gpu --format=csv
+</code></pre>
+<p>Is the GPU even being used? Idle GPU during "training" means the process is blocked on data loading or has died.</p>
+<p><strong>Disk / filesystem:</strong></p>
+<pre><code>df -h /path/to/run-dir
+du -sh /path/to/run-dir/*
+</code></pre>
+<p>Out of disk? Checkpoints not being written?</p>
+<p><strong>Log scrollback:</strong>
+Read the last few hundred lines of the training log. Don't trust the user's summary, they may have skimmed. Look for:</p>
+<ul>
+<li>exception tracebacks</li>
+<li>repeated "loss=NaN" or "grad_norm=Inf"</li>
+<li>early-stop announcements (the run may have completed normally)</li>
+<li>the <em>last</em> successful epoch / step (where did progress stop)</li>
+</ul>
+<p><strong>Checkpoint state:</strong></p>
+<pre><code>ls -la /path/to/run-dir/checkpoints/
+</code></pre>
+<p>When was the last checkpoint written? What does its size suggest? An empty <code>.pt</code> is different from a 2GB one cut short.</p>
+<h5>Step 2: hypothesis (labeled as hypothesis)</h5>
+<p>After the probe, state what <em>might</em> be happening, explicitly framed as a hypothesis:</p>
+<blockquote>
+<p>"Hypothesis: the run is OOMing because dmesg shows <code>oom-kill</code> 3 minutes ago and the process is gone. Alternative hypotheses I haven't ruled out: (a) NFS write timeout, (b) explicit kill from a sibling process."</p>
+</blockquote>
+<p>Never skip to "the cause is X." The hypothesis labels what you don't yet know.</p>
+<h5>Step 3: smoke run</h5>
+<p>The cheapest way to confirm or refute a hypothesis is to reproduce the failure shape under a controlled condition:</p>
+<ul>
+<li><strong>OOM hypothesis</strong>: rerun with <code>batch_size=1</code> for 1 step. If it survives, OOM is confirmed; if it fails the same way, OOM is wrong.</li>
+<li><strong>Data hypothesis</strong>: rerun with a synthetic in-memory dataset. If it works, the data path is implicated.</li>
+<li><strong>Model hypothesis</strong>: forward pass only on a single batch with <code>eval()</code> mode. Loss finite? Outputs sane?</li>
+<li><strong>Optimizer hypothesis</strong>: rerun with <code>lr=0</code>. If the loss still explodes, the loss itself is broken (not the optimizer).</li>
+<li><strong>Distributed hypothesis</strong>: rerun on 1 GPU. If it works, DDP / NCCL is implicated.</li>
+</ul>
+<p>A 30-second smoke beats a 30-minute restart-and-pray.</p>
+<h5>Step 4: controls</h5>
+<p>If the smoke is ambiguous, run a control: change exactly one variable from the failing config and rerun the smoke. The differences narrow what mechanism is responsible.</p>
+<p>Common control axes (change one at a time):</p>
+<ul>
+<li>single-source vs multi-source data</li>
+<li>default workers vs adjusted workers</li>
+<li>mixed-precision on vs off</li>
+<li>gradient checkpointing on vs off</li>
+<li>torch.compile on vs off</li>
+</ul>
+<h5>Step 5: claim cause</h5>
+<p>Only after evidence stacks up, probe, smoke, control, do you assert a cause. The claim should cite the specific tool output that proves it:</p>
+<blockquote>
+<p>"Root cause: NFS write timeout. Evidence: dmesg shows <code>nfs server X not responding</code> at 14:23 (the same minute the last checkpoint was written), and the smoke with <code>batch=1</code> reproduces the timeout. Recommended fix: bind-mount a local scratch dir for checkpoints and rsync to NFS at end of epoch."</p>
+</blockquote>
+<p>If the evidence isn't stacking up, do not promote a hypothesis to a cause. Say "I don't yet know" and propose the next probe.</p>
+<h4>What to avoid</h4>
+<ul>
+<li>"It's probably X, let me try Y" → no. Probe first.</li>
+<li>Restarting the run with a small change as the diagnostic. Smoke first, then restart deliberately.</li>
+<li>Citing only the user's narrative as evidence: re-read the actual log.</li>
+<li>Stopping at the first plausible cause when artifacts contradict it.</li>
+</ul>
+<h4>Output</h4>
+<p>A concise diagnostic report: (1) what the probes showed, (2) the hypothesis, (3) the smoke outcome, (4) the cause-or-uncertain verdict, (5) the recommended next action. Each claim cites the tool output that backs it.</p>

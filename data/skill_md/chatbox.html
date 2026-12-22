@@ -1,0 +1,95 @@
+<h3>Cherry Pick Pro</h3>
+<p>Cherry-pick commits from the <code>chatbox-pro</code> repo (<code>pro</code> remote) to the open <code>chatbox</code> repo, filtering out mobile-only changes and adjusting for repo differences.</p>
+<h4>Usage</h4>
+<pre><code>/cherry-pick-pro [from_commit] [to_commit]
+</code></pre>
+<ul>
+<li><code>from_commit</code>: (optional) A <strong><code>pro/main</code> commit hash</strong> to start from (exclusive). Must be a commit on <code>pro/main</code>, not an open-repo commit — see step 2. Defaults to auto-detecting the last synced pro commit.</li>
+<li><code>to_commit</code>: (optional) The commit hash to end at (inclusive). Defaults to <code>pro/main</code> HEAD.</li>
+</ul>
+<h4>Workflow</h4>
+<h5>1. Sync remotes first</h5>
+<pre><code>git fetch pro
+git fetch origin
+</code></pre>
+<p>⚠️ <strong>Tag pollution</strong>: <code>git fetch pro</code> also fetches pro's tags (e.g. <code>vX.Y.Z</code> created on pro's release branch). These local tags point at <strong>pro commits</strong>, not open repo commits. Never push them as-is — see step 8.</p>
+<h5>2. Identify commits to cherry-pick</h5>
+<p>⚠️ The range bound <strong>must be a <code>pro/main</code> commit</strong>. The open repo and <code>pro/main</code> share no history (cherry-picks create new SHAs), so an open-repo commit hash as the lower bound makes <code>A..pro/main</code> return <em>all</em> of pro's history, not the increment.</p>
+<p>Find the last synced pro commit by reading the <code>cherry picked from pro commit &lt;hash&gt;</code> footer that step 5 writes into each open-repo commit, then list pro commits after it:</p>
+<pre><code>### last synced pro commit (the lower bound)
+last=$(git log --grep=&quot;cherry picked from pro commit&quot; -1 --pretty=%B HEAD \
+  | grep -oE 'pro commit [0-9a-f]+' | awk '{print $3}')
+git log &quot;$last&quot;..pro/main --oneline --reverse  # commits to pick
+</code></pre>
+<p>If no footer is found (first-ever sync), pass <code>from_commit</code> explicitly.</p>
+<h5>3. Analyze each commit</h5>
+<p>For each commit, check the files it touches:</p>
+<pre><code>git diff-tree --no-commit-id --name-only -r &lt;commit&gt;
+</code></pre>
+<h5>4. Cherry-pick rules</h5>
+<h6>Files/directories to SKIP (delete if conflict):</h6>
+<ul>
+<li><code>android/</code> - mobile-only, not in open repo</li>
+<li><code>ios/</code> - mobile-only, not in open repo</li>
+<li><code>capacitor.config.ts</code> - mobile config</li>
+<li><code>.github/</code> - open repo has no CI; workflow/config differs (see step 8)</li>
+<li><code>CLAUDE.md</code>, <code>AGENTS.md</code> - pro-specific AI config</li>
+<li><code>.cursorrules</code> - pro-specific</li>
+<li><code>.claude/</code> - pro-specific skills/config (including this skill itself), never sync to open repo</li>
+</ul>
+<h6>Package name differences:</h6>
+<ul>
+<li>Pro uses: <code>xyz.chatboxapp.app</code></li>
+<li>Open uses: <code>xyz.chatboxapp.ce</code></li>
+<li>When resolving conflicts in <code>package.json</code> or <code>release/app/package.json</code>, always keep the open repo name (<code>xyz.chatboxapp.ce</code>)</li>
+</ul>
+<h6>Pro-only dependencies to remove if added:</h6>
+<ul>
+<li><code>@playwright/test</code> - pro testing only</li>
+<li><code>playwright</code> - pro testing only</li>
+<li><code>@ruguoapp/jk-analytics</code> - pro analytics only</li>
+</ul>
+<h6><code>pnpm-lock.yaml</code>:</h6>
+<ul>
+<li>Will almost always conflict. Accept either side, then run <code>pnpm install --no-frozen-lockfile</code> at the end to regenerate.</li>
+</ul>
+<h5>5. Cherry-pick process</h5>
+<p>For each commit:</p>
+<ol>
+<li>Try <code>git cherry-pick &lt;hash&gt;</code> directly first</li>
+<li>If conflicts occur, use <code>--no-commit</code> and resolve:
+   - Remove mobile-only files with <code>git rm</code>
+   - Fix package name conflicts (keep <code>ce</code>)
+   - Remove pro-only dependencies
+   - Accept either side for <code>pnpm-lock.yaml</code></li>
+<li>Commit with original message + <code>(cherry picked from pro commit &lt;hash&gt;)</code> note</li>
+</ol>
+<h5>6. Finalize</h5>
+<p>After all cherry-picks:</p>
+<pre><code>pnpm install --no-frozen-lockfile  # regenerate lockfile
+git add pnpm-lock.yaml
+git commit -m &quot;chore: regenerate pnpm-lock.yaml for open repo&quot;
+</code></pre>
+<h5>7. Verify</h5>
+<pre><code>git log --oneline &lt;start&gt;..HEAD  # review all new commits
+pnpm install  # ensure deps resolve
+</code></pre>
+<h5>8. Release (if syncing a version release)</h5>
+<p>The open repo has <strong>no CI workflows</strong> — releases are manual:</p>
+<ol>
+<li>Push the sync branch to <code>origin/main</code></li>
+<li>Re-create the version tag on the <strong>open repo's</strong> commit. The local tag fetched from pro points at a pro commit — pushing it would leak pro's commit history into the open repo:
+   <code>bash
+   git tag -d vX.Y.Z                 # delete pro's tag fetched in step 1
+   git tag vX.Y.Z &lt;open-repo-head&gt;   # re-create on open repo commit
+   git push origin vX.Y.Z</code></li>
+<li>Create the GitHub Release manually (no binary assets; notes = changelog + install links, copy format from the previous release):
+   <code>bash
+   gh release view vX.Y.(Z-1) --json body --jq '.body'  # get template
+   gh release create vX.Y.Z --title "vX.Y.Z" --latest --notes "..."</code></li>
+</ol>
+<p>Version bump convention: only <code>release/app/package.json</code> gets the new version; root <code>package.json</code> stays <code>0.0.1</code> in the open repo.</p>
+<h4>Example</h4>
+<pre><code>/cherry-pick-pro
+</code></pre>
+<p>This will auto-detect the last release on the current branch and cherry-pick all newer commits from <code>pro/main</code>.</p>

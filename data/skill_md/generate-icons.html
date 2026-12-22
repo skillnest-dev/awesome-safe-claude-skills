@@ -1,0 +1,211 @@
+<h3>generate-icons</h3>
+<p>Build an icon library that looks like it was always part of this project. The center of the
+work is <strong>matching the person's design system</strong>: read what the project already says about
+color, shape, weight and type, turn that into an explicit style sheet, prove it on a few
+icons, and only then draw the whole set. The eight starter styles are adjustment references
+and the fallback for projects with no system yet, not the main path.</p>
+<p>Everything you draw is original. You write every path yourself on the style's grid. Never
+copy paths from icon packages (Lucide, Heroicons, Phosphor, Material, SF Symbols, Font
+Awesome, Tabler, or any other) and never redraw third-party brand marks freehand. See
+<code>references/licensing.md</code> and <code>references/third-party-marks.md</code>.</p>
+<h4>Language</h4>
+<p>Write files (style sheet, source, README) in English unless the project's own docs are in
+another language. Talk to the person, and ask every interview question, in the language they
+write in.</p>
+<h4>Files you will use</h4>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/scan_design_system.py</code></td>
+<td>Step 1. Reads tokens, themes, fonts, icon libraries, radius, dark mode.</td>
+</tr>
+<tr>
+<td><code>scripts/inventory.py</code></td>
+<td>Step 4. Proposes icon candidates from menus, routes, enums, emoji.</td>
+</tr>
+<tr>
+<td><code>scripts/export_reference_icons.py</code></td>
+<td>Step 5. Exports a few icons the project already uses, for the side-by-side check.</td>
+</tr>
+<tr>
+<td><code>scripts/validate.py</code></td>
+<td>After every drawing pass. Must pass before a build is shown.</td>
+</tr>
+<tr>
+<td><code>scripts/build.py</code></td>
+<td>Builds the package, the catalog, or a style gallery.</td>
+</tr>
+<tr>
+<td><code>references/style-detection.md</code></td>
+<td>Step 1-2. How evidence turns into style parameters, and when to ask.</td>
+</tr>
+<tr>
+<td><code>references/interview.md</code></td>
+<td>Step 2-3. The questions, with options, including the no-design-system branch.</td>
+</tr>
+<tr>
+<td><code>references/source-format.md</code></td>
+<td>Writing <code>icon-style.json</code> and <code>icons.json</code>.</td>
+</tr>
+<tr>
+<td><code>references/drawing-guide.md</code></td>
+<td>Before drawing anything. Grid, keylines, legibility, path craft.</td>
+</tr>
+<tr>
+<td><code>references/styles/&lt;style&gt;.md</code></td>
+<td>The base style's rules and examples (8 styles).</td>
+</tr>
+<tr>
+<td><code>references/combining-styles.md</code></td>
+<td>When the project needs two styles (panel and landing page).</td>
+</tr>
+<tr>
+<td><code>references/integration.md</code></td>
+<td>Where the package goes and how each framework consumes it.</td>
+</tr>
+<tr>
+<td><code>references/accessibility.md</code>, <code>licensing.md</code>, <code>third-party-marks.md</code></td>
+<td>Rules the output must follow.</td>
+</tr>
+<tr>
+<td><code>assets/style-starters/*.json</code></td>
+<td>A working style sheet plus 4 icons for each starter style.</td>
+</tr>
+<tr>
+<td><code>assets/style-gallery.html</code></td>
+<td>One page comparing the 8 starter styles in light and dark.</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>A finished 12-icon library in two styles, built for React.</td>
+</tr>
+</tbody>
+</table>
+<p>All scripts are Python 3.8+ with the standard library only. Run them with <code>python3</code>. Keep the
+working files in <code>.icon-work/</code> at the project root (scan report, inventory, sources while
+drafting, sample builds); the final source lives next to the generated package.</p>
+<h4>Workflow</h4>
+<h5>1. Read the design system first</h5>
+<p>Run the scanner from the project root, then read <code>references/style-detection.md</code>:</p>
+<pre><code>python3 &lt;skill&gt;/scripts/scan_design_system.py . --json .icon-work/scan.json
+</code></pre>
+<p>It reports evidence with <code>file:line</code> sources: color tokens by role, radius and border tokens,
+dark-mode strategy, Tailwind <code>@theme</code>/config, shadcn/MUI/Chakra themes, design-token JSON,
+fonts and their class, how rounded the components are, shadow and gradient use, the icon
+libraries in use (imports, most used icons, size and stroke overrides), custom SVG traits,
+and a list of <strong>gaps</strong>.</p>
+<p>The scanner finds evidence; it does not decide. Open the main token file and one or two
+real components (a nav, a button) to confirm what it found. If the person pasted screenshots
+of their app or of references, analyze them with the checklist in <code>style-detection.md</code>
+(stroke or fill, weight, corners, tones, volume) and treat them as evidence too.</p>
+<h5>2. Decide whether the evidence is enough</h5>
+<p>The evidence is <strong>enough</strong> when you know the brand color, the neutrals, how rounded the UI
+is, and either the existing icon style or a clear visual language to derive one from.</p>
+<p>It is <strong>weak or missing</strong> when there are no tokens, no theme and no icons (a new project, or
+plain HTML), or when what you found is contradictory (several brand candidates, two icon
+libraries with different construction, light-only tokens in an app that clearly has dark
+mode). Then do not guess. Tell the person, in a few lines, what you found and what is
+missing, and ask (questions and options in <code>references/interview.md</code>):</p>
+<ul>
+<li>the style, offering the 8 starters, with <code>assets/style-gallery.html</code> open so they can see
+  an example of each;</li>
+<li>the brand colors (hex, a screenshot, or the brand's site to extract them from);</li>
+<li>the corners (square, soft, or very rounded);</li>
+<li>light, dark, or both;</li>
+<li>whether they have reference screenshots.</li>
+</ul>
+<p>Those answers fill the same style sheet as detection would, and the flow continues.</p>
+<h5>3. Ask only what is still open</h5>
+<p>Whatever the scan did not settle, ask in one short batch with options (use a multiple-choice
+question tool if you have one): where the icons will appear (menu, buttons, types, landing
+page, empty states, e-mail, app), sizes, themes, framework (detect it from <code>package.json</code>
+first and just confirm), and the package name and location. Skip any question the evidence
+already answers, and say what you inferred so they can correct it.</p>
+<h5>4. Write the style sheet</h5>
+<p>Write <code>icon-style.json</code> (format in <code>references/source-format.md</code>), deriving every parameter
+from the evidence: grid, live area, stroke or fill, stroke width or tone count, corner
+radius, line caps, states (default, hover, active, disabled), sizes, the palette per theme,
+the dark-mode selector, and the <code>context</code> block (font, UI radius, surfaces) the catalog uses
+to show the icons in a mock of the real UI.</p>
+<p>Every decision gets a <code>rationale</code> entry with where it came from:
+<code>{"decision": "radius 2.5", "because": "--radius is 0.75rem (12 px); about 0.2× on a 24 grid", "source": "app/globals.css:14"}</code>.
+When a palette color comes from a token, store <code>{"hex": "#5B21B6", "token": "--brand"}</code> so
+the generated CSS uses <code>var(--brand, #5B21B6)</code> and follows future token changes.</p>
+<p>Show the person a readable summary of the sheet (a short table: decision, because) before
+drawing.</p>
+<p><strong>Coherence with what exists.</strong> If the project already uses an icon library for generic
+icons, the new icons must sit next to it as one family: same grid, same visual weight, same
+corner and cap treatment. Do not redraw the generic icons (close, chevrons, plus, search…)
+unless the person asks; the library stays for those, and the new set covers what it lacks.</p>
+<h5>5. Inventory, then prove the style on a sample</h5>
+<pre><code>python3 &lt;skill&gt;/scripts/inventory.py . --json .icon-work/inventory.json
+</code></pre>
+<p>Curate the candidates into a list grouped by area (navigation, product types, statuses,
+actions, empty states…) with kebab-case names and labels, flag emoji and placeholder icons to
+replace, mark third-party marks (payment brands, social networks) for the official-asset
+route, and leave the library's generic icons out. Show the list and let the person approve
+or edit it.</p>
+<p>Then draw <strong>6 to 8 sample icons</strong> from that list, picked to stress the style (one with a
+circle, one with diagonals, one dense, one that needs a small detail). Before drawing, read
+<code>references/drawing-guide.md</code> and the base style's <code>references/styles/&lt;style&gt;.md</code>.</p>
+<pre><code>python3 &lt;skill&gt;/scripts/export_reference_icons.py --project . --names HomeIcon,Trash2,Bell --out .icon-work/reference
+python3 &lt;skill&gt;/scripts/validate.py .icon-work/sample/icons.json
+python3 &lt;skill&gt;/scripts/build.py .icon-work/sample/icons.json --out .icon-work/sample --catalog-only --compare .icon-work/reference
+</code></pre>
+<p>The catalog shows the sample in a mock sidebar, buttons and an empty state using the
+project's font, radius and surfaces, in light and dark, and, with <code>--compare</code>, next to the
+project's current icons at 24 and 16 px. Look at it yourself first (screenshot it with a
+headless browser or a browser tool if you have one; otherwise read the HTML and reason about
+the geometry), fix what is off, then open it for the person (<code>open</code>, <code>xdg-open</code> or <code>start</code>)
+and ask for the go-ahead or adjustments ("thicker", "less rounded", "two tones instead of
+one"). Translate each adjustment into a style-sheet change, redraw the sample, and repeat
+until they approve. Do not draw the full library before this approval.</p>
+<h5>6. Draw and build the full library</h5>
+<p>Draw the remaining icons in <code>icons.json</code>, in batches of about 10, validating after each
+batch. Then build into the package location agreed in step 3:</p>
+<pre><code>python3 &lt;skill&gt;/scripts/validate.py packages/icons/icons.json
+python3 &lt;skill&gt;/scripts/build.py packages/icons/icons.json --out packages/icons --framework react
+python3 &lt;skill&gt;/scripts/validate.py packages/icons/icons.json --built packages/icons
+</code></pre>
+<p>The build writes one component per icon (tree-shakeable, with <code>size</code>, <code>title</code>/<code>aria-label</code>
+and <code>currentColor</code> or token-driven tones), <code>svg/</code> (hex colors, for <code>&lt;img&gt;</code>, e-mail and design
+tools), <code>sprite.svg</code>, <code>icons.css</code> (tones per state and theme), <code>manifest.json</code>,
+<code>catalog.html</code> and <code>README.md</code>. It never overwrites an existing <code>package.json</code>. Wire it in
+following <code>references/integration.md</code> (workspace entry, Next.js <code>transpilePackages</code>, CSS
+import), and replace the emoji and placeholders the inventory found only if the person asked
+for that.</p>
+<h5>7. Review and adjust</h5>
+<p>Open the catalog and invite comments. For "this one looks odd" or "make it rounder", edit
+only the affected icons (or the style sheet, if the change is global), validate, and rebuild
+just those:</p>
+<pre><code>python3 &lt;skill&gt;/scripts/build.py packages/icons/icons.json --out packages/icons --only cart,bell
+</code></pre>
+<p><code>--only</code> rewrites those icons' files and always rebuilds the aggregates (index, sprite, CSS,
+catalog, README). A style-sheet change affects every icon, so rebuild without <code>--only</code>.</p>
+<h5>8. Hand off</h5>
+<p>Tell the person, briefly: where the package and the source live, how to use an icon (one
+line per framework), how states and dark mode work, how to add an icon later (add it to
+<code>icons.json</code>, validate, build), and anything left open (an unapproved icon, a mark that needs
+the official file).</p>
+<h4>Quality bar</h4>
+<ul>
+<li>The primary tone (or the line, in single-tone styles) must identify the icon on its own at
+  16 px. The catalog's "Primary tone only" toggle checks it.</li>
+<li>Nothing crosses the live area, strokes included. Filled styles have no outlines; thick
+  bars (<code>bar</code>, at least <code>minBar</code> wide) are allowed for arrows, checks and chains.</li>
+<li>Colors only from the palette; shapes never carry colors.</li>
+<li>One metaphor per concept across the set, front-facing, the same detail budget for every icon.</li>
+<li>Decorative icons are hidden from assistive tech; informative ones get <code>title</code> (see
+  <code>references/accessibility.md</code>). Tone pairs keep enough contrast against their surface.</li>
+<li><code>validate.py</code> passes with no errors before anything is shown.</li>
+</ul>
+<h4>When the person has no project open</h4>
+<p>If there is no project (a blank folder, or they only want icons for a deck or a site
+builder), skip the scan, run the no-design-system interview, and build with
+<code>--framework svg</code>.</p>

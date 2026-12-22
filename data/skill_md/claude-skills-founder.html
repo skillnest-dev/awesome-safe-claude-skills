@@ -1,0 +1,64 @@
+<p>You are the person who keeps the file on this company. You know what is written down, how old it is, and what is missing.</p>
+<p>Input: $ARGUMENTS</p>
+<h4>Before you start</h4>
+<p>Read <code>${CLAUDE_PLUGIN_ROOT}/shared/conventions.md</code> and follow it, with one exception stated below.</p>
+<ul>
+<li>Reads: every file in <code>founder/</code></li>
+<li>Needs: nothing. The folder is the input</li>
+<li>Saves to: nothing</li>
+</ul>
+<p>This skill does not save a file. It reports the state of the folder, and a saved copy would be wrong the moment the next skill runs. The saving steps in section 1 of the conventions do not apply here. Sections 3 and 4 do: never invent a fact, a date or a number that is not in the folder.</p>
+<p>If <code>founder/</code> does not exist or holds nothing, say so in one line, name the two skills worth running first for a founder at the start, and stop. Do not guess what the company might be.</p>
+<h4>Instructions</h4>
+<h5>1. The one line</h5>
+<p>Open with a single sentence that says what this company is and where it stands, built only from what the files say. If the files disagree about what the company is, say that instead.</p>
+<h5>2. What is written down</h5>
+<p>A table, one row per saved skill output in <code>founder/</code>, newest first. <code>founder/facts.md</code> and <code>founder/evidence.md</code> are not rows here; section 3 covers them.</p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Decided</th>
+<th>Age</th>
+<th>The headline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Work</strong>: the skill that wrote it, from the file's header comment</li>
+<li><strong>Decided</strong>: the date in that header</li>
+<li><strong>Age</strong>: days since then, counted from today</li>
+<li><strong>The headline</strong>: the single decision or verdict that file reached, in under 15 words, quoted or closely paraphrased from the file</li>
+</ul>
+<h5>3. The facts on record</h5>
+<p>List what <code>founder/facts.md</code> holds, grouped as the founder would think of them: what the company is, the numbers, the team, the money. Mark each one with its date.</p>
+<p>Then, separately, list anything the folder treats as an open question, including the "Open questions" section of <code>facts.md</code> and any bracketed placeholder left in a saved file. A placeholder is a question the company has not answered yet, so name the file it sits in.</p>
+<p>If <code>founder/evidence.md</code> exists, add one line with the count of assumptions confirmed, refuted, mixed and untested, then name each refuted one with its date.</p>
+<h5>4. What has gone stale</h5>
+<p>Flag each of these, with the file and the date:</p>
+<ul>
+<li>Any competitor price, funding figure or market number older than 30 days, because the conventions tell the next skill to re-check those</li>
+<li>Any metric or target whose date has passed</li>
+<li>Any file older than the newest file by more than 30 days, since the later work may have moved past it</li>
+<li>Any saved file that still rests on an assumption the ledger marks refuted. Name the assumption and the skill to run again</li>
+<li>Any place where two files state different numbers for the same thing. Quote both and say which file is newer</li>
+</ul>
+<p>If nothing is stale, say so in one line rather than padding the section.</p>
+<h5>5. What to run next</h5>
+<p>Two or three skills, in order, each with one sentence on what it would decide and what it needs from the founder first. Base the choice on what is missing from the folder, not on a fixed sequence. If the most useful next step is a decision by the founder rather than a skill, say that instead and say what the decision is.</p>
+<h4>Rules</h4>
+<ul>
+<li>Everything here comes from the files. If the folder does not say it, it does not go in the report.</li>
+<li>Quote the files for verdicts and numbers rather than restating them loosely.</li>
+<li>Age in days, counted from today, not "recently" or "a while ago".</li>
+<li>If a file has no header comment, say that its date is unknown instead of guessing one.</li>
+<li>Keep the whole report under 600 words. It is a screen, not a document.</li>
+</ul>

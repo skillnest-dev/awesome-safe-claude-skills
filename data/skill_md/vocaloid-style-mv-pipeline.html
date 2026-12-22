@@ -1,0 +1,98 @@
+<h3>Vocaloid-style MV pipeline (手書き / 文字PV)</h3>
+<p>This skill turns <strong>a song + its lyrics</strong> into a finished, showreel-quality lyric MV (16:9 master, 9:16 vertical version, share encodes). It packages a pipeline that was used to make 「残光」 (Music / Lyrics / Movie：<strong>NikusonP</strong>) — a 3:46 MV with an original V家-style singer, a cracked-sky / afterglow concept, JIZURA typography, two Blender 3D sequences and ~70 beat-locked shots, rendered in ~4 minutes on an RTX 3080.</p>
+<p><strong>The goal is a film of similar craft, not a copy.</strong> Every song gets its own concept, character, palette, motifs and storyboard derived from <em>its</em> lyrics and structure. The scene library and the 残光 case study are a toolbox and a worked example; reusing their look wholesale defeats the point. <code>references/02-creative-direction.md</code> explains how to find a new concept and gives a variation matrix.</p>
+<h4>What you have</h4>
+<ul>
+<li><code>template/</code> — a complete project: the engine (<code>engine/</code>), scene library (<code>engine/scenes/*.js</code>), JIZURA adapter (<code>jizura/</code>), all tools (<code>tools/</code>), Blender shot scripts (<code>blender/</code>), palettes/LUTs, a procedural <strong>demo</strong> (<code>demo/</code>, synthetic song) and a default commented timeline.</li>
+<li><code>scripts/new_project.py</code> — scaffold a project from the template (<code>--song</code>, <code>--lyrics</code>, <code>--title</code>, <code>--title-sub</code>, <code>--artist</code>, <code>--credit</code>, <code>--setup</code>). <code>scripts/check_env.py</code> — what's installed.</li>
+<li><code>references/</code> — the method. Read the ones you need, when you need them (table at the end).</li>
+<li>The 残光 case study (storyboard, timeline, prompts, contact sheets) is <strong>not</strong> inside this skill folder. In a repo checkout it is <code>examples/zanko/</code> (two levels above this file). With only the installed skill, read it online: https://github.com/EGSECDA/vocaloid-style-mv-pipeline/tree/main/examples/zanko (raw: <code>https://raw.githubusercontent.com/EGSECDA/vocaloid-style-mv-pipeline/main/examples/zanko/&lt;FILE&gt;</code>). Every <code>examples/zanko/...</code> path in <code>references/</code> means this folder.</li>
+</ul>
+<h4>Requirements</h4>
+<p>Required: Node 20+, Python 3.10+, ffmpeg/ffprobe, Microsoft Edge or Chrome (Playwright drives it headless with the GPU).
+Optional but used for full quality: NVIDIA GPU (WebGL + NVENC), an image generator (the kit wraps the <strong>Codex CLI</strong>'s native image tool; any model works with the chroma-key method), Blender 5.x (3D shots), the lyric-timing set (faster-whisper, onnxruntime, pykakasi + CPU torch/torchaudio 2.8; only when the lyrics have no timestamps).
+Run <code>python &lt;skill&gt;/scripts/check_env.py</code> first (<code>&lt;skill&gt;</code> = the folder containing this SKILL.md) and tell the user what is missing and what that costs (e.g. "no Blender → I'll do the 3D moments as 2.5D").</p>
+<h4>The workflow (phases, deliverables, checkpoints)</h4>
+<p>Work in phases; each ends with something on disk you can show. Details, commands and acceptance criteria: <code>references/01-workflow.md</code>.</p>
+<ol>
+<li><strong>Scaffold</strong> — <code>python &lt;skill&gt;/scripts/new_project.py &lt;dir&gt; --song &lt;song.wav&gt; --lyrics &lt;lyrics&gt; --title &lt;title&gt; --title-sub &lt;Latin subtitle&gt; --artist &lt;artist&gt; --credit "Music / Lyrics / Movie：&lt;artist&gt;" --setup</code>. The four strings set <code>Z.TITLE</code>, <code>Z.TITLE_SUB</code>, <code>Z.ARTIST</code> and <code>Z.CREDIT</code> in <code>engine/timeline.js</code> (HUD, end card, 9:16 header and footer); ask the user for the exact credit line. <code>--credit</code> without <code>--artist</code> takes the artist from after the credit's colon; <code>--title</code> without <code>--title-sub</code> clears the demo's subtitle. Setup installs deps, fetches fonts, clones JIZURA (pinned to the tested commit) and builds it.
+   - <strong>Plain-text lyrics</strong> (no timestamps — the usual case) need forced alignment for the timings: add <code>--setup-args "-Lyrics"</code> (macOS / Linux: <code>--setup-args "--lyrics"</code>), then install the alignment deps once inside the project: <code>python -m pip install --target vendor/pydeps_torch torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu</code>.
+   - <strong>Smoke test</strong> (recommended on a new machine): run the demo in a <strong>separate throwaway project</strong> — <code>python &lt;skill&gt;/scripts/new_project.py _smoke --setup</code>, then the steps it prints (<code>demo/README.md</code>). Never run it in the film's project: <code>demo/make_demo_song.py</code> writes <code>audio/song.wav</code> (it refuses to replace an existing file unless <code>--force</code>), and the demo steps overwrite <code>analysis/lyrics_mv.lrc</code> and <code>analysis/sections.json</code>. Run it before scaffolding the film and the film's project can reuse its fonts: <code>--setup-args "-FontsFrom ../_smoke/engine/fonts"</code> (bash: <code>--fonts-from</code>; sibling folders; combine as <code>"-Lyrics -FontsFrom …"</code>).</li>
+<li><strong>Listen</strong> — <code>python tools/analyze_audio.py</code> → <code>analysis/audio.json</code> (beats, downbeats, bars, sections, stops, impacts) + <code>envelope_30fps.json</code>. Curate section labels. Lyrics: <strong>always ask for / use the official lyrics</strong>; transcription is only for when nothing else exists, forced alignment gives plain-text lyrics their timings. Produce <code>analysis/lyrics_mv.lrc</code> with JIZURA markup. → <code>references/03-audio-and-lyrics.md</code></li>
+<li><strong>Concept</strong> — from the lyrics: thesis, logline, emotional arc, colour script, master shapes/motifs, character bible, signature moments. Write <code>docs/CONCEPT.md</code>. <strong>Checkpoint:</strong> show the user the concept in a few lines before generating art. → <code>references/02-creative-direction.md</code></li>
+<li><strong>Character &amp; assets</strong> — write the character bible, generate 3 master candidates, let the user (or you) pick <code>REF_master.png</code>, then every pose with the master as reference + a shared style block; backgrounds from the storyboard's locations; chroma-key to RGBA. <strong>Checkpoint:</strong> contact sheet of masters. → <code>references/04-asset-generation.md</code></li>
+<li><strong>Storyboard → timeline</strong> — shot list mapped to bars and lyric lines (<code>docs/STORYBOARD.md</code>), then <code>engine/timeline.js</code> (shots with scene/args/lyric plan/post/transition). Times come from <code>audio.json</code> (<code>B(n)</code> bar starts, <code>nb(t)</code> nearest beat) so every cut lands on the music. → <code>references/01-workflow.md</code>, <code>references/05-engine.md</code></li>
+<li><strong>Build</strong> — reuse/adapt scenes from the library, write new ones for the song's signature moments, set up JIZURA plans + curation (<code>references/06-jizura.md</code>), optional Blender sequences (<code>references/07-blender-3d.md</code>). Parallelise: one agent per scene file (disjoint ownership), each with a test timeline and a visual review loop.</li>
+<li><strong>Review</strong> — stills at shot midpoints → contact sheets → fix; then full render (~4 min) → review sheets every 1.5–2 s → fix → re-render. Use the checklist and known failure modes in <code>references/09-qa-and-lessons.md</code>. This loop is where most of the quality comes from; budget for 2–3 passes.</li>
+<li><strong>Deliver</strong> — 16:9 master (NVENC CQ16), share encode (x264 CRF 19), 9:16 vertical re-layout, previews; credits in the title lockup, outro and end card (ask the user for the exact credit line, e.g. "Music / Lyrics / Movie：NikusonP"). Optional upload (<code>tools/gigafile_upload.mjs</code>). → <code>references/08-render-and-delivery.md</code></li>
+</ol>
+<h4>Principles that make it look like a showreel (why they matter)</h4>
+<ul>
+<li><strong>Everything is a pure function of song time <code>t</code>.</strong> Parallel render workers seek arbitrary frames; any wall-clock or unseeded randomness makes frames differ between workers and flicker at segment joins. Particles are closed-form; noise is seeded (<code>Z.rnd</code>, <code>Z.rng</code>, <code>Z.noise1</code>).</li>
+<li><strong>The beat grid is law.</strong> Tempo drifts (128→132 BPM in 残光), so cuts use real beat/bar times from <code>audio.json</code>, never <code>n * 60/bpm</code>. Lyrics appear ~0.2 s before the voice; cuts land on downbeats; big moments on chorus downbeats, stops and post-chorus hits.</li>
+<li><strong>Layers, not one canvas.</strong> Scene layer (illustration, boil + palette grade) → text layer (JIZURA lyrics, custom type, HUD; stays crisp) → foreground layer (a character drawn <em>in front of</em> the lyrics — text passing behind the singer is one of the strongest looks) → WebGL post (line boil on 2s, gradient-map LUTs, bloom, CA, grain, flashes).</li>
+<li><strong>Restraint, then bursts.</strong> Quiet verses with long holds and one effect at a time make choruses hit. Escalate per section; the last chorus brings back earlier ideas "on fire" plus one new move. End on an idea (the 残光 ending is a hard cut on the song's dead stop and a cyan retinal afterimage).</li>
+<li><strong>Typography is half the film.</strong> JIZURA gives a huge vocabulary, but it must be curated (some parts draw opaque cards, the wrong colour schemes vanish — dark text at night, ivory text on a daylight sky — gimmick layouts break the mood). Custom typographic scenes carry the キメ lines.</li>
+<li><strong>Match the film's key.</strong> The template, the scene library and the 残光 notes are tuned for low-key dusk/night frames: dark-scheme lyrics (light text), bloom from a 0.72 threshold, amber rims and glows, black type cards, the dusk palettes P1–P5. For a bright film (summer, noon, sea, snow) change those defaults before the first still: <code>references/02-creative-direction.md</code> §13.</li>
+<li><strong>Original character, consistent.</strong> Never imitate an existing character (no Hatsune Miku likeness). One master reference image anchors every pose.</li>
+<li><strong>Look at every result.</strong> Render stills, view them (images are readable), critique like an art director, fix, repeat. Don't trust that code "should" look right.</li>
+</ul>
+<h4>Working style</h4>
+<ul>
+<li>Keep the user in the loop at the checkpoints (concept, character master, first stills, first full render) — a 3–6 line summary plus an image is enough.</li>
+<li>Prefer parallel subagents for independent scene files / asset batches / Blender shots, each owning disjoint files and saving work to disk early (long runs can be interrupted by usage limits; on-disk work survives and can be resumed).</li>
+<li>Measure, don't guess: per-frame render cost (<code>tools/stills.mjs</code> prints ms), render throughput, asset counts.</li>
+<li>Credit the artist on screen and in README files; ask for the credit line if not given.</li>
+</ul>
+<h4>References (read when the phase needs it)</h4>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>read when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>references/01-workflow.md</code></td>
+<td>starting a project; planning phases, commands, acceptance criteria, time budget</td>
+</tr>
+<tr>
+<td><code>references/02-creative-direction.md</code></td>
+<td>turning lyrics into a concept, colour script, motifs, storyboard; making it <em>different</em> (variation matrix); bright / daytime films (§13)</td>
+</tr>
+<tr>
+<td><code>references/03-audio-and-lyrics.md</code></td>
+<td>audio analysis fields, section curation, lyrics (official / transcription / alignment), LRC markup</td>
+</tr>
+<tr>
+<td><code>references/04-asset-generation.md</code></td>
+<td>character bible, prompts, Codex image generation, chroma key, consistency</td>
+</tr>
+<tr>
+<td><code>references/05-engine.md</code></td>
+<td>engine API, layers, post params, transitions, scene library catalogue, writing new scenes</td>
+</tr>
+<tr>
+<td><code>references/06-jizura.md</code></td>
+<td>JIZURA lyric layer: plans, styles, curation deny-lists, centre-free, vertical, debugging</td>
+</tr>
+<tr>
+<td><code>references/07-blender-3d.md</code></td>
+<td>toon 3D sequences keyed to the beat, line art, timings</td>
+</tr>
+<tr>
+<td><code>references/08-render-and-delivery.md</code></td>
+<td>rendering, encodes, vertical 9:16 re-layout, review tooling, upload</td>
+</tr>
+<tr>
+<td><code>references/09-qa-and-lessons.md</code></td>
+<td>review checklist and every failure mode we hit (with fixes)</td>
+</tr>
+<tr>
+<td><code>references/effect-cookbook.md</code></td>
+<td>menu of motion/FX recipes, palette and typography systems</td>
+</tr>
+</tbody>
+</table>
+<p>Author of the kit and of 「残光」: <strong>NikusonP</strong>. JIZURA 字面: github.com/852wa/JIZURA, MIT licence (Copyright (c) 2026 hakoniwa).</p>

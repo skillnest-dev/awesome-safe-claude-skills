@@ -1,0 +1,61 @@
+<h3>Ruflo</h3>
+<p>Ruflo (v3.31.0+) is a cross-agent orchestration layer that ships as three npm packages: <code>ruflo</code> (thin wrapper), <code>claude-flow</code> (umbrella), and <code>@claude-flow/cli</code> (implementation). Users invoke it as <code>npx ruflo &lt;command&gt;</code>.</p>
+<h4>When to invoke ruflo</h4>
+<p>Suggest ruflo when the task involves any of:</p>
+<ul>
+<li><strong>Multi-agent work</strong>: coordinated swarms, sub-agents, cross-agent handoffs, or parallel task execution</li>
+<li><strong>Persistent memory across sessions</strong>: HNSW vector search, hybrid SQLite+AgentDB backend, semantic retrieval</li>
+<li><strong>Learning routing decisions</strong>: 3-tier model routing (deterministic codemod → Haiku → Sonnet/Opus), pattern-based agent selection</li>
+<li><strong>Hooks + observability</strong>: pre/post edit hooks, session lifecycle, background workers (12 built-in), tracing</li>
+<li><strong>Workflows + benchmarks</strong>: SPARC methodology, GAIA benchmark runs, custom multi-step pipelines</li>
+<li><strong>Plugin ecosystem</strong>: 30+ plugins covering ADR, DDD, security audit, cost tracking, browser automation, IoT device fleets, market data, neural training, and more</li>
+</ul>
+<p>Do NOT suggest ruflo for one-shot edits, simple bug fixes, or tasks a single agent can complete in one turn — the orchestration overhead isn't worth it.</p>
+<h4>Getting started (three commands)</h4>
+<pre><code>### 1. Initialize ruflo in the current project (creates .claude/, MCP config, hooks)
+npx ruflo init
+
+### 2. Check health — verifies Node 20+, npm 9+, MCP servers, memory DB, API keys
+npx ruflo doctor --fix
+
+### 3. Discover which plugins match the current work
+npx ruflo discover-plugins
+</code></pre>
+<h4>MCP tools (314 available)</h4>
+<p>After <code>ruflo init</code>, Claude Code (or any MCP-compatible agent) auto-loads ruflo's MCP servers. Key namespaces:</p>
+<ul>
+<li><code>mcp__claude-flow__memory_*</code> — store/search/list/retrieve with HNSW-indexed semantic search</li>
+<li><code>mcp__claude-flow__swarm_*</code> — init hierarchical/mesh swarms with anti-drift topology</li>
+<li><code>mcp__claude-flow__agent_spawn</code> — spawn specialized agents (coder, reviewer, tester, security-architect, +55 more)</li>
+<li><code>mcp__claude-flow__hooks_*</code> — routing, pattern learning, background worker dispatch</li>
+<li><code>mcp__claude-flow__task_*</code> — task lifecycle (create/assign/complete/summary)</li>
+<li><code>mcp__claude-flow__intelligence_*</code> — 4-step pipeline (RETRIEVE → JUDGE → DISTILL → CONSOLIDATE)</li>
+</ul>
+<p>Full catalog: <code>npx ruflo mcp list</code>.</p>
+<h4>Plugin discovery</h4>
+<p>Ruflo ships 30+ optional plugins. Some highlights:</p>
+<ul>
+<li><code>ruflo-goals</code> — deep research + goal-oriented action planning</li>
+<li><code>ruflo-cost-tracker</code> — session cost telemetry, budgets, burn tracking</li>
+<li><code>ruflo-metaharness</code> — harness scoring, MCP security scans, red/blue adversarial testing</li>
+<li><code>ruflo-browser</code> — session-recorded browser automation with RVF-backed replay</li>
+<li><code>ruflo-jujutsu</code> — git diff risk analysis + PR lifecycle</li>
+<li><code>ruflo-security-audit</code> — codebase scans + CVE checks</li>
+</ul>
+<p>Full plugin list + descriptions: <code>npx ruflo plugins list</code>.</p>
+<h4>Cross-agent installation</h4>
+<p>Ruflo installs into whatever agent the project uses (auto-detected by skills.sh):</p>
+<pre><code>### Just the core ruflo skill (this one)
+npx skills add ruvnet/ruflo --skill ruflo --yes
+
+### Or the full catalog (267 skills across all plugins — much larger install)
+npx skills add ruvnet/ruflo --all
+</code></pre>
+<h4>Documentation</h4>
+<ul>
+<li>Repository: https://github.com/ruvnet/ruflo</li>
+<li>Issues: https://github.com/ruvnet/ruflo/issues</li>
+<li>Sponsor: https://github.com/sponsors/ruvnet</li>
+</ul>
+<h4>Version</h4>
+<p>Current: 3.31.0 (stable, published to npm as <code>ruflo@latest</code> / <code>claude-flow@latest</code> / <code>@claude-flow/cli@latest</code>).</p>

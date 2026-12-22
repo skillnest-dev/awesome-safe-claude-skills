@@ -1,0 +1,339 @@
+<h3>Project Butler — Project Memory Stack</h3>
+<p>Initialize standardized project memory:</p>
+<pre><code>上层（稳定原则）
+┌─────────────────────────────────────┐
+│  CLAUDE.md（项目宪法）← 人工确认     │
+│  ↑ candidates（AI 自动收集候选）     │
+└─────────────────────────────────────┘
+        ↑ 抽象沉淀
+中层（当前快照）
+┌─────────────────────────────────────┐
+│  PROJECT.md（项目 Wiki）← AI 自动同步 │
+│  概览 / 结构 / 模块状态 / 文件索引    │
+│  STRUCTURE.md（文件管理规则）← AI 自动│
+│  目录规则 / 匹配条件 / 整理历史       │
+│  UPDATE_LOG.md（里程碑变化）← AI 自动 │
+│  DOCS.md（文档索引 + 元数据）← AI 自动 │
+│  .claude/project-profile.json（画像配置）│
+│  .claude/profile-pending.json（画像待处理）│
+└─────────────────────────────────────┘
+        ↑ 状态汇总
+下层（事实流水）
+┌────────────────────┐  ┌────────────────────┐
+│  log/（会话日志）   │  │  TODO.md（执行清单）│
+│  raw + summaries   │  │  owner/deadline/    │
+│  + archive（分级）  │  │  deps               │
+└────────────────────┘  └────────────────────┘
+        ↓
+session-handoff.md（下次接手点）
+</code></pre>
+<p>Core idea: bottom feeds top, top constrains bottom. Logs and TODOs are raw facts. Handoff marks the next resume point. Wiki is the current snapshot. Structure manages file organization. Docs index manages document output. Update Log records versioned milestone changes. Constitution is stable principles.</p>
+<p>Supports 3 language modes: English (<code>en</code>), Chinese (<code>zh</code>), or bilingual. All content adapts to the selected language.</p>
+<hr>
+<h4>Step -1: Version Freshness Check (always run first)</h4>
+<p>&lt;EXTREMELY_IMPORTANT&gt;
+Before any other step, read <code>references/update-check.md</code> and execute
+the version freshness check described there.</p>
+<ul>
+<li>If the check prints nothing → continue to Step 0 silently.</li>
+<li>If the check prints a <code>VERSION_NOTICE:</code> block → do NOT print it
+  verbatim. Instead present ONE interactive update prompt with
+  AskUserQuestion, worded in the project's CLAUDE.md language:<ul>
+<li>Question: "project-butler is N commits behind upstream. Update now?"
+  (read N from the <code>VERSION_NOTICE:</code> line).</li>
+<li>Option "Update now" → run
+  <code>bash "&lt;SKILL_DIR&gt;/scripts/check-update.sh" --pull "&lt;SKILL_DIR&gt;"</code>
+  as a single Bash call, then report its <code>UPDATE_OK</code> / <code>UPDATE_FAILED</code>
+  output to the user.</li>
+<li>Option "Remind me later" → do nothing; the script throttles the
+  prompt to at most once per 24h, so it will not ask again today.</li>
+<li>Option "Stop reminding" → tell the user to set
+  <code>PROJECT_BUTLER_NO_UPDATE_CHECK=1</code> to silence permanently.
+  Present this prompt once, before the triggered work. The script already
+  limits it to once per 24h, so do not add your own suppression.</li>
+</ul>
+</li>
+<li>Never run <code>git pull</code> on the skill directory yourself EXCEPT as the
+  "Update now" action the user explicitly selected (which runs the
+  <code>--pull</code> subcommand above).</li>
+<li>If you cannot find the "Base directory for this skill: &lt;path&gt;" line
+  in the current skill loading prompt, skip the check silently and
+  continue to Step 0.
+&lt;/EXTREMELY_IMPORTANT&gt;</li>
+</ul>
+<hr>
+<h4>Step 0: Trigger Routing</h4>
+<p>Determine how this skill was triggered:</p>
+<p><strong>A. "整理文件" / "organize files":</strong></p>
+<ol>
+<li>Read <code>references/file-reorganization.md</code></li>
+<li>Execute <strong>Mode A: Four-Phase Organize</strong> (Discover → Ask or Plan → Plan → Execute)</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>B. "收工" / "end session" / "结束会话" / "we're done" / "wrap up" / "done for today" / "normal close" / "full close":</strong></p>
+<ol>
+<li>Execute the <strong>End Session Flow</strong> below (inline)</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>C. Initialization (/project-butler, 初始化项目, setup project, etc.):</strong>
+→ Continue to <strong>Init Flow</strong> below</p>
+<p><strong>D. "切换语言" / "change language":</strong></p>
+<ol>
+<li>Read <code>references/language-change.md</code> + <code>references/language-adaptation.md</code></li>
+<li>Execute the Language Change Protocol</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>E. "continue" / "接着上次" / "上次做到哪了":</strong></p>
+<ol>
+<li>Read <code>references/continue.md</code></li>
+<li>Execute the Continue process (recover last session context)</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>F. "continue full context" / "全面回顾" / "项目全景" / "full context":</strong></p>
+<ol>
+<li>Read <code>references/continue-full-context.md</code></li>
+<li>Execute the Continue Full Context process (full project trajectory recovery)</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>G. "review claude" / "审查规则" / "更新宪法" / "check the rules":</strong></p>
+<ol>
+<li>Read <code>.claude/candidates.md</code></li>
+<li>Present pending candidates one by one for accept / reject / rewrite</li>
+<li>For accepted or rewritten candidates, append to CLAUDE.md only after explicit user confirmation</li>
+<li>Move processed candidates to adopted or rejected sections in <code>.claude/candidates.md</code></li>
+<li>Report and stop</li>
+</ol>
+<p><strong>H. "sync wiki" / "同步项目" / "update overview" / "refresh overview":</strong></p>
+<ol>
+<li>Read PROJECT.md, STRUCTURE.md, UPDATE_LOG.md, DOCS.md, TODO.md, and session-handoff.md if present</li>
+<li>Rescan current project files and update PROJECT.md current snapshot, module map, file structure, key file index, links, and progress sections</li>
+<li>Preserve user-authored content where possible</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>I. "status" / "项目现状" / "where are we":</strong></p>
+<ol>
+<li>Read PROJECT.md and session-handoff.md</li>
+<li>Also read TODO.md and latest UPDATE_LOG.md entry if present</li>
+<li>If <code>.claude/project-profile.json</code> or <code>.claude/profile-pending.json</code> exists, read <code>references/project-profile-system.md</code> and include profile debt / review queue in the dashboard</li>
+<li>Present a compact project dashboard in the configured language: Project, Active Work, Recent Change, Profile, Next Best Step</li>
+<li>Report and stop</li>
+</ol>
+<p><strong>J. "foundation setup" / "profile setup" / "foundation repair" / "profile repair" / "profile sync":</strong></p>
+<ol>
+<li>Read <code>references/project-profile-system.md</code></li>
+<li>Execute the matching Profile System flow</li>
+<li>Report and stop</li>
+</ol>
+<hr>
+<h4>End Session Flow</h4>
+<p>When triggered by "end session" / "结束会话" / "收工" / "we're done" / "wrap up" / "done for today" / "normal close" / "full close", execute in order:</p>
+<ol>
+<li><strong>Write session log</strong> → <code>log/session-YYYY-MM-DD-{slug}.md</code>
+   - Same-day multiple sessions: use slug to distinguish (e.g., <code>session-2026-04-21-prd-draft.md</code>)
+   - Format: see Session Log Format below</li>
+<li><strong>Log Compaction</strong> → if unarchived raw logs ≥ threshold (default 10, configured in CLAUDE.md):
+   read <code>references/log-compaction.md</code> and execute</li>
+<li><strong>Update session-handoff.md</strong> → refresh "current progress" and "next steps"</li>
+<li><strong>Update PROJECT.md</strong> → if structure/module status changed</li>
+<li><strong>Update TODO.md</strong> → mark completed tasks</li>
+<li><strong>Collect constitution candidates</strong> → append to <code>.claude/candidates.md</code> (see rules below)</li>
+<li><strong>Profile impact scan</strong> → if <code>.claude/project-profile.json</code> exists, <code>.claude/profile-pending.json</code> exists, or the user explicitly requested Normal Close / Full Close / profile sync:
+   - Read <code>references/project-profile-system.md</code>
+   - Run the Profile-Aware End Session flow
+   - For Normal Close: record profile-impacting changes in <code>.claude/profile-pending.json</code>
+   - For Full Close: produce a Scope Plan before changing profile docs
+   - Do not rewrite protected sections, document policies, or stable baselines without explicit confirmation</li>
+<li><strong>File reorganization (incremental)</strong> → read <code>references/file-reorganization.md</code>, execute Mode B
+   - If STRUCTURE.md missing: execute Mode A first to establish baseline
+   - Update <code>.claude/.file-snapshot.json</code></li>
+<li><strong>Document archiving</strong> → read <code>references/document-archiving.md</code>, scan and archive document output
+   - Identify documents created/modified this session
+   - Classify by type, archive to <code>docs/</code> subdirectories
+   - Update <code>DOCS.md</code> index and metadata
+   - If DOCS.md missing: create it (upgrade compatibility)</li>
+<li><strong>Evaluate &amp; write update log</strong> → read <code>references/update-log.md</code>
+   - Evaluate session significance
+   - If significant: determine bump level (major/minor/patch), calculate new version from UPDATE_LOG.md metadata, prepend versioned entry
+   - Optionally offer GitHub Release creation
+   - If not significant, skip silently</li>
+<li><strong>Output summary</strong> → result-focused summary in the configured language (check CLAUDE.md Language setting)</li>
+</ol>
+<h5>User-Facing Output Style</h5>
+<p>After <code>end session</code>, summarize outcomes instead of listing internal protocol steps:</p>
+<pre><code>Session saved.
+
+Updated:
+- Handoff refreshed
+- TODO updated: {done count} done, {active count} active
+- Project wiki synced
+- Profile: {normal close / full close / no profile impact / profile pending count}
+- Documents archived: {count}
+- Update log: {version added or skipped}
+
+Next:
+- {next action}
+- {next action}
+</code></pre>
+<p>Omit lines that do not apply. For <code>status</code>, answer as a compact dashboard:</p>
+<pre><code>Current Status
+
+Project:
+- Stage: {stage}
+- Focus: {current focus}
+
+Active Work:
+- {active item}
+
+Recent Change:
+- {latest update log entry or &quot;No milestone update yet&quot;}
+
+Profile:
+- {profile shape / pending debt / review needed, only when profile files exist}
+
+Next Best Step:
+- {single recommended next step}
+</code></pre>
+<h5>Session Log Format</h5>
+<p>Session log headers adapt to the configured language (read <code>references/language-adaptation.md</code> for glossary).</p>
+<pre><code>### Session YYYY-MM-DD — {topic}
+
+#### Session Goal
+#### Key Actions (Chronological)
+#### Decisions &amp; Rationale
+#### Output Files
+#### Unfinished Items / Next Session Pickup
+#### CLAUDE.md Candidates (if any)
+</code></pre>
+<h5>Constitution Candidate Rules</h5>
+<p>AI automatically appends to <code>.claude/candidates.md</code> when:</p>
+<ul>
+<li>User explicitly says "always do this" / "this is a rule" / "don't ever..."</li>
+<li>Same decision appears across multiple sessions</li>
+<li>Decision involves naming conventions, file structure, collaboration flow</li>
+<li>Decision involves tech stack or architecture constraints</li>
+</ul>
+<p><strong>Never promote candidates into CLAUDE.md automatically.</strong> All candidates require explicit user review via "review claude" before CLAUDE.md is changed.</p>
+<h5>TODO Format</h5>
+<p>Each task in TODO.md must include:</p>
+<pre><code>- [ ] {task description}
+  Owner: {name} | Deadline: {date} | Dependencies: {prerequisite}
+</code></pre>
+<p>If user provides a task missing required fields, ask them to fill in. Completed tasks are checked and kept (not deleted).</p>
+<hr>
+<h4>Init Flow</h4>
+<h5>Step 1: Detect Mode</h5>
+<p>Scan project root for: CLAUDE.md, PROJECT.md, session-handoff.md, TODO.md, log/, STRUCTURE.md, UPDATE_LOG.md, DOCS.md, docs/, .claude/.file-snapshot.json, .claude/candidates.md, .claude/project-profile.json, .claude/profile-pending.json</p>
+<ul>
+<li><strong>Fresh</strong>: None exist → read <code>references/project-profile-system.md</code> and run Foundation Setup as the default setup path. Create the base 7-component memory stack, <code>.claude/project-profile.json</code>, <code>.claude/profile-pending.json</code>, and only the user-confirmed baseline docs. For lightweight projects, use <code>maintenance.preference = "lightweight"</code> and keep Required docs minimal instead of skipping profile state.</li>
+<li><strong>Upgrade</strong>: Some exist → read <code>references/upgrade-mode.md</code>; if profile files are missing, also read <code>references/project-profile-system.md</code> and offer profile-aware upgrade using the latest Foundation Setup model</li>
+<li><strong>Profile files present</strong>: profile files exist → preserve existing profile state and patch only schema-compatible missing fields</li>
+</ul>
+<h5>Step 2: Ask Questions</h5>
+<p>For Fresh initialization, follow Foundation Setup in <code>references/project-profile-system.md</code>: ask for the required setup basics, ask for a natural project description, infer the project shape, generate project-specific foundation areas, ask only targeted follow-up questions, and propose Required / Recommended / Optional documents before file creation.</p>
+<p>AskUserQuestion should still keep setup lightweight. Make clear that the user can press Enter for recommended defaults.</p>
+<p>Required:</p>
+<ol>
+<li><strong>项目名称</strong> — e.g., "达人营销AI", "Data Pipeline"</li>
+<li><strong>一句话定义</strong> — e.g., "AI-powered influencer marketing platform for US/EU markets"</li>
+<li><strong>当前阶段</strong> — e.g., "v1 MVP", "规划中", "已上线"</li>
+</ol>
+<p>Recommended defaults:</p>
+<ol>
+<li><strong>GitHub 仓库</strong> — optional, e.g., "org/repo-name" (default empty)</li>
+<li><strong>是否创建 Cursor 规则文件</strong> — yes/no (default yes)</li>
+<li><strong>是否创建 Codex AGENTS.md</strong> — yes/no (default no)</li>
+<li><strong>语言 / Language</strong> — <code>en</code> / <code>zh</code> / <code>bilingual</code> (default bilingual)</li>
+<li><strong>版本命名方式</strong> — choose one (default AI recommendation, fallback Semantic)
+   预设选项：Semantic (v0.1.0) / Codename ({project name} 0.1) / Patch (Patch 1) / Date (2026.06.1)
+   AI 根据项目类型推荐：产品/品牌类→Codename / 游戏/内容类→Patch / 日志/研究类→Date / 默认→Semantic</li>
+</ol>
+<h5>Step 3: Create Files</h5>
+<p>Read <code>references/file-templates.md</code> + <code>references/language-adaptation.md</code> + <code>references/document-archiving.md</code> + <code>references/project-profile-system.md</code>.</p>
+<p>Create each file using templates, replacing <code>{{VARIABLES}}</code> with user answers. For UPDATE_LOG.md, calculate the initial version based on the version style selection and current date (e.g., semantic → <code>v0.1.0</code>, date → <code>2026.06.1</code>). Apply language adaptation rules and glossary from the reference.</p>
+<p>Create <code>log/.gitkeep</code> (empty file) alongside <code>log/</code> directory so git tracks it when empty.</p>
+<p>Create <code>.claude/.file-snapshot.json</code> with empty content: <code>{"lastScan":"","files":{}}</code>.</p>
+<p>Create <code>.claude/project-profile.json</code>, <code>.claude/profile-pending.json</code>, and confirmed Required profile baseline docs from the approved Foundation Setup proposal.</p>
+<p>If the user enabled Cursor support, create <code>.cursor/rules/project-system.mdc</code> from Template 6.</p>
+<p>If the user enabled Codex support, create <code>AGENTS.md</code> from Template 6b. If <code>AGENTS.md</code> already exists, do not overwrite it; offer to append the project-butler section after confirmation.</p>
+<h5>Step 4: Output Report</h5>
+<p>Adapt this report to the configured language:</p>
+<pre><code>Project memory is ready.
+
+Daily commands:
+- end session — save progress and next steps
+- continue — resume next time
+- status — check current state
+
+Advanced:
+- review claude — approve long-term rules when needed
+
+Created:
+- Project memory and handoff notes
+- TODO tracking
+- Document index
+- Update log
+- Profile config and pending queue: created
+- File organization rules
+- Cursor rules: created / skipped
+- Codex AGENTS.md: created / skipped
+
+Settings:
+- Language: {{LANGUAGE}}
+- Version style: {{VERSION_STYLE}} (starting: {{VERSION_INITIAL}})
+</code></pre>
+<hr>
+<h4>Reference Loading</h4>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Read these files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Init (fresh)</td>
+<td><code>references/file-templates.md</code> + <code>references/language-adaptation.md</code> + <code>references/document-archiving.md</code> + <code>references/project-profile-system.md</code></td>
+</tr>
+<tr>
+<td>Init (upgrade)</td>
+<td>above + <code>references/upgrade-mode.md</code>; include <code>references/project-profile-system.md</code> when creating, repairing, or preserving profile files</td>
+</tr>
+<tr>
+<td>End session</td>
+<td><code>references/file-reorganization.md</code> + <code>references/document-archiving.md</code> + <code>references/update-log.md</code> + <code>references/log-compaction.md</code> (if logs ≥ threshold); include <code>references/project-profile-system.md</code> when profile files exist or Normal/Full Close is requested</td>
+</tr>
+<tr>
+<td>整理文件 / organize files</td>
+<td><code>references/file-reorganization.md</code></td>
+</tr>
+<tr>
+<td>切换语言 / change language</td>
+<td><code>references/language-change.md</code> + <code>references/language-adaptation.md</code></td>
+</tr>
+<tr>
+<td>continue / 接着上次</td>
+<td><code>references/continue.md</code></td>
+</tr>
+<tr>
+<td>continue full context / 全面回顾</td>
+<td><code>references/continue-full-context.md</code></td>
+</tr>
+<tr>
+<td>review claude / 审查规则</td>
+<td>Inline workflow in Step 0</td>
+</tr>
+<tr>
+<td>sync wiki / 同步项目</td>
+<td>Inline workflow in Step 0</td>
+</tr>
+<tr>
+<td>status / 项目现状</td>
+<td>Inline workflow in Step 0; include <code>references/project-profile-system.md</code> when profile files exist</td>
+</tr>
+<tr>
+<td>profile setup / full close / foundation repair</td>
+<td><code>references/project-profile-system.md</code></td>
+</tr>
+</tbody>
+</table>

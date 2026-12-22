@@ -1,0 +1,248 @@
+<h3>DeepTutor CLI Skill</h3>
+<blockquote>
+<p>Teach your AI agent to configure, manage, and use DeepTutor — an intelligent learning platform — entirely through the command line.</p>
+</blockquote>
+<h4>When to Use</h4>
+<p>Use this skill when the user wants to:</p>
+<ul>
+<li>Set up or configure DeepTutor</li>
+<li>Diagnose problems in an existing DeepTutor installation</li>
+<li>Chat with DeepTutor or run a capability (deep solve, quiz generation, deep research, visualize, math animation, mastery path)</li>
+<li>Create, manage, or search knowledge bases</li>
+<li>Create, manage, or run Partners (IM-connected companions)</li>
+<li>Search, install, or manage skills from a hub (EduHub or ClawHub)</li>
+<li>Inspect or maintain interactive Books</li>
+<li>View or manage learning memory, sessions, or notebooks</li>
+<li>Start the DeepTutor API server or the full Web app</li>
+</ul>
+<h4>Prerequisites</h4>
+<ul>
+<li>Python 3.11–3.14</li>
+<li>For the 1.7.0 modular release, <code>pip install "deeptutor[full]"</code> installs the packaged Web app; bare <code>deeptutor</code> (or the <code>deeptutor-cli</code> compatibility alias) installs core CLI/SDK only. For development, use source or local wheels. Source installs require <code>pip install -r requirements/full.txt</code> followed by <code>pip install -e . --no-deps</code>; add Node.js 22 LTS and <code>npm ci --legacy-peer-deps</code> in <code>web/</code> for the Web UI. See the setup guide for upgrading from 1.6.15 without changing the runtime home.</li>
+<li>Run <code>deeptutor init</code> for first-time interactive setup. It walks a guided wizard (ports → LLM → embedding → search → review) and writes the same settings as the Web Settings page under <code>data/user/settings</code>. Add <code>--cli</code> to skip the ports step for CLI-only use, or <code>--home &lt;path&gt;</code> to target a specific workspace.</li>
+</ul>
+<h4>Agent Setup</h4>
+<p>Start with the <a href="https://github.com/HKUDS/DeepTutor/blob/HEAD/docs-for-dev/README.md" rel="nofollow noopener">developer and agent handbook</a> to find
+the relevant setup, architecture, development, testing, or feature guide.
+When the user asks you to install, configure, or troubleshoot DeepTutor, follow
+<a href="https://github.com/HKUDS/DeepTutor/blob/HEAD/docs-for-dev/AGENT_SETUP.md" rel="nofollow noopener">docs-for-dev/AGENT_SETUP.md</a>. It covers cloning,
+environment preparation, credential sources, optional RAG/search, startup,
+and verification, plus a <a href="https://github.com/HKUDS/DeepTutor/blob/HEAD/docs-for-dev/AGENT_SETUP.md#6-troubleshooting" rel="nofollow noopener">troubleshooting approach</a>
+for existing installations. Read it before changing settings; reuse existing checkouts
+and preserve the user's files. Keep <code>DEEPTUTOR_HOME</code> consistent for all commands.</p>
+<pre><code>deeptutor init --non-interactive          # Create missing defaults; no model selected
+deeptutor config providers               # Discover supported providers as JSON
+deeptutor config apply setup.json --check # Validate without settings writes/network
+deeptutor config apply setup.json         # Apply complete setup profiles from JSON
+deeptutor config show                    # Inspect configuration with credentials redacted
+deeptutor doctor --format json           # Check local readiness
+deeptutor doctor --online --format json  # Small live LLM request (provider usage)
+</code></pre>
+<p>Use the guide's setup JSON schema, with <code>api_key_env</code> referencing a credential
+in the CLI process's environment. Never print keys or place literal keys in
+the setup JSON. For missing credentials/model choices, ask the user for the
+source/selection; continue independent preparation. Use the installed CLI's
+<code>--help</code> to confirm commands when working with an older release. Saving settings
+is not proof of readiness: report actual verification and any unfinished step.</p>
+<h4>Commands</h4>
+<p>Examples below cover the full installation and optional add-ons. Core provides
+<code>chat</code> and <code>ask_questions</code>; other capabilities and resource commands require
+their owning modules. Check <code>deeptutor module list</code> for installed/enabled/ready
+states and <code>deeptutor plugin list</code> for registered capabilities and tools. Stop
+DeepTutor before changing modules. Source checkouts use <code>module enable/disable</code>
+and <code>python scripts/install_extras.py &lt;extra&gt;</code> for optional dependencies;
+wheel installations also support <code>module install/uninstall</code>. For local builds,
+pass <code>--wheelhouse /path/to/wheels</code> to <code>module install</code> (see <a href="https://github.com/HKUDS/DeepTutor/blob/HEAD/docs-for-dev/MODULES.md" rel="nofollow noopener">Modules</a>).</p>
+<h5>Chat &amp; Capabilities</h5>
+<pre><code>### Interactive REPL
+deeptutor chat
+deeptutor chat --capability deep_solve --kb my-kb --tool web_search
+
+### One-shot capability execution
+deeptutor run chat &quot;Explain Fourier transform&quot;
+deeptutor run deep_solve &quot;Solve x^2 = 4&quot; --kb textbook
+deeptutor run deep_question &quot;Linear algebra&quot; --config num_questions=5
+deeptutor run deep_research &quot;Attention mechanisms&quot; --kb papers --config mode=report --config depth=standard
+deeptutor run visualize &quot;Plot the unit circle&quot;
+deeptutor run math_animator &quot;Visualize a Fourier series&quot;
+
+### Capabilities accepted by `run` / `chat -c`:
+### Discover current capabilities and tool availability with `deeptutor plugin list`.
+
+### Options for `run`:
+###   --session &lt;id&gt;         Resume existing session
+###   --tool/-t &lt;name&gt;       Enable tool (repeatable)
+###   --kb &lt;name&gt;            Knowledge base (repeatable)
+###   --notebook-ref &lt;ref&gt;   Notebook reference, &quot;&lt;notebook_id&gt;:&lt;rec1&gt;,&lt;rec2&gt;&quot; (repeatable)
+###   --history-ref &lt;id&gt;     Referenced session id (repeatable)
+###   --language/-l &lt;code&gt;   Response language (default: en)
+###   --config &lt;key=value&gt;   Capability config (repeatable)
+###   --config-json &lt;json&gt;   Capability config as JSON
+###   --format/-f &lt;fmt&gt;      Output format: rich | json (default: rich)
+</code></pre>
+<p><code>deeptutor chat</code> accepts the same <code>--session / --tool / --kb / --notebook-ref / --history-ref / --language / --config / --config-json</code> options, plus <code>--capability/-c &lt;name&gt;</code> to set the initial capability.</p>
+<p><strong>Tools</strong> for <code>--tool</code> / <code>-t</code>: user-toggleable tools are <code>brainstorm</code>, <code>web_search</code>, <code>paper_search</code>, <code>zotero_search</code>, <code>reason</code>, <code>geogebra_analysis</code>, <code>imagegen</code>, and <code>videogen</code>. Context-gated tools (<code>rag</code>, <code>exec</code>, memory, notebook, …) mount according to context/capability rules; <code>--tool</code> does not bypass those rules. Mount a knowledge base with <code>--kb</code> for RAG; Knowledge Frontier also needs the research module. Run <code>deeptutor plugin list</code> for the registered set.</p>
+<h5>Knowledge Bases</h5>
+<pre><code>deeptutor kb list [--format rich|json]              # List all knowledge bases
+deeptutor kb info &lt;name&gt;                            # Show knowledge base details (JSON)
+deeptutor kb create &lt;name&gt; --doc file.pdf           # Create from documents (--doc/-d repeatable)
+deeptutor kb create &lt;name&gt; --docs-dir ./papers      # ...or from a directory of documents
+deeptutor kb add &lt;name&gt; --doc more.pdf              # Add documents incrementally
+deeptutor kb search &lt;name&gt; &quot;query text&quot; [--mode hybrid] [--format rich|json]
+deeptutor kb eval &lt;name&gt; --dataset qa.jsonl [--top-k 5] [--mode hybrid] [--save report.json]
+###   Scores retrieval quality against a QA set (JSONL: {&quot;query&quot;: ..., &quot;gold&quot;: [...]});
+###   reports Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k per case and averaged.
+deeptutor kb set-default &lt;name&gt;                     # Set as default KB
+deeptutor kb delete &lt;name&gt; [--force]                # Delete a knowledge base
+</code></pre>
+<h5>Partners</h5>
+<p>Partners are IM-connected learning companions (the former "TutorBot").</p>
+<pre><code>deeptutor partner list                              # List all partners
+deeptutor partner create &lt;id&gt; -n &quot;My Tutor&quot;         # Create and start a new partner
+###   -n/--name &lt;text&gt;   Display name
+###   -s/--soul &lt;md&gt;     Soul markdown (the persona)
+###   -m/--model &lt;id&gt;    Model override
+deeptutor partner start &lt;id&gt;                        # Start a partner
+deeptutor partner stop &lt;id&gt;                         # Stop a running partner
+</code></pre>
+<h5>Skills</h5>
+<p>Install and manage skills, including packages from EduHub and ClawHub.
+Hub refs use <code>&lt;hub&gt;:&lt;slug&gt;[@version]</code> (the hub prefix defaults to <code>eduhub</code>).</p>
+<pre><code>deeptutor skill search &quot;flashcards&quot; [--hub clawhub] [--limit 10]
+deeptutor skill install clawhub:some-skill[@1.2.0] [--name local-name] [--force] [--allow-unverified]
+deeptutor skill list                                # List local skills (with hub provenance)
+deeptutor skill remove &lt;name&gt;                       # Remove a user-layer skill
+</code></pre>
+<h5>Books</h5>
+<p>Maintenance commands for the BookEngine (authoring/reading is via the Web app).</p>
+<pre><code>deeptutor book list                                 # List all books (flags stale pages)
+deeptutor book health &lt;book_id&gt;                     # Inspect KB drift + log.md health
+deeptutor book refresh-fingerprints &lt;book_id&gt;       # Re-snapshot KB fingerprints
+</code></pre>
+<h5>Memory</h5>
+<pre><code>deeptutor memory show [&lt;target&gt;]    # target: L3 (all global docs, default) | L2 (all surfaces) | a doc name (e.g. profile, chat)
+deeptutor memory clear [&lt;target&gt;]   # target: all (default) | trace (all L1) | a surface name (clears that surface's L1)
+###   --force/-f   Skip confirmation
+</code></pre>
+<h5>Sessions</h5>
+<pre><code>deeptutor session list [--limit 20]                 # List sessions
+deeptutor session show &lt;id&gt; [--format rich|json]    # View session messages
+deeptutor session open &lt;id&gt;                         # Resume session in the REPL
+deeptutor session rename &lt;id&gt; --title &quot;...&quot;         # Rename a session
+deeptutor session delete &lt;id&gt;                       # Delete a session
+</code></pre>
+<h5>Notebooks</h5>
+<pre><code>deeptutor notebook list                             # List notebooks
+deeptutor notebook create &lt;name&gt; [--description &quot;...&quot;]
+deeptutor notebook show &lt;notebook_id&gt; [--format rich|json]
+deeptutor notebook add-md &lt;notebook_id&gt; &lt;file.md&gt; [--title &quot;...&quot;] [--type chat|question|research|solve]
+deeptutor notebook replace-md &lt;notebook_id&gt; &lt;record_id&gt; &lt;file.md&gt;
+deeptutor notebook remove-record &lt;notebook_id&gt; &lt;record_id&gt;
+</code></pre>
+<h5>Providers</h5>
+<pre><code>deeptutor provider login openai-codex               # OAuth login for OpenAI Codex
+deeptutor provider login github-copilot             # Sign in through GitHub device flow
+deeptutor provider login codebuddy                  # Validate CodeBuddy SDK login / open login
+</code></pre>
+<h5>System</h5>
+<pre><code>deeptutor config show [--home &lt;path&gt;]               # Print resolved configuration (redacted)
+deeptutor config providers                          # Supported setup providers as JSON
+deeptutor config apply &lt;file.json&gt; [--check] [--home &lt;path&gt;] # Apply/validate setup JSON
+deeptutor plugin list                               # List registered tools and capabilities
+deeptutor plugin info &lt;name&gt;                         # Show a tool/capability's schema + availability
+deeptutor module list                               # Inspect installed / enabled / ready states
+deeptutor serve [--host 0.0.0.0] [--port 8001] [--reload]   # Start the API server
+deeptutor start [--home &lt;path&gt;] [--detach] [--no-browser] # Launch backend + frontend
+deeptutor stop [--home &lt;path&gt;]                      # Stop a detached launcher
+deeptutor init [--cli] [--home &lt;path&gt;] [--non-interactive] # Wizard or missing defaults
+deeptutor doctor [--online] [--format json]         # Local readiness / optional live LLM probe
+</code></pre>
+<h4>REPL Slash Commands</h4>
+<p>Inside <code>deeptutor chat</code>, use these:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/quit</code></td>
+<td>Exit REPL</td>
+</tr>
+<tr>
+<td><code>/session</code></td>
+<td>Show current session id</td>
+</tr>
+<tr>
+<td><code>/status</code></td>
+<td>Print the current REPL state</td>
+</tr>
+<tr>
+<td><code>/new</code> or <code>/clear</code></td>
+<td>Start a new session context</td>
+</tr>
+<tr>
+<td><code>/regenerate</code> or <code>/retry</code></td>
+<td>Re-run the last user message</td>
+</tr>
+<tr>
+<td><code>/tool on\|off &lt;name&gt;</code></td>
+<td>Toggle a tool</td>
+</tr>
+<tr>
+<td><code>/cap &lt;name&gt;</code></td>
+<td>Switch capability</td>
+</tr>
+<tr>
+<td><code>/kb &lt;name&gt;\|none</code></td>
+<td>Set or clear knowledge base</td>
+</tr>
+<tr>
+<td><code>/history add &lt;id&gt;</code> / <code>/history clear</code></td>
+<td>Manage history references</td>
+</tr>
+<tr>
+<td><code>/notebook add &lt;ref&gt;</code> / <code>/notebook clear</code></td>
+<td>Manage notebook references</td>
+</tr>
+<tr>
+<td><code>/show last\|&lt;n&gt;</code></td>
+<td>Expand a captured tool result or thinking block</td>
+</tr>
+<tr>
+<td><code>/refs</code></td>
+<td>Show all active references</td>
+</tr>
+<tr>
+<td><code>/config show\|set\|clear</code></td>
+<td>Manage capability config</td>
+</tr>
+</tbody>
+</table>
+<h4>Typical Workflows</h4>
+<p><strong>First-time source setup (after preparing the environment in the setup guide):</strong></p>
+<pre><code>cd DeepTutor
+python -m pip install -r requirements/full.txt
+python -m pip install -e . --no-deps
+python -m pip check
+deeptutor module list
+deeptutor init        # Interactive guided setup (add --cli for CLI-only)
+</code></pre>
+<p>For the Web UI, install Node.js 22 LTS and run <code>npm ci --legacy-peer-deps</code>
+in <code>web/</code> before starting. CLI-only users can skip frontend setup. Follow the
+setup guide's readiness checks; initialization alone does not verify the model.</p>
+<p><strong>Daily learning:</strong></p>
+<pre><code>deeptutor chat --kb textbook --tool web_search
+</code></pre>
+<p><strong>Build a knowledge base from documents:</strong></p>
+<pre><code>deeptutor kb create physics --doc ch1.pdf --doc ch2.pdf
+deeptutor run chat &quot;Explain Newton's third law&quot; --kb physics
+</code></pre>
+<p><strong>Generate quiz questions:</strong></p>
+<pre><code>deeptutor run deep_question &quot;Thermodynamics&quot; --kb physics --config num_questions=5
+</code></pre>
+<p><strong>Run the full Web app locally:</strong></p>
+<pre><code>deeptutor start       # backend + frontend; Ctrl+C to stop
+</code></pre>

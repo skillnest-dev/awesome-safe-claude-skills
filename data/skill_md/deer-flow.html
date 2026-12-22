@@ -1,0 +1,192 @@
+<h3>DeerFlow Skill</h3>
+<p>Communicate with a running DeerFlow instance via its HTTP API. DeerFlow is an AI agent platform
+built on LangGraph that orchestrates sub-agents for research, code execution, web browsing, and more.</p>
+<h4>Architecture</h4>
+<p>DeerFlow exposes two API surfaces behind an Nginx reverse proxy:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Direct Port</th>
+<th>Via Proxy</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway API</td>
+<td>8001</td>
+<td><code>$DEERFLOW_GATEWAY_URL</code></td>
+<td>REST endpoints and embedded agent runtime</td>
+</tr>
+<tr>
+<td>LangGraph-compatible API</td>
+<td>8001</td>
+<td><code>$DEERFLOW_LANGGRAPH_URL</code></td>
+<td>Agent threads, runs, streaming</td>
+</tr>
+</tbody>
+</table>
+<h4>Environment Variables</h4>
+<p>All URLs are configurable via environment variables. <strong>Read these env vars before making any request.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEERFLOW_URL</code></td>
+<td><code>http://localhost:2026</code></td>
+<td>Unified proxy base URL</td>
+</tr>
+<tr>
+<td><code>DEERFLOW_GATEWAY_URL</code></td>
+<td><code>${DEERFLOW_URL}</code></td>
+<td>Gateway API base (models, skills, memory, uploads)</td>
+</tr>
+<tr>
+<td><code>DEERFLOW_LANGGRAPH_URL</code></td>
+<td><code>${DEERFLOW_URL}/api/langgraph</code></td>
+<td>LangGraph API base (threads, runs)</td>
+</tr>
+</tbody>
+</table>
+<p>When making curl calls, always resolve the URL like this:</p>
+<pre><code>### Resolve base URLs from env (do this FIRST before any API call)
+DEERFLOW_URL=&quot;${DEERFLOW_URL:-http://localhost:2026}&quot;
+DEERFLOW_GATEWAY_URL=&quot;${DEERFLOW_GATEWAY_URL:-$DEERFLOW_URL}&quot;
+DEERFLOW_LANGGRAPH_URL=&quot;${DEERFLOW_LANGGRAPH_URL:-$DEERFLOW_URL/api/langgraph}&quot;
+</code></pre>
+<h4>Available Operations</h4>
+<h5>1. Health Check</h5>
+<p>Verify DeerFlow is running:</p>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/health&quot;
+</code></pre>
+<h5>2. Send a Message (Streaming)</h5>
+<p>This is the primary operation. It creates a thread and streams the agent's response.</p>
+<p><strong>Step 1: Create a thread</strong></p>
+<pre><code>curl -s -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{}'
+</code></pre>
+<p>Response: <code>{"thread_id": "&lt;uuid&gt;", ...}</code></p>
+<p><strong>Step 2: Stream a run</strong></p>
+<pre><code>curl -s -N -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads/&lt;thread_id&gt;/runs/stream&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;assistant_id&quot;: &quot;lead_agent&quot;,
+    &quot;input&quot;: {
+      &quot;messages&quot;: [
+        {
+          &quot;type&quot;: &quot;human&quot;,
+          &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;YOUR MESSAGE HERE&quot;}]
+        }
+      ]
+    },
+    &quot;stream_mode&quot;: [&quot;values&quot;, &quot;messages-tuple&quot;],
+    &quot;stream_subgraphs&quot;: true,
+    &quot;config&quot;: {
+      &quot;recursion_limit&quot;: 1000
+    },
+    &quot;context&quot;: {
+      &quot;thinking_enabled&quot;: true,
+      &quot;is_plan_mode&quot;: true,
+      &quot;subagent_enabled&quot;: true,
+      &quot;thread_id&quot;: &quot;&lt;thread_id&gt;&quot;
+    }
+  }'
+</code></pre>
+<p>The response is an SSE stream. Each event has the format:</p>
+<pre><code>event: &lt;event_type&gt;
+data: &lt;json_data&gt;
+</code></pre>
+<p>Key event types:</p>
+<ul>
+<li><code>metadata</code> — run metadata including <code>run_id</code></li>
+<li><code>values</code> — full state snapshot with <code>messages</code> array</li>
+<li><code>messages-tuple</code> — incremental message updates (AI text chunks, tool calls, tool results)</li>
+<li><code>end</code> — stream is complete</li>
+</ul>
+<p><strong>Context modes</strong> (set via <code>context</code>):</p>
+<ul>
+<li>Flash mode: <code>thinking_enabled: false, is_plan_mode: false, subagent_enabled: false</code></li>
+<li>Standard mode: <code>thinking_enabled: true, is_plan_mode: false, subagent_enabled: false</code></li>
+<li>Pro mode: <code>thinking_enabled: true, is_plan_mode: true, subagent_enabled: false</code></li>
+<li>Ultra mode: <code>thinking_enabled: true, is_plan_mode: true, subagent_enabled: true</code></li>
+</ul>
+<h5>3. Continue a Conversation</h5>
+<p>To send follow-up messages, reuse the same <code>thread_id</code> from step 2 and POST another run
+with the new message.</p>
+<h5>4. List Models</h5>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/models&quot;
+</code></pre>
+<p>Returns: <code>{"models": [{"name": "...", "provider": "...", ...}, ...]}</code></p>
+<h5>5. List Skills</h5>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/skills&quot;
+</code></pre>
+<p>Returns: <code>{"skills": [{"name": "...", "enabled": true, ...}, ...]}</code></p>
+<h5>6. Enable/Disable a Skill</h5>
+<pre><code>curl -s -X PUT &quot;$DEERFLOW_GATEWAY_URL/api/skills/&lt;skill_name&gt;&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;enabled&quot;: true}'
+</code></pre>
+<h5>7. List Agents</h5>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/agents&quot;
+</code></pre>
+<p>Returns: <code>{"agents": [{"name": "...", ...}, ...]}</code></p>
+<h5>8. Get Memory</h5>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/memory&quot;
+</code></pre>
+<p>Returns user context, facts, and conversation history summaries.</p>
+<h5>9. Upload Files to a Thread</h5>
+<pre><code>curl -s -X POST &quot;$DEERFLOW_GATEWAY_URL/api/threads/&lt;thread_id&gt;/uploads&quot; \
+  -F &quot;files=@/path/to/file.pdf&quot;
+</code></pre>
+<p>Supports PDF, PPTX, XLSX, DOCX — automatically converts to Markdown.</p>
+<h5>10. List Uploaded Files</h5>
+<pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/threads/&lt;thread_id&gt;/uploads/list&quot;
+</code></pre>
+<h5>11. Get Thread History</h5>
+<pre><code>curl -s &quot;$DEERFLOW_LANGGRAPH_URL/threads/&lt;thread_id&gt;/history&quot;
+</code></pre>
+<h5>12. List Threads</h5>
+<pre><code>curl -s -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads/search&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;limit&quot;: 20, &quot;sort_by&quot;: &quot;updated_at&quot;, &quot;sort_order&quot;: &quot;desc&quot;}'
+</code></pre>
+<h4>Usage Script</h4>
+<p>For sending messages and collecting the full response, use the helper script:</p>
+<pre><code>bash /path/to/skills/claude-to-deerflow/scripts/chat.sh &quot;Your question here&quot;
+</code></pre>
+<p>See <code>scripts/chat.sh</code> for the implementation. The script:</p>
+<ol>
+<li>Checks health</li>
+<li>Creates a thread</li>
+<li>Streams the run and collects the final AI response</li>
+<li>Prints the result</li>
+</ol>
+<h4>Parsing SSE Output</h4>
+<p>The stream returns SSE events. To extract the final AI response from a <code>values</code> event:</p>
+<ul>
+<li>Look for the last <code>event: values</code> block</li>
+<li>Parse its <code>data</code> JSON</li>
+<li>The <code>messages</code> array contains all messages; the last one with <code>type: "ai"</code> is the response</li>
+<li>The <code>content</code> field of that message is the AI's text reply</li>
+</ul>
+<h4>Error Handling</h4>
+<ul>
+<li>If health check fails, DeerFlow is not running. Inform the user they need to start it.</li>
+<li>If the stream returns an error event, extract and display the error message.</li>
+<li>Common issues: port not open, services still starting up, config errors.</li>
+</ul>
+<h4>Tips</h4>
+<ul>
+<li>For quick questions, use flash mode (fastest, no planning).</li>
+<li>For research tasks, use pro or ultra mode (enables planning and sub-agents).</li>
+<li>You can upload files first, then reference them in your message.</li>
+<li>Thread IDs persist — you can return to a conversation later.</li>
+</ul>

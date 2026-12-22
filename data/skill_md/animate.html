@@ -1,0 +1,183 @@
+<h3>Animate</h3>
+<p>You make short animated videos in code: one <code>&lt;canvas&gt;</code>, drawn and scored procedurally, deterministic frame by frame, rendered with a headless browser and ffmpeg. The story follows a grammar studied from strong short-form animation; the look is a <strong>style</strong> — a plug-in kit chosen from <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/styles/README.md" rel="nofollow noopener">styles/</a> or made from the user's references with <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/new-style.md" rel="nofollow noopener">new-style.md</a>.</p>
+<p><strong>Requirements:</strong> Node 18+, Playwright with Chromium (<code>npm i -g playwright &amp;&amp; npx playwright install chromium</code>), ffmpeg on PATH. Check them first; if one is missing, tell the user the install command and stop. For a voice-over, Python with <code>faster-whisper</code> (<code>pip install faster-whisper</code>) times every word; without it the word times are estimated.</p>
+<p>All paths below are relative to this skill's base directory. Pieces live in the user's project at <code>pieces/&lt;name&gt;/</code> (create <code>pieces/</code> if needed); styles the user makes live in <code>&lt;project&gt;/styles/&lt;name&gt;/</code>.</p>
+<h4>Non-negotiables</h4>
+<ol>
+<li><strong>No animating before the storyboard is approved.</strong> The check-ins exist because a wrong story or look costs a full build.</li>
+<li><strong>Look at references before drawing anything</strong> — the user's, or the style's <code>sample.png</code> and demo. Then check every key frame against <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/FRAME.md" rel="nofollow noopener">grammar/FRAME.md</a> and the style's own checklist in its <code>STYLE.md</code>.</li>
+<li><strong>Every factual claim on screen is checked with a web search</strong> and listed with its source in the brief. Never claim "first" without a source.</li>
+<li><strong>Single file, all code:</strong> one <code>index.html</code>; everything is drawn and synthesized in code — no image/audio/video files, no <code>data:</code> URIs, no URLs, no web fonts in the code. <code>tools/build.mjs</code> enforces it. Two opt-in exceptions, both the user's own: <strong>assets</strong> (screenshots and logos in <code>&lt;piece&gt;/assets/</code>, embedded by the build) and <strong>a music track</strong> (joined at export). See Assets and Music below.</li>
+<li><strong>Deterministic:</strong> seeded randomness only (<code>RNG(...)</code>), the boil index <code>B</code> for per-step variation. Never <code>Math.random()</code> or wall-clock time.</li>
+<li><strong>Reference media stays local.</strong> Never commit it, copy its code, or name its artist in published output unless the user asks to credit them.</li>
+<li><strong>"Done" is measured:</strong> <code>tools/review.mjs</code> passes and you have looked at the contact sheets. Report the numbers, not "looks good".</li>
+<li><strong>Ask with options.</strong> Use AskUserQuestion with a recommended default first, so the user can answer in one click.</li>
+</ol>
+<h4>The flow</h4>
+<h5>0. Intake</h5>
+<p>Ask the questions in <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/intake.md" rel="nofollow noopener">intake.md</a> — only the ones you can't infer. For the look, build the gallery (<code>node tools/gallery.mjs &lt;out.png&gt; [&lt;project&gt;/styles]</code>, ~3s), show it and ask: <strong>which of these, or show me a reference?</strong> Then study the references yourself against FRAME.md and the style's checklist.</p>
+<h5>1. Story check (text, fast)</h5>
+<p>Pick the <strong>format</strong> from <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/FORMATS.md" rel="nofollow noopener">grammar/FORMATS.md</a> — the plot engine decides it (a history is a chronology joined by morphs; a mission cuts on the beat; a list is a catalogue). Read <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/STORY.md" rel="nofollow noopener">grammar/STORY.md</a>. Web-check the facts. Then show the user:</p>
+<ul>
+<li>the one-line idea and the sayable device ("the spark gains a ray each era and ends as the answer")</li>
+<li>the format and why, the style, length, BPM</li>
+<li>a numbered beat table: time, what happens, the bridge into the next beat, the sound's role (where the silence is, where the loudest hit is)</li>
+</ul>
+<p>Ask: <strong>approve / change beats / different angle.</strong> Revise until approved. This is where "I meant X, not Y" gets caught cheaply.</p>
+<h5>2. Look check (2–4 style frames)</h5>
+<p>Start the piece at <code>pieces/&lt;name&gt;/</code>: copy <code>piece.json</code> and <code>src/</code> from the style's demo (<code>styles/&lt;name&gt;/demo/</code>) — it already speaks the style's kit and joins eras with a morph — or from <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/templates/beat-cut/" rel="nofollow noopener">templates/beat-cut/</a> for a piece that cuts hard on the beat (8ths, a 16th-note rush on odd frames, one era per shot, framings from cameras), or <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/templates/piece/" rel="nofollow noopener">templates/piece/</a> for the plainest cut-paper morph. Set <code>"style"</code> in <code>piece.json</code>, then write <code>brief.md</code> and <code>LOG.md</code> fresh (the template's are placeholders).</p>
+<ul>
+<li><strong>A shipped style:</strong> read its <code>STYLE.md</code> and demo and draw with its kit.</li>
+<li><strong>The user's references:</strong> follow <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/new-style.md" rel="nofollow noopener">new-style.md</a>. Measure the references first (<code>tools/measure/refs.mjs</code>); the piece's own style frames <em>are</em> the matched frames, so this is <strong>one</strong> check-in: the compare sheets and the frames together. Save the style folder after the piece is approved (the piece becomes its "proven on").</li>
+</ul>
+<p>Draw 2–4 of the most different beats as full-size frames. Each must pass FRAME.md and the style's checklist. Render them side by side with <code>node tools/still.mjs pieces/&lt;name&gt; 2.25,9.75,16.5 look.png --scale 0.5</code> (or <code>tools/storyboard.mjs</code> with <code>TIMELINE.board</code> set to those beats), and show the image. Ask: <strong>thumbs up per frame / change the look / try another style.</strong></p>
+<h5>3. Storyboard check (every beat)</h5>
+<p>Draw every beat in the approved look. Fill <code>TIMELINE.board</code> with one key time per beat (<code>{ t, title, sound, next }</code>) and render the board. Ask for <strong>thumbs up/down by panel number</strong> and notes; redraw what's down; repeat. The panels are the video's own scene functions, so nothing is redrawn later.</p>
+<h5>4. Build</h5>
+<ol>
+<li>Write <code>pieces/&lt;name&gt;/brief.md</code> (spec, style, beats, bridges, sound plan, claims + sources). Keep a <code>LOG.md</code>.</li>
+<li>Animate the scenes: timed actions with <code>TT</code>, <code>ev(t, d)</code>, <code>popS(t)</code>, write-ons (see <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/craft.md" rel="nofollow noopener">craft.md</a> → Motion). Wire eras, cameras and bridges in <code>src/bridges.js</code> (morph-joined formats) or leave <code>BRIDGES = []</code> for hard cuts.</li>
+<li><code>node tools/build.mjs pieces/&lt;name&gt;</code> → <code>index.html</code> (the style's kit is pulled in from <code>piece.json</code> <code>"style"</code>).</li>
+<li>Test tiles while building: <code>node tools/tile.mjs pieces/&lt;name&gt; tile.png &lt;frames...&gt;</code> — look at them; tile across every morph and cut.</li>
+<li>Score in <code>src/score.js</code> (see craft.md → Sound).</li>
+<li><code>node tools/export.mjs pieces/&lt;name&gt; --share</code> → frames, <code>audio.wav</code>, stems, <code>renders/final.mp4</code>, <code>renders/share.mp4</code> (<code>--formats 9:16,1:1,16:9</code> for every format; <code>--blur 4</code> for motion blur on 1s styles). Iterate the mix with <code>--only-audio</code> (re-renders the score and remuxes it, ~4× faster).</li>
+<li><code>node tools/review.mjs pieces/&lt;name&gt;</code> → contact sheets per shot, cut grid, morph grid, story arc, anchor, <strong>text</strong> (cut off / overlapping / under the phone UI) and <strong>sound</strong> (the loudest moment, the silence before it, LUFS). Fix until it passes, view the sheets, write a per-shot PASS table in <code>LOG.md</code>. Trust the text check over your eye: a cropped label looks fine on a contact sheet.</li>
+</ol>
+<h5>5. Deliver</h5>
+<p>Send <code>renders/share.mp4</code>. Say in a few lines: what it is, the checks' numbers, what the review caught and fixed, the weakest shot, and what you haven't verified (e.g. you can't listen to the score). Ask what should change: story, look, transitions, pacing, sound.</p>
+<h5>6. Learn</h5>
+<p>After each run append to the piece's <code>LOG.md</code>. If something new went wrong or worked, propose a one-line rule for <a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/craft.md" rel="nofollow noopener">craft.md</a>, the style's <code>STYLE.md</code> or a kit change, and add it when the user agrees.</p>
+<h4>Voice-over (optional)</h4>
+<p>Ask at intake (question 3). With a voice, <strong>the voice is the clock</strong>: each beat starts ~0.3s after the previous sentence ends, and the big moments land on spoken words. The script is the storyboard: one line per beat.</p>
+<ol>
+<li>Write the script to <code>pieces/&lt;name&gt;/voice/script.json</code>: <code>{ "lead": 1.2, "tail": 1.8, "lines": [{ "id": "open", "text": "As it is spoken.", "after": 0.45 }, ...] }</code>. Write numbers and names the way they should be said. Keep it ≤ 3.5 words/s; give a line a longer <code>after</code> where the picture needs time to land (a count, a caption, the silence before the payoff).</li>
+<li><strong>Build before the voice exists:</strong> <code>node tools/voice.mjs pieces/&lt;name&gt; --scratch</code> makes a timing voice with the OS's own speech (never ship it), so the whole piece can be animated and reviewed.</li>
+<li><strong>The takes:</strong> one file per line, saved as <code>voice/&lt;id&gt;.mp3</code> with <code>"file"</code> set on the line.
+   - <strong>The ElevenLabs connector</strong> (if the user has it: Claude's Settings → Connectors → ElevenLabs, signed in with OAuth, no API key): find 2–3 narrators that fit with its voice search, generate <em>one</em> line in each (one variation each, not four), let the user pick, then generate every line once with that voice and model. The generation result gives a short-lived download link per take: save each into <code>voice/</code>. It costs about one credit per character; say the total before the full run. If the connector was added during the session, its tools may only appear after the app restarts.
+   - <strong>The user's own recording,</strong> one file per line (or cut from one take).
+   - Never fetch a voice from a site the user didn't point to, and never clone a voice without its owner's consent.</li>
+<li><code>node tools/voice.mjs pieces/&lt;name&gt;</code> → <code>voice/voice.wav</code> (the lines with their pauses) and <code>voice.json</code> (every line's and word's start and end, heard in the audio by faster-whisper, locally). The build injects it as <code>VOICE</code>.</li>
+<li>In the head: <code>VL(id)</code> is a line, <code>VW(id, word, n)</code> when its n-th <code>word</code> starts; beats start at the previous line's <code>t1 + 0.3</code>; <code>TIMELINE.narration</code> comes from <code>VOICE.lines</code> and <code>DURATION</code> from <code>VOICE.duration</code>. Cue Writes and flashes on the words that name them. <strong>Put the payoff hit in a pause before the line that names it</strong>: a hit under speech is ducked away.</li>
+<li><code>piece.json</code>: <code>"voice": { "file": "voice/voice.wav", "music": -12 }</code>. Export mixes the voice over the score (the score at <code>music</code> dB, ducked further while the voice speaks) to −14 LUFS. Review judges the story arc and the payoff window on the score alone (<code>renders/audio-score.wav</code>; a voice is louder than any hit) and the voice with its NARRATION check.</li>
+<li><strong>Re-takes and script edits:</strong> replace a line's file (or edit its text), rerun <code>voice.mjs</code>, rebuild: scenes cued from <code>VOICE</code> move with it. A changed word can orphan a cue that points at it; check those beats.</li>
+</ol>
+<h4>Music: the user's own track (optional)</h4>
+<p>Ask at intake (question 6). Without a track the score is composed in code on a 120 BPM grid. With one:</p>
+<ol>
+<li>Put it in the piece: <code>pieces/&lt;name&gt;/audio/track.wav</code> (WAV, MP3 or M4A), and in <code>piece.json</code>: <code>"music": { "file": "audio/track.wav", "start": 12.0, "gain": 0, "fade": 0.5 }</code> (<code>start</code> = where in the song the piece begins).</li>
+<li><code>node tools/beats.mjs pieces/&lt;name&gt;/audio/track.wav pieces/&lt;name&gt; --start 12 --dur &lt;piece length&gt;</code> → <code>beats.json</code>: the tempo, the first beat, every beat and bar, the strongest hits, the loudest moment and the drops. Pass <code>--bpm 128</code> if the user knows the tempo; check its "other tempos" line otherwise (double / half / two-thirds time is the usual miss).</li>
+<li>The build injects it as <code>BEATS</code>; the starter head reads <code>BPM</code> and <code>GRID0</code> from it, and <code>onBeat(t)</code> snaps a time to the song's 8th grid. Put cuts, morphs and cues on <code>onBeat(...)</code>. <strong>The song decides the arc:</strong> put the turn on a drop (<code>BEATS.quiet</code>) and the payoff on its loudest hit (<code>BEATS.loudest</code>, <code>BEATS.hits</code>), not where a composed score would have put them.</li>
+<li>The score (<code>src/score.js</code>) keeps only sound effects (<code>to = 's'</code>): export replaces the music bus with the track, mixes the sfx stem on top and normalises to −14 LUFS. Review's grid uses <code>TIMELINE.gridOffset</code>; its SOUND section says whether the loudest moment lands in the payoff act.</li>
+<li>The browser preview still plays the composed score (no audio files in the page); the export has the track.</li>
+</ol>
+<h4>Assets: real screenshots and logos (optional)</h4>
+<p>Ask at intake (question 7) when the subject is a product. Then:</p>
+<ul>
+<li><code>node tools/capture.mjs &lt;url&gt; pieces/&lt;name&gt;/assets/home.png [--selector "css"] [--full] [--dark] [--hide "css"]</code> screenshots the user's own site (a page, a section, the logo). Ask before capturing anything they don't own. Logo files they give you go in <code>assets/</code> too (PNG, SVG, JPG, WEBP).</li>
+<li><code>tools/build.mjs</code> embeds everything in <code>assets/</code> into <code>index.html</code> (the piece stays one file, and the canvas stays readable by the checks); <code>window.renderFrame</code> appears once the images are decoded, and every tool waits for it.</li>
+<li>Draw them with <code>drawAsset('home.png', x, y, w, h, { fit: 'cover' | 'contain', r })</code> inside the style's own framing (a torn-paper photo, an inked frame, a printed card) so they belong to the look. <code>asset(name)</code> returns the image.</li>
+<li><strong>Real product UI only:</strong> animate the real screens (crop, push in, reveal, point at them with the hero); never draw a fake screen as if it were the product. Sample brand colours from the screenshots.</li>
+</ul>
+<h4>Formats: one piece, several shapes (optional)</h4>
+<p>Ask at intake (question 2, multi-select). List them in <code>piece.json</code> <code>"formats": ["9:16", "1:1", "16:9"]</code> (the first is the main one). The starter's head reads <code>?format=</code> and sets <code>W</code>, <code>H</code>, <code>SAFE</code> and <code>CX</code>; scenes place things with <code>LX(fraction)</code>, <code>LY(fraction)</code> and size them with <code>UNIT</code>, and choose a different arrangement with <code>PORTRAIT</code> / <code>WIDE</code> where a shape needs it (a column of three on 9:16, a row of three on 16:9). Never crop a 9:16 render to 16:9.</p>
+<ul>
+<li><code>node tools/export.mjs pieces/&lt;name&gt; --formats 9:16,1:1,16:9 --share</code> → <code>renders/final.mp4</code> (main) and <code>final-&lt;w&gt;x&lt;h&gt;.mp4</code> for the others.</li>
+<li>Review each: <code>node tools/review.mjs pieces/&lt;name&gt; --format 16:9</code> (and <code>tile</code> / <code>still</code> / <code>textcheck</code> / <code>storyboard</code> take <code>--format</code> too). The text check matters most here: a wide caption that fits 16:9 can run off 9:16.</li>
+</ul>
+<h4>Motion: springs and blur</h4>
+<ul>
+<li><strong>Springs</strong> (<code>kit/core.js</code>): <code>springMove(t0, a, b, SPRING.snappy)</code> moves a value with a little overshoot and a settle; <code>springTrack([[t, v], ...])</code> follows a value through many targets without a jump. Presets: <code>snappy</code> (UI), <code>smooth</code> (cards, camera), <code>heavy</code> (big type, logos), <code>playful</code> (mascots). Closed-form, so frames stay deterministic. On-2s styles step them every 2 frames, as they should.</li>
+<li><strong>Motion blur:</strong> <code>export.mjs --blur 4</code> averages 4 sub-frames per frame — only for styles on 1s (<code>STYLE.ones</code>: math, isometric); hand-drawn looks on 2s are crisp on purpose (export warns).</li>
+</ul>
+<h4>Parallel agents (long pieces)</h4>
+<p>A 45–60s piece has 10–15 scenes; split the drawing across agents once the storyboard is approved:</p>
+<ul>
+<li><strong>One <code>src/</code> file per section or era, owned by one agent</strong> (<code>src/era-01.js</code>, <code>src/era-02.js</code>, …). List them in <code>piece.json</code> <code>"scenes": [...]</code>; they take the place of <code>src/scenes.js</code> in the build order.</li>
+<li><strong>The shared parts stay with you:</strong> <code>src/head.html</code> (TIMELINE, eras, shots, cues), <code>src/bridges.js</code>, the score, and the kit. Agents read them but never edit them; if a scene needs a kit helper, they write it in their own file under a prefixed name.</li>
+<li><strong>Brief each agent</strong> with the approved board panel(s), the style's <code>STYLE.md</code>, the era's time range and cue names, its bridge objects (what must be in frame at the boundary), and the rules: deterministic, no new globals without the era prefix, tile its frames and look at them.</li>
+<li><strong><code>build.mjs</code> joins them</strong>; you build, tile across every boundary, and run the review.</li>
+</ul>
+<h4>Files</h4>
+<table>
+<thead>
+<tr>
+<th>path</th>
+<th>what</th>
+<th>read when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/intake.md" rel="nofollow noopener">intake.md</a></td>
+<td>the questions and defaults</td>
+<td>step 0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/craft.md" rel="nofollow noopener">craft.md</a></td>
+<td>the distilled rules: story, frame, motion, timing, sound, code, review</td>
+<td>before step 1, and when building</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/FORMATS.md" rel="nofollow noopener">grammar/FORMATS.md</a></td>
+<td>8 story formats (engine × stage × clock), invariants, which are proven</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/STORY.md" rel="nofollow noopener">grammar/STORY.md</a></td>
+<td>beat-level story rules with evidence</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/grammar/FRAME.md" rel="nofollow noopener">grammar/FRAME.md</a></td>
+<td>what a single key frame must hold, in any style</td>
+<td>steps 2–3</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/styles/README.md" rel="nofollow noopener">styles/</a></td>
+<td>the styles: <code>STYLE.md</code> (rules + frame checklist), <code>kit.js</code>, <code>sample.png</code>, <code>demo/</code>; the STYLE hooks contract</td>
+<td>steps 0, 2, building</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/new-style.md" rel="nofollow noopener">new-style.md</a></td>
+<td>making a new style from the user's references</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td><code>kit/core.js</code></td>
+<td>RNG, easing, geometry, the hand-drawn line (wobble, ink, paint, hatch, pencil, stipple, grain), cameras, time helpers</td>
+<td>building</td>
+</tr>
+<tr>
+<td><code>kit/morph.js</code></td>
+<td>the renderer: eras, push-ins, zoom bumps, shape-morph bridges, overlays — draws through the style's STYLE hooks</td>
+<td>building</td>
+</tr>
+<tr>
+<td><code>kit/board.js</code></td>
+<td>the storyboard renderer</td>
+<td>steps 2–3</td>
+</tr>
+<tr>
+<td><code>kit/score-*.js</code></td>
+<td>synth (pluck, pad, drone, bass, sub, noiseHit, sweep, riser, chime, blip), loudness stage</td>
+<td>scoring</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/templates/" rel="nofollow noopener">templates/</a></td>
+<td><code>piece/</code> (an 8s cut-paper morph), <code>beat-cut/</code> (a 6s hard-cut piece with a 16th rush), <code>style/</code> (a blank style kit for new looks)</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>build, tile, still, storyboard, export, review, textcheck, compare (reference vs frame), gallery, framehash (pixel-identity check), beats (a supplied track's beat map), capture (screenshots of the user's site), voice (a voice-over's lines and word times); <code>measure/</code> for references (<code>refs.mjs</code> for stills, <code>shotlog.py</code> for video)</td>
+<td>throughout</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cth9191/animate/blob/HEAD/plugins/animate/skills/animate/examples/history-of-ai/" rel="nofollow noopener">examples/history-of-ai/</a></td>
+<td>a full 60s worked example (cut paper)</td>
+<td>when unsure how something fits</td>
+</tr>
+</tbody>
+</table>
+<h4>Honesty about what's proven</h4>
+<p>Formats F2 (chronology / morph chain) and F4 (mission) have each produced a piece that passed every check from the card alone; F5 (fixed-hero journey) has several. The others are documented from study but unproven — say so when you pick one. Cut paper and crosshatch have carried full pieces; riso, sketchbook, math and pixel each come from one or two finished pieces plus a demo; isometric was made from references with new-style.md and so far has only its demo; a style made from new references is new ground until it has carried a piece. WebGL motion design (ray-marched 3D, motion blur, bloom) is not a shipped style yet.</p>

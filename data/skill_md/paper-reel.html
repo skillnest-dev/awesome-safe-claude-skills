@@ -1,0 +1,75 @@
+<h3>paper-reel</h3>
+<p>You make 18–25s vertical reels drawn entirely in code. The voice is the clock: every spoken line is one scene, and props, stamps and counters land on the words that name them. No paid APIs, no API keys.</p>
+<p>Everything runs through <code>bin/reel</code> in this skill folder (call it <code>REEL=&lt;this skill dir&gt;/bin/reel</code>). The pieces live in the user's project, e.g. <code>&lt;project&gt;/pieces/&lt;name&gt;/</code>.</p>
+<h4>0. Setup check</h4>
+<p><code>$REEL doctor</code> checks node, ffmpeg, Playwright and Chromium, whisper-cli and its model, Kokoro (Python and model), and the fonts. Run it first. It prints the exact install command for anything missing; tell the user that command and stop until it's fixed.</p>
+<h4>1. Script (approve with the user before drawing)</h4>
+<p>6–8 lines, 18–25s total, about 3.5 words/s. The proven arc:</p>
+<ol>
+<li><strong>Hook:</strong> what it is plus the payoff in one line ("This free Claude skill turns any topic into a Khan Academy style video.")</li>
+<li><strong>How it works,</strong> 2–3 lines, one concrete step each.</li>
+<li><strong>The catch:</strong> one honest limitation (it builds trust).</li>
+<li><strong>"And get this."</strong> The kicker: free, open source, a big number.</li>
+<li><strong>CTA:</strong> "For the &lt;thing&gt;, comment &lt;WORD&gt;." One keyword, all caps in the script.</li>
+</ol>
+<p>Rules:</p>
+<ul>
+<li>Every factual claim (stars, prices, features) must be checked from a primary source first: the repo API, the README, the vendor page.</li>
+<li>Write numbers the way they're said ("over a hundred stars").</li>
+<li>Avoid words Kokoro mangles; read the align output to catch them. "Mac" came out as "map", so the script said "laptop". "Claude" is heard as "clawed", which is the correct pronunciation.</li>
+<li>A line id can't be <code>voice</code>.</li>
+</ul>
+<p>Put it in <code>voice/script.json</code>: <code>{ "lead": 0.15, "tail": 0.6, "lines": [{ "id": "hook", "text": "...", "after": 0.12 }, ...] }</code>.</p>
+<h4>2. Voice + timing</h4>
+<p><code>$REEL new &lt;project&gt;/pieces/&lt;name&gt;</code> copies the starter. <code>--from khan-skill</code> copies the full worked example instead. Edit the script, then run <code>$REEL voice &lt;piece&gt; [--voice am_michael] [--speed 1.32]</code>:</p>
+<ul>
+<li>Kokoro writes one take per line. <code>voice.mjs</code> joins them into <code>voice/voice.wav</code>, and <code>align.mjs</code> writes every word's time into <code>voice.json</code> using whisper.cpp.</li>
+<li>Check the <code>align: N/M words heard</code> line and the heard text. Fix any mispronounced words by rewording, then rerun just those lines with <code>--only id1,id2</code>.</li>
+<li>Good Kokoro voices: <code>am_michael</code> (default, energetic male), <code>am_fenrir</code>, <code>af_heart</code> (female). Speed 1.25–1.35 hits about 3.5 words/s.</li>
+<li><code>--say</code> uses the macOS voice instead. It only works from a normal Terminal, not inside sandboxed agents.</li>
+</ul>
+<h4>3. Scenes</h4>
+<p>Edit <code>src/scenes.js</code>: one <code>SCENES.&lt;line id&gt; = () =&gt; { ... }</code> per line, in that order. To cut again inside a line on a word, add <code>SPLITS.push([lineId, word, n, sceneKey])</code> plus <code>SCENES[sceneKey]</code>. Sound cues go in <code>SFX_CUES()</code>. Read <a href="https://github.com/haiderfarooq3/paper-reel/blob/HEAD/references/style.md" rel="nofollow noopener">references/style.md</a> for the layout grid and the look's rules. The kit API is at the end of this file.</p>
+<p>What every scene needs (the style's fingerprint):</p>
+<ol>
+<li><strong>A full-bleed world</strong> with its own wall colour and one visual metaphor for the line: a classroom, a security desk, a carnival, a studio, a corkboard, a dusk road, a checkout. Never a prop floating on blank paper.</li>
+<li><strong>The sign:</strong> <code>prSign('HEADLINE')</code>. 2–5 words, caps, a different headline per scene. The kicker defaults to <code>SKILL SPOTLIGHT</code>; pass <code>{ kicker }</code> to brand a series.</li>
+<li><strong>One hero prop that acts on a spoken word:</strong> cue it with <code>VW(line, word).t0</code> (write-on, <code>countUp</code> counter, <code>prStamp</code> slam, <code>prCheck</code>/<code>prCross</code> pop, a typing <code>prTerm</code>).</li>
+<li><strong>The mascot</strong> <code>clawd(CLAWD_X, CLAWD_Y, { hat, mood, hold, view })</code>, bottom right and cropped by the frame edge. Give it a different hat per scene: <code>guard</code>, <code>mortar</code>, <code>boater</code>, <code>ranger</code>, <code>cap</code>, <code>phones</code>, <code>beret</code>. Its mood changes on the payoff word (<code>happy</code>, <code>wow</code>, <code>flat</code>). Use <code>view: 'side', walk: true</code> when it walks or points.</li>
+<li><strong>3+ details of background life:</strong> a clock, bunting, books, a lamp, notes, stars, a moon, acoustic foam, lane marks moving.</li>
+<li><strong><code>prChips()</code> last.</strong> The captions are automatic, one paper scrap per spoken word. Keep the bottom-left band (y 1450–1600, x &lt; 930) free of other text.</li>
+</ol>
+<h4>4. Check, then export</h4>
+<ul>
+<li><code>$REEL still &lt;piece&gt; 2.6,6,10,14 look.png --scale 0.4</code>. Look at the frames, and check them against <a href="https://github.com/haiderfarooq3/paper-reel/blob/HEAD/references/style.md" rel="nofollow noopener">references/style.md</a>.</li>
+<li><code>$REEL check &lt;piece&gt;</code> must say <code>text: PASS</code> and <code>deterministic: true</code>. Fix any overlaps it reports by moving props, not captions.</li>
+<li><code>$REEL export &lt;piece&gt; &lt;out.mp4&gt;</code> renders a 1080x1920 30fps video at about -14 LUFS in about 30 seconds and deletes the frame cache.</li>
+<li>Tell the user what you can't verify: you can't hear the mix, so ask them to listen.</li>
+</ul>
+<h4>5. Deliver</h4>
+<p>Give the MP4 path, a contact strip, the checks' numbers, the weakest shot, and a post caption in this pattern:</p>
+<pre><code>&lt;hook sentence&gt;. Follow so the DM lands 📩👇
+READ BELOW: &lt;3–4 numbered plain facts from the source&gt;
+The catch: &lt;limitation&gt;.
+For the link, comment &quot;&lt;WORD&gt;&quot;.
+</code></pre>
+<p>Never post it anywhere without the user's explicit go-ahead.</p>
+<h4>Kit API (styles/paper-reel/kit.js)</h4>
+<ul>
+<li><strong>Shapes:</strong> <code>pp(path, fill, { key, shadow, sb, sy, tex, rim, shade })</code>. Paths: <code>pR(x,y,w,h,r)</code>, <code>pE(cx,cy,rx,ry)</code>, <code>pG(points)</code>, <code>pA(cx,cy,r,a0,a1)</code>. Transforms: <code>withT(x,y,rot,scale,fn)</code>. Colours are in <code>PR.*</code>.</li>
+<li><strong>Text:</strong> <code>txt(str,x,y,size,color,{ weight, font, align, frac })</code>, <code>txtW</code>, <code>fitSize</code>. Fonts: <code>F_HEAD</code>, <code>F_CHIP</code>, <code>F_CHALK</code>, <code>F_MONO</code>.</li>
+<li><strong>World:</strong> <code>prWall(colour,{ streak, panel, gap })</code>, <code>prFloor(y, colour, { studs, trim })</code>, <code>prBunting(y)</code>, <code>prClock(x,y,r,h,m)</code>, <code>prCorkboard</code>, <code>prNote</code>, <code>prStar</code>, <code>prBoard(x,y,w,h)</code>.</li>
+<li><strong>Story props:</strong> <code>prSign</code>, <code>prTerm(str, frac)</code>, <code>prCounter(label, value, x, y, { s, rot, big })</code>, <code>countUp(t0,d,a,b)</code>, <code>prStamp(str,x,y,colour,t0,{ rot, size })</code>, <code>prCheck</code>/<code>prCross(x,y,t)</code>, <code>prChecklist(x,y,w,title,items,t0,dt)</code>, <code>prRepoCard(x,y,repo,sub,stars,ta,tb)</code>, <code>prCommentBox(x,y,WORD,t)</code>, <code>prReceipt(x,y,rows,total)</code>, <code>prFolder(x,y,s,fill,{ label })</code>, <code>prBurst(x,y,t0)</code>, <code>chalk(str,x,y,size,frac)</code>, <code>chalkLine(points, frac)</code>, <code>sparkIcon</code>.</li>
+<li><strong>Mascot:</strong> <code>clawd(x,y,{ s, hat, mood, look, view, walk, hold: propStick(angle) | propPencil(angle), hand: { x, y }, flip })</code>. Set <code>CLAWD_SCALE</code> once per piece.</li>
+<li><strong>Time:</strong> <code>TT</code> (now), <code>E0</code> (scene start), <code>ev(t,d)</code> 0→1, <code>popS(t)</code> back-eased pop, <code>springMove(t0,a,b,SPRING.playful)</code>, <code>VL(id)</code>, <code>VW(id, word, n)</code>, <code>seg</code>, <code>EZ.*</code>.</li>
+<li><strong>Determinism:</strong> seeded <code>RNG(...)</code> only; never <code>Math.random()</code> or the clock. <code>$REEL check</code> verifies it.</li>
+</ul>
+<h4>Gotchas</h4>
+<ul>
+<li><strong>Kokoro inside sandboxed agents:</strong> phonemizer copies <code>libespeak-ng.dylib</code> to a temp folder that macOS refuses to load. <code>tools/kokoro_lines.py</code> symlinks the original signed library instead; keep that patch.</li>
+<li><strong>faster-whisper</strong> can hang in sandboxes. The timing uses whisper.cpp (<code>tools/align.mjs</code>, model at <code>~/.cache/whisper/ggml-base.en.bin</code>, override with <code>WHISPER_MODEL</code>).</li>
+<li><strong>Old copies of the style:</strong> <code>build.mjs</code> uses a <code>styles/paper-reel/</code> folder beside or above the piece before this skill's copy. Delete or refresh any old copy in the project.</li>
+<li><strong>Name clashes:</strong> <code>kit/core.js</code> and <code>kit/morph.js</code> already define many short top-level names (<code>smooth</code>, <code>grain</code>, <code>ink</code>, <code>burst</code>, <code>push</code>, <code>layer</code>, <code>W</code>, <code>H</code>, <code>F</code>, <code>B</code>…), so prefix your own scene helpers. A clash shows up as a <code>syntax error</code> at build.</li>
+<li><strong>Reviewing frames:</strong> the animate <code>review.mjs</code> sheets need ffmpeg's <code>drawtext</code>, which the Homebrew build lacks. Use <code>still</code> and <code>check</code> instead.</li>
+</ul>
+<p>Renderer and tools are vendored from the MIT-licensed <code>animate</code> skill (cth9191/animate); see NOTICE.md.</p>

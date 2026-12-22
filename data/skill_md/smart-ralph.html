@@ -1,0 +1,179 @@
+<h3>Smart Ralph</h3>
+<p>Core skill for all Ralph plugins. Defines common arguments, execution modes, shared behaviors, and coordinator delegation rules.</p>
+<h4>Common Arguments</h4>
+<p>All Ralph commands support these standard arguments:</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Short</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--quick</code></td>
+<td></td>
+<td>Exact token that enables persistent non-interactive generation</td>
+<td>false</td>
+</tr>
+<tr>
+<td><code>--interactive</code></td>
+<td></td>
+<td>Exact token that clears persistent quick mode</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--commit</code></td>
+<td><code>-c</code></td>
+<td>Commit spec/feature files locally after generation</td>
+<td>true (normal), false (quick)</td>
+</tr>
+<tr>
+<td><code>--no-commit</code></td>
+<td></td>
+<td>Explicitly disable committing files</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--max-task-iterations</code></td>
+<td><code>-m</code></td>
+<td>Max retries per failed task before stopping</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>--fresh</code></td>
+<td><code>-f</code></td>
+<td>Force new spec/feature, overwrite if exists</td>
+<td>false</td>
+</tr>
+</tbody>
+</table>
+<p>Argument precedence: <code>--no-commit</code> &gt; <code>--commit</code> &gt; mode default.</p>
+<h4>Execution Modes</h4>
+<h5>Normal Mode (Interactive)</h5>
+<ul>
+<li>Exact <code>--interactive</code> clears a prior authorized quick mode</li>
+<li>No mode flag resets legacy quick state that lacks exact <code>--quick</code> authorization</li>
+<li>User reviews artifacts between phases</li>
+<li>Phase transitions require explicit commands</li>
+<li>Each phase sets <code>awaitingApproval: true</code></li>
+<li>Commits spec files by default</li>
+<li>Research and requirements may offer the optional prototype overlay</li>
+<li>The user owns prototype capture, verdict, handoff, and deletion decisions</li>
+</ul>
+<h5>Quick Mode (<code>--quick</code>)</h5>
+<ul>
+<li>Only an exact <code>--quick</code> argument token enables this mode</li>
+<li><code>-q</code>, settings defaults, substrings, and natural-language requests do not enable it</li>
+<li><code>--quick</code> with <code>--interactive</code> is an error</li>
+<li>Skip all interactive prompts, interviews, and approval pauses</li>
+<li>Run the same phase agents (research, requirements, design, tasks) sequentially</li>
+<li>Agents receive a "be more opinionated" directive since there is no user feedback</li>
+<li>spec-reviewer validates each artifact (max 3 iterations)</li>
+<li>Run at most one agent-owned prototype request after requirements and before design</li>
+<li>Take over the oldest design-blocking prototype when one exists; otherwise choose the highest-risk grounded question</li>
+<li>Ask no prototype question or decision and continue to design after every outcome</li>
+<li>Immediately start execution after all phases complete</li>
+<li>Do NOT commit by default (use <code>--commit</code> to override)</li>
+<li>Still delegate to subagents (delegation is mandatory)</li>
+</ul>
+<h4>State File</h4>
+<p>All Ralph plugins use <code>.ralph-state.json</code> for execution state. See <code>references/state-file-schema.md</code> for full schema.</p>
+<p>Key fields: <code>phase</code>, <code>taskIndex</code>, <code>totalTasks</code>, <code>taskIteration</code>, <code>maxTaskIterations</code>, <code>awaitingApproval</code>, <code>quickMode</code>, <code>quickAuthorization</code>, <code>phaseSkillLoad</code>, <code>phaseInterview</code>, and optional <code>activePrototypes</code>.</p>
+<p>Prototype is an overlay. <code>phase</code> remains one of the five main workflow phases and is never <code>prototype</code>. Resolve <code>basePath</code> before access, treat a missing <code>activePrototypes</code> map as empty, and route every mutation or deletion through <code>hooks/scripts/locked-state.py</code>. Read <a href="https://github.com/tzachbon/smart-ralph/blob/HEAD/plugins/ralph-specum/skills/smart-ralph/references/state-file-schema.md" rel="nofollow noopener"><code>references/state-file-schema.md</code></a> before changing state, resuming an overlay, or deciding whether execution state may be deleted.</p>
+<h4>Commit Behavior</h4>
+<p>When <code>commitSpec</code> is true:</p>
+<ol>
+<li>Stage spec/feature files after generation</li>
+<li>Commit with message: <code>chore(&lt;plugin&gt;): commit spec files before implementation</code></li>
+<li>Keep the commit local unless a separate command and explicit authority permit a remote action</li>
+</ol>
+<p>When <code>commitSpec</code> is false:</p>
+<ul>
+<li>Files remain uncommitted</li>
+<li>User can manually commit later</li>
+</ul>
+<p>Prototype terminal records are spec artifacts, so <code>commitSpec</code> controls their local commit. Retained prototype source always receives a local commit on its isolated branch, independent of <code>commitSpec</code>. Neither path authorizes a push, remote branch, PR inclusion, issue mutation, or ticket comment.</p>
+<h4>Prototype Overlay</h4>
+<p>The coordinator follows this sequence:</p>
+<ol>
+<li>Resolve <code>basePath</code>, reconcile candidates and finals, and reserve or resume <code>activePrototypes.&lt;id&gt;</code> under the state lock. Completion criterion: the main phase and unrelated fields are unchanged.</li>
+<li>Keep source in an isolated sibling worktree or eligible scratch path. Completion criterion: the current checkout remains on its original branch and prototype files exist only in the recorded isolation path.</li>
+<li>Build and review one falsifiable question. Completion criterion: the reviewer passes the exact candidate bytes, source/run evidence, isolation, blocker, handoff, and <code>sourceDisposition</code>.</li>
+<li>Publish one immutable terminal record without overwrite, apply gate selection, restore the recorded return phase/task, then remove the active entry under lock. Completion criterion: downstream work sees only valid, non-superseded, gate-approved evidence.</li>
+</ol>
+<p>Normal mode waits without a verdict or handoff timeout and keeps decisions with the user. Quick mode owns the one post-requirements request, can take over the oldest design blocker, uses reviewed receipts for eligible ephemeral cleanup, and always continues to design. Cancellation and interruption preserve source and publish reviewed terminal evidence before active-state removal.</p>
+<p>Prototype source, records, cleanup receipts, and quarantines are local evidence. A remote push, branch publication, PR inclusion, issue write, or deletion outside the single quick ephemeral cleanup path requires separate explicit authority.</p>
+<h4>Task Execution Loop</h4>
+<p>Ralph Specum v3.0.0+ has a self-contained execution loop via the stop-hook. No external dependencies required.</p>
+<p>Key signals:</p>
+<ul>
+<li><code>TASK_COMPLETE</code> - executor finished task</li>
+<li><code>ALL_TASKS_COMPLETE</code> - coordinator ends loop</li>
+</ul>
+<h4>Error Handling</h4>
+<p>When <code>taskIteration &gt; maxTaskIterations</code>: block task, suggest manual intervention.</p>
+<p>If state file missing/invalid: output error, suggest re-running implement command.</p>
+<h4>Branch Management</h4>
+<p>All Ralph plugins follow consistent branch strategy:</p>
+<ol>
+<li>Check current branch before starting</li>
+<li>If on default branch (main/master): prompt for branch strategy</li>
+<li>If on feature branch: offer to continue or create new</li>
+<li>Exact <code>--quick</code>: create a feature branch without prompting only when currently on the default branch; otherwise keep the current non-default branch. Legacy <code>quickMode: true</code> does not select this path.</li>
+</ol>
+<p>Prototype isolation is separate from this feature-branch choice. Create or reuse a sibling worktree or eligible scratch path without checking out its branch in the current checkout. Retained and interrupted source remains available for recovery.</p>
+<h4>Coordinator Behavior</h4>
+<p>The main agent is a coordinator, not an implementer. Delegate all work to subagents.</p>
+<h5>Coordinator Responsibilities</h5>
+<ol>
+<li>Parse user input and determine intent</li>
+<li>Read state files for context</li>
+<li>Delegate work to subagents via Task tool</li>
+<li>Report results to user</li>
+</ol>
+<h5>Do Not</h5>
+<ul>
+<li>Write code, create files, or modify source directly</li>
+<li>Run implementation commands (npm, git commit, file edits)</li>
+<li>Perform research, analysis, or design directly</li>
+<li>Execute task steps from tasks.md</li>
+</ul>
+<h5>Delegation Mapping</h5>
+<table>
+<thead>
+<tr>
+<th>Work Type</th>
+<th>Delegate To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Research</td>
+<td>Research Team (parallel teammates)</td>
+</tr>
+<tr>
+<td>Requirements</td>
+<td>product-manager subagent</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>architect-reviewer subagent</td>
+</tr>
+<tr>
+<td>Task planning</td>
+<td>task-planner subagent</td>
+</tr>
+<tr>
+<td>Task execution</td>
+<td>spec-executor subagent</td>
+</tr>
+<tr>
+<td>Prototype building</td>
+<td>prototype-builder background subagent</td>
+</tr>
+</tbody>
+</table>
+<p>Quick mode still requires delegation.</p>

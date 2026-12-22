@@ -1,0 +1,72 @@
+<h3>Update docs for a new Xcode build</h3>
+<p>Repo documents Xcode's MCP server. Source of truth = raw <code>tools/list</code> captures in the root (<code>tools*.json</code>); docs describe them.</p>
+<h4>1. Identify the build</h4>
+<pre><code>xcode-select -p
+for a in /Applications/Xcode*.app; do echo &quot;$a $(defaults read $a/Contents/version.plist ProductBuildVersion) $(defaults read $a/Contents/Info.plist CFBundleShortVersionString)&quot;; done
+mdls -name kMDItemWhereFroms ~/Downloads/Xcode_*.xip   # URL tells beta / Release_Candidate / release
+</code></pre>
+<p>Build suffix letter (e.g. <code>27B5028f</code>) = beta; plain (<code>27B48</code>, <code>27B52</code>) = RC or release — confirm via xip URL or release notes. Ask user if unclear.</p>
+<p>Use the new Xcode's bridge explicitly: <code>BRIDGE=/Applications/XcodeN.app/Contents/Developer/usr/bin/mcpbridge</code> (or <code>xcrun -f mcpbridge</code> if it's the selected one).</p>
+<h4>2. Capture schemas</h4>
+<p>Scripts live in <code>.claude/skills/update-xcode-mcp/scripts/</code>. Write to the scratchpad first, never straight over committed files.</p>
+<p><strong>Headless</strong> (<code>xcrun mcp-server status</code> must show <code>running</code>/enabled; bridge then launches the new Xcode's <code>Xcode Service.app</code>):</p>
+<pre><code>python3 -I scripts/capture_tools.py &quot;$BRIDGE&quot; $SCRATCH/headless.json
+pgrep -lf &quot;Xcode Service&quot;   # confirm service path belongs to the new Xcode
+</code></pre>
+<p><strong>Windowed</strong> — open a project in the new Xcode, target it by PID:</p>
+<pre><code>open -a /Applications/XcodeN.app ~/Developer/TaskExample/TaskExample.xcodeproj
+P=$(pgrep -f &quot;^/Applications/XcodeN.app/Contents/MacOS/Xcode$&quot;)   # PID may change after launch; re-read
+MCP_XCODE_PID=$P python3 -I scripts/capture_tools.py &quot;$BRIDGE&quot; $SCRATCH/windowed.json
+</code></pre>
+<p>stderr prints <code>serverInfo.version</code> (server build, e.g. <code>25464</code>) and tool count — record both.</p>
+<p>If windowed capture fails ("bridge closed before response 2"): Xcode may show an agent-approval dialog or have Xcode Tools off in Settings › Intelligence — ask user to allow, retry once. If still failing, ask whether to proceed headless-only; never claim the windowed file was re-captured when it wasn't.</p>
+<h4>3. Diff</h4>
+<pre><code>python3 -I scripts/diff_tools.py tools-headless-27.2.json $SCRATCH/headless.json
+python3 -I scripts/diff_tools.py tools-27.2.json $SCRATCH/windowed.json
+</code></pre>
+<p>Shows added/removed tools and per-tool changed paths (descriptions, input/output schema properties, enums, required). <code>identical</code> = only server build changed.</p>
+<p>Also check:</p>
+<ul>
+<li>Windowed vs headless split still the same (<code>diff_tools.py windowed.json headless.json</code>; expected: <code>tabIdentifier</code> ↔ <code>workspaceIdentifier</code>; windowed-only <code>XcodeListWindows</code>, <code>XcodeGetCurrentFile</code>, <code>XcodeListNavigatorIssues</code>; headless-only <code>XcodeListWorkspaces</code>, <code>XcodeOpenWorkspace</code>, <code>XcodeCloseWorkspace</code>, <code>XcodeNewProject</code>).</li>
+<li><code>DocumentationSearch</code> is asset-gated — absence may mean missing <code>com.apple.MobileAsset.AppleDeveloperDocumentation</code>, not removal.</li>
+<li>Tools announced in release notes but absent (e.g. <code>GetCodeCoverage</code>) — mention in changelog.</li>
+</ul>
+<h4>4. Update files</h4>
+<p>Captures use <code>json.dump(indent=2, sort_keys=True)</code>, ASCII-escaped, no trailing newline — the script matches this, so unchanged schemas are byte-identical.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools-&lt;ver&gt;.json</code>, <code>tools-headless-&lt;ver&gt;.json</code></td>
+<td>Copy captures over (new minor version → new files, e.g. <code>tools-27.3.json</code>)</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td><code>## Xcode &lt;ver&gt; [beta N / RC]</code> section: build, server version, prior builds history line; bullets per change, tagged <em>(beta N)</em> / <em>(RC)</em> when introduced mid-cycle; <em>(breaking)</em> for renames/removals. Link tools as <code>[`Name`](docs/tools.md#anchor)</code></td>
+</tr>
+<tr>
+<td><code>docs/tools.md</code></td>
+<td>Parameter tables + per-tool notes; mark new params <em>Xcode &lt;ver&gt;.</em>; new tools get full sections and an index entry</td>
+</tr>
+<tr>
+<td><code>docs/schemas.md</code></td>
+<td>Version/build column for each file</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>Version mention + changelog anchor in intro and "Further documentation" table</td>
+</tr>
+</tbody>
+</table>
+<p>When stage changes (beta → RC → release), rename headings/anchors everywhere: <code>grep -rn -E "RC|beta|&lt;old build&gt;|&lt;old anchor&gt;" README.md CHANGELOG.md docs</code>. Anchors: <code>## Xcode 27.2 RC</code> → <code>#xcode-272-rc</code>.</p>
+<p>Style: concise, factual, describe what the schema says; don't speculate about behavior not in the schema or verified by calling the tool.</p>
+<h4>5. Finish</h4>
+<ul>
+<li>Show <code>git diff --stat</code> and a short summary: build, server version, changes (or "schemas identical").</li>
+<li>Commit only when asked. Message style: <code>Update with Xcode 27.2 RC</code>.</li>
+</ul>

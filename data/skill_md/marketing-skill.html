@@ -1,0 +1,157 @@
+<h3>Ad Copy Generator</h3>
+<h4>Purpose</h4>
+<p>Turn one offer or piece of source content into several genuinely
+different paid-ad copy variants — not paraphrases of each other, but
+different hook angles (pain point, benefit, social proof, urgency, etc.)
+suitable for real A/B testing — sized to fit each target platform's
+character constraints.</p>
+<h4>Step-by-step process</h4>
+<p><strong>Plugin root:</strong> if a path below still shows an unexpanded
+<code>CLAUDE_PLUGIN_ROOT</code> placeholder (Claude Code fills it in; other agents
+such as Codex don't), resolve it before using any of them: take the
+output of <code>printenv CLAUDE_PLUGIN_ROOT</code> if it prints a path, otherwise
+walk up from this file's folder to the first folder that contains
+<code>references/brand-voice.md</code>, and if neither works, ask the user where
+this plugin lives. Use that absolute path in every file path and shell
+command below.</p>
+<ol>
+<li>
+<p><strong>Check onboarding status.</strong> Read
+   <code>${CLAUDE_PLUGIN_ROOT}/references/brand-voice.md</code>. If it doesn't exist,
+   or its first line is <code>&lt;!-- MARKETING-SKILL:UNCONFIGURED --&gt;</code>, pause and
+   ask the user this plugin's 4 setup questions (priority task; content
+   types to produce; target audience + tone; default output format — same
+   as <code>/marketing-skill:marketing-setup</code>) before continuing, then save the
+   answers into that file and flip the marker to <code>CONFIGURED</code> with today's
+   date. Otherwise, read it for tone, audience, and banned words below.
+   If the file is unconfigured but the user already said to skip setup
+   or use the defaults, don't ask: use its placeholder defaults for this
+   run, say so in one line, and leave the marker as it is.</p>
+</li>
+<li>
+<p><strong>Confirm scope.</strong>
+   - The offer/product/source content (paste, file, URL, or "our
+     product" — if so, use the Project section of
+     <code>references/brand-voice.md</code> when it's filled in, otherwise check
+     <code>README*</code>/<code>package.json</code>/<code>pyproject.toml</code> at the project root, same
+     as <code>content-repurposer</code>, and say in one line what you took the
+     product and offer to be and where you read it, so a wrong guess
+     gets corrected before it's in an ad).
+   - Which platform(s): Meta (Facebook/Instagram), Google Search (RSA),
+     LinkedIn Ads — default to asking rather than guessing, since limits
+     and tone differ a lot by platform.
+   - The landing page URL and CTA, if any — kept identical across
+     variants unless the user wants CTA itself tested as a variable.
+   - How many variants per platform (default: 3, each a different hook
+     angle).</p>
+</li>
+<li>
+<p><strong>Draft variants</strong>, one distinct hook angle per variant (e.g. pain
+   point, concrete benefit/outcome, social proof, urgency/scarcity —
+   don't reuse the same angle twice in one batch). Never invent a
+   statistic, customer count, or claim not present in the source content.</p>
+</li>
+<li>
+<p><strong>Fit platform constraints.</strong> Apply the character guidance in
+   "Platform constraints" below and show the actual character count next
+   to each field — don't just assert it fits.</p>
+</li>
+<li>
+<p><strong>Self-check before finalizing</strong>: scan every variant against the
+   banned-words list, confirm the CTA/link is identical across variants
+   (unless CTA is deliberately being tested), and confirm no two variants
+   in the same batch use the same hook angle.</p>
+</li>
+</ol>
+<h4>When to use this skill</h4>
+<p>Trigger on requests like:</p>
+<ul>
+<li>"Write ad copy for [product/offer]"</li>
+<li>"Give me Meta ad variants for..."</li>
+<li>"Google ad headlines for..."</li>
+<li>"A/B test copy for our LinkedIn ad"</li>
+</ul>
+<h4>Platform constraints</h4>
+<blockquote>
+<p>These are commonly-cited platform guidelines, not values this skill can
+verify live — character limits and truncation points shift over time,
+so confirm current specs in the platform's own ad-manager UI before
+finalizing a real campaign, especially close to a limit.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Field</th>
+<th>Guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Search (RSA)</td>
+<td>Headline</td>
+<td>≤30 characters, up to 15 per ad</td>
+</tr>
+<tr>
+<td>Google Search (RSA)</td>
+<td>Description</td>
+<td>≤90 characters, up to 4 per ad</td>
+</tr>
+<tr>
+<td>Meta (Facebook/Instagram)</td>
+<td>Primary text</td>
+<td>Full text allowed, but plan for truncation around ~125 characters on most placements</td>
+</tr>
+<tr>
+<td>Meta (Facebook/Instagram)</td>
+<td>Headline</td>
+<td>~27–40 characters before truncation</td>
+</tr>
+<tr>
+<td>LinkedIn Ads</td>
+<td>Intro text</td>
+<td>~150 characters before truncation on most placements</td>
+</tr>
+<tr>
+<td>LinkedIn Ads</td>
+<td>Headline</td>
+<td>~70 characters before truncation</td>
+</tr>
+</tbody>
+</table>
+<h4>Output structure (required)</h4>
+<p>Use this exact section order, as Markdown <code>##</code> headings, per platform
+requested:</p>
+<h5>[Platform Name]</h5>
+<p>A table per variant: <code>Variant | Hook Angle | Headline (chars) | Body/Primary
+Text (chars) | Description (chars, if applicable) | CTA</code>. Follow the table
+with one line per variant naming why that angle was chosen.</p>
+<h4>Formatting rules</h4>
+<ul>
+<li>Every variant in a batch must use a distinct hook angle — flag it if
+  fewer distinct angles are possible than variants requested, rather than
+  silently repeating one.</li>
+<li>Show a character count for every length-constrained field.</li>
+<li>Never fabricate a statistic, review count, or claim absent from the
+  source.</li>
+<li>Apply <code>references/brand-voice.md</code> banned words and tone, adapted to
+  each platform's norms (e.g. LinkedIn skews more formal than Meta).</li>
+<li>Keep the CTA/link identical across variants unless the user explicitly
+  wants CTA tested as its own variable.</li>
+</ul>
+<h4>Example output</h4>
+<blockquote>
+<p>Fictional example: 2 Meta variants for "one-click export."</p>
+</blockquote>
+<pre><code>##### Meta (Facebook/Instagram)
+
+| Variant | Hook Angle | Headline (chars) | Primary Text (chars) | CTA |
+|---|---|---|---|---|
+| A | Pain point | &quot;Stop Exporting By Hand&quot; (22) | &quot;Every manual export is ten minutes you don't get back. One-click export replaces the whole process — pick a report, done.&quot; (121) | Learn More |
+| B | Concrete benefit | &quot;Export Reports In One Click&quot; (27) | &quot;No templates. No copy-pasting. Just pick a report and format — it's live for every customer today.&quot; (98) | Learn More |
+
+- Variant A leads with the friction the buyer already feels (manual
+  export as wasted time).
+- Variant B leads with the mechanism itself as the selling point (how
+  fast and simple it now is).
+</code></pre>

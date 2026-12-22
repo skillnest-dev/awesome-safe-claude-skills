@@ -1,0 +1,112 @@
+<h3>Dashmotion</h3>
+<p>Create professional animated technical diagrams as single self-contained HTML files. The name is the implementation: <code>stroke-dash</code>offset animation + <code>animateMotion</code> — that's all there is. Output is vector, loops forever, weighs a few KB, and opens in any browser.</p>
+<h4>Step 1 — Pick the mode</h4>
+<table>
+<thead>
+<tr>
+<th>User wants</th>
+<th>Mode</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steps, sequence, branching, parallel execution, state transitions ("what happens, in what order")</td>
+<td><strong>Flow</strong></td>
+<td><code>references/flow-mode.md</code> + <code>resources/template-flow.html</code></td>
+</tr>
+<tr>
+<td>Components, services, infrastructure, containment, topology ("what the system is made of")</td>
+<td><strong>Architecture</strong></td>
+<td><code>references/architecture-mode.md</code> + <code>resources/template-architecture.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>Mixed request ("show our microservices AND how an order flows through them") → Architecture mode; the animated request path <em>is</em> the flow. Only produce two separate files if the process has branching logic that the topology can't express.</p>
+<p><strong>Mermaid input</strong> — if the request contains Mermaid source (a <code>``mermaid block, a</code>.mmd<code>file, or pasted code), ALSO read</code>references/mermaid-input.md<code>before anything else. Supported:</code>flowchart<code>/</code>graph<code>and</code>stateDiagram-v2`; other diagram types are unsupported — say so and offer alternatives. The mode routing above still applies (mermaid is syntax, not semantics), and layout is always recomputed top-down regardless of the source's declared direction.</p>
+<p><strong>Read the mode reference file before you start.</strong> Its layout arithmetic is what <code>scripts/layout.py</code> implements (Step 5) — read it to author a clean semantic graph and to apply the color/shape/animation style layer to the script's geometry (and to hand-compute the fallback). It encodes what prevents the common failures: overlaps, arrows through boxes, broken loops.</p>
+<h4>Step 2 — The two animation contracts (both modes)</h4>
+<h5>Flowing dashed connectors — <code>stroke-dashoffset</code></h5>
+<pre><code>.flow { stroke-dasharray: 5 5; animation: dashmove 0.75s linear infinite; }
+@keyframes dashmove { to { stroke-dashoffset: -10; } }
+</code></pre>
+<ul>
+<li>The offset delta MUST equal one full <code>stroke-dasharray</code> period (here 5+5=10), or the loop visibly jumps.</li>
+<li>Negative offset flows in the path's drawing direction → <strong>always author connector <code>d</code> from source to target.</strong></li>
+<li>0.6–0.9s reads as "electric current"; slower than 1.5s reads as broken.</li>
+</ul>
+<h5>Traveling dots — <code>&lt;animateMotion&gt;</code></h5>
+<pre><code>&lt;circle r=&quot;3.5&quot; class=&quot;dot&quot; fill=&quot;#34d399&quot;&gt;
+  &lt;animateMotion dur=&quot;2s&quot; repeatCount=&quot;indefinite&quot;
+    path=&quot;M400 178 L400 204 L170 204 L170 222&quot;/&gt;
+&lt;/circle&gt;
+</code></pre>
+<ul>
+<li><code>path</code> reuses the connector's <code>d</code> verbatim; the dot rides exactly on the line.</li>
+<li>The circle has no <code>cx</code>/<code>cy</code> — <code>animateMotion</code> positions it.</li>
+<li>Stagger with <code>begin="0.7s"</code> etc. 3–6 dots total per diagram; put them where direction is informative (fan-outs, merges, the main request path), never on every edge.</li>
+<li>In Architecture mode a dot is semantically <strong>a request/message in flight</strong> — route dots along realistic end-to-end journeys.</li>
+</ul>
+<h4>Step 3 — Shared design tokens</h4>
+<ul>
+<li>Page: <code>#020617</code>, 40px grid pattern (<code>#0f1b33</code>, 0.5px lines), JetBrains Mono when locally installed, else a system monospace stack (<code>ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace</code>) — no web-font fetch, the file is fully self-contained.</li>
+<li>Text: labels <code>#e2e8f0</code> 13px/500, sublabels <code>#64748b</code> 10px, legend 11px.</li>
+<li>Node corner <code>rx="8"</code>; START/END pills <code>rx</code> = height/2.</li>
+<li>One shared arrowhead marker using <code>context-stroke</code> (inherits each line's color):</li>
+</ul>
+<pre><code>&lt;marker id=&quot;arrow&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
+  &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
+&lt;/marker&gt;
+</code></pre>
+<ul>
+<li>Connector endpoints stop <strong>4px short</strong> of node edges so arrowheads don't pierce borders.</li>
+<li><strong>Every connector <code>&lt;path&gt;</code> MUST have <code>fill="none"</code></strong> (or sit in a <code>&lt;g fill="none"&gt;</code>) — SVG defaults to black fill and an L-shaped path renders as a giant black polygon without it.</li>
+<li>Z-order paint sequence: grid → connectors → dots → nodes. Nodes mask line ends; dots vanish "into" nodes instead of sliding over them.</li>
+<li>ViewBox: <code>0 0 W H</code> where H = lowest element bottom + 50. Never negative coordinates.</li>
+</ul>
+<h4>Step 4 — Accessibility &amp; motion (non-negotiable)</h4>
+<ul>
+<li>Wrap ALL CSS animation in <code>@media (prefers-reduced-motion: no-preference)</code>.</li>
+<li>SMIL ignores that media query → keep the template's inline script that removes <code>.dot</code> elements under reduced motion and wires the visible ⏯ pause toggle (<code>animation-play-state: paused</code> + <code>svg.pauseAnimations()</code>).</li>
+<li>SVG gets <code>role="img"</code> + <code>&lt;title&gt;</code> + <code>&lt;desc&gt;</code>.</li>
+</ul>
+<h4>Step 5 — Produce the file</h4>
+<p>dashmotion ships a deterministic layout engine, <code>scripts/layout.py</code> (pure stdlib). It does the coordinate arithmetic the mode references describe — row packing, branch gaps, boundary padding, orthogonal rail/lane routing — <strong>and renders the finished HTML</strong>: geometry + the mode style layer + your copy. So you do <strong>not</strong> hand-compute coordinates <em>or</em> hand-transcribe 35 rects and 38 path <code>d</code>s into a template (both are slow). You decide the <em>semantics and the copy</em>; the script writes the <em>file</em>. Full contract in <code>references/layout-script.md</code>.</p>
+<p><strong>Script path — use it whenever <code>python3</code> is available:</strong></p>
+<ol>
+<li>Parse the request — or the Mermaid source per <code>references/mermaid-input.md</code> — into the semantic graph JSON of <code>references/layout-script.md</code>. <strong>This is your judgement layer</strong>, and it carries everything the diagram needs:
+   - structure: nodes (<code>type</code> + <code>tier</code> for architecture — <strong>omit <code>tier</code> for ungrouped/single-group arch</strong> (engine auto-layers), write it for multi-group, see <code>layout-script.md</code>; per-node <code>group</code> for boundary membership; flow <code>shape</code> <strong>written only for pills &amp; decisions — never <code>"shape": "step"</code></strong>, steps omit it), edges (<code>kind</code>), groups, journeys, any <code>legendExtra</code>, classDef retention;
+   - <strong>copy</strong>: <code>title</code>, <code>subtitle</code>, and (architecture) a <code>summary</code> of exactly three cards (<code>accent</code> cyan/violet/rose, <code>title</code>, <code>items[]</code>) — the human-facing wording is yours to write, here, in the JSON.</li>
+<li>Write it to a <strong>temporary path, not the output folder</strong> — e.g. <code>"$TMPDIR/dashmotion-graph.json"</code> (or any <code>mktemp</code> path) — then run <code>python3 &lt;this-skill-directory&gt;/scripts/layout.py "$TMPDIR/dashmotion-graph.json" --render &lt;topic&gt;-dashmotion.html</code>. The semantic JSON is a throwaway build intermediate; the delivered HTML does not depend on it, so <strong>never write it beside the <code>.html</code></strong> — the user's folder should contain only the finished diagram. The script computes the geometry, applies the style layer (node fills/strokes by <code>type</code>, the opaque-base + styled-rect masking pair, <code>flow</code>/<code>flow-async</code>/<code>flow-auth</code> connector classes by edge <code>kind</code>, per-journey dot colors with staggered, chained <code>begin</code>), drops in your copy, and writes the <strong>complete, self-contained, ready-to-ship file</strong>. Edges flagged <code>"loop": true</code> are rendered as the <code>↻ label</code> annotation, not a path.</li>
+<li>Run Step 6 against that file. The renderer is structurally sound by construction, but Step 6 is still the authority — run it.</li>
+<li>You keep final say over everything visual: to adjust wording, emphasis, journeys, or types, <strong>edit the JSON and re-render</strong> (cheap and deterministic); to tweak a label or a colour by hand, edit the emitted file directly. What you no longer do is photocopy coordinates — the script owns geometry (plan A) and now the boilerplate around it.</li>
+</ol>
+<p>Do not author the JSON, then <em>also</em> hand-write the HTML — that re-incurs the exact transcription cost this path removes. Render, check, deliver.</p>
+<p><strong>Hand-computed fallback — only when <code>python3</code> is unavailable:</strong> do the layout arithmetic from the mode reference explicitly before writing coordinates, copy the template, replace SVG content / title / header / legend / summary cards (keep CSS + pause toggle + reduced-motion script), pick 3–6 dot paths copying connector <code>d</code> values and staggering <code>begin</code>. This is the pre-2.2 path — slow, but it needs no Python.</p>
+<p>Tell the user the file opens directly in any browser.</p>
+<h5>GIF/MP4 export (only if asked)</h5>
+<p>Never render frames by hand. Screen-record the open file (macOS ⌘⇧5), or headless:
+<code>npx timecut &lt;file.html&gt; --viewport=1200,900 --duration=3 --fps=30 --output=flow.mp4</code> then <code>ffmpeg -i flow.mp4 flow.gif</code>.
+A 3s capture loops seamlessly when all durations divide 3s — prefer 0.75s / 1.5s / 3s when GIF export is the goal.</p>
+<h4>Step 6 — Structural self-check (before delivering)</h4>
+<p>The file is not done when it's written — it's done when it passes this check. The <code>--render</code> output is structurally sound by construction, but the check is still mandatory (it's also your guard for the hand-computed fallback, whose coordinates fail in predictable ways — the connector layer far more often than the text layer). Verify; don't assume.</p>
+<p><strong>Mechanized path (use it whenever <code>python3</code> is available):</strong> run the bundled checker against the file you just wrote —</p>
+<pre><code>python3 &lt;this-skill-directory&gt;/scripts/check_diagram.py &lt;your-file&gt;.html
+</code></pre>
+<p>It deterministically detects the failure classes below (overlaps, connectors through boxes, dash-loop seams, out-of-bounds, dots off their line, black-fill, endpoint pierce, dangling begin refs, malformed XML). Fix every reported violation and re-run until it prints <code>0 violations</code>. Do NOT hand-walk the arithmetic when the script is available, do NOT write your own ad-hoc verification script, and <strong>never verify by opening a browser or taking screenshots</strong> — the script is the authority; items it can't see (label collisions, exact boundary padding, legend placement) you still check by reading the numbers.</p>
+<p><strong>If the input was Mermaid</strong>, also mechanize the fidelity recount (checklist item 6): save the source to a temp <code>.mmd</code> and run —</p>
+<pre><code>python3 &lt;this-skill-directory&gt;/scripts/check_fidelity.py &lt;source&gt;.mmd &lt;your-file&gt;.html
+</code></pre>
+<p>Fix until it prints <code>PASS</code>. It verifies every source node/edge/group label appears <strong>verbatim</strong> and the connector count matches the source's edge count. So keep labels and legend entries exactly as the source wrote them — do not reword, merge two source strings into one, or add parentheses (a legend entry <code>v2 点线橙框</code> must stay <code>v2 点线橙框</code>, never <code>v2 治理骨架（点线橙框）</code>). This is the same low-recall trap as the structural check: prose "I kept it verbatim" misses real drift; the script doesn't.</p>
+<p><strong>Prose fallback (only if <code>python3</code> is unavailable):</strong> verify each item below <strong>with arithmetic on the actual numbers</strong> (write the comparisons out), not by eyeballing the code. Fix every violation and re-check until the list is clean.</p>
+<ol>
+<li><strong>Overlaps</strong> — for every pair of same-row elements: <code>left.x + left.width + gap ≤ right.x</code> (gap ≥ 20 flow / 40 architecture). For every stacked pair: <code>top.y + top.height + gap ≤ bottom.y</code>. A boundary must fully contain its children with ≥ 20px padding on all four sides; partial overlap between any two boxes is always a bug.</li>
+<li><strong>Connectors through boxes</strong> — walk every path segment by segment: between its endpoints it must not enter any node rect. Check every horizontal rail's <code>y</code> against the rects it passes (<code>rect.y ≤ y ≤ rect.y + height</code> means a collision); same for vertical drops' <code>x</code>. Fix by re-routing with the rail pattern, not by nudging boxes until something else breaks.</li>
+<li><strong>Animation loops</strong> — for each animated class: <code>|stroke-dashoffset delta|</code> must be an exact multiple of the <code>stroke-dasharray</code> period sum (e.g. <code>5 5</code> → 10), <strong>including connectors that override the dasharray inline</strong> (an async <code>2 4</code> edge animated by a <code>-10</code> keyframe seams every cycle — give it its own keyframes). For each <code>animateMotion</code>, name the single connector whose <code>d</code> it traces — a dot path that spans two connectors sails straight through the component between them; split it into chained per-hop dots instead. Every <code>begin="X.end+…"</code> must reference an <code>id</code> that exists.</li>
+<li><strong>ViewBox bounds</strong> — no negative coordinates anywhere; every rect's <code>x+width</code>/<code>y+height</code> and every path coordinate stays inside <code>0 0 W H</code>; H ≥ lowest element bottom + 20; the legend sits below the lowest boundary (architecture).</li>
+<li><strong>Connector &amp; markup hygiene</strong> — every connector <code>&lt;path&gt;</code> resolves to <code>fill="none"</code>; endpoints stop ~4px short of the target border and never reach inside a box; no <code>--</code> inside SVG comments (<code>&lt;!-- A -- B --&gt;</code> closes the comment early and leaks stray text into the document).</li>
+<li><strong>Mermaid fidelity (mermaid input only)</strong> — mechanized by <code>check_fidelity.py</code> above; run it and fix to <code>PASS</code>. It recounts against the source: node rects/pills == source node IDs (START/END pills added only for <code>[*]</code>); connector paths + <code>↻</code>-rendered loops == source edges after expanding chains and <code>&amp;</code>; every node, edge, group, <strong>and legend</strong> label appears <strong>verbatim</strong> (legend entries merged from a 图例 subgraph included — keep their exact text). Without <code>python3</code>, recount by hand. Details in <code>references/mermaid-input.md</code>.</li>
+</ol>
+<p>Deliver the file only after a pass where nothing needed fixing.</p>
+<h4>Output contract</h4>
+<p>One self-contained <code>.html</code>: embedded CSS, inline SVG, no external assets, no JS dependencies — only the ~15-line inline pause/reduced-motion script. Renders correctly opened from the filesystem.</p>

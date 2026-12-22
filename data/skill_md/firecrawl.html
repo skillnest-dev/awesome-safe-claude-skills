@@ -1,0 +1,47 @@
+<h3>Firecrawl Build Interact</h3>
+<p>Use this when <code>/scrape</code> is not enough because the feature needs to act on the page.</p>
+<h4>Use This When</h4>
+<ul>
+<li>content appears only after clicks, typing, or navigation</li>
+<li>the feature needs forms, pagination, filters, or multi-step flows</li>
+<li>the product must stay in the same browser context after scraping</li>
+</ul>
+<h4>Default Recommendations</h4>
+<ul>
+<li>Start with <code>/scrape</code>, then escalate to <code>/interact</code>.</li>
+<li>Keep <code>/interact</code> scoped to the smallest browser workflow that unlocks the data.</li>
+<li>Use persistent profiles only when the feature truly needs authenticated state across sessions.</li>
+</ul>
+<h4>Common Product Patterns</h4>
+<ul>
+<li>search forms and faceted filters</li>
+<li>paginated result sets</li>
+<li>login-gated dashboards or tools</li>
+<li>flows where the page must be explored before extraction is complete</li>
+</ul>
+<h4>Implementation Notes</h4>
+<ul>
+<li><code>/interact</code> is the right tool when the page must be manipulated, not just read.</li>
+<li>Keep prompts or action code specific to the product flow.</li>
+<li>If the use case is fully open-ended browser automation, evaluate whether a browser sandbox is a better product fit.</li>
+</ul>
+<h4>Escalation Rules</h4>
+<ul>
+<li>If the page can be read directly, stay on <a href="https://github.com/firecrawl/firecrawl/blob/HEAD/skills/firecrawl-build-interact/firecrawl-build-scrape/SKILL.md" rel="nofollow noopener">firecrawl-build-scrape</a>.</li>
+</ul>
+<h4>Docs (Source of Truth)</h4>
+<p>Read the source-of-truth page for your project language before writing integration code:</p>
+<ul>
+<li><strong>Node / TypeScript</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/node" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/node</a></li>
+<li><strong>Python</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/python" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/python</a></li>
+<li><strong>Rust</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/rust" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/rust</a></li>
+<li><strong>Java</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/java" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/java</a></li>
+<li><strong>Elixir</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/elixir" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/elixir</a></li>
+<li><strong>cURL / REST</strong>: <a href="https://docs.firecrawl.dev/agent-source-of-truth/curl" rel="nofollow noopener">docs.firecrawl.dev/agent-source-of-truth/curl</a></li>
+</ul>
+<h4>See Also</h4>
+<ul>
+<li><a href="https://github.com/firecrawl/firecrawl/blob/HEAD/skills/firecrawl-build-interact/firecrawl-build/SKILL.md" rel="nofollow noopener">firecrawl-build</a></li>
+<li><a href="https://github.com/firecrawl/firecrawl/blob/HEAD/skills/firecrawl-build-interact/firecrawl-build-scrape/SKILL.md" rel="nofollow noopener">firecrawl-build-scrape</a></li>
+<li><a href="https://github.com/firecrawl/firecrawl/blob/HEAD/skills/firecrawl-build-interact/firecrawl-build-search/SKILL.md" rel="nofollow noopener">firecrawl-build-search</a></li>
+</ul>

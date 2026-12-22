@@ -1,0 +1,15 @@
+<h3>手绘风格 prompt 生成器</h3>
+<p>完整指令与画风配方是工具无关的,放在同目录:</p>
+<ol>
+<li>按 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/PROTOCOL.md" rel="nofollow noopener">PROTOCOL.md</a> 的 5 步流程执行:确定画风 → 取配方 → 自动填占位符 → 处理比例 → 输出 prompt。</li>
+<li>从 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/STYLES.md" rel="nofollow noopener">STYLES.md</a> 取对应编号的完整模板。</li>
+<li>能执行脚本时优先调用 <code>scripts/render_prompt.py</code>,不得手工缩写、同义改写或与业务项目的画风段落混配。</li>
+<li>风格 3.1 用于正式生产、连续故事或多页作品时，必须完整执行 <code>family-crayon-card-v4</code>：基础生成 → <code>scribble-correction</code> → <code>scribble-chaos-correction</code> → <code>style-contract-check</code>。三次图像操作只得到 <code>final-candidate</code>，独立验收报告为 pass 才能成为 final。锚点、阶段或审核证据缺失不可放行，见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/style-3.1-review.md" rel="nofollow noopener">docs/style-3.1-review.md</a>。</li>
+<li>风格 19 正式生产必须使用正式 JSON 调用包:每张携带原创锚点,锁定模型快照和高保真参考图输入,基础图只标为 <code>candidate-only</code>,通过 <code>acceptance_contract</code> 后才能标为 final;任一条件不可用时停止正式生产。</li>
+<li>风格 20 正式生产必须使用正式 JSON 调用包:使用固定原创锚点生成 <code>final-candidate</code>,再运行机读验收器;失败候选整张拒收并重新生成,禁止用通用画风迁移编辑修补。</li>
+<li>风格22为用户认可的 v1.1.0 朱墨写意转绘：先完整执行包内 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/image-art-direction.md" rel="nofollow noopener">sweety-image-art-direction</a> 预处理；默认输出带画风锚点与可选 <code>--source-image</code> 内容原图的 JSON。保持“原图管内容、锚点管画法”，不得复制锚点中的人物、自行车或10号。来源、隐私与图片发布状态见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/style-22-review.md" rel="nofollow noopener">迁入记录</a>。</li>
+<li>风格23为皮影彩染v0.1首版：先按 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/image-art-direction.md" rel="nofollow noopener">内置美术指导</a> 分析轮廓、连接与幕光，输出独立全幅皮影提示词；不要求原片、不附原片、不做上下对照。状态与验证见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/style-23-review.md" rel="nofollow noopener">23号记录</a>。</li>
+<li>其他画风默认只输出最终 prompt;风格 3.1/19/20/22 的纯文本只允许显式 <code>--text-only-preview</code>。不生图;仓库维护者新增或验收画风时,按 <code>AGENTS.md</code> 的维护者验证例外执行。</li>
+</ol>
+<p>安装方法见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/INSTALL.md" rel="nofollow noopener">INSTALL.md</a>。安装后先运行 <code>python3 -B scripts/check_skill.py</code> 汇总检查文件、参考图、别名和全部画风调用；检查不生图。使用 <code>python3 -B scripts/render_prompt.py --list</code> 取得原菜单与参数；用独立的 <code>--catalog</code> 查询有来源的选型说明，无需图片缓存。未指定画风时按协议提供有依据的 2–3 项候选或完整菜单，等待用户选择；显式指定优先。详见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/style-selection.md" rel="nofollow noopener">选型与证据范围</a>，保持整个安装包的目录结构。</p>
+<p>图片使用 <code>assets/image-manifest.json</code> 中的公开链接。渲染器按需下载并校验参考图，JSON 同时返回公开地址、SHA-256 和缓存绝对路径；正式调用仍须传入参考图文件。首次调用需要网络，可先运行 <code>python3 -B scripts/hosted_images.py fetch</code>。缓存和离线规则、新图片上传步骤见 <a href="https://github.com/threerocks/hand-drawn-styles/blob/HEAD/docs/image-hosting.md" rel="nofollow noopener">docs/image-hosting.md</a>。不要向 Git 或安装包添加图片二进制。</p>

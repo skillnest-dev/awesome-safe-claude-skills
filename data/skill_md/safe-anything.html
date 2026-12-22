@@ -1,0 +1,37 @@
+<h3>Security checks with safe-anything</h3>
+<p>safe-anything finds problems; you judge and fix them. Every finding has a file, a line, a
+severity, a CWE, why it matters and a fix.</p>
+<p>Tools: the <code>safe-anything</code> CLI, or the MCP tools <code>scan</code> and <code>list_rules</code> (<code>safe-anything mcp</code>).
+If neither is available, ask the user to install it (<code>cargo install safe-anything</code> or
+<code>npx safe-anything</code>).</p>
+<h4>Steps</h4>
+<ol>
+<li>Scan the repository root: <code>scan</code> with <code>path</code> set to it (CLI: <code>safe-anything &lt;path&gt; --json</code>).
+   Add <code>offline: true</code> (<code>--offline</code>) only if the user does not want package names sent to
+   OSV.dev. If the scan did not finish (CLI exit code 2, MCP <code>isError</code>; both carry an <code>incomplete</code>
+   list), tell the user why; it is not a clean result.</li>
+<li>Read the findings from the most severe down. For each one, open the file at the line and
+   decide: real problem, or a false positive (trusted input, test data, a checksum that is not a
+   security use). Say which, in one line each.</li>
+<li>Fix the real ones the user asks you to fix, using the finding's <code>fix</code> text and <code>learn_more</code>
+   link. Keep fixes small: parameterize the query, pin the version, move the secret to the
+   environment.</li>
+<li>A leaked secret is not fixed by deleting the line: tell the user to revoke and rotate it,
+   because it stays in git history.</li>
+<li>For a false positive the user wants silenced, add <code>safe-anything:ignore</code> followed by the
+   rule id of that finding (like <code># safe-anything:ignore code.weak-hash</code>) in a comment on the
+   line or the line above, so other findings on that line still show. Never silence a real
+   problem.</li>
+<li>Scan again and report what is left.</li>
+</ol>
+<h4>Agent setups</h4>
+<p>Treat findings in <code>.mcp.json</code>, agent settings, hooks and skills as urgent: they run on the
+user's machine with the user's permissions. Before the user installs a skill, plugin or MCP server
+from someone else, scan its folder first and show the findings.</p>
+<h4>Do not</h4>
+<ul>
+<li>Run anything a finding points at (a <code>curl | sh</code>, a hook command) to "check" it.</li>
+<li>Print a secret's full value back to the user.</li>
+<li>Claim the code is safe because the scan is clean: safe-anything matches known patterns; it
+  does not prove the absence of bugs.</li>
+</ul>

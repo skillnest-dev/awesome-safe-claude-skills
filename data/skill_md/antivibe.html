@@ -1,0 +1,223 @@
+<h3>AntiVibe - Code Learning &amp; Audit Framework</h3>
+<h4>Purpose</h4>
+<p>AntiVibe generates <strong>learning-focused explanations or architectural audits</strong> of any code — AI-generated, legacy, or otherwise. It helps developers understand:</p>
+<ul>
+<li><strong>What</strong> the code does (functionality)</li>
+<li><strong>Why</strong> it was written this way (design decisions)</li>
+<li><strong>When</strong> to use these patterns (context)</li>
+<li><strong>What alternatives</strong> exist (broader knowledge)</li>
+</ul>
+<p>Works on any codebase — you don't need recent git history or AI-authored files.</p>
+<h4>When to Use</h4>
+<p>Use AntiVibe when:</p>
+<ol>
+<li><strong>Manual invocation</strong>: User types <code>/antivibe</code> or "deep dive"</li>
+<li><strong>Post-task learning</strong>: After a feature/phase completes, user wants to learn from it</li>
+<li><strong>Legacy codebases</strong>: User wants to understand existing code they didn't write</li>
+<li><strong>Proactive</strong>: User says "explain what AI wrote", "walk me through", "audit this", or points at a file/directory</li>
+</ol>
+<h4>What AntiVibe Produces</h4>
+<p>Output saved to <code>deep-dive/</code> folder as markdown:</p>
+<pre><code>deep-dive/
+├── auth-system-2026-01-15.md
+├── api-layer-2026-01-15.md
+└── database-models-2026-01-15.md
+</code></pre>
+<p>The exact sections depend on the output mode (see <a>Output Mode</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th><code>compact</code> (default)</th>
+<th><code>full</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Overview</strong> — what the code does and why it exists</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Key Components / Concepts</strong> — design patterns, algorithms, CS concepts used</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Code Walkthrough</strong> — file-by-file, line-by-line notes</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Learning Resources</strong> — curated docs, tutorials, videos</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Related Code</strong> — links to other files in the codebase</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h4>Configuration</h4>
+<h5>Known Concepts (Skip List)</h5>
+<p>Concepts listed here will not be explained in full — the explainer will only note that they were used and in what context. Edit this list to match your current knowledge.</p>
+<pre><code>known_concepts:
+  - async/await
+  - React hooks
+  - REST APIs
+</code></pre>
+<h5>Output Mode</h5>
+<p>Controls how much detail is generated per run. Default is <code>compact</code> to keep token costs low.</p>
+<pre><code>output_mode: compact
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What's included</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compact</code> (default)</td>
+<td>Overview, key components (function-level, one line each), concepts (what + why only). No resources. No line-by-line. Max 5 files.</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Everything in compact, plus: line-by-line walkthrough, prerequisites, curated resources, Next Steps.</td>
+</tr>
+</tbody>
+</table>
+<p>Override inline in your request:</p>
+<ul>
+<li><code>"/antivibe full"</code>, <code>"full deep dive"</code>, <code>"include resources"</code> → <code>full</code> mode</li>
+<li>Default: <code>compact</code></li>
+</ul>
+<h5>Default Skill Level</h5>
+<p>Sets the explanation depth when no level is specified in the request. Options: <code>junior</code>, <code>mid</code>, <code>senior</code>. Default: <code>mid</code>.</p>
+<pre><code>default_level: mid
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>junior</code></td>
+<td>Define all terms. Use analogies. Explain language features. Show full code snippets with inline comments.</td>
+</tr>
+<tr>
+<td><code>mid</code></td>
+<td>Skip basics. Focus on design decisions and trade-offs. Brief code references only.</td>
+</tr>
+<tr>
+<td><code>senior</code></td>
+<td>Skip obvious patterns. Focus only on non-obvious choices, edge cases, and architectural trade-offs.</td>
+</tr>
+</tbody>
+</table>
+<p>Level can also be specified inline in the request:</p>
+<ul>
+<li><code>"explain for a junior"</code>, <code>"I'm new to this"</code> → <code>junior</code></li>
+<li><code>"I know the basics"</code>, <code>"mid level"</code> → <code>mid</code></li>
+<li><code>"senior mode"</code>, <code>"skip the basics"</code>, <code>"just the trade-offs"</code> → <code>senior</code></li>
+</ul>
+<hr>
+<h4>Workflow</h4>
+<h5>Step 0: Apply User Configuration</h5>
+<p>Before analyzing, read the configuration above:</p>
+<ul>
+<li>Load the <code>known_concepts</code> skip list. Any concept in this list will be acknowledged in one sentence instead of fully explained.</li>
+<li>Detect the skill level: check the user's request first (inline phrases take priority), then fall back to <code>default_level</code>. Apply this level consistently throughout the entire output.</li>
+<li>If level = <code>senior</code>, route to <code>agents/auditor.md</code> instead of continuing this workflow.</li>
+</ul>
+<h5>Step 1: Identify Code to Analyze</h5>
+<p>Use the first applicable mode:</p>
+<ol>
+<li>
+<p><strong>Explicit</strong> — User named specific files, a directory, or a module in their request → use those directly. No git needed. Example: "explain <code>src/auth/</code>" or "walk me through <code>api/routes.py</code>".</p>
+</li>
+<li>
+<p><strong>Recent</strong> — No explicit target given, project is a git repo, and <code>git diff HEAD</code> has output → use those changed files (current behavior for post-AI-task learning).</p>
+</li>
+<li>
+<p><strong>Scan</strong> — No explicit target, no usable git diff (legacy project, no recent changes, or not a git repo) → ask the user: "Which file, directory, or module would you like to analyze?" Do not attempt to guess.</p>
+</li>
+</ol>
+<blockquote>
+<p>The code does not need to be AI-generated. AntiVibe analyzes any code.</p>
+</blockquote>
+<h5>Step 2: Analyze Code Structure</h5>
+<p>For each file:</p>
+<ul>
+<li>Identify main purpose and responsibilities</li>
+<li>Note key functions, classes, modules</li>
+<li>Identify design patterns used (factory, singleton, observer, etc.)</li>
+<li>Find any complex logic or algorithms</li>
+</ul>
+<h5>Step 3: Explain Concepts</h5>
+<p>For each concept/pattern found:</p>
+<ul>
+<li><strong>What</strong>: Plain-language explanation</li>
+<li><strong>Why</strong>: Why this approach was chosen over alternatives</li>
+<li><strong>When</strong>: When to use this pattern (with context)</li>
+<li><strong>Alternatives</strong>: Other approaches and trade-offs</li>
+<li><strong>Prerequisites</strong>: 2–4 foundational concepts the developer must understand first (e.g., "To understand JWT, you need: HTTP request/response, Base64 encoding, cryptographic signing")</li>
+</ul>
+<h5>Step 4: Find External Resources</h5>
+<p><strong>Only run this step in <code>full</code> mode.</strong> Skip entirely in <code>compact</code> mode.</p>
+<p>Search for and include:</p>
+<ul>
+<li>Official documentation for libraries/frameworks used</li>
+<li>Quality tutorials or blog posts</li>
+<li>Video resources (if available)</li>
+<li>Related concepts for further learning</li>
+</ul>
+<h5>Step 5: Generate Output</h5>
+<p>Create markdown file in <code>deep-dive/</code> folder:</p>
+<ul>
+<li>Name format: <code>[component]-[timestamp].md</code></li>
+<li>Detect output mode from the request or <code>output_mode</code> config (default: <code>compact</code>)</li>
+<li><strong>Compact mode</strong>: Use the compact template. No line-by-line, no resources, no Next Steps. Max 5 files — if more are in scope, summarize extras in one line each and offer to go deeper.</li>
+<li><strong>Full mode</strong>: Use the full template from <code>templates/deep-dive.md</code>. Include all sections. No 5-file limit — analyze every file in scope; for very large inputs, split the output across multiple deep-dive files rather than truncating.</li>
+<li>Make it educational, not just descriptive</li>
+</ul>
+<h4>Auto-Trigger Configuration</h4>
+<p>AntiVibe can be configured to auto-trigger via hooks:</p>
+<ul>
+<li><strong>SubagentStop</strong>: After a Task completes a feature</li>
+<li><strong>Stop</strong>: At session end</li>
+</ul>
+<p>To enable auto-trigger, configure hooks in your project (see <code>hooks/hooks.json</code>).</p>
+<h4>Principles</h4>
+<ol>
+<li><strong>Why over what</strong> - Always explain design decisions</li>
+<li><strong>Context matters</strong> - Explain when/why to use patterns</li>
+<li><strong>Curated resources</strong> - Quality links, not random Google results</li>
+<li><strong>Phase-aware</strong> - Group by implementation phase</li>
+<li><strong>Learning path</strong> - Suggest next steps for deeper study</li>
+<li><strong>Concept mapping</strong> - Connect code to underlying CS concepts</li>
+</ol>
+<h4>Dependencies</h4>
+<p>Optional scripts in <code>scripts/</code> folder:</p>
+<ul>
+<li><code>capture-phase.sh</code> - Detect implementation phase boundaries</li>
+<li><code>analyze-code.sh</code> - Parse code structure</li>
+<li><code>find-resources.sh</code> - Search for external resources</li>
+<li><code>generate-deep-dive.sh</code> - Create markdown output</li>
+</ul>
+<p>These are helpers - you can also do everything via direct code analysis.</p>
+<h4>Examples</h4>
+<p><strong>Input</strong>: "Explain the auth system Claude wrote" <em>(recent AI code)</em>
+→ Mode: Recent (git diff). Output: <code>deep-dive/auth-system-2026-01-15.md</code></p>
+<p><strong>Input</strong>: "Walk me through <code>src/payments/</code>" <em>(explicit target — legacy codebase)</em>
+→ Mode: Explicit. Analyzes files in that directory directly, no git needed.</p>
+<p><strong>Input</strong>: "Deep dive" <em>(no target, legacy project with no recent changes)</em>
+→ Mode: Scan. Asks: "Which file or module would you like to analyze?"</p>
+<p><strong>Input</strong>: "Audit this, just the trade-offs" <em>(senior mode)</em>
+→ Routes to <code>agents/auditor.md</code>. Produces architectural audit, not an explanation.</p>

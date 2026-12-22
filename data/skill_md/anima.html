@@ -1,0 +1,232 @@
+<h3>Anima</h3>
+<p>This skill makes visual explanations of biological structure and function. Show the real structure accurately and make its mechanism visible. Use literal anatomy for structures such as neurons, hearts, cells and organs; use a clearly identified mechanical metaphor for processes when it improves understanding (for example, a receptor and ligand as lock and key, or an ion channel as a gated valve). Never let a metaphor imply that it is the literal biology.</p>
+<p>Eight biology examples ship with the skill. Open the closest one before you start. Every example is built with <code>node examples/&lt;name&gt;/build.mjs</code>, which writes a standalone HTML page next to the script; add <code>--light</code> for the light theme.</p>
+<ul>
+<li><code>examples/neuron/</code> is a neuron with branching dendrites, myelinated axon, animated action-potential readout and hoverable synapse. It is a schematic, and its representative voltage values cite educational sources.</li>
+<li><code>examples/dopamine-receptors/</code> is a flat cross-section of a dopamine synapse onto a striatal medium spiny neuron: D1-like receptors couple Gαs/olf and raise cAMP, D2-like receptors couple Gαi/o and lower it, with the full G-protein cycle, a dopamine-level slider and a generic D2-antagonist toggle.</li>
+<li><code>examples/stimulants-dat/</code> is a cutaway of a presynaptic dopamine terminal with a NONE, COCAINE or AMPHETAMINE selector: reuptake through the dopamine transporter, blockade, and amphetamine's transport, vesicle leak and reverse efflux. Skeletal formulas come from PubChem records.</li>
+<li><code>examples/reward-addiction/</code> is a schematic mid-sagittal brain showing the mesolimbic pathway (VTA to nucleus accumbens, with prefrontal cortex, amygdala and hippocampus), a first-exposure versus repeated-exposure model toggle and a cue sequence. Every claim is framed as one leading model with sources.</li>
+<li><code>examples/semaglutide-glp1/</code> is a GLP-1 receptor agonist (semaglutide) acting on a pancreatic beta cell, with glucose-dependent insulin secretion, the molecule's engineered features and the central appetite and reward context.</li>
+<li><code>examples/estrogen-aggression/</code> follows testosterone through aromatase to estradiol and estrogen receptor α in an amygdala-type neuron, with an aromatase-block toggle. It states plainly that the human evidence is weak (pooled Fisher z 0.16 across 14 studies).</li>
+<li><code>examples/sunflower-bend/</code> runs BendLab's two-state phototropism model (sensing lag and saturating bend rate) live, with parameter sliders, a light-flip toggle, a trajectory chart and fitted presets.</li>
+<li><code>examples/crispr-cas9/</code> shows SpCas9 R-loop zippering across a 20-nt protospacer and 5'-NGG-3' PAM, REC3 licensing, HNH domain docking and blunt double-strand cleavage at −3 nt, with an on-target vs seed-mismatch toggle and cycle scrubber.</li>
+</ul>
+<p>Each example has a sources block, an educational-not-medical-advice note, a live readout driven by one small model, a pause control, hover or focus explanations and a reduced-motion still frame. Copy the closest one as a template.</p>
+<p>The mechanical examples that the craft references cite (a rocket engine, a ripple tank, an arcade cabinet and others) are not shipped here; the references describe them.</p>
+<h4>The one idea that matters</h4>
+<p><strong>The real structure is the explanation.</strong> Draw the relevant biological structures faithfully, then use motion, cutaways and restrained labels to reveal how they work. A mechanical metaphor is an optional explanatory layer, not a replacement for the biology. Choose the mode that fits the request:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Literal anatomy</strong></td>
+<td>Neuron, heart, organ, tissue, cell, organelle or molecular structure. Preserve recognizable shape, spatial relationships and relevant scale.</td>
+</tr>
+<tr>
+<td><strong>Mechanical metaphor</strong></td>
+<td>A process or interaction that benefits from analogy, such as receptor–ligand binding as a lock and key or an ion channel as a gated valve. Label the analogy and explain where it differs from biology.</td>
+</tr>
+</tbody>
+</table>
+<p>Accuracy takes precedence over decorative detail. Don't invent anatomy, imply a mechanism unsupported by evidence, or make a drawn scale look quantitative unless it is. Every displayed number—including size, concentration, membrane potential, rate and dose—needs a citation in the figure caption or a sources block. Cite primary or authoritative sources, and keep the cited conditions and units visible. Figures are educational, not medical advice; this warning is especially important for drugs and dosing.</p>
+<p><strong>Sources first.</strong> Collect trusted references before drawing. Reconcile conflicting measurements, identify species/tissue/conditions where relevant, and state uncertainty or omit a number when it cannot be verified. See <code>references/bio.md</code> and the domain guides.</p>
+<p>Avoid abstract boxes-and-arrows when a recognizable structure can be shown. Use detailed, purposeful parts, but don't add detail that undermines accuracy or obscures the mechanism.</p>
+<p><strong>Every creation is highly detailed.</strong> This holds for every figure, however small the idea or request. What scales with the size (workflow step 1) is how far you push it: a Figure gets the 4× sweep over its subject and mechanism, a Hero or an Epic over the whole drawing.</p>
+<ul>
+<li><strong>Read the references.</strong> Preserve real structures, spatial relationships and function; detail belongs only where it is supported by evidence.</li>
+<li><strong>Two looks.</strong> At 1× the mechanism is clear. At 4×, every detail remains accurate and purposeful.</li>
+<li><strong>Purposeful, never noise.</strong> Include only parts that explain biology; do not invent details to fill space.</li>
+<li><strong>Check it last.</strong> Zoom to 4× (subject and mechanism for a Figure; the whole drawing for a Hero or Epic) and verify details against sources.</li>
+</ul>
+<h4>Workflow</h4>
+<p>Work in this order. Write the concept and the parts list before any geometry. Most of the quality is decided there.</p>
+<ol>
+<li><strong>Size it before you start.</strong> Tell the user which size the request is and roughly how long it will take, before any other work.
+   - <strong>Figure</strong>: one mechanism, 40–80 parts, SVG with at most one WebGL layer. About 30–90 minutes. Build it without asking.
+   - <strong>Hero</strong>: a dense object, several WebGL layers or one 3D subject, 80–150 parts. About 2–4 hours. Say so, then build it unless the user asked for something quick.
+   - <strong>Epic</strong>: a whole organ system, organism, tissue field or multi-scale biological process with many interacting structures. 6 hours or more. Do not start it. Give the estimate, propose a Hero version that keeps the core of the idea, and list what the full version would add. Build the Epic only when the user chooses it.
+   - Whatever the size, have a working page that opens in the browser within the first hour, and deepen it from there. Run <code>date</code> at the start and at each step, and when a step runs past twice its share of the estimate, tell the user where it stands and what is left.</li>
+<li><strong>Sources first.</strong> Collect the real structure, behavior and sourced numbers. Record citations alongside the model data. Every number shown in the art or readout must be traceable to a source; don't imply precision beyond the source. If you can, write the model as a small pure module and drive all motion and readouts from it.</li>
+<li><strong>Choose the representation.</strong> State whether this is literal anatomy or a mechanical metaphor. For anatomy, identify structures and relationships that must be visible. For a metaphor, state the mapping and its limits; don't confuse it with the biological object.</li>
+<li><strong>Parts list.</strong> List structures, tissues, molecules, channels, ligands, labels and dynamic elements appropriate to the selected size. Group them by anatomy and function, and make each item purposeful and traceable to references. Consult <code>references/bio.md</code> and the domain guides.</li>
+<li><strong>Plan the world.</strong> Establish a meaningful scale or label the drawing as schematic. Set x, y and z consistently, preserve critical spatial relationships, and make any scale break explicit. Choose the isometric camera and fit the composition to the card.</li>
+<li><strong>Build geometry once.</strong> Precompute every static path in a geometry module with the kit. Use <code>kit/blob.mjs</code> for smooth organic forms, <code>kit/branch.mjs</code> for branches and variable-radius structures, and <code>kit/chem.mjs</code> for molecules, helices and ribbons. Existing <code>kit/lathe.mjs</code> and <code>kit/tube.mjs</code> remain useful for mechanical metaphors. Moving parts are built once at rest and driven by the shared model; rebuild only shapes that change per frame.</li>
+<li><strong>Paint back to front, bottom to top.</strong> Sort repeated parts with <code>depthOf</code>. Split anything that wraps another part into a back half and a front half: the springs around a rod, the bars of a frame around a carriage. A moving part is drawn in the slot where it physically sits. See "Painter's order" in <code>references/craft.md</code>. Once a figure has pipes, cables and round parts, stop tuning keys by eye: record each item's shape as you put it into <code>A.recorder(P, { order, spring })</code>, let <code>A.settle(R, P)</code> measure true depth wherever two items overlap and set the keys, and end the build with <code>A.auditOrExit(R, P)</code>. Route pipes before you draw them: real ports at both ends, legs along the structure, crossings on straights, collars gapping the pipe (<code>references/craft.md</code>, section 8). Record the true shape of what you draw: a stand-in shape that silences the audit is a bug, and the audit fails one. A rod that slides out of a gland is one rod from <code>G.rodOut</code>, recorded with <code>A.slide</code>.</li>
+<li><strong>Frame it.</strong> Put the figure in a card: <code>Fig n</code> at top left, a short title at top right, the interaction hint at bottom left and the live readout at bottom right. Add a concise caption and citations for every displayed number under the card or in a sources block. Include the educational-not-medical-advice note, especially for drugs and dosing.</li>
+<li><strong>Make it live.</strong> Use calm time-based motion: exponential follow or real springs. An idle tour loops when nobody touches it. The figure responds to pointer and keyboard, stops when offscreen, and goes still under reduced motion. Write attributes on refs and don't re-render per frame. See <code>references/motion.md</code>.</li>
+<li><strong>Verify like a critic.</strong> The owner finds faults by zooming in, so you zoom in first. Check every label against the parts list and references, verify scale declarations, and run <code>kit/bio-audit.mjs</code> checks for biological figures. Read every PNG you make.
+   - Capture desktop, phone (390 wide), hover and several moments of motion with <code>scripts/capture.mjs</code>; use <code>scripts/drive.mjs</code> for sequences, the apart pose and the <code>--no-webgl</code> fallback.
+   - <strong>Run the audit to zero.</strong> With pipes, cables or round parts, <code>node build.mjs --audit</code> must end <code>audit passed</code>, every failing line at 0: clearance at rest, apart and in mid-flight, terminals, loose ends, folds, self-overlap, crowding (against slender solids too), stand-in shapes, support, wobble, saddles and depth order. Fix an interlock in the geometry, never with a key bias.
+   - <strong>Run the line check to zero.</strong> The audit never sees line markup. <code>node scripts/lines.mjs page.html --out shots/lines.png</code> (and on the <code>-light</code> page, and in every resting pose with <code>drive.mjs</code>'s <code>["lines"]</code> action) must print <code>line ends: 0</code>: every seam, rule, rib, tick and pointer ends on a stroke, a dot or an outline. Read the ringed PNG.
+   - <strong>4× close-ups of every junction in both themes</strong> (build <code>--light</code> too), assembled and apart: every flange, tee, elbow, clamp, valve, bellows, band, saddle, ball joint and crossing, every curved body (no tone staircase), every place a texture ends (on an edge or fading), flat box faces with their seams, every textured hose at a chunk joint, every sliding rod at rest and at full stroke, and every window with text or shader content in it.
+   - <strong>Shaders:</strong> a contact sheet slowed with <code>["slow", 0.05]</code> across every transition; nothing pops, no colour switch, edges read 0. In light, also log ink per frame through each transition (it must follow the light monotonically) and crop where the ink meets strokes at 8–16× (<code>references/verify.md</code>, "Light-theme shaders").
+   - Put your PNG next to the examples and ask: is it instantly a real object, rich in small parts with volume, with every line ending on something? Is it highly detailed at 1× and still rewarding at 4×, with no bare face or empty corner? Iterate until yes. Checklist: <code>references/verify.md</code>.</li>
+</ol>
+<h4>Setup</h4>
+<p>The kit is in <code>kit/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kit/iso-kit.ts</code></td>
+<td>The whole core in one file: camera, solids, a parts library, an SVG string renderer, card and page builders, and the CSS (<code>ISO_CSS</code>). Copy it into a TypeScript project.</td>
+</tr>
+<tr>
+<td><code>kit/iso-kit.mjs</code></td>
+<td>The same core compiled to plain ESM, for Node scripts. Import it directly.</td>
+</tr>
+<tr>
+<td><code>kit/iso.css</code></td>
+<td><code>ISO_CSS</code> written out. Import it once and put <code>class="iso"</code> (plus <code>data-theme="light"</code> for light) on a wrapper or <code>&lt;body&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>kit/react/draw.tsx</code></td>
+<td>Server-safe React components: <code>Solid</code>, <code>Line</code>, <code>Wire</code>, <code>Dots</code>, <code>FaceText</code>, <code>IsoFigure</code>, <code>Plate</code>.</td>
+</tr>
+<tr>
+<td><code>kit/react/live.tsx</code></td>
+<td><code>"use client"</code> hooks: <code>useReadout</code>, <code>useLoop</code>, <code>useEased</code>, <code>useInView</code>, <code>useStillness</code>, plus <code>spring</code> and <code>follow</code>.</td>
+</tr>
+<tr>
+<td><code>kit/lathe.mjs</code></td>
+<td>Round parts along any axis: <code>frameAlong</code>, <code>lathe</code> (smooth shading switches on by itself for any profile with a smooth knot), <code>solidOf</code>, <code>disc</code>, <code>ringBand</code>, <code>sphereOf</code>, <code>saddleOf</code>, <code>bandsOf</code> (one curved body cut into depth-sortable bands that share one surface, with one outline from <code>sidesOf</code>), visible arcs, ribs and bolt circles on round surfaces (<code>ribsOf</code> and <code>dotsOf</code> take <code>fade</code>, <code>ribsOf</code> takes <code>seams</code>), <code>rodOut</code> for a rod that slides out of a gland, and <code>fillet</code> for pipe routes.</td>
+</tr>
+<tr>
+<td><code>kit/tube.mjs</code></td>
+<td><code>tubePieces</code> splits a 3D pipe or cable into depth-sortable chunks (with <code>breaks</code>, <code>gaps</code> under collars and clamps, elliptical end caps, and <code>rings</code> for a braid, corrugation or wrap that follows the cross-section through every joint), and <code>tubeSvg</code> draws one; <code>crossingsOf</code> finds where a route passes through a clamp, <code>runsOf</code> the drawn runs. Its <code>.tb-*</code> fills are in <code>ISO_CSS</code>.</td>
+</tr>
+<tr>
+<td><code>kit/audit.mjs</code></td>
+<td>Proves the geometry. <code>recorder(P, { order, spring })</code> collects items, shapes (turned bodies, slabs, prisms, boxes, balls, tubes, pads cut by their host) and routes as the helpers draw them; <code>settle(R, P)</code> ray-casts every overlapping pair for true depth, at rest, apart and in the replayed explode, and sets the painter's keys (<code>overlapsOf</code>, <code>orderKeys</code>); <code>auditOrExit(R, P)</code> is the <code>--audit</code> hook that runs every check (<code>clearances</code>, <code>solidClearances</code>, <code>terminals</code>, <code>looseEnds</code>, <code>supports</code>, <code>folds</code>, <code>selfOverlaps</code>, <code>crowding</code> with slender solids as lines, <code>coverage</code> for stand-in shapes, <code>wobble</code>, <code>seats</code>, <code>depthOrder</code>) and exits non-zero on any problem. <code>A.slide</code> records a rod that slides out of a gland. <code>references/kit.md</code>, section 12.</td>
+</tr>
+<tr>
+<td><code>kit/blob.mjs</code>, <code>kit/branch.mjs</code>, <code>kit/chem.mjs</code></td>
+<td>Organic forms, variable-radius branch segments and molecular primitives for biological figures.</td>
+</tr>
+<tr>
+<td><code>kit/bio-audit.mjs</code></td>
+<td>Checks biological membrane intersections, label targets and consistency between declared units-per-micron scale and known dimensions.</td>
+</tr>
+<tr>
+<td><code>kit/gl.mjs</code></td>
+<td>The WebGL layer for shaders inside the drawing: <code>GLSL_ISO</code> (the camera in GLSL, including <code>rayOf</code> and <code>pixelOf</code>), <code>glCamera(P)</code>, <code>glLayer(...)</code>, and the JS envelopes <code>smooth</code>, <code>burst</code> and <code>settle</code>. For 3D figures, <code>GLSL_TURN</code> and <code>glslPose(name)</code> bring world points into a moving group and mask a front canvas with <code>coverOf</code>.</td>
+</tr>
+<tr>
+<td><code>kit/turn.mjs</code>, <code>kit/turn-build.mjs</code>, <code>kit/turn-audit.mjs</code></td>
+<td>The optional 3D mode. <code>turn-build.mjs</code> has <code>turning(P, { recorder })</code>: groups (turn, slide, hinge, free), live layers, convex parts with materials, and <code>T.build</code>. <code>turn.mjs</code> is the runtime: <code>TURN.mount</code>, the controller, <code>TURN.cover</code>, <code>TURN.poseUniforms</code> and <code>TURN_CSS</code>. <code>turn-audit.mjs</code> has <code>orbitOrExit</code>, the orbit audit over every turn angle and motion clip. <code>references/3d.md</code>.</td>
+</tr>
+<tr>
+<td><code>scripts/capture.mjs</code></td>
+<td>Headless Chrome screenshots, close-ups and console checks, with WebGL on. Run with <code>node</code>.</td>
+</tr>
+<tr>
+<td><code>scripts/drive.mjs</code></td>
+<td>Scripted headless Chrome with WebGL: move, click, key, slow motion, wait-until, eval, shots and contact sheets that catch pops; <code>--no-webgl</code> and <code>--preload</code>.</td>
+</tr>
+<tr>
+<td><code>scripts/lines.mjs</code></td>
+<td>The line-end check on a built page, in headless Chrome: every texture line must end on a stroke, a dot or an outline. Rings the failures with <code>--out</code>; exits 1 on any.</td>
+</tr>
+<tr>
+<td><code>scripts/fetch-protein.mjs</code>, <code>kit/proteins.mjs</code>, <code>kit/pdb-shapes.mjs</code></td>
+<td>Real proteins from the Protein Data Bank. <code>node scripts/fetch-protein.mjs &lt;ID&gt; --preview</code>, then <code>--as &lt;name&gt; --view N</code>, traces the structure (membrane position from OPM) into <code>kit/pdb-shapes.mjs</code> at one shared angstrom scale; <code>--search "words"</code> finds an ID. Draw it with <code>proteinShape({ name, x, y, scale })</code>, or a standalone file with <code>proteinSvg(name, { theme })</code>. Cite the PDB entry, and say that ligands, lipids, ions and water are not shown.</td>
+</tr>
+<tr>
+<td><code>scripts/export-pub.mjs</code></td>
+<td>Publication and slide export: a clean light-theme SVG and a 300 DPI PNG (Inkscape, or headless Chrome/Chromium/Edge) from a <code>-light.html</code> page or an <code>.ani</code> file, plus an optional palette-optimized GIF from a recording with <code>--video</code> (ffmpeg). <code>--dpi</code>, <code>--transparent</code> and <code>--out</code> change the defaults.</td>
+</tr>
+<tr>
+<td><code>scripts/inline-kit.mjs</code></td>
+<td><code>kitScript()</code>, <code>glScript()</code> and <code>turnScript()</code> return the kit, the WebGL layer and the 3D runtime as source to inline into a standalone page.</td>
+</tr>
+<tr>
+<td><code>scripts/turn-check.mjs</code>, <code>scripts/turn-bench.mjs</code></td>
+<td>3D figures: fidelity against the kit builders, a z-buffer order check, pixel pops, line ends at 24 angles and frame timing in the browser; Node CPU time per part kind.</td>
+</tr>
+</tbody>
+</table>
+<p>Pick the path that fits the project:</p>
+<ul>
+<li><strong>Standalone HTML, a static SVG, a blog post or any non-React site.</strong> Write a Node build script like <code>examples/neuron/build.mjs</code>. It imports <code>kit/iso-kit.mjs</code>, assembles strings with <code>solidSvg</code>, <code>lineSvg</code>, <code>dotsSvg</code>, <code>wireSvg</code> and <code>faceTextSvg</code>, wraps them with <code>figureSvg</code> and <code>plateHtml</code>, and writes the page with <code>pageHtml({ script: kitScript() + live })</code>, or <code>kitScript() + glScript() + live</code> when it has a shader. For a lone <code>.svg</code> file use <code>figureSvg({ standalone: "dark" | "light" })</code>, which embeds the styles.</li>
+<li><strong>React or Next.js.</strong> Copy <code>kit/</code> into the project (for example <code>components/iso/</code>). Keep geometry in plain <code>.ts</code> modules, build the static art in a server component with the <code>draw.tsx</code> components, and pass it as element props to one <code>"use client"</code> live component that moves things. <code>references/react.md</code> explains the split and a trap with large pages.</li>
+<li><strong>Portable <code>.ani</code> scientific document (draft 0.1).</strong> When the user asks for an <code>.ani</code> file—or needs separate biology, evidence/review tracking, declarative behavior and scene layers—follow <code>ani/SPEC.md</code> and <code>ani/examples/crispr-cas9.ani</code>. Validate with <code>node ani/bin/ani.js validate &lt;file.ani&gt;</code>, inspect evidence coverage with <code>report</code>, apply atomic hash-checked edits with <code>patch</code>, and generate static SVG or standalone interactive HTML with <code>render</code> and <code>export</code>.</li>
+</ul>
+<h4>Craft rules (short form)</h4>
+<p>These are the rules that separate a crafted figure from a diagram. <code>references/craft.md</code> gives the full reasoning and recipes.</p>
+<ul>
+<li><strong>Solids, not wireframes.</strong> Every part is filled in paper colour and painted in order, so things in front hide things behind. No see-through edges and no dashed hidden lines.</li>
+<li><strong>Let the kit shade.</strong> <code>extrude</code> returns four side tones by facing plus a lighter top. Keep it for anything with height, and use <code>flat</code> only for floors and inlays thinner than 1 unit.</li>
+<li><strong>Tone hierarchy.</strong> Base and feet are <code>lo</code>, structure is <code>mid</code> and the subject is <code>hi</code>. Exactly one accent is <code>lit</code> (white in dark, black in light): the part the reader should watch. Grooves are <code>faint</code>, minor ticks <code>lo</code>, major ticks <code>mid</code> and the zero mark <code>hi</code>. Use colour only when colour is the subject, such as red, green and blue channels.</li>
+<li><strong>Small precise detail, never noise.</strong> Use bevels of 0.4–1.6, grooves inset 3–5 from an edge, screws as 0.4–0.55 dots with a ring at the corners of plates, knurls on knobs, ruler ticks every 4–5 units with a major every 5th, and a label plate with three rule lines. Each detail belongs to a part.</li>
+<li><strong>Lines resolve.</strong> Every line ends on something: a face, another line or a terminal dot. Connectors are <code>Wire</code>s whose terminal dots land on objects. There are no leader lines, balloons, dimension arrows or labels floating in the air.</li>
+<li><strong>No pipe or cable passes through anything.</strong> Not through another pipe, cable or solid, at rest, apart or in any frame of the explode. Keep about 1.5 radii of clearance to everything but a line's own connection, run lines beside the structure rather than across the subject's face, and gap a pipe wherever a flange, band, bellows, clamp or valve wraps it. Parts meet flush, tangent or rim-on-surface, never sunk in: a flange's back face lands on its port (on a saddle pad, <code>G.saddleOf</code>, when the port is curved), a branch leaves from a ball tee, and every end, apart too, finishes on a flange, coupling, connector shell or terminal dot.</li>
+<li><strong>Every crossing is drawn in true depth order.</strong> Where two items overlap on screen, the nearer is drawn on top, proved by <code>A.settle</code> and the audit, not tuned by eye. Lines cross on straights, well apart in depth: a bend, end or clamp that lands on another line's outline reads as a joint (a rod, tie rod, post or rail counts as a line: a pipe's last leg never runs along one on screen), a leg that points at the viewer and then turns pinches to a V (leave such a port through an elbow ball), and a route never doubles back on screen. A pair that can't be ordered interlocks, and the fix is a cut or a tangent contact, never a bias.</li>
+<li><strong>Curved surfaces shade smoothly, never in a staircase.</strong> Mark curved knots smooth (<code>[s, r, 1]</code>) and <code>lathe</code> shades them from one monotone curve that also draws the outline; give any curved body larger than a fitting an analytic profile with <code>smooth: { slope }</code>, cut long bodies with <code>G.bandsOf</code>, and use <code>G.sphereOf</code> for balls. Tone bands taper to nothing instead of ending on a straight cut, and seams go under the outline (<code>inner</code>).</li>
+<li><strong>A texture ends on a real edge or fades.</strong> Ribs, bolt circles, rule lines, seams and grooves never stop in the middle of a surface, flat or curved: <code>ribsOf</code> and <code>dotsOf</code> take <code>fade</code> (draw faded ribs with <code>fadedSvg</code>), a rib row ends on its seams (<code>ribsOf(…, { seams: true })</code>), a seam or weld on a box wraps its corners (<code>k.sideSeam</code>, as the slab's <code>inner</code>), a line on one face runs edge to edge, vents are closed slots, ticks hang from a ruler strip's edge, a single line that must stop ramps out with <code>fadeLineSvg</code>, and a row whose features face up (holes on top of a ring) is seen all round (<code>all: true</code>). A texture on a pipe (braid, corrugation, wrap) follows its cross-section and runs through every chunk joint: <code>tubePieces(…, { rings })</code>, never a dashed stroke down the centreline. A pipe's shine and shade run onto its end caps and through every chunk joint. Only rule lines that stand for printed text, a needle's tail and a pointer's tip may stop on a bare face, marked <code>free</code>.</li>
+<li><strong>Shaders never pop or cut off.</strong> Every uniform rides an envelope with an attack and a decay, phase changes are crossfades driven by the physical quantity, every term reaches zero before any bound or canvas edge, and the effect lives in world space in the figure's own camera (see below).</li>
+<li><strong>Things on faces fit them.</strong> Text a machine displays fits its window at its widest string and is clipped to it; content seen through an opening is clipped by the opening as well as by its own plane, with the recess walls drawn.</li>
+<li><strong>Volume.</strong> Give things real thickness, make them stand on other things, and put a soft halo under the base and under anything lifted.</li>
+<li><strong>Composition.</strong> Centre the figure and let it fill about 55–65% of the card. Keep a consistent scale across a set of figures, and make sure it still reads at 390 px wide.</li>
+</ul>
+<h4>WebGL inside the drawing</h4>
+<p>Use a shader only for what lines can't draw: fire and exhaust, water and caustics, real lamp light, glow, steam. The parts stay SVG. The core rules come from the first shader figure, whose colour change between phases looked cut rather than crossfaded:</p>
+<ul>
+<li><strong>Three layers.</strong> A back SVG holds what the effect covers, the canvas holds the effect (<code>pointer-events: none</code>), and a front SVG holds what covers it. Split a part, or the effect, when it is on both sides.</li>
+<li><strong>World space, same camera.</strong> Build every shader point from <code>onFloor</code>, <code>onWallX</code> and <code>onWallY</code>, or march the pixel's ray <code>rayOf(vb) + t·towardViewer()</code>. Size everything in world units times <code>uK</code>. Anything lying on a plane registers exactly with that plane's SVG lines.</li>
+<li><strong>Nothing pops.</strong> Every uniform follows an envelope with an attack and a decay (the kit's <code>burst</code> for events, <code>settle</code> for levels). Phase changes are crossfades where colour shifts continuously with the physical quantity, and a fade-out only gets darker.</li>
+<li><strong>No hard cut-offs.</strong> Every term reaches zero before any <code>if</code>, bound or canvas edge, and before any cell edge of a cell noise.</li>
+<li><strong>Seen through an opening, masked twice.</strong> Content behind a window or a recess is masked in its own plane and by the opening in the face plane, multiplied (<code>references/webgl.md</code>, section 5).</li>
+<li><strong>Blending.</strong> Use <code>tonemap()</code> and dither. In dark, a canvas that only adds light uses premultiplied output with <code>mix-blend-mode: screen</code>, and one that must also darken (the ripple tank's water) stays normal-blended.</li>
+<li><strong>Light theme ships, and its shaders are designed for paper.</strong> Use normal premultiplied alpha, never screen. Write the colour the paper should show and solve for the ink. A glow is a saturated body with a pale core, a coloured rim and an alpha floor, never a darkened dark-theme colour: that gave the rocket-engine reference figure's "red ink smoke".</li>
+<li>What the light falls on takes a tint, and the cavity that holds it gets a darker physical ground (soot, refractory, water depth).</li>
+<li>Hot bodies follow one blackbody ink table shared with the fallback.</li>
+<li>Ink only grows with light: fade the finished ink once, never one term at a time.</li>
+<li>Ink ends at each stroke's inner edge.</li>
+<li>Measure ink per frame. <code>references/webgl.md</code>, section 8, has the recipes and the faults reviewers found.</li>
+<li><strong>Restraint.</strong> Cap the device ratio at 1.5 and render only while the effect is active and onscreen. Reduced motion gets one still frame, and the SVG must still read without WebGL.</li>
+</ul>
+<p>Read <code>references/webgl.md</code> before writing any shader.</p>
+<h4>3D: figures that turn (beta)</h4>
+<p>3D is an option like WebGL. Use it when a part moving in depth is the idea: a dial or turntable that turns, fingers that flex, a piece that breaks off and falls. The rest of the figure stays static kit art.</p>
+<p>It is in beta: the engine is proved on its example and one test figure, not yet on a production figure. Turn one subject at a time and keep the clutter around it static. A small figure runs at 60 fps; a dense 380-part flexing hand measured about 20 fps at 1440 and 13–15 fps on a phone profile (390 px, 4× CPU throttle) on a heavily loaded machine.</p>
+<ul>
+<li><strong>Live parts are the kit's own picture.</strong> Each frame, convex kit primitives (prisms, rounds, domes, balls with flats, lathes, tubes) are re-projected and re-shaded by the kit's rules. A turn by θ is the kit drawing at azimuth <code>a − θ</code>.</li>
+<li><strong>Order comes from separating planes.</strong> Same-group pairs get a plane fixed in the group, pairs on different links get one fixed in their common frame, and the rest are solved each frame. The audit proves there are no cycles at any angle or in any clip frame.</li>
+<li><strong>Contacts are flush, tangent or rim-on-flat.</strong> Joints are coaxial knuckle discs on the child group that touch the parent's link, or the audit calls the whole child group loose. No live line spans two moving groups: a cable crosses a joint through a clip on each side, or reaches the turntable through a slip ring at the hub.</li>
+<li><strong>Live tubes bend in near-horizontal planes or inside fittings, and never point along the view.</strong> A bend needs R ≥ 2r / sin²(e − θmax), where θmax includes the pitch range of every hinge it rides: 8r is the bound when flat, and on a ±12° hinge it is 21r. Each route runs from mount surface to mount surface, with its ports in <code>gaps</code>. That holds at every angle and in every pose.</li>
+<li><strong>Materials remap the ramp.</strong> Gold, chrome, steel, gunmetal, rubber, brass and copper each have a light and a dark set; tones still come from facing.</li>
+<li><strong>Free groups break off without a jump.</strong> Coaxial parts are fixed pictures with turning textures.</li>
+<li><strong>Shaders follow the motion.</strong> Anchor them to a group with <code>controller.anchor</code> or <code>toGroup</code>, occlude a front canvas with <code>coverOf</code>, and keep world effects (smoke, falling sparks, oil on the bench) out of group space.</li>
+<li><strong>Verify with <code>--audit</code></strong> (<code>turn audit passed</code>) and <code>scripts/turn-check.mjs</code> (<code>--fidelity</code>, <code>--order</code>, <code>--pops</code>, <code>--lines</code>, <code>--perf</code>). Iterate with <code>--quick --only=…</code>. Only a full run proves the figure, and it takes 15–20 minutes for 30 parts, so run it in the background.</li>
+</ul>
+<p>Read <code>references/3d.md</code> first.</p>
+<h4>Biology references</h4>
+<ul>
+<li><code>references/bio.md</code>: biological sourcing, scale and general representation rules.</li>
+<li><code>references/neuro.md</code>: neurons and neural signaling.</li>
+<li><code>references/pharma.md</code>: drug–target interactions and dose-response figures.</li>
+<li><code>references/molecular.md</code>: molecular structures, helices and proteins.</li>
+</ul>
+<h4>Limits</h4>
+<p>This is an educational illustration tool, not a validated anatomy atlas, diagnostic aid or treatment guide. Biology varies by species, tissue, individual and experimental conditions; state the scope, show uncertainty and don't invent unsupported details. Schematic or isometric drawings cannot represent every spatial relationship. Drug and dose figures are educational, not medical advice or prescribing guidance.</p>
+<h4>References</h4>
+<p>Read these as you need them:</p>
+<ul>
+<li><code>references/craft.md</code>: the look in depth, including the parts vocabulary with code, tone tables, painter's order patterns, round parts, pipes and harnesses, exploded views, screens on faces, and the anti-patterns that got figures rejected. Read it before designing.</li>
+<li><code>references/kit.md</code>: the API, with signatures and examples.</li>
+<li><code>references/motion.md</code>: live behaviour (loops, springs, tours, pointer, keyboard, accessibility, reduced motion), plus envelopes for one-shot events, exploded views, depth re-sorting and arming, in vanilla JS and React.</li>
+<li><code>references/react.md</code>: the React/Next.js server/client split, element props and the large-payload key-warning trap.</li>
+<li><code>references/verify.md</code>: the <code>capture.mjs</code> and <code>drive.mjs</code> commands, the review checklist (including shaders) and common faults.</li>
+<li><code>references/webgl.md</code>: shaders inside the drawing: when one earns its place, the layer stack, the camera contract, ray-marching in the iso camera, the full API with a minimal page, the craft rules with the bugs that taught them, the light theme (inks on paper, per-phenomenon recipes, the reviewers' faults), and how to verify them.</li>
+<li><code>references/3d.md</code>: the optional 3D mode: groups and poses, live layers, convex parts and their rules, materials, free groups, hinge chains, painter's order, static clutter around a turntable, shaders that follow the turn, the orbit audit, browser checks, performance and limits.</li>
+</ul>

@@ -1,0 +1,92 @@
+<h3>court</h3>
+<p>For when Claude agrees with everything you say. Instead of one polite answer, the idea goes on trial:
+a prosecutor builds the case against it, a defense builds the case for it, and a jury of Claudes who
+never see each other votes. You are the clerk of the court. You never argue, never vote, and never
+soften the verdict.</p>
+<p>What the user typed after <code>/court</code>: <code>$ARGUMENTS</code></p>
+<p>If that is blank, or still reads like a placeholder, take the case from the conversation: the idea,
+plan or claim the user most recently wanted an opinion on.</p>
+<h4>The tool</h4>
+<p>Every piece of bookkeeping goes through <code>court.py</code> in this skill's folder:</p>
+<pre><code>python3 &quot;${CLAUDE_SKILL_DIR}/court.py&quot; &lt;command&gt;
+</code></pre>
+<p>Below, <code>COURT</code> means exactly that command. If the path looks unexpanded, use the "Base directory for
+this skill" that Claude Code printed at the top of this skill. The state lives in
+<code>.court/&lt;run&gt;/state.json</code> in the current directory, and every command after <code>init</code> finds it through
+<code>.court/LATEST</code>.</p>
+<h4>Step 1: size it</h4>
+<p>Read the flags out of the request. Everything that is not a flag is the case.</p>
+<table>
+<thead>
+<tr>
+<th>flag</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--jury N</code></td>
+<td>N jurors, 3 to 12. Default 12.</td>
+</tr>
+<tr>
+<td><code>--quick</code></td>
+<td>6 jurors.</td>
+</tr>
+<tr>
+<td><code>--seed S</code></td>
+<td>Fixes which jurors sit on a smaller jury. Default: random, and recorded.</td>
+</tr>
+</tbody>
+</table>
+<p>Run <code>COURT plan</code> with the same flags and tell the user in one line how big the trial is, for example
+"12 jurors, 17 sub-agent calls", then start. If this skill fired on its own (the user never asked for
+a trial), ask once first and offer <code>--quick</code>.</p>
+<p>Sub-agents write into <code>.court/</code> in the current directory. In the default permission mode that is one
+approval per file. Suggest accept-edits mode (Shift+Tab) for the trial. Do not change the user's
+settings yourself.</p>
+<h4>Step 2: write the case file</h4>
+<p><strong>Sub-agents cannot see this conversation.</strong> The prosecutor, the defense, every juror and the judge
+know only what is in the case file, so write <code>.court/case.md</code> to stand on its own:</p>
+<ul>
+<li>First line: the case in one sentence, in the user's own words where you can ("Quit my job to sell
+  candles on Etsy full time").</li>
+<li>Then everything the user told you that matters: numbers, audience, budget, timeline, what they have
+  already tried, constraints.</li>
+<li>Do not add facts the user never gave, and do not write your own opinion of the idea into it. A case
+  file that leans one way decides the trial before it starts.</li>
+</ul>
+<h4>Step 3: open the trial</h4>
+<pre><code>COURT init --case-file .court/case.md [--jury N | --quick] [--seed S]
+</code></pre>
+<h4>Step 4: the trial</h4>
+<p>Always drive it with <code>COURT next</code>. It reads the files on disk and tells you the next phase and the
+exact command. The phases run in this order: <code>opening</code>, <code>rebuttal</code>, <code>jury</code>, <code>judge</code>.</p>
+<p>Every phase works the same way:</p>
+<ol>
+<li><code>COURT prompts &lt;phase&gt;</code> writes one brief per job and lists the jobs still to run, in waves.</li>
+<li>Launch <strong>one wave at a time</strong>: a single message with one Agent tool call per job in that wave (the
+   Agent tool is called Task in older Claude Code versions). Each call is:
+   - <code>subagent_type</code>: <code>general-purpose</code>
+   - <code>description</code>: <code>court &lt;job id&gt;</code>
+   - <code>prompt</code>: <code>Read &lt;brief path&gt; and follow it exactly. It is your whole brief.</code></li>
+</ol>
+<p>Wait until every agent in the wave has replied before you launch the next wave.
+3. After the last wave, run <code>COURT next</code>. If an output is missing it sends you back to the same phase,
+   and <code>prompts</code> then lists only the missing jobs. Re-run those once. If a juror fails twice, write
+   the single line <code>NO VOTE</code> into its file (<code>COURT check jury</code> lists it) and move on. Never write a
+   vote, a statement or a judgment yourself.</p>
+<h4>Step 5: the verdict</h4>
+<p>When <code>COURT next</code> says the trial is over:</p>
+<pre><code>COURT render
+</code></pre>
+<p>It counts the votes, writes <code>VERDICT.md</code> into the run folder and prints it. Show the user the verdict
+line, the vote table and the judge's sections exactly as written. Then add at most two lines of your
+own: the single condition for acquittal you would start with, and the path to the full trial.</p>
+<p>Rules for you, the clerk:</p>
+<ul>
+<li>Never change, soften or re-count the verdict. A guilty verdict is useful information, not bad news
+  to cushion.</li>
+<li>Never add praise the jury did not give.</li>
+<li>If the user disagrees with the verdict, offer a retrial with the changes from "Conditions for
+  acquittal" written into a new case file. Do not argue for either side yourself.</li>
+</ul>

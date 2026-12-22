@@ -1,0 +1,162 @@
+<h3>Pake - Website to Desktop App</h3>
+<p>Pake wraps any webpage or local web build into a native desktop app via Tauri (Rust + system WebView).</p>
+<h4>Pick the right command first</h4>
+<ul>
+<li><strong>Inside a Pake repository checkout</strong> (package.json has <code>"name": "pake-cli"</code>): build once with <code>pnpm run cli:build</code>, then use <code>node dist/cli.js</code>.</li>
+<li><strong>Anywhere else</strong>: use the published CLI. Install with <code>npm install -g pake-cli</code> and run <code>pake</code>, or run without installing via <code>npx pake-cli</code>.</li>
+</ul>
+<p>All examples below use <code>pake</code>; substitute <code>node dist/cli.js</code> inside a checkout.</p>
+<h4>Agent Mode (always use this from scripts)</h4>
+<p>Pass <code>--json</code> on every automated run: logs move to stderr and stdout carries exactly one JSON result object.</p>
+<pre><code>pake &quot;https://example.com&quot; --name MyApp --json
+### stdout -&gt; {&quot;ok&quot;:true,&quot;name&quot;:&quot;MyApp&quot;,&quot;platform&quot;:&quot;darwin&quot;,&quot;arch&quot;:&quot;arm64&quot;,
+###            &quot;outputs&quot;:[{&quot;path&quot;:&quot;/abs/MyApp.dmg&quot;,&quot;sizeBytes&quot;:5242880,&quot;format&quot;:&quot;dmg&quot;}],
+###            &quot;warnings&quot;:[],&quot;error&quot;:null}
+</code></pre>
+<p><code>--json</code> (and any non-TTY stdin) disables every interactive prompt.</p>
+<h5>Handle results by code, not by scraping text</h5>
+<p>Exit codes: <code>0</code> success, <code>2</code> invalid input, <code>3</code> build failure, <code>4</code> missing environment or dependency setup failure, <code>1</code> unexpected. On failure <code>error</code> carries <code>{code, message, hint}</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>error.code</code></th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_INPUT</code></td>
+<td>Fix the flag, name, or config field named in <code>message</code>; <code>hint</code> states the accepted form</td>
+</tr>
+<tr>
+<td><code>ENV_MISSING</code></td>
+<td>Environment setup needed (usually Rust); relay <code>hint</code> to the user, or install and rerun</td>
+</tr>
+<tr>
+<td><code>BUILD_FAILED</code></td>
+<td>Rerun once with <code>--debug</code> for verbose logs; check platform notes below before changing anything</td>
+</tr>
+<tr>
+<td><code>NETWORK</code></td>
+<td>Reserved, not emitted today; network failures arrive as <code>ENV_MISSING</code> or <code>BUILD_FAILED</code> instead</td>
+</tr>
+<tr>
+<td><code>UNEXPECTED</code></td>
+<td>Report the message upstream; do not loop on retries</td>
+</tr>
+</tbody>
+</table>
+<p>On success, report <code>outputs[].path</code> to the user; that is the installer/bundle they need. On Linux multi-target builds, <code>ok: true</code> can carry fewer outputs than requested formats (failed targets land in <code>warnings</code>); check <code>outputs[].format</code> before declaring all formats built.</p>
+<h4>Declarative config (preferred over long flag lists)</h4>
+<pre><code>cat &gt; app.json &lt;&lt;'EOF'
+{
+  &quot;$schema&quot;: &quot;https://raw.githubusercontent.com/tw93/Pake/main/schema/pake.schema.json&quot;,
+  &quot;url&quot;: &quot;https://example.com&quot;,
+  &quot;name&quot;: &quot;MyApp&quot;,
+  &quot;width&quot;: 1280,
+  &quot;hideTitleBar&quot;: true
+}
+EOF
+pake --config app.json --json
+</code></pre>
+<p>Fields are the camelCase CLI option names plus <code>url</code>; an explicit CLI flag wins over a config field. Unknown fields and wrong types fail fast with <code>INVALID_INPUT</code>.</p>
+<p>For the full option list, run <code>pake --help</code> or read the schema above. Do not guess option names; the schema is the source of truth. Complete reference: https://github.com/tw93/Pake/blob/main/docs/cli-usage.md</p>
+<h4>Local content (AI-generated apps)</h4>
+<p>Pake packages local web artifacts, not just URLs:</p>
+<pre><code>### A directory of static files (must contain index.html at its root)
+pake ./dist --name MyTool --json
+
+### A single HTML file
+pake ./page.html --name MyPage --json
+</code></pre>
+<p>Hash-based routing works out of the box; history-mode SPA routing is not yet supported for local packaging.</p>
+<h4>Workflow</h4>
+<h5>1. Gather requirements</h5>
+<p>Use the supplied requirements and existing defaults; ask only for missing inputs that would materially change the build:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL or local path</td>
+<td>The target website or build output</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Becomes the <code>.app</code> / <code>.exe</code> name and productName</td>
+</tr>
+<tr>
+<td>Bundle ID (<code>--identifier</code>)</td>
+<td>Defaults to <code>com.pake.a{md5hash}</code>; set explicitly for clean installs (e.g. <code>com.pake.youtube</code>)</td>
+</tr>
+<tr>
+<td>Proxy (<code>--proxy-url</code>)</td>
+<td>Baked into the binary at build time; not runtime-configurable. Format: <code>http://host:port</code> or <code>socks5://host:port</code></td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>Auto-fetched from website if omitted; can be a local path or URL</td>
+</tr>
+</tbody>
+</table>
+<h5>2. Handle icons</h5>
+<p>Pake auto-fetches icons from multiple services (logo.dev, brandfetch, clearbit, Google favicons, direct favicon.ico). However:</p>
+<p><strong>The icon download does NOT use <code>--proxy-url</code>.</strong> That flag only configures the packaged app's WebView proxy. If the icon URL requires a proxy to reach (e.g. Google/GitHub assets from China), download it manually first:</p>
+<pre><code>curl -x http://&lt;proxy-host&gt;:&lt;proxy-port&gt; -o /tmp/icon.png &quot;&lt;icon-url&gt;&quot; --connect-timeout 15 -s
+pake &quot;&lt;URL&gt;&quot; --icon /tmp/icon.png --json
+</code></pre>
+<p>Icon tips:</p>
+<ul>
+<li>Prefer 256x256 or larger PNGs; SVG also works</li>
+<li>Pake auto-converts to platform format: <code>.icns</code> (macOS), <code>.ico</code> (Windows), <code>.png</code> (Linux)</li>
+<li>macOS icons get a squircle mask automatically</li>
+<li>Inside a repo checkout, an old <code>src-tauri/icons/&lt;name&gt;.icns</code> is reused; rename or remove it to force re-fetch</li>
+</ul>
+<h5>3. Build and verify</h5>
+<p>Build takes ~40s with cache, ~2min cold; the very first build on a fresh machine compiles Tauri dependencies and can take 10+ minutes. After a successful build:</p>
+<ul>
+<li>Report the artifact path from <code>outputs[].path</code></li>
+<li>Ask the user to open the app and check the icon</li>
+<li>Bundle ID check: <code>mdls -name kMDItemCFBundleIdentifier &lt;path-to&gt;.app</code> (macOS)</li>
+</ul>
+<h4>Platform notes</h4>
+<h5>Proxy support</h5>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Full</td>
+<td>Via <code>--proxy-server</code> browser arg</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Full</td>
+<td>Via Tauri native <code>proxy_url</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>macOS 14+</td>
+<td>Uses Tauri native <code>macos-proxy</code> feature; auto-detected at build time</td>
+</tr>
+</tbody>
+</table>
+<h5>Chrome extensions</h5>
+<p>Not supported. Pake uses the system WebView (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux), not a full Chrome browser. Use <code>--inject</code> to add custom JS/CSS as an alternative.</p>
+<h5>OAuth-dependent sites</h5>
+<p><code>--new-window</code> allows popup auth windows and <code>--safe-domain</code> keeps SSO callbacks in-app, but some providers (especially Google) block sign-in inside embedded webviews regardless of flags. Warn the user before promising OAuth support.</p>
+<h5>Linux Wayland input issues</h5>
+<p>If an AppImage opens but clicks or keyboard input do not reach the page on a pure Wayland compositor (especially niri), first rebuild with the latest <code>pake-cli</code>, then try the native WebKit path:</p>
+<pre><code>PAKE_LINUX_WEBKIT_SAFE_MODE=0 ./YourApp.AppImage
+</code></pre>
+<p>If that produces a blank window on the same system, re-enable the conservative workaround with <code>PAKE_LINUX_WEBKIT_SAFE_MODE=1</code>. Do not diagnose this from GTK, appindicator, or GStreamer warnings alone; those are often unrelated optional runtime warnings.</p>

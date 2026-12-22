@@ -1,0 +1,196 @@
+<h3>Ad Analysis</h3>
+<p>Detect and analyze advertising SDKs embedded in decompiled Android applications. Produces a structured report covering ad network identification, ad formats used, mediation configuration, ad unit/placement IDs, and consent/privacy framework compliance.</p>
+<h4>Prerequisites</h4>
+<p>This skill operates on an <strong>already decoded or decompiled</strong> app. If the app has not been decompiled yet, use the <code>android-reverse-engineering</code> skill first:</p>
+<pre><code>bash ${CLAUDE_PLUGIN_ROOT}/skills/android-reverse-engineering/scripts/decompile.sh &lt;apk-file&gt;
+</code></pre>
+<p>Accepted inputs (the script detects the layout and logs it on stderr as <code>[INFO] layout: …</code>):</p>
+<ul>
+<li>an <strong>apktool</strong> decode directory (<code>AndroidManifest.xml</code> + <code>smali*/</code>, e.g. from <code>sdk-neutralizer/scripts/decode-apk.sh</code>): the most precise input, with real package names;</li>
+<li>a <strong>jadx</strong> output directory (<code>sources/</code> + <code>resources/</code>) or its <code>sources/</code> directory (jadx can rename whole package trees, e.g. ironSource into <code>com/json/</code> or <code>org/json/</code>; the audit maps them back with package aliases);</li>
+<li>a jadx XAPK output directory (<code>&lt;split&gt;/sources/</code>);</li>
+<li>any other source tree, with <code>--manifest-path &lt;AndroidManifest.xml&gt;</code>.</li>
+</ul>
+<p><strong>jq</strong>: <code>find-ads.sh</code> needs jq &gt;= 1.6 to read the SDK registry. Without it the script exits 2 and prints <code>INSTALL_REQUIRED:jq</code>: run <code>bash ${CLAUDE_PLUGIN_ROOT}/skills/android-reverse-engineering/scripts/install-dep.sh jq</code> and retry. On Windows use <code>find-ads.ps1</code> (Windows PowerShell 5.1, same options, no jq needed; from Bash under WSL, convert the paths before leaving the current directory and run from a Windows directory in a subshell: <code>S=$(wslpath -w "&lt;script.ps1&gt;"); I=$(wslpath -w "&lt;input-dir&gt;"); (cd /mnt/c &amp;&amp; powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$S" "$I" &lt;options&gt;)</code>; from Git Bash on native Windows, where there is no <code>/mnt/c</code> and no <code>wslpath</code>: <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "&lt;script.ps1&gt;")" "$(cygpath -w "&lt;input-dir&gt;")" &lt;options&gt;</code>, with no <code>cd</code>). <code>&lt;script.ps1&gt;</code> is <code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.ps1</code>.</p>
+<h4>Workflow</h4>
+<h5>Phase 1: Verify the Input</h5>
+<p>Confirm that the input directory exists and contains code (<code>.smali</code>, <code>.java</code> or <code>.kt</code> files).</p>
+<p><strong>Action</strong>: Check the provided directory path.</p>
+<ul>
+<li>If the user provides a path, verify it exists and contains code files</li>
+<li>If no decoded or decompiled tree is available, instruct the user to run <code>/decompile</code> first</li>
+<li>The AndroidManifest.xml contains ad-related Activities, Services, meta-data (APPLICATION_ID, sdk keys), and the AD_ID permission; the script finds it by itself for the layouts above</li>
+</ul>
+<h5>Phase 2: Detect SDKs, Formats, and Mediation</h5>
+<p>Run the ad detection script. It audits <strong>every ads / ads_mediation entry of the SDK registry</strong> (<code>skills/sdk-neutralizer/registry/*.json</code>) plus the consent entries; <code>--list-sdks</code> prints the live list.</p>
+<p><strong>Action</strong>: Start with the confidence summary, then the full report.</p>
+<pre><code>bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --summary
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --all
+</code></pre>
+<p>For targeted searches:</p>
+<pre><code>### Single SDK: prints its Identity, role sections and also &quot;&lt;SDK&gt; — References&quot;
+### (listeners, AdRequest.Builder, callbacks... named in app code; --full lifts the 50-row limit)
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --admob
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --unity
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --sdk moloco      # any ads/consent sdk_id
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --list-sdks      # sdk_id, category, legacy flag, neutralizable, packages, audit_only_packages
+
+### Specific aspects
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --formats    # cross-SDK format detection + ad unit / placement ids
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --mediation   # mediation adapters, adapter classes, waterfall
+bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --consent     # UMP, TCF, COPPA, SDK-specific opt-out (tracker entries too, as [sdk_id/trackers])
+</code></pre>
+<p>Options:</p>
+<ul>
+<li>SDK filters: <code>--admob --unity --ironsource --applovin --facebook</code> (Meta Audience Network) <code>--vungle --inmobi --chartboost --pangle --mintegral</code>, <code>--sdk &lt;sdk_id&gt;</code> (repeatable)</li>
+<li>Aspects: <code>--formats --mediation --consent --manifest --entrypoints</code>; <code>--all</code> = everything (default)</li>
+<li>Output: text (default), <code>--summary</code>, <code>--tsv</code> (machine-readable), <code>--json</code> (report v2); the last three always cover every ads/consent entry and ignore the filters</li>
+<li><code>--full</code>, <code>--no-hints</code>, <code>--manifest-path F</code>, <code>--registry DIR</code>; options are case-insensitive and take one or two dashes</li>
+</ul>
+<p><strong>Confidence levels</strong> (the same rules for every SDK; generic words such as <code>banner</code> or a bare <code>.loadAd(</code> never count):</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HIGH</td>
+<td>SDK code present (a file under one of its registry packages) and its marker class, when the registry declares one</td>
+</tr>
+<tr>
+<td>MEDIUM</td>
+<td>SDK code without the declared marker class (<code>detail=partial</code>), or AndroidManifest declarations only (<code>detail=manifest-only</code>)</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>no SDK code: app-code references, ad unit id prefixes (<code>ca-app-pub-</code>) or endpoint domains only</td>
+</tr>
+<tr>
+<td>NONE</td>
+<td>not detected</td>
+</tr>
+</tbody>
+</table>
+<p>Rows end with the SDKs they name, e.g. <code>[google-admob/init]</code>; <code>ref</code> = class reference, a trailing <code>?</code> = import-scoped instance call. <code>neutralizable=no (detection-only)</code> marks registry entries without <code>targets</code> (e.g. BIGO Ads, Kidoz): the sdk-neutralizer cannot stub them yet; see <code>${CLAUDE_PLUGIN_ROOT}/skills/sdk-neutralizer/references/registry-backlog.md</code>.</p>
+<p>Parse the output to identify:</p>
+<ul>
+<li>Which ad SDKs are present</li>
+<li>Which ad formats are used (banner, interstitial, rewarded, native, app-open)</li>
+<li>Whether mediation is set up and which SDK is the mediator</li>
+<li>Consent framework presence</li>
+</ul>
+<p>For each detected SDK, read the surrounding code to extract:</p>
+<ol>
+<li><strong>Initialization</strong>: Where and how is the SDK initialized? Extract app ID/SDK key</li>
+<li><strong>Ad formats</strong>: Which formats are implemented? Extract ad unit/placement IDs</li>
+<li><strong>Mediation</strong>: Is this SDK a mediator or a mediated network? Which adapters are present?
+   - See <code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/mediation-patterns.md</code></li>
+<li><strong>Ad format details</strong>: For each format, understand the load/show lifecycle
+   - See <code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/ad-format-patterns.md</code></li>
+<li><strong>Consent</strong>: Does the app implement UMP, TCF, or SDK-specific consent?</li>
+</ol>
+<h5>Phase 2b: Identify Active Entry Points</h5>
+<p>Distinguish which ad SDKs the app calls directly vs which are only present as passive mediation dependencies.</p>
+<p><strong>Action</strong>: Run the entry point detection.</p>
+<pre><code>bash ${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/scripts/find-ads.sh &lt;input-dir&gt; --entrypoints
+</code></pre>
+<p>This lists ad SDK calls and class references <strong>only from app code</strong>: files owned by a registry SDK (its packages, namespaces and adapters, jadx-renamed trees included) or by a known library (<code>library_roots</code> of <code>_audit-shared.json</code>) are excluded. The results reveal which SDKs the app actively uses. Code of an SDK without a registry entry is not known to the audit and appears as app code: check the package of each row (and <code>registry-backlog.md</code>).</p>
+<p><strong>Analysis</strong>:</p>
+<ol>
+<li>Compare the entry point results with the full SDK detection from Phase 2</li>
+<li>For each detected SDK, classify it as:
+   - <strong>Active</strong>: the app code calls its init/load/show methods directly
+   - <strong>Passive</strong>: its code is present only inside library packages (mediation adapters)</li>
+<li>Determine the ad architecture:
+   - <strong>Single mediator</strong>: the app calls only 1 ad SDK (e.g., AdMob <code>MobileAds.initialize()</code>), all others are passive adapter dependencies
+   - <strong>Multiple direct</strong>: the app calls 2+ ad SDKs directly (manual ad network brokerage)
+   - <strong>Hybrid</strong>: the app calls a mediator for some formats and additional SDKs directly for others</li>
+</ol>
+<p>See <code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/mediation-patterns.md</code> — "Active vs Passive SDKs" section for detailed patterns.</p>
+<h5>Phase 3: Produce Report</h5>
+<p>Generate a structured ad analysis report.</p>
+<p><strong>Report format:</strong></p>
+<pre><code>### Ad Analysis Report — &lt;app name&gt;
+
+#### Summary
+
+| Ad Network | Confidence | Role | Formats | Ad Unit IDs | Consent | Neutralizable |
+|---|---|---|---|---|---|---|
+| AdMob | HIGH | Mediator | Banner, Interstitial, Rewarded | ca-app-pub-XXX/YYY, ... | UMP ✓ | yes |
+| Unity Ads | HIGH | Mediated | Interstitial, Rewarded | (via mediation) | — | yes |
+| IronSource | HIGH | Mediated | Rewarded | (via mediation) | — | yes |
+| BIGO Ads | HIGH | Mediated | — | — | — | no (detection-only) |
+
+#### Ad Architecture
+
+- **Type**: Single mediator / Multiple direct / Hybrid
+- **Active entry points** (called from app code):
+  - `MobileAds.initialize()` — `com/example/app/AdManager.java:28`
+  - `InterstitialAd.load()` — `com/example/app/GameActivity.java:112`
+- **Passive SDKs** (present only as mediation adapter dependencies):
+  - Unity Ads, IronSource, AppLovin, Meta AN — invoked only via `com.google.ads.mediation.*` adapters
+
+</code></pre>
+<p>App code ──→ AdMob (mediator)
+               ├──→ Google Ads (direct)
+               ├──→ UnityAdapter ──→ Unity Ads SDK  [passive]
+               ├──→ IronSourceAdapter ──→ IS SDK    [passive]
+               └──→ AppLovinAdapter ──→ AL SDK      [passive]</p>
+<pre><code>
+#### Mediation Setup
+
+- **Primary mediator**: AdMob
+- **Strategy**: Hybrid (bidding + waterfall)
+- **Mediated networks**: Unity Ads, IronSource, AppLovin, Meta AN
+- **Adapter classes found**: list
+
+#### Ad Formats by Placement
+
+##### Banner
+- **SDK**: AdMob (direct)
+- **Size**: BANNER (320×50)
+- **Ad unit**: `ca-app-pub-XXXXX/YYYYY`
+- **Location**: `MainActivity.java:45` — bottom of screen
+- **Auto-refresh**: yes
+
+##### Interstitial
+- **SDK**: AdMob (mediated to Unity, IronSource)
+- **Ad unit**: `ca-app-pub-XXXXX/ZZZZZ`
+- **Load location**: `GameActivity.java:112`
+- **Show trigger**: level complete (`onLevelComplete()`)
+
+##### Rewarded
+- **SDK**: AdMob (mediated)
+- **Ad unit**: `ca-app-pub-XXXXX/WWWWW`
+- **Reward**: 50 coins (`onUserEarnedReward`)
+- **Show trigger**: &quot;Watch ad for coins&quot; button
+
+#### Ad Unit / Placement IDs
+
+| ID | Format | SDK | Location |
+|---|---|---|---|
+| `ca-app-pub-XXXXX/YYYYY` | Banner | AdMob | MainActivity.java:45 |
+| `ca-app-pub-XXXXX/ZZZZZ` | Interstitial | AdMob | GameActivity.java:112 |
+
+#### Privacy &amp; Consent
+
+- **UMP / Funding Choices**: ✓ implemented in `ConsentActivity.java`
+- **TCF v2**: ✓ (IABTCF_ keys in SharedPreferences)
+- **COPPA**: tagForChildDirectedTreatment = false
+- **AD_ID permission**: declared in manifest
+- **Per-network consent**: setHasUserConsent called for [list]
+
+#### Neutralizer Coverage
+
+- **Detected but not neutralizable** (registry entries without targets): BIGO Ads, ...
+</code></pre>
+<h4>References</h4>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/skills/sdk-neutralizer/registry/*.json</code> — the single source of SDK packages, marker classes, manifest names, domains and APIs (<code>find-ads.sh --list-sdks</code> for the list)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/ad-sdk-catalog.md</code> — Short notes per known SDK and Gradle coordinates</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/mediation-patterns.md</code> — Mediation layers, waterfall vs bidding, adapter identification</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/skills/ad-analysis/references/ad-format-patterns.md</code> — Banner, interstitial, rewarded, native, app-open patterns</li>
+</ul>

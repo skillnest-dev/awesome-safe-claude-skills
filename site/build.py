@@ -2697,6 +2697,12 @@ def main() -> int:
     for s in skills:
         s["safety"] = _safety.get(s["slug"]) or {}
         s["safety_history"] = _safety_hist.get(s["slug"]) or []
+        # Full SKILL.md, downloaded and rendered weekly by scripts/fetch_skill_md.py
+        _smd = PROJECT / "data" / "skill_md" / f"{s['slug']}.html"
+        if _smd.exists():
+            s["_smd_html"] = _smd.read_text(encoding="utf-8")
+            _raw = PROJECT / "data" / "skill_md" / f"{s['slug']}.md"
+            s["_smd_raw"] = _raw.read_text(encoding="utf-8") if _raw.exists() else ""
         s["meta"] = _meta.get(s["slug"]) or {}
         m = s["meta"]
         if not s.get("stars") and m.get("repo_stars"):
