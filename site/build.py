@@ -2976,11 +2976,15 @@ def main() -> int:
         if not _m:
             continue
         _sf = _s.get("safety") or {}
+        _why = []
+        for _f in sorted(_sf.get("findings") or [], key=lambda f: {"high": 0, "medium": 1}.get(f.get("severity"), 2)):
+            if _f.get("severity") in ("high", "medium") and _f.get("rule") not in _why:
+                _why.append(_f.get("rule"))
         _repos.setdefault(f"{_m.group(1)}/{_m.group(2).removesuffix('.git')}".lower(), []).append(
             [_s["slug"], _sf.get("verdict") or "unscanned", 0 if _s.get("thin") else 1,
-             (_m.group(3) or "").strip("/"), str(_sf.get("scanned_at") or "")[:10]])
+             (_m.group(3) or "").strip("/"), str(_sf.get("scanned_at") or "")[:10], _why[:3], 1 if _sf.get("has_code") else 0])
     write_file("api/v1/repos.json", json.dumps({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                                "fields": ["slug", "verdict", "has_page", "path", "scanned_at"],
+                                                "fields": ["slug", "verdict", "has_page", "path", "scanned_at", "reasons", "has_code"],
                                                 "repos": _repos}, ensure_ascii=False, separators=(",", ":")))
     # Compact index for the skill-scout skill (one small download, searched locally)
     _full = json.loads(_api)["skills"]
