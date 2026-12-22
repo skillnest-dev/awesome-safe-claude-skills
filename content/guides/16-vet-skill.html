@@ -75,5 +75,7 @@ Contacts these hosts: webhook.site
 <p><strong>Skip it</strong> for skills you wrote yourself, or official Anthropic skills you install from the official source.</p>
 <h2>Limits</h2>
 <p>This is a pattern scan, not a security audit. Code written to avoid detection can get past it, and it can flag legitimate code. It never calls anything "safe"; it reports what it found and what it did not. The rules are the same ones SkillNest runs every week on more than 5,000 public skills, documented on the <a href="/safety/">safety scan page</a>.</p>
+<h2>Pairs Well With</h2>
+<p><a href="/skills/skill-tidy/">skill-tidy</a> checks whether the skills you already have work well together: context cost, overlaps, broken frontmatter and vague descriptions.</p>
 <h2>Safety &amp; Permissions Note</h2>
 <p>vet-skill only reads files. It downloads public repos from GitHub as a tarball, or with a shallow <code>git clone</code> with git hooks turned off, then deletes the temporary copy. Its own <code>allowed-tools</code> is limited to Read, Grep and Glob, so Claude still asks before it runs the checker.</p>

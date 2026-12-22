@@ -67,5 +67,8 @@ A real, popular repo usually comes back as LOW RISK or REVIEW FIRST. For REVIEW 
 ## Limits
 This is a pattern scan, not a security audit. Code written to avoid detection can get past it, and it can flag legitimate code. It never calls anything "safe"; it reports what it found and what it did not. The rules are the same ones SkillNest runs every week on more than 5,000 public skills, documented on the [safety scan page](/safety/).
 
+## Pairs Well With
+[skill-tidy](/skills/skill-tidy/) checks whether the skills you already have work well together: context cost, overlaps, broken frontmatter and vague descriptions.
+
 ## Safety & Permissions Note
 vet-skill only reads files. It downloads public repos from GitHub as a tarball, or with a shallow `git clone` with git hooks turned off, then deletes the temporary copy. Its own `allowed-tools` is limited to Read, Grep and Glob, so Claude still asks before it runs the checker.

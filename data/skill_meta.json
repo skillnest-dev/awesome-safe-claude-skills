@@ -107032,6 +107032,33 @@
   "skill_md_path": "skills/swift-cycle",
   "has_scripts": false
  },
+ "skill-tidy": {
+  "license": "MIT",
+  "pushed_at": "2026-12-22",
+  "archived": false,
+  "repo_stars": 4,
+  "has_marketplace": false,
+  "skill_path": "skills/skill-tidy",
+  "skill_md": {
+   "name": "skill-tidy",
+   "description": "Read-only report on the Claude Code skills the user has installed - how much context they take, duplicates and overlapping skills, broken or misconfigured skills, vague descriptions, large folders and skills not updated in a long time. Use when the user asks to tidy, clean up, review or list their skills, says they have too many skills, or says Claude picks the wrong skill or seems slow because of skills.",
+   "keys": [
+    "allowed-tools",
+    "description",
+    "name"
+   ],
+   "outline": [
+    "skill-tidy",
+    "How to run it",
+    "What to tell the user",
+    "If the user wants to turn skills off",
+    "Notes"
+   ],
+   "excerpt": "# skill-tidy\n\nGives the user a clear picture of their installed skills and what is worth fixing or turning off. The script only reads files. It never moves, edits or deletes anything.\n\n## How to run it\n\nThe checker is `scripts/tidy.py` next to this file and needs only Python 3. Run it with the Bash tool and ask the user before you do, as for any other command.\n\n```bash\npython3 \"${CLAUDE_SKILL_DIR}/scripts/tidy.py\"\npython3 \"${CLAUDE_SKILL_DIR}/scripts/tidy.py\" --path /some/other/skills/folder\n```\n\nAdd `--json` if you want to process the result yourself.\n\n## What to tell the user\n\n1. One line first: how many skills, and roughly how many tokens their names and descriptions add to every session.\n2. Broken or misconfigured skills: say what is wrong with each one and how to fix it. These are the most useful findings.\n…",
+   "lines": 41
+  },
+  "has_scripts": true
+ },
  "skill-tutorial-checker-anthropic": {
   "license": "",
   "pushed_at": "2025-10-28",

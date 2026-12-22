@@ -30,6 +30,36 @@
     "added_at": "2026-12-22"
   },
   {
+    "slug": "skill-tidy",
+    "name": "skill-tidy",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/skills/skill-tidy",
+    "category": "meta",
+    "tags": [
+      "claude-code-skill",
+      "skills",
+      "cleanup",
+      "context",
+      "agent-skills",
+      "productivity"
+    ],
+    "short_description": "Read-only report on your installed Claude Code skills: context cost, duplicates and overlaps, broken frontmatter, vague descriptions and large folders.",
+    "long_description": "skill-tidy reads the skills you have installed (personal, project and plugin) and reports roughly how many tokens their names and descriptions add to every session, which skills overlap and may trigger on the same requests, which are broken or misconfigured (bad frontmatter, invalid names, over-long descriptions, scripts that are referenced but missing), which descriptions are too vague for Claude to know when to use them, and which folders are unusually large or have not changed for a year. It never moves, edits or deletes anything; if you choose to turn a skill off, Claude moves it to a folder you can restore from, only after you say yes. Python standard library only; free and MIT licensed. Made by the SkillNest team.",
+    "triggers": [
+      "tidy up my skills",
+      "which of my skills overlap",
+      "I have too many skills",
+      "Claude keeps picking the wrong skill"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-22",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-22"
+  },
+  {
     "slug": "claude-api",
     "name": "Claude API Reference",
     "author": "Anthropic",

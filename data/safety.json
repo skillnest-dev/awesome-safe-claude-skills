@@ -111553,6 +111553,23 @@
   "pushed_at": "2026-12-20",
   "v": 3
  },
+ "skill-tidy": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "skillnest.dev"
+  ],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-22",
+  "commit": "dd0a82fc357baf4713af212b7fc0da7fef0b6699",
+  "scope": "skills/skill-tidy",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
+  "v": 3
+ },
  "skill-tutorial-checker-anthropic": {
   "verdict": "low",
   "has_code": false,
