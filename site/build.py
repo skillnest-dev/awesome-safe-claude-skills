@@ -856,6 +856,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 
 LISTING_CAP = 120
+LISTING_INTROS = {k: v for k, v in json.loads((Path(__file__).resolve().parent.parent / "content" / "listing-intros.json").read_text()).items() if not k.startswith("_")}
 KNOWN_URLS = set(json.loads((Path(__file__).resolve().parent.parent / "data" / "known-urls.json").read_text())["indexed"])
 
 
@@ -943,6 +944,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
 {cat_nav}
 <h1>{esc(title)}</h1>
 <p>{esc(description)}</p>
+{('<div class="listing-intro" style="max-width:760px;margin-top:14px;line-height:1.65">' + LISTING_INTROS[canonical]["intro"] + '</div>') if canonical in LISTING_INTROS else ""}
 {cat_sort_bar}
 </section>
 {list_insights(skills, cur_cat.replace("-", " ").title()) if cur_cat else ""}

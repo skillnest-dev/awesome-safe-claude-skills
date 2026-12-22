@@ -1,0 +1,48 @@
+{
+ "_note": "Hand-written intros for listing pages Google has indexed (data/known-urls.json). Keys are canonical paths. intro is HTML shown under the page description.",
+ "/tag/openai/": {
+  "intro": "<p>These projects work with OpenAI models or the OpenAI API alongside Claude. Most fall into three groups: gateways that put several providers behind one endpoint, such as <a href=\"/skills/omniroute/\">OmniRoute</a>; tools that cut what you pay per request, such as <a href=\"/skills/headroom/\">Headroom</a>; and production pipelines that call OpenAI's image or video models, such as <a href=\"/skills/openmontage/\">OpenMontage</a>.</p><p>Before installing one, check which keys it needs and where your prompts go. Some route requests through a third-party server, and a few use consumer subscriptions in ways the provider's terms may not allow; each skill page notes this where it applies.</p>"
+ },
+ "/tag/game-assets/": {
+  "intro": "<p>Skills here help you make the art, models and sounds a game actually loads. <a href=\"/skills/blender-kiln/\">blender-kiln</a> drives Blender through MCP to turn a description or photo into a clean 3D model; <a href=\"/skills/universal-modder/\">Universal Modder</a> includes an asset pipeline that cuts, palettes and packs sprites into sheets an engine can read.</p><p>Generated assets still need checking in the engine: scale, pivot points, frame sizes and licensing of any reference material. Prefer skills that test the result in the running game or a validator, and note which ones need a paid generation API.</p>"
+ },
+ "/tag/animation/": {
+  "intro": "<p>Animation skills fall into two kinds. Some write animation code for your website or app, such as <a href=\"/skills/motion-dev-animations-skill/\">Motion.dev animations</a>. Others render finished videos from code: <a href=\"/skills/animate/\">Animate</a> draws procedural canvas films, <a href=\"/skills/lemo-opuscar/\">Lemo-Opuscar</a> offers 99 film styles and <a href=\"/skills/hyperframes/\">HyperFrames</a> builds motion graphics from HTML and GSAP.</p><p>For video output, check the requirements first: most need Node.js, a headless Chromium and ffmpeg, and Remotion-based ones have their own license terms for companies.</p>"
+ },
+ "/tag/claude-code-hooks/": {
+  "intro": "<p>Hooks are scripts Claude Code runs automatically at set moments, such as before a tool call or after an edit. That makes them powerful and worth checking carefully: a hook runs on every matching event without asking. Useful examples include <a href=\"/skills/cc-safety-net/\">CC Safety Net</a>, which blocks destructive commands before they run, and <a href=\"/skills/context-mode/\">Context Mode</a>, which keeps bulky tool output out of the context window.</p><p>Our safety scan flags hooks that fire on every tool call, run remote scripts or touch credentials, so read each skill's scan result before installing.</p>"
+ },
+ "/tag/seo/": {
+  "intro": "<p>SEO skills range from writing help to full audits that collect evidence before reporting. <a href=\"/skills/agentic-seo-skill/\">Agentic SEO Skill</a> runs crawl, schema and Core Web Vitals checks; <a href=\"/skills/notfair-plugin/\">NotFair</a> adds Search Console and GA4 analysis; <a href=\"/skills/marketingskills/\">marketingskills</a> covers SEO next to CRO and copywriting.</p><p>Treat their findings as a starting list: confirm issues in Search Console and on the live page before changing titles or URLs, because frequent large changes can hurt rankings more than the problems they fix.</p>"
+ },
+ "/tag/aigc/": {
+  "intro": "<p>AIGC (AI-generated content) skills help produce text, images and video with AI, mostly for Chinese platforms. Examples include <a href=\"/skills/drama-skills/\">drama-skills</a> for AI short dramas and <a href=\"/skills/claude-skill-social-post/\">social-post</a>, which writes and publishes posts in your own voice after you confirm.</p><p>Check each platform's rules on labelling AI-generated content before publishing, and keep the confirmation step on for any skill that posts for you.</p>"
+ },
+ "/tag/chatgpt/": {
+  "intro": "<p>Skills tagged ChatGPT either work in both ChatGPT and Claude or help you move between them. Writing tools such as <a href=\"/skills/humanizer/\">Humanizer</a> load in either assistant, and apps such as <a href=\"/skills/t3code/\">T3 Code</a> let you use several models from one place.</p><p>A skill written for Claude Code usually needs a coding agent with file and shell access; in a chat app it may only work as pasted instructions. Each skill page lists the tools it supports.</p>"
+ },
+ "/tag/claude-code-plugins/": {
+  "intro": "<p>A Claude Code plugin bundles skills, commands, agents, hooks or MCP servers so you can install them with <code>/plugin marketplace add</code> and <code>/plugin install</code>, and update them later in one step. Popular examples include <a href=\"/skills/pm-skills/\">PM Skills</a>, <a href=\"/skills/context-mode/\">Context Mode</a> and <a href=\"/skills/claude-hud/\">Claude HUD</a>.</p><p>Plugins can include hooks and MCP servers that run without asking each time, so check what a plugin contains before installing it. Our scan shows which ones run scripts on your machine. For plain slash commands, see <a href=\\\"/tag/claude-code-commands/\\\">Claude Code commands</a>.</p>"
+ },
+ "/tag/claude-code-commands/": {
+  "intro": "<p>These projects add or document Claude Code slash commands: reusable prompts you call with <code>/name</code>. Many skills now also expose commands; for example <a href=\"/skills/gstack/\">gstack</a> gives you <code>/review</code> and <code>/office-hours</code>.</p><p>A command is plain Markdown in <code>~/.claude/commands/</code> or a plugin, so you can open the file and read exactly what it will ask Claude to do before you use it.</p>"
+ },
+ "/tag/tiktok/": {
+  "intro": "<p>Skills here help make short vertical videos for TikTok, Reels and Shorts: <a href=\"/skills/hotclip/\">HotClip</a> cuts long videos into shorts locally, <a href=\"/skills/stickman-video-director/\">Stickman Video Director</a> makes animated explainers and <a href=\"/skills/ai-video-generator-claude/\">AI Video Generator</a> writes hook prompts for Seedance.</p><p>Tools that upload or post automatically act on your account, and platforms limit automated posting, so keep a manual review step and use footage you have rights to.</p>"
+ },
+ "/tag/claude/": {
+  "intro": "<p>This is the broadest tag on SkillNest: skills and tools built for Claude, from coding workflows such as <a href=\"/skills/gstack/\">gstack</a> to output-style tweaks such as <a href=\"/skills/caveman/\">caveman</a> and design skills such as <a href=\"/skills/ui-ux-pro-max-skill/\">UI UX Pro Max</a>.</p><p>With this many options, start from a topic guide in <a href=\"/best/\">Best skills</a>, then check each skill's safety scan and last update date before installing.</p>"
+ },
+ "/tag/gsap/": {
+  "intro": "<p>GSAP is a JavaScript animation library, and these skills use it to make motion graphics and videos from HTML. <a href=\"/skills/hyperframes/\">HyperFrames</a> renders HTML, GSAP and SVG to MP4, and <a href=\"/skills/hyperframes-motion-reel-skill/\">HyperFrames Motion Reel</a> builds beat-synced showreels on top of it.</p><p>Rendering needs Node.js and a headless Chrome. GSAP itself is free to use, including its plugins, under its own license.</p>"
+ },
+ "/tag/higgsfield/": {
+  "intro": "<p>Higgsfield is an AI video and image platform, and these skills write prompts for its models. <a href=\"/skills/ai-video-generator-claude/\">AI Video Generator</a> covers Seedance 2.0 on Higgsfield, and <a href=\"/skills/creative-architect/\">Creative Architect</a> routes product shots and ads to it.</p><p>Model lineups change quickly: <a href=\"/skills/higgsfield-ai-prompt-skill/\">Higgsfield AI Prompt Skill</a> was archived in November 2026 and its specs are frozen. Generation uses your Higgsfield credits.</p>"
+ },
+ "/tag/cybersecurity/": {
+  "intro": "<p>Security skills here cover defence, auditing and authorized offensive work. For checking your own code, start with <a href=\"/skills/pya/\">PYA</a> or <a href=\"/skills/safe-anything/\">safe-anything</a>. For threat intelligence and OSINT, see <a href=\"/skills/cti-expert/\">CTI Expert</a> and <a href=\"/skills/openosint/\">OpenOSINT</a>. <a href=\"/skills/anthropic-cybersecurity-skills/\">Anthropic Cybersecurity Skills</a> is a large community library (not from Anthropic).</p><p>Offensive techniques are only legal against systems you own or have written permission to test.</p>"
+ },
+ "/category/design/": {
+  "intro": "<p>Design skills help Claude produce interfaces that don't look generic. For building pages and apps, <a href=\"/skills/taste-skill/\">Taste Skill</a>, <a href=\"/skills/impeccable/\">Impeccable</a> and <a href=\"/skills/oil-ui/\">Oil UI</a> add design judgment and check results in a browser. <a href=\"/skills/hue/\">hue</a> turns a brand into a reusable design system, <a href=\"/skills/dashboard-design-skill/\">Dashboard Design</a> handles data screens and <a href=\"/skills/frontend-slides/\">Frontend Slides</a> makes HTML presentations.</p><p>Use \"Has scripts only\" to see which skills run code, and sort by last commit to find actively maintained ones.</p>"
+ }
+}
