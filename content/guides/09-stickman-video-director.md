@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/stickman-video-director/
-title: "Stickman Video Director Skill: Install & GitHub Guide"
+title: "Stickman Video Director Skill (kaomei) on GitHub: Install Guide"
 description: "Turn any script into animated stickman videos with voiceover, captions, and SFX. Open-source MIT skill for Claude Code & Codex with 1-line install."
 h1: "Stickman Video Director — Automated Stickman Video Skill for Claude Code"
 repo: "kaomei/stickman-video-director"

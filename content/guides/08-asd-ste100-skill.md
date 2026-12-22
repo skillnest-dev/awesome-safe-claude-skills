@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/asd-ste100-skill/
-title: "ASD-STE100 Claude Skill: Install & Simplified Technical English"
+title: "ASD-STE100 Claude Skill (danyuchn/asd-ste100-skill): Install"
 description: "Rewrite ambiguous prompts, CLAUDE.md rules, and technical docs using ASD-STE100 Simplified Technical English in Claude Code (danyuchn/asd-ste100-skill)."
 h1: "ASD-STE100 Skill — Simplified Technical English for Claude Code"
 repo: "danyuchn/asd-ste100-skill"

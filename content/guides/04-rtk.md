@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/rtk/
-title: "RTK for Claude Code: Cut CLI Token Usage by up to 90%"
+title: "RTK Skill for Claude Code (rtk-ai/rtk): Cut CLI Tokens up to 90%"
 description: "Stop wasting Claude Code context on verbose terminal logs. RTK (rtk-ai/rtk) compresses git, pytest, cargo, and pnpm output to save up to 90% tokens."
 h1: "RTK (Rust Token Killer) — Token-Saving CLI & Skill for Claude Code"
 repo: "rtk-ai/rtk"

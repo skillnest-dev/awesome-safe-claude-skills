@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/t3code/
-title: "T3 Code (t3code): Install & Global Skills for Claude Code"
+title: "How to Install Global Skills in T3 Code (pingdotgg/t3code)"
 description: "Control Claude Code, Codex, and local coding agents from desktop, web, or mobile with T3 Code (pingdotgg/t3code). Install command, safety notes, and FAQ."
 h1: "T3 Code (t3code) — Desktop, Web & Mobile UI for Claude Code"
 repo: "pingdotgg/t3code"

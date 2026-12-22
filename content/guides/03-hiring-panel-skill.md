@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/hiring-panel-skill/
-title: "Hiring Panel Skill (alexyc9381): Install & GitHub Guide"
+title: "Hiring Panel Skill (alexyc9381/hiring-panel-skill): Install Guide"
 description: "Run a 7-agent Claude Code hiring panel to critique and rebuild your resume. Free MIT skill (387 GitHub stars) with safety scan and 1-line install."
 h1: "Hiring Panel Skill — Claude Code Resume Review & Rewrite"
 repo: "alexyc9381/hiring-panel-skill"

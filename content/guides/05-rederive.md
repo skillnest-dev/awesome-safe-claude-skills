@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/rederive/
-title: "Rederive Skill for Claude Code: Install & How It Works"
+title: "Rederive Claude Skill (EricJujianZou/rederive): Install & Use"
 description: "Learn how your AI-generated repo actually works. Rederive quizzes you to rebuild design decisions step by step. 1,889 GitHub stars, MIT, 1-line install."
 h1: "Rederive — Interactive Codebase Understanding Skill for Claude Code"
 repo: "EricJujianZou/rederive"

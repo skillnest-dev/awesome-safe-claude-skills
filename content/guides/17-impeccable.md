@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/impeccable/
-title: "Impeccable Skill: 24 UI Commands & 62-Rule Slop Detector"
+title: "Impeccable Claude Skill (pbakaus/impeccable): Install & Commands"
 description: "Eliminate AI UI slop in Claude Code, Cursor, and Codex with Impeccable (pbakaus/impeccable). 24 design commands, 62 deterministic rules, and live mode."
 h1: "Impeccable — Design Vocabulary & 62-Rule UI Auditor for Claude Code"
 repo: "pbakaus/impeccable"

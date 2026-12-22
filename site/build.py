@@ -848,7 +848,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 </div>"""
     return layout(
         title=skill_title(s),
-        description=f"{s.get('short_description', '').rstrip('.')}. By {s.get('author') or 'its author'} on GitHub, {fmt_stars(s.get('stars'))} stars. Install command, FAQ and alternatives.",
+        description=skill_desc(s),
         body=body,
         canonical=f"/skills/{s['slug']}/",
         extra_head=jsonld,
@@ -2479,25 +2479,59 @@ def _trim_title(base: str, suffix: str = "", limit: int = 65) -> str:
     return f"{cut}…"
 
 
+def _gh_repo(s: dict) -> str:
+    m = _re.search(r"github\.com/([^/]+)/([^/#?]+)", s.get("repo_url") or "")
+    return f"{m.group(1)}/{m.group(2).removesuffix('.git')}" if m else ""
+
+
 def skill_title(s: dict) -> str:
-    """Name plus author, so searches like '<author> <skill>' or '<skill> github' match the title."""
+    """Searchers type '<owner>/<repo>', '<skill> github' or '<skill> claude skill' (Search Console, Dec 2026),
+    so the title carries the exact owner/repo, install intent and the safety result when they fit in 65 chars."""
     name = s.get("name") or s.get("slug") or ""
+    repo = _gh_repo(s)
+    tag = {"low": "Low Risk", "review": "Review First", "high": "High Risk"}.get((s.get("safety") or {}).get("verdict") or "")
+    fits = lambda x: len(html.unescape(x)) <= 65  # noqa: E731
+    norm = lambda x: _re.sub(r"[^a-z0-9]", "", x.lower())  # noqa: E731
+    cands = []
+    if repo:
+        rn = repo.split("/", 1)[1]
+        if norm(name) == norm(rn):
+            cands += [f"{repo}: Claude Code Skill, Install & Safety" + (f" ({tag})" if tag else ""),
+                      f"{repo}: Claude Skill Install & Safety" + (f" ({tag})" if tag else ""),
+                      f"{repo} — Claude Code Skill" + (f" ({tag})" if tag else ": Install & Usage"),
+                      f"{repo} — Claude Skill" + (f" ({tag})" if tag else "")]
+        else:
+            cands += [f"{name} ({repo}): Install & Safety" + (f" ({tag})" if tag else ""),
+                      f"{name} ({repo}) — Claude Skill" + (f" ({tag})" if tag else ""),
+                      f"{name} ({repo}): Claude Skill Install"]
+    for c in cands:
+        if fits(c):
+            return c
     author = s.get("author") or ""
     if author and author.lower() not in name.lower():
         name = f"{name} ({author})"
-    # Lead with the safety scan result when it fits: it is what searchers want to know and no
-    # other directory puts it in the result title.
-    tag = {"low": "Low Risk", "review": "Review First", "high": "High Risk"}.get((s.get("safety") or {}).get("verdict") or "")
     if tag:
         for tail in (f" — Claude Code Skill ({tag})", f" — Claude Skill ({tag})"):
-            if len(html.unescape(name + tail)) <= 65:
+            if fits(name + tail):
                 return name + tail
-    # Otherwise add install intent when it fits without truncation; else keep the short form.
-    if len(html.unescape(name + " — Claude Code Skill: Install & Usage")) <= 65:
+    if fits(name + " — Claude Code Skill: Install & Usage"):
         return name + " — Claude Code Skill: Install & Usage"
-    if len(html.unescape(name + " — Claude Skill: Install & Usage")) <= 65:
+    if fits(name + " — Claude Skill: Install & Usage"):
         return name + " — Claude Skill: Install & Usage"
     return _trim_title(name, " — Claude Code Skill", 65)
+
+
+def skill_desc(s: dict) -> str:
+    """Meta description: what it does, the exact repo, then the two things searchers come for (install, safety)."""
+    repo = _gh_repo(s)
+    v = {"low": "Low risk", "review": "Review first", "high": "High risk"}.get((s.get("safety") or {}).get("verdict") or "")
+    tail = (f" {repo} on GitHub, {fmt_stars(s.get('stars'))} stars." if repo else "") + \
+           " Install command" + (f" and safety scan ({v})." if v else ", FAQ and alternatives.")
+    short = (s.get("short_description") or "").strip().rstrip(".")
+    room = 155 - len(tail) - 1
+    if len(short) > room:
+        short = short[:max(0, room - 1)].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
+    return (short + "." if short and not short.endswith("…") else short) + tail
 
 
 _NAV_SENT_RX = _re.compile(r"^(follow me|follow @|check out|star |⭐|if you (like|find)|give (it|us) a star|join (our|the) discord|already installed)", _re.I)
