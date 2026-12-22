@@ -1077,6 +1077,12 @@ def _apply_overrides(rel: str, content: str) -> str:
     return content
 
 OLD_URL_REDIRECTS = {
+    "/skills/anthropics-skills-main/": "/skills/anthropics-skills/",
+    "/skills/mirror-anthropic-cybersecurity-skills/": "/skills/anthropic-cybersecurity-skills/",
+    "/skills/anthropicskilljar/": "/skills/anthropic-skilljar/",
+    "/skills/awesome-claude-code-plugins/": "/best/",
+    "/skills/awesome-claude-plugins/": "/best/",
+    "//skills/open-design/": "/skills/open-design/",
     "/skills/https-github-com-anthropics-skills/": "/skills/anthropics-skills/",
     "/skills/https-github-com-anthropics-skills-tree-main-skills-frontend-design/": "/skills/anthropics-skills/",
     "/skills/everything-claude-code/": "/skills/ecc/",
@@ -2566,6 +2572,9 @@ def main() -> int:
     # links straight to GitHub, and the old URLs that had search impressions 301 to the repo.
     _old_allow = set(_allow)
     _allow = set(OWN_SKILLS) | _guide_slugs
+    # Dec 22 2026: Search Console showed the Dec 17 redirects handed ~40% of impressions to GitHub.
+    # Every skill page Google actually showed in the last 90 days is built and indexable again.
+    _allow |= set(_keep_cfg.get("gsc_90d", [])) & {s["slug"] for s in skills}
     _REDIRECT_TO_REPO = {s["slug"]: s.get("repo_url") for s in skills
                          if s["slug"] in _old_allow and s["slug"] not in _allow and (s.get("repo_url") or "").startswith("https://github.com/")}
     for s in skills:
