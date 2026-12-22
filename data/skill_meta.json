@@ -107037,7 +107037,7 @@
   "pushed_at": "2026-12-22",
   "archived": false,
   "repo_stars": 4,
-  "has_marketplace": false,
+  "has_marketplace": true,
   "skill_path": "skills/skill-tidy",
   "skill_md": {
    "name": "skill-tidy",
@@ -121105,7 +121105,7 @@
   "pushed_at": "2026-12-22",
   "archived": false,
   "repo_stars": 4,
-  "has_marketplace": false,
+  "has_marketplace": true,
   "skill_path": "skills/vet-skill",
   "skill_md": {
    "name": "vet-skill",

@@ -25,6 +25,11 @@ It is **read-only**. It never moves, edits or deletes a skill. If you decide to 
 ```bash
 npx skills add skillnest-dev/awesome-safe-claude-skills --skill skill-tidy
 ```
+Or as a Claude Code plugin, inside Claude Code:
+```text
+/plugin marketplace add skillnest-dev/awesome-safe-claude-skills
+/plugin install skill-tidy@skillnest
+```
 Or copy the `skills/skill-tidy` folder from the [GitHub repo](https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/skills/skill-tidy) into `~/.claude/skills/`. It needs only Python 3.
 
 ## How to Use It

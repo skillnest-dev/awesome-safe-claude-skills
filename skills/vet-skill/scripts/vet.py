@@ -397,6 +397,46 @@ def clone_repo(owner: str, repo: str, scope: str):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _skill_dirs_under(p: Path) -> list[Path]:
+    if (p / "SKILL.md").is_file():
+        return [p]
+    return sorted(d for d in p.glob("*") if (d / "SKILL.md").is_file()) if p.is_dir() else []
+
+
+def plugin_skill_dirs(home: Path) -> list[Path]:
+    """Skills that installed, enabled plugins actually load (not every SKILL.md a plugin's repo contains)."""
+    base = home / ".claude" / "plugins"
+    try:
+        reg = json.loads((base / "installed_plugins.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    try:
+        enabled = json.loads((home / ".claude" / "settings.json").read_text("utf-8")).get("enabledPlugins") or {}
+    except (OSError, ValueError):
+        enabled = {}
+    plugins = reg.get("plugins", reg) if isinstance(reg, dict) else {}
+    out: list[Path] = []
+    for key, installs in plugins.items():
+        if enabled.get(key) is False:
+            continue  # installed but turned off
+        for inst in installs if isinstance(installs, list) else [installs]:
+            if not isinstance(inst, dict) or not inst.get("installPath"):
+                continue
+            root = Path(inst["installPath"]).expanduser()
+            decl = (inst.get("entryDeclarations") or {}).get("skills")
+            if not decl:
+                try:
+                    decl = json.loads((root / ".claude-plugin" / "plugin.json").read_text("utf-8")).get("skills")
+                except (OSError, ValueError):
+                    decl = None
+            if isinstance(decl, str):
+                decl = [decl]
+            paths = [root / d for d in decl] if decl else [root / "skills"]
+            for pth in paths:
+                out += _skill_dirs_under(pth)
+    return out
+
+
 def installed_dirs() -> list[tuple[str, Path]]:
     home = Path.home()
     roots = [("personal", home / ".claude" / "skills"), ("project", Path.cwd() / ".claude" / "skills")]
@@ -406,11 +446,8 @@ def installed_dirs() -> list[tuple[str, Path]]:
             for d in sorted(r.iterdir()):
                 if d.is_dir() and (d / "SKILL.md").exists():
                     out.append((where, d))
-    plug = home / ".claude" / "plugins"
-    if plug.is_dir():
-        for sk in sorted(plug.rglob("SKILL.md")):
-            if "node_modules" not in sk.parts:
-                out.append(("plugin", sk.parent))
+    for d in plugin_skill_dirs(home):
+        out.append(("plugin", d))
     return out
 
 

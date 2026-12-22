@@ -19,6 +19,11 @@ It also checks the instructions themselves: lines that tell Claude to keep its a
 ```bash
 npx skills add skillnest-dev/awesome-safe-claude-skills --skill vet-skill
 ```
+Or as a Claude Code plugin, inside Claude Code:
+```text
+/plugin marketplace add skillnest-dev/awesome-safe-claude-skills
+/plugin install vet-skill@skillnest
+```
 Or copy the `skills/vet-skill` folder from the [GitHub repo](https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/skills/vet-skill) into `~/.claude/skills/`. It needs only Python 3, with no packages to install.
 
 ## How to Use It

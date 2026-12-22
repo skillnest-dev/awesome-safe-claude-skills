@@ -52,34 +52,43 @@ def frontmatter(text: str) -> dict | None:
     return out
 
 
-def plugin_skill_dirs(home: Path) -> list[Path]:
-    """Skills of installed plugins only (not every plugin a marketplace offers)."""
-    base = home / ".claude" / "plugins"
-    paths: list[Path] = []
-    reg = base / "installed_plugins.json"
-    if reg.exists():
-        try:
-            data = json.loads(reg.read_text("utf-8"))
-        except (OSError, ValueError):
-            data = {}
+def _skill_dirs_under(p: Path) -> list[Path]:
+    if (p / "SKILL.md").is_file():
+        return [p]
+    return sorted(d for d in p.glob("*") if (d / "SKILL.md").is_file()) if p.is_dir() else []
 
-        def walk(o):
-            if isinstance(o, dict):
-                for k, v in o.items():
-                    if k == "installPath" and isinstance(v, str):
-                        paths.append(Path(v).expanduser())
-                    else:
-                        walk(v)
-            elif isinstance(o, list):
-                for v in o:
-                    walk(v)
-        walk(data)
-    elif (base / "cache").is_dir():
-        paths.append(base / "cache")
-    out = []
-    for p in paths:
-        if p.is_dir():
-            out += [s.parent for s in p.rglob("SKILL.md") if "node_modules" not in s.parts]
+
+def plugin_skill_dirs(home: Path) -> list[Path]:
+    """Skills that installed, enabled plugins actually load (not every SKILL.md a plugin's repo contains)."""
+    base = home / ".claude" / "plugins"
+    try:
+        reg = json.loads((base / "installed_plugins.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    try:
+        enabled = json.loads((home / ".claude" / "settings.json").read_text("utf-8")).get("enabledPlugins") or {}
+    except (OSError, ValueError):
+        enabled = {}
+    plugins = reg.get("plugins", reg) if isinstance(reg, dict) else {}
+    out: list[Path] = []
+    for key, installs in plugins.items():
+        if enabled.get(key) is False:
+            continue  # installed but turned off
+        for inst in installs if isinstance(installs, list) else [installs]:
+            if not isinstance(inst, dict) or not inst.get("installPath"):
+                continue
+            root = Path(inst["installPath"]).expanduser()
+            decl = (inst.get("entryDeclarations") or {}).get("skills")
+            if not decl:
+                try:
+                    decl = json.loads((root / ".claude-plugin" / "plugin.json").read_text("utf-8")).get("skills")
+                except (OSError, ValueError):
+                    decl = None
+            if isinstance(decl, str):
+                decl = [decl]
+            paths = [root / d for d in decl] if decl else [root / "skills"]
+            for pth in paths:
+                out += _skill_dirs_under(pth)
     return out
 
 

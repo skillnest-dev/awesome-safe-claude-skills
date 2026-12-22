@@ -1,0 +1,39 @@
+{
+  "name": "skillnest",
+  "owner": {
+    "name": "SkillNest",
+    "url": "https://skillnest.dev"
+  },
+  "metadata": {
+    "description": "Free safety and housekeeping skills for Claude Code from SkillNest: check a skill before you install it, and tidy the ones you have.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "vet-skill",
+      "description": "Check a Claude Code skill, plugin or MCP repo for risky code before you install it, or audit every installed skill. Read-only; every finding has a file and line.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "author": {"name": "SkillNest", "url": "https://skillnest.dev"},
+      "homepage": "https://skillnest.dev/skills/vet-skill/",
+      "license": "MIT",
+      "category": "security",
+      "keywords": ["security", "safety", "skills", "plugins", "audit"],
+      "skills": ["./skills/vet-skill"]
+    },
+    {
+      "name": "skill-tidy",
+      "description": "Read-only report on your installed skills: context cost, overlapping and duplicate skills, broken frontmatter, vague descriptions and large folders.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "author": {"name": "SkillNest", "url": "https://skillnest.dev"},
+      "homepage": "https://skillnest.dev/skills/skill-tidy/",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["skills", "cleanup", "context", "productivity"],
+      "skills": ["./skills/skill-tidy"]
+    }
+  ]
+}
