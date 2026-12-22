@@ -10,6 +10,7 @@ GitHub workflow fails (GitHub emails the owner):
   - a sitemap URL that is missing, noindex, or has a different canonical
   - an indexable page that is missing from the sitemap
   - a _redirects rule whose source is a real page (Cloudflare would hide the page)
+  - a page over 1 MB of HTML
 
 WARNINGS are printed only: titles over 65 characters, short descriptions,
 duplicate descriptions, indexable pages with no internal links.
@@ -99,6 +100,11 @@ def audit(dist: Path) -> tuple[list[str], list[str]]:
                 json.loads(blob)
             except ValueError as e:
                 errors.append(f"invalid JSON-LD on {url}: {str(e)[:80]}")
+        kb = len(h.encode("utf-8")) // 1024
+        if kb > 1024:
+            errors.append(f"page is {kb} KB of HTML (>1 MB, slow to crawl): {url}")
+        elif kb > 400:
+            warnings.append(f"page is {kb} KB of HTML (>400 KB): {url}")
         if url in ("/404.html",) or "noindex" in _robots(h):
             continue
         indexable.append(url)

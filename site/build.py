@@ -855,8 +855,24 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     )
 
 
+LISTING_CAP = 120
+
+
 def render_listing(title: str, description: str, skills: list[dict], canonical: str) -> str:
-    cards = "\n".join(skill_card(s) for s in sorted(skills, key=lambda x: -(x.get("stars") or 0))) or "<p>No skills in this group yet.</p>"
+    ranked = sorted(skills, key=lambda x: -(x.get("stars") or 0))
+    shown = ranked
+    if len(ranked) > LISTING_CAP:
+        # Big listings were 1-4 MB of HTML (thousands of cards, most linking out to GitHub): slow to crawl
+        # and thin. Keep every skill that has its own page, fill up with the most-starred, link to search.
+        own = [x for x in ranked if not x.get("thin")]
+        rest = [x for x in ranked if x.get("thin")][: max(0, LISTING_CAP - len(own))]
+        keep = {id(x) for x in own + rest}
+        shown = [x for x in ranked if id(x) in keep]
+    cards = "\n".join(skill_card(s) for s in shown) or "<p>No skills in this group yet.</p>"
+    if len(shown) < len(ranked):
+        _q = canonical.strip("/").split("/")[-1]
+        cards += (f'\n<p class="listing-more" style="grid-column:1/-1;margin:18px 0;color:var(--muted)">Showing the {len(shown)} most-starred of '
+                  f'{len(ranked):,} skills. <a href="/?q={esc(_q)}" rel="nofollow">Search all {len(ranked):,} →</a></p>')
     cat_nav = ""
     cat_sort_bar = ""
     cat_sort_js = ""
@@ -885,8 +901,10 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
                 "repo_url": x.get("repo_url") or "",
                 "has_scripts": bool((x.get("meta") or {}).get("has_scripts")),
                 "commit_date": str((x.get("meta") or {}).get("pushed_at") or x.get("updated_at") or ""),
+                # Same rule as the server-rendered cards: own page if built, otherwise the GitHub repo.
+                "href": f"/skills/{x['slug']}/" if not x.get("thin") else (x.get("repo_url") or ""),
             }
-            for x in sorted(skills, key=lambda y: -(y.get("stars") or 0))
+            for x in shown
         ]
         safe_json = json.dumps(rows_data, ensure_ascii=False).replace("<", "\u003c")
         cat_sort_js = (
@@ -911,7 +929,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
             'var scr=s.has_scripts?"<span class="+q+"chip"+q+">has scripts</span>":"";'
             'var d=(curMode==="commit"&&s.commit_date)?"<span>"+e(s.commit_date.slice(0,10))+"</span>":"";'
             'var gh=s.repo_url?"<a href="+q+e(s.repo_url)+q+" rel="+q+"noopener"+q+" aria-label="+q+e(s.name+" on GitHub")+q+" style="+q+"margin-left:8px;font-size:12px;opacity:.85"+q+">GitHub &rarr;</a>":"";'
-            'return "<article class="+q+"card"+q+"><h3><a href="+q+"/skills/"+e(s.slug)+"/"+q+">"+e(s.name)+"</a></h3><p>"+e(s.short_description)+"</p><div class="+q+"meta"+q+"><span class="+q+"chip"+q+">"+e(s.category)+"</span><span>"+f(s.stars)+" &#9733;</span><span>by "+e(s.author)+"</span>"+feat+scr+d+"</div><div style="+q+"margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"+q+"><button type="+q+"button"+q+" data-cmd="+q+e(s.install)+q+" style="+q+btnSt+q+">Copy install command</button>"+gh+"</div></article>";'
+            'return "<article class="+q+"card"+q+"><h3>"+(s.href?"<a href="+q+e(s.href)+q+(s.href.charAt(0)==="/"?"":" rel="+q+"nofollow noopener"+q)+">"+e(s.name)+"</a>":e(s.name))+"</h3><p>"+e(s.short_description)+"</p><div class="+q+"meta"+q+"><span class="+q+"chip"+q+">"+e(s.category)+"</span><span>"+f(s.stars)+" &#9733;</span><span>by "+e(s.author)+"</span>"+feat+scr+d+"</div><div style="+q+"margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"+q+"><button type="+q+"button"+q+" data-cmd="+q+e(s.install)+q+" style="+q+btnSt+q+">Copy install command</button>"+gh+"</div></article>";'
             '}).join("");'
             'bar.querySelectorAll("button[data-catsort]").forEach(function(b){b.style.background=b.getAttribute("data-catsort")===curMode?"rgba(167,139,250,.2)":"transparent";});'
             'if(tgl){tgl.setAttribute("aria-pressed",onlyScripts?"true":"false");tgl.style.background=onlyScripts?"rgba(167,139,250,.2)":"transparent";}'
