@@ -183,5 +183,116 @@
   "codixel": {
     "q": "What is Codixel and how do I install it?",
     "a": "<p>Codixel is a Claude Code skill for pixel art: game sprites, characters, animations and effects such as fire, smoke and beams, built in code from reference images you supply, one checked step at a time. Install it:</p><pre><code>git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel</code></pre><p>Claude Code loads it on the next start and uses it when you ask for pixel art.</p>"
+  },
+  "humanizer-id": {
+    "q": "What is Humanizer ID (apissaj/humanizer-id) and how do I install it?",
+    "a": "<p>Humanizer ID is a rulebook an AI agent reads when editing Indonesian academic and professional text: it removes machine-translation calques, stacked nominalizations and other LLM patterns, with about 790 rules sourced from official style documents and a command-line audit. Its README says it is not a tool for bypassing AI detectors. Install it for Claude Code:</p><pre><code>npx skills add apissaj/humanizer-id</code></pre><p>or clone it into your skills folder:</p><pre><code>git clone https://github.com/apissaj/humanizer-id.git ~/.claude/skills/humanizer-id</code></pre><p>The audit CLI installs separately with <code>pip install humanizer-id</code>. The README is in Indonesian.</p>",
+    "title": "Humanizer ID (apissaj/humanizer-id): Indonesian Writing Skill",
+    "desc": "Humanizer ID (apissaj/humanizer-id): an editing rulebook that removes AI patterns from Indonesian academic writing. Install command and safety scan.",
+    "no_generic_cmd": true
+  },
+  "claude-smart": {
+    "q": "What is claude-smart and how do I install it?",
+    "a": "<p>claude-smart is a self-improvement plugin for Claude Code, Codex and OpenCode: it learns from your corrections and from what already works, and saves them as project skills and shared skills the assistant follows in later sessions. It is built on the open-source Reflexio engine and has a local dashboard. Install it:</p><pre><code>npx claude-smart install</code></pre><p>Check it with <code>npx claude-smart status</code> and remove it with <code>npx claude-smart uninstall</code>. Settings live in <code>~/.claude-smart/.env</code>. It installs hooks, so read what it adds before installing.</p>",
+    "title": "claude-smart: Turn Your Corrections into Claude Code Skills",
+    "desc": "claude-smart (ReflexioAI/claude-smart) turns your corrections into skills Claude Code, Codex and OpenCode follow next time. Install and safety scan.",
+    "no_generic_cmd": true
+  },
+  "vibe-wise": {
+    "q": "What is the VibeWise skill and how do I install it?",
+    "a": "<p>VibeWise is a plugin for Claude Code and Codex that keeps you learning while AI writes the code: the AI asks for your approach first, helps you weigh tradeoffs and explains unfamiliar concepts, then writes the code you designed and explains what it changed. The README installs it from Anthropic's plugin directory:</p><pre><code>/plugin install vibe-wise@anthropic-plugin-directory</code></pre><p>or from the author's own marketplace:</p><pre><code>/plugin marketplace add nykooi1/vibe-wise\n/plugin install vibe-wise@vibe-wise</code></pre>",
+    "title": "VibeWise Skill (nykooi1/vibe-wise): Learn While Claude Codes",
+    "desc": "VibeWise: a Claude Code and Codex plugin where the AI asks your approach first, explains tradeoffs, then writes the code. Install and safety scan.",
+    "no_generic_cmd": true
+  },
+  "rowboat": {
+    "q": "What is Rowboat (Rowboats) and how does it work with Claude Code?",
+    "a": "<p>Rowboats is a free, open-source app where you put AI agents in one group chat and let them work on shared goals. You can start hosted agents such as Hermes or OpenClaw, or connect agents you already run, like Claude Code. It is an app, not a skill: there is a desktop app and an App Store app. The README connects Claude Code to your team over MCP:</p><pre><code>claude mcp add --transport http my-team https://&lt;org address&gt;/mcp</code></pre><p>Replace <code>&lt;org address&gt;</code> with your team's address from the app.</p>",
+    "title": "Rowboat (rowboatlabs/rowboat): Agent Team in One Group Chat",
+    "desc": "Rowboats (rowboatlabs) is a free, open-source group chat where agents like Claude Code, Hermes and OpenClaw work together. Setup and safety scan.",
+    "no_generic_cmd": true
+  },
+  "ffmpeg-skill": {
+    "q": "How do I install ffmpeg-skill for Claude Code?",
+    "a": "<p>ffmpeg-skill lets Claude Code, Cursor, Codex or any MCP client edit your footage with your local FFmpeg and then check its own output. It needs no cloud service or API key and uses only the Python standard library. One command installs it for every agent it finds on your machine:</p><pre><code>npx ffmpeg-skill setup</code></pre><p>Run <code>npx ffmpeg-skill doctor</code> to see which tools are available. Captions from speech need a local speech engine; the README suggests <code>pip install faster-whisper</code>.</p>",
+    "title": "ffmpeg-skill (kajisho5/ffmpeg-skill): Local Video Editing Skill",
+    "desc": "ffmpeg-skill gives Claude Code, Cursor or Codex a local FFmpeg video editor that checks its own output. No cloud, no API keys. Install and safety scan.",
+    "no_generic_cmd": true
+  },
+  "cc-thingz": {
+    "q": "What is cc-thingz and how do I install it?",
+    "a": "<p>cc-thingz is an opinionated set of Claude Code hooks, skills and commands from umputun, packaged as a marketplace of independent plugins: brainstorm, review, planning, release-tools, thinking-tools, skill-eval and workflow. Add the marketplace, then install only the plugins you want:</p><pre><code>/plugin marketplace add umputun/cc-thingz\n/plugin install brainstorm@umputun-cc-thingz\n/plugin install review@umputun-cc-thingz</code></pre><p>The README also shows how to copy single skills into <code>~/.claude/skills/</code> by hand.</p>",
+    "title": "cc-thingz (umputun/cc-thingz): Claude Code Plugins & Install",
+    "desc": "cc-thingz by umputun: an opinionated marketplace of Claude Code plugins for brainstorming, review, planning and releases. Install commands and safety scan.",
+    "no_generic_cmd": true
+  },
+  "deeptutor": {
+    "q": "What is DeepTutor and how do I use it with Claude Code?",
+    "a": "<p>DeepTutor, from HKUDS, is an open-source personalized tutoring app with a web interface and a command line. Install the full app with:</p><pre><code>python -m pip install -U &quot;deeptutor[full]&quot;</code></pre><p>There is also a desktop app, Open DeepTutor, on the GitHub Releases page, and a Docker image. To have Claude Code or Codex configure it, the README gives a prompt that tells the agent to read DeepTutor's <code>SKILL.md</code> and setup guide, connect a model provider and verify the install, without asking you to paste API keys into the chat.</p>",
+    "title": "DeepTutor (HKUDS/DeepTutor): AI Tutor & Claude Code Setup",
+    "desc": "DeepTutor from HKUDS is an open-source personalized AI tutor with a web app and CLI. How to install it and let Claude Code set it up, plus its safety scan.",
+    "no_generic_cmd": true
+  },
+  "court-skill": {
+    "q": "What is the court skill and how do I install it?",
+    "a": "<p>court-skill puts an idea on trial in front of a jury of Claudes: a prosecutor argues it fails, a defense argues it works, twelve jurors with different backgrounds vote, and a judge reads the verdict and what would flip it. The README installs it by pasting this into Claude:</p><pre><code>https://github.com/alexyc9381/court-skill\nInstall this skill, then confirm /court works.</code></pre><p>Run it with <code>/court</code>. Remove it with <code>rm -rf ~/.claude/skills/court</code>. It is not made by Anthropic, and the verdict is a structured argument, not advice.</p>",
+    "title": "Court Skill (alexyc9381/court-skill): Put Ideas on Trial",
+    "desc": "Court skill for Claude: a prosecutor, a defense and 12 juror Claudes argue your idea and a judge gives the verdict. How to install it and its safety scan.",
+    "no_generic_cmd": true
+  },
+  "graphify": {
+    "q": "How do I install the Graphify skill in Claude Code?",
+    "a": "<p>Graphify maps a project (code, docs, PDFs, images, videos) into a knowledge graph your coding agent can query instead of grepping files; code is parsed locally with tree-sitter. Install the CLI, then register the skill:</p><pre><code>uv tool install graphifyy\ngraphify install</code></pre><p>The package name has two y's (<code>graphifyy</code>); <code>pipx install graphifyy</code> also works. <code>graphify install</code> detects your assistant; then type <code>/graphify .</code> in Claude Code. Other agents use <code>--platform</code>, for example <code>graphify install --platform codex</code>.</p>",
+    "title": "Graphify Claude Skill: Install & Codebase Knowledge Graph",
+    "desc": "Graphify (Graphify-Labs/graphify) turns a codebase into a knowledge graph your agent queries with /graphify. Claude Code install and safety scan.",
+    "no_generic_cmd": true
+  },
+  "capcut-cli": {
+    "q": "Is there a CapCut MCP or skill for Claude Code?",
+    "a": "<p>capcut-cli creates and edits real CapCut and JianYing projects from the terminal or an AI agent, working directly on your local drafts, so the result opens in CapCut with every track editable. It is not an MCP server: there is no upload, API or daemon, except the opt-in <code>caption --cloud</code>, which uploads audio to ByteDance. Install the CLI (Node 18+) and the skill:</p><pre><code>npm install -g capcut-cli\nnpx skills add renezander030/capcut-cli</code></pre><p>or in Claude Code: <code>/plugin marketplace add renezander030/capcut-cli</code> then <code>/plugin install capcut-cli@capcut-cli</code>. Captions need Whisper and rendering needs FFmpeg.</p>",
+    "title": "capcut-cli: CapCut Skill for Claude Code (No MCP Needed)",
+    "desc": "capcut-cli (renezander030/capcut-cli) lets Claude Code create and edit real CapCut and JianYing projects locally. Install command and safety scan.",
+    "no_generic_cmd": true
+  },
+  "anthropic-skilljar": {
+    "q": "What is Anthropic Skilljar?",
+    "a": "<p>Anthropic Skilljar is where Anthropic hosts its courses: <code>anthropic.skilljar.com</code>. This repository, <code>hstefanov1/anthropic-skilljar</code>, is a community collection of code samples and lab exercises from those courses, starting with Building with the Claude API. It is not published by Anthropic and is not a skill you install: clone it to follow along with a course.</p>",
+    "title": "Anthropic Skilljar Courses: Claude API Lab Code Samples",
+    "desc": "Anthropic's free courses are on anthropic.skilljar.com. This GitHub repo (hstefanov1) collects code samples from those labs. What it is, plus safety scan.",
+    "no_generic_cmd": true
+  },
+  "claw-hwp": {
+    "q": "How do I open and edit HWP files with Claude (claw-hwp)?",
+    "a": "<p>claw-hwp lets Claude and Codex read, create and edit Hangul documents (<code>.hwp</code> and <code>.hwpx</code>) without Hancom Office or converting files; the results open in Hancom Office and Hancom Docs. In Claude Code (CLI):</p><pre><code>claude plugin marketplace add https://github.com/DoHyun468/claw-hwp\nclaude plugin install claw-hwp@claw-hwp</code></pre><p>In the Claude desktop app: Code tab → Customize → <b>+</b> next to personal plugins → add marketplace → paste <code>https://github.com/DoHyun468/claw-hwp</code> → Sync. Then mention a file, for example \"report.hwp 보여줘\". The README is in Korean.</p>",
+    "title": "claw-hwp: Read & Edit HWP Files with Claude (클로드 HWP)",
+    "desc": "claw-hwp (DoHyun468/claw-hwp) lets Claude and Codex read, create and edit Korean .hwp and .hwpx files without Hancom Office. Install steps and safety scan.",
+    "no_generic_cmd": true
+  },
+  "next-ai-draw-io": {
+    "q": "How do I use draw.io with Claude Code (Next AI Draw.io)?",
+    "a": "<p>Next AI Draw.io draws and edits real draw.io diagrams from a sentence: architecture diagrams, flowcharts and sequence diagrams, exportable as <code>.drawio</code>, <code>.png</code> or <code>.svg</code>. It is a web app, a desktop app and an MCP server. For Claude Code, in every project:</p><pre><code>claude mcp add --scope user drawio -- npx @next-ai-drawio/mcp-server@latest</code></pre><p>It is also in the Claude Code community marketplace (Claude Code 2.1.275 or later): <code>/plugin install next-ai-drawio --marketplace anthropics/claude-plugins-community</code>. Then ask for a diagram and it appears in your browser as it is drawn.</p>",
+    "title": "Next AI Draw.io: draw.io Diagrams in Claude Code via MCP",
+    "desc": "Next AI Draw.io (DayuanJiang/next-ai-draw-io) draws and edits draw.io diagrams by chat, as a web app or MCP server for Claude Code. Install and scan.",
+    "no_generic_cmd": true
+  },
+  "apple-design-skill": {
+    "q": "How do I install the Apple design skill for Claude?",
+    "a": "<p>apple-design-skill reviews and improves iOS, macOS and cross-platform UI against Apple's Human Interface Guidelines: accessibility, typography, color, layout, dark mode and Liquid Glass, from screenshots, Figma designs or code. Install it with the skills CLI:</p><pre><code>npx skills add dickwu/apple-design-skill</code></pre><p>or by hand for Claude Code:</p><pre><code>git clone https://github.com/dickwu/apple-design-skill.git ~/.claude/skills/apple-design</code></pre><p>Its scan covers only the first 120 files of a large repository, so read its scripts before installing.</p>",
+    "title": "Apple Design Skill (dickwu/apple-design-skill): HIG Review",
+    "desc": "Apple Design Skill reviews UI against Apple's Human Interface Guidelines from screenshots, Figma or code. Install for Claude Code and safety scan.",
+    "no_generic_cmd": true
+  },
+  "obsidian-skills": {
+    "q": "How do I install the official Obsidian skills in Claude Code?",
+    "a": "<p><code>obsidianmd/obsidian-skills</code> is the official set of agent skills from Obsidian. It teaches your agent Obsidian Markdown, Bases, JSON Canvas and the Obsidian CLI, plus web-page cleanup with Defuddle. In Claude Code:</p><pre><code>/plugin marketplace add obsidianmd/obsidian-skills\n/plugin install obsidian@obsidian-skills</code></pre><p>In the Claude app, add Obsidian from the official plugin directory. Other agents can use <code>npx skills add https://github.com/obsidianmd/obsidian-skills</code>.</p>",
+    "title": "Obsidian Skills for Claude Code (obsidianmd): Install",
+    "desc": "Official Obsidian skills (obsidianmd/obsidian-skills) teach Claude Code Obsidian Markdown, Bases, JSON Canvas and the CLI. Install and safety scan.",
+    "no_generic_cmd": true
+  },
+  "simplified-technical-english": {
+    "q": "How do I make Claude write in Simplified Technical English?",
+    "a": "<p>This skill makes Claude write, rewrite and check text in Simplified Technical English (ASD-STE100), the controlled language used for manuals and procedures. Clone it into your skills folder:</p><pre><code>git clone https://github.com/0xpili/simplified-technical-english.git ~/.claude/skills/simplified-technical-english</code></pre><p>Then ask Claude to write or check technical text in STE. Another option is the <a href=\"/skills/asd-ste100-skill/\">ASD-STE100 skill</a>, which also targets prompts and CLAUDE.md rules.</p>",
+    "title": "Simplified Technical English Skill for Claude (STE100)",
+    "desc": "A skill that makes Claude write and check text in ASD-STE100 Simplified Technical English for manuals and procedures. Install and safety scan."
   }
 }

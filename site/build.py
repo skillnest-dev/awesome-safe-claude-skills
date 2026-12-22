@@ -847,8 +847,8 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 </div>
 </div>"""
     return layout(
-        title=skill_title(s),
-        description=skill_desc(s),
+        title=(QUICK_ANSWERS.get(s["slug"]) or {}).get("title") or skill_title(s),
+        description=(QUICK_ANSWERS.get(s["slug"]) or {}).get("desc") or skill_desc(s),
         body=body,
         canonical=f"/skills/{s['slug']}/",
         extra_head=jsonld,
@@ -1572,6 +1572,14 @@ def faq_block(s: dict, cmd: str, all_skills: list[dict] | None = None) -> tuple[
         code = "" if not r.get("has_code") else " It ships scripts, so read them before installing."
         qa.append((f"Is {name} safe to install?",
                    f"{base}{detail} (scan of {r.get('scanned_at') or 'this week'}).{code}"))
+    # A hand-written answer (content/quick-answers.json) is the most accurate thing on the page: put its question
+    # first, and when the project does not install by cloning one folder, drop the generic git clone answer.
+    hand = QUICK_ANSWERS.get(s["slug"])
+    if hand:
+        plain = " ".join(html.unescape(_re.sub(r"<[^>]+>", " ", hand["a"])).split())
+        if hand.get("no_generic_cmd") or "install" in hand["q"].lower():
+            qa = [x for x in qa if not x[0].startswith("How do I install")]
+        qa.insert(0, (hand["q"], plain))
     alts = alternatives(s, all_skills) if all_skills else []
     if alts:
         names = ", ".join(a.get("name") or a["slug"] for a in alts)
