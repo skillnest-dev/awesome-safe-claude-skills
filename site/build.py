@@ -295,7 +295,7 @@ def jsonld_software_app(s: dict) -> str:
         "@type": "SoftwareApplication",
         "name": s["name"],
         "url": f"{SITE_URL}/skills/{s['slug']}/",
-        "description": s.get("long_description") or s.get("short_description", ""),
+        "description": (QUICK_ANSWERS.get(s["slug"]) or {}).get("desc") or s.get("long_description") or s.get("short_description", ""),
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
         "author": {"@type": "Person", "name": s["author"], "url": s.get("author_url")},
