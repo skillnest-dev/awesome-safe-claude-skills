@@ -113,7 +113,7 @@ def render_pack(p: dict, packs: list[dict], layout, esc, site_name: str) -> str:
     list_ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": p["title"], "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": f"https://skillnest.dev/skills/{r['slug']}/", "name": r["s"].get("name") or r["slug"]}
         for i, r in enumerate(rows)]})
-    body = f"""<div class="wrap" style="max-width:960px">
+    body = f"""<style>.pack .section-h{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:32px 0 12px;font-weight:600}.pack .long{font-size:16px;line-height:1.7;margin-bottom:14px}.pk{width:100%;border-collapse:collapse;font-size:14px}.pk th,.pk td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid #22222d;line-height:1.5}.pk th{color:var(--muted);font-weight:600;font-size:12px}.pk td:first-child{min-width:150px}.pack pre{white-space:pre;overflow-x:auto}.pack h3{font-size:17px;margin:18px 0 6px}</style><div class="wrap pack" style="max-width:960px">
 <div class="breadcrumb" style="margin-top:24px"><a href="/">Home</a> › <a href="/packs/">Skill packs</a> › {esc(p['title'])}</div>
 <section class="hero" style="padding:28px 0 10px">
 <h1>{esc(p['title'])}: {n} safety-scanned Claude Code skills, one install</h1>
@@ -121,8 +121,8 @@ def render_pack(p: dict, packs: list[dict], layout, esc, site_name: str) -> str:
 </section>
 <p class="long">{esc(p['intro'])}</p>
 <div class="section-h">What's in the pack</div>
-<div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
-<tr><th style="text-align:left">Skill</th><th style="text-align:left">What it does</th><th>Stars</th><th style="text-align:left">On your machine</th></tr>
+<div style="overflow-x:auto"><table class="pk">
+<tr><th>Skill</th><th>What it does</th><th>Stars</th><th>On your machine</th></tr>
 {table}</table></div>
 <p class="muted" style="font-size:13px;margin-top:8px">Every skill here came back Low risk in our <a href="/safety/">safety scan</a>{f' (last scan {esc(scanned)})' if scanned else ''}. The second line under each name is the command to call it directly.</p>
 <div class="section-h" id="install">Install all {n} in one go</div>
@@ -155,7 +155,7 @@ def render_index(packs: list[dict], layout, esc, site_name: str) -> str:
         f'<div class="meta"><span class="chip">{len(p["rows"])} skills</span><span>'
         + esc(", ".join(r["s"].get("name") or r["slug"] for r in p["rows"][:4])) + (" …" if len(p["rows"]) > 4 else "")
         + '</span></div></article>' for p in packs)
-    body = f"""<div class="wrap">
+    body = f"""<div class="wrap pack">
 <section class="hero" style="padding:44px 0 16px">
 <h1>Claude Code skill packs</h1>
 <p>Hand-picked sets of skills for one kind of work. Every skill in a pack came back Low risk in our safety scan, and each pack installs with one short script you can read first.</p>
