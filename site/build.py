@@ -1175,6 +1175,20 @@ OLD_URL_REDIRECTS = {
     "/skills/awesome-claude-plugins/": "/best/",
     "//skills/open-design/": "/skills/open-design/",
     "/skills/https-github-com-anthropics-skills/": "/skills/anthropics-skills/",
+    # Dec 22 2026: URLs Search Console reports as 404 (old compare pages, removed tags, skills without a page)
+    "/skills/hermes-agent/": "https://github.com/NousResearch/hermes-agent",
+    "/skills/humanizer-zh/": "https://github.com/op7418/Humanizer-zh",
+    "/compare/browser-use-vs-awesome-claude-skills/": "/skills/browser-use/",
+    "/compare/claude-code-game-studios-vs-awesome-agent-skills/": "/best/game-dev/",
+    "/compare/graphify-vs-oh-my-openagent/": "/skills/graphify/",
+    "/compare/ppt-master-vs-ai-agent-book/": "/best/presentations/",
+    "/compare/deeptutor-vs-reverse-skill/": "/skills/deeptutor/",
+    "/compare/pixelfx-vs-godogen/": "/skills/pixelfx/",
+    "/compare/ui-ux-pro-max-skill-vs-hallmark/": "/skills/ui-ux-pro-max-skill/",
+    "/compare/ui-ux-pro-max-skill-vs-open-design/": "/skills/ui-ux-pro-max-skill/",
+    "/tag/maynorai/": "/?q=maynorai",
+    "/tag/awesome/": "/best/",
+    "/tag/code-generation/": "/best/",
     "/skills/https-github-com-anthropics-skills-tree-main-skills-frontend-design/": "/skills/anthropics-skills/",
     "/skills/everything-claude-code/": "/skills/ecc/",
     "/skills/https-github-com-mukul975-anthropic-cybersecurity-skills/": "/skills/anthropic-cybersecurity-skills/",
@@ -1407,8 +1421,21 @@ NOT_FOUND = """<!doctype html>
 <style>body{font:16px/1.5 ui-sans-serif,system-ui,sans-serif;background:#0a0a0f;color:#e8eaed;min-height:100vh;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;padding:20px}.b{max-width:420px}h1{font-size:56px;color:#a78bfa;margin:0 0 10px}h2{color:#fff;font-weight:600;margin:0 0 16px;font-size:20px}p{color:#9aa0a6;margin:0 0 24px}a{color:#a78bfa;text-decoration:none;font-weight:600;border:1px solid #a78bfa;padding:10px 20px;border-radius:8px;display:inline-block}a:hover{background:#a78bfa;color:#000}</style>
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NV5B9DJX');</script>
 </head><body><div class="b"><h1>404</h1><h2>Skill not found</h2>
-<p>This skill may have been removed, renamed, or never existed.</p>
-<a href="/">← Browse all skills</a></div></body></html>"""
+<p id="nf-msg">This skill may have been removed, renamed, or never existed.</p>
+<div id="nf-skill" style="text-align:left"></div>
+<a href="/">← Browse all skills</a></div>
+<script>(function(){var m=location.pathname.match(/^\/skills\/([a-z0-9._-]+)\/?$/i);if(!m)return;
+fetch('/api/v1/skills/'+m[1].toLowerCase()+'.json').then(function(r){return r.ok?r.json():null}).then(function(s){if(!s)return;
+var e=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var v={low:'Low risk',review:'Review first',high:'High risk'}[(s.safety||{}).verdict]||'Not scanned';
+var repo=(s.repo_url||'').replace('https://github.com/','');
+document.querySelector('h2').textContent=s.name;
+document.getElementById('nf-msg').textContent='SkillNest lists this skill but has no full page for it yet.';
+document.getElementById('nf-skill').innerHTML='<p style="color:#e8eaed">'+e(s.description)+'</p><p style="color:#9aa0a6;margin:0 0 8px">Safety scan: <b style="color:#fff">'+e(v)+'</b> · '+e(s.stars)+' GitHub stars</p>'+
+'<pre style="background:#14141c;border:1px solid #2a2a38;border-radius:8px;padding:10px;overflow-x:auto;font-size:13px;color:#e8eaed;margin:0 0 16px">'+e((s.install||{}).claude_code||'')+'</pre>'+
+'<p style="margin:0 0 16px"><a style="margin:0 8px 8px 0" href="'+e(s.repo_url)+'" rel="nofollow noopener">GitHub →</a><a style="margin:0 0 8px" href="/tools/skill-safety-checker/?repo='+encodeURIComponent(repo)+'">Full scan →</a></p>';
+}).catch(function(){})})();</script>
+</body></html>"""
 
 
 # --- Data cleanup at build time (scraper output stays untouched) ---------------
@@ -3136,6 +3163,10 @@ def main() -> int:
     _rr = [f"{a} {b} 301" for a, b in OLD_URL_REDIRECTS.items()]
     _built = {p.name for p in (OUT / "skills").iterdir() if p.is_dir()} if (OUT / "skills").exists() else set()
     _rr += [f"/skills/{slug}/ {url} 301" for slug, url in sorted(_REDIRECT_TO_REPO.items()) if slug not in _built][:1800]
+    # No compare pages are built any more, so every old /compare/ URL goes to the topic guides
+    # (Cloudflare applies redirects before files, so this is only safe while /compare/ is empty).
+    if not (OUT / "compare").exists():
+        _rr.append("/compare/* /best/ 301")
     write_file("_redirects", "\n".join(_rr) + "\n")
     write_file("404.html", NOT_FOUND)
     if (ROOT / "og.png").exists():
