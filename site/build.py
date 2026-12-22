@@ -374,7 +374,17 @@ def render_home(skills: list[dict]) -> str:
 <div><b>{len(categories)}</b>categories</div>
 <div><b>{len(tags)}</b>tags</div>
 </div>
-<p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. <strong>New:</strong> <a href="/skills/vet-skill/">vet-skill</a>, a free skill that checks any skill or plugin for risky code before you install it. Skill author? Get the free <a href="/badge/">safety badge</a>.</p>
+<p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. Skill author? Get the free <a href="/badge/">safety badge</a>.</p>
+</section>
+
+<section>
+<h2>Free skills from SkillNest <span style="font-size:15px;color:var(--muted);font-weight:400">read-only, MIT licensed, no tracking</span></h2>
+<div class="grid">
+<article class="card"><h3><a href="/skills/vet-skill/">vet-skill</a></h3><p>Ask Claude "is this skill safe?" before you install it. Every finding comes with its file and line.</p></article>
+<article class="card"><h3><a href="/skills/skill-tidy/">skill-tidy</a></h3><p>Finds overlapping, broken or vague skills you already have, and what they cost in context.</p></article>
+<article class="card"><h3><a href="/skills/skill-compare/">skill-compare</a></h3><p>Two skills that do the same job? Compare them on safety, permissions, hooks and maintenance.</p></article>
+</div>
+<p style="font-size:14px;color:var(--muted);margin-top:10px">Install all three in Claude Code: <code>/plugin marketplace add skillnest-dev/awesome-safe-claude-skills</code></p>
 </section>
 
 <section>
