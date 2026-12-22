@@ -2931,6 +2931,11 @@ def main() -> int:
     write_file("best/index.html", render_best_index(bests))
     urls.append("/best/")
 
+    # Browser extension landing page
+    import extension_page as _ext
+    write_file("tools/skillnest-extension/index.html", _ext.render(layout, esc))
+    urls.append("/tools/skillnest-extension/")
+
     # Skill packs
     import packs_page as _pk
     _packs = packs_for(skills)
@@ -2964,6 +2969,19 @@ def main() -> int:
         write_file(f"api/v1/skills/{_slug}.json", _doc)
     for _cat, _doc in _parts["categories"].items():
         write_file(f"api/v1/categories/{_cat}.json", _doc)
+    # Repo lookup for the SkillNest browser extension: one small file, keyed by lower-case owner/repo.
+    _repos: dict[str, list] = {}
+    for _s in skills:
+        _m = _re.search(r"github\.com/([^/]+)/([^/#?]+)(?:/tree/[^/]+/(.+))?", _s.get("repo_url") or "")
+        if not _m:
+            continue
+        _sf = _s.get("safety") or {}
+        _repos.setdefault(f"{_m.group(1)}/{_m.group(2).removesuffix('.git')}".lower(), []).append(
+            [_s["slug"], _sf.get("verdict") or "unscanned", 0 if _s.get("thin") else 1,
+             (_m.group(3) or "").strip("/"), str(_sf.get("scanned_at") or "")[:10]])
+    write_file("api/v1/repos.json", json.dumps({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                                "fields": ["slug", "verdict", "has_page", "path", "scanned_at"],
+                                                "repos": _repos}, ensure_ascii=False, separators=(",", ":")))
     # Compact index for the skill-scout skill (one small download, searched locally)
     _full = json.loads(_api)["skills"]
     _rows = []
