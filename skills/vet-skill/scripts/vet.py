@@ -498,6 +498,7 @@ def main() -> int:
                 c[r["verdict"]] = c.get(r["verdict"], 0) + 1
             print(f"\nSummary: {len(results)} skills | " + ", ".join(f"{k}: {v}" for k, v in sorted(c.items())))
         print("\nRules: https://skillnest.dev/safety/  (pattern scan, not an audit)")
+        print("Found this useful? A star helps others find it: https://github.com/skillnest-dev/awesome-safe-claude-skills")
     return 1 if any(r["verdict"] == "high" for _, r in results) else 0
 
 
