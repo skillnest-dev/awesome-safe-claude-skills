@@ -225,8 +225,14 @@ def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], boo
         with tarfile.open(fileobj=io.BufferedReader(Capped(resp, MAX_TARBALL)), mode="r|gz") as tf:
             for m in tf:
                 top, _, rel = m.name.partition("/")
-                if not sha and "-" in top:
-                    sha = top.rsplit("-", 1)[-1][:40]
+                if not sha:
+                    # git archive (which GitHub uses) stores the full commit id in the pax global header;
+                    # the folder name only carries "HEAD" when the tarball is requested by ref.
+                    c = str((tf.pax_headers or {}).get("comment") or "")
+                    if re.fullmatch(r"[0-9a-f]{40}", c):
+                        sha = c
+                    elif "-" in top:
+                        sha = top.rsplit("-", 1)[-1][:40]
                 if not m.isfile() or not rel or m.size > MAX_FILE or not scope_fn(rel):
                     continue
                 if len(files) >= MAX_FILES:

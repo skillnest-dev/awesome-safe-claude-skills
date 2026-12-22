@@ -1,0 +1,260 @@
+[
+  {
+    "slug": "ui-design",
+    "title": "UI Design Pack",
+    "for": "frontend developers who want Claude to stop shipping generic-looking interfaces",
+    "intro": "Claude's default UI tends to look the same everywhere: centered cards, soft gradients, too much padding. These skills give it real design direction: a dashboard style for data-heavy screens, side-by-side visual directions, scroll-driven landing pages, and a way to turn a brand into its own design skill.",
+    "use": "Ask for a screen the way you normally would. Claude picks up the matching skill on its own, or you can call one by name, for example /dashboard-design or /oil-ui.",
+    "skills": [
+      {
+        "slug": "apple-design-skill",
+        "name": "apple-design",
+        "path": ".",
+        "why": "Reviews and improves UI against Apple's Human Interface Guidelines: accessibility, type, layout, dark mode. Works from screenshots, Figma or code."
+      },
+      {
+        "slug": "oil-ui",
+        "name": "oil-ui",
+        "path": ".",
+        "why": "Explores visual directions, compares three side by side on request, and checks the result with real-browser screenshots."
+      },
+      {
+        "slug": "scroll-craft",
+        "name": "scroll-craft",
+        "path": "plugins/nateherk-design/skills/scroll-craft",
+        "why": "Plans and builds premium scroll-driven landing pages for product and service brands."
+      },
+      {
+        "slug": "dashboard-design-skill",
+        "name": "dashboard-design",
+        "path": "skills/dashboard-design",
+        "why": "Rules for clean, honest dashboards: KPI cards, charts, date pickers, filters, empty and loading states."
+      },
+      {
+        "slug": "hue",
+        "name": "hue",
+        "path": ".",
+        "why": "A meta-skill that writes a new design-language skill from a screenshot or a brand you name."
+      }
+    ]
+  },
+  {
+    "slug": "writing",
+    "title": "Writing Pack",
+    "for": "anyone who uses Claude to draft emails, docs, posts or papers and wants the result to read like a person wrote it",
+    "intro": "AI text is easy to spot: the same openers, the same rhythm, the same stock words. These skills catch those patterns and rewrite them, and two go further: one writes in the controlled Simplified Technical English used for manuals, and one explains any topic at the reader's level.",
+    "use": "Paste a draft and ask Claude to clean it up, or call /humanizer or /eli5 directly.",
+    "skills": [
+      {
+        "slug": "humanizer",
+        "name": "humanizer",
+        "path": ".",
+        "why": "Rewrites AI-sounding text (stock words, forced triads, dashes everywhere) so it reads like you, without changing what it says."
+      },
+      {
+        "slug": "avoid-ai-writing",
+        "name": "avoid-ai-writing",
+        "path": ".",
+        "why": "Audits and rewrites content to remove AI-isms, with detect-only, edit-in-place and structure modes."
+      },
+      {
+        "slug": "academic-humanizer",
+        "name": "academic-humanizer",
+        "path": ".",
+        "why": "Improves clarity and voice in AI-assisted papers and NSF/NIH proposals, and never changes a number."
+      },
+      {
+        "slug": "simplified-technical-english",
+        "name": "simplified-technical-english",
+        "path": ".",
+        "why": "Writes and rewrites text in ASD-STE100 Simplified Technical English for manuals and procedures."
+      },
+      {
+        "slug": "eli5",
+        "name": "eli5",
+        "path": "skills/eli5",
+        "why": "Explains any topic, code or error for a chosen reader: a child, a manager or an engineer."
+      }
+    ]
+  },
+  {
+    "slug": "video",
+    "title": "Video & Motion Pack",
+    "for": "makers who want product promos, explainers and animations built from code instead of a video editor",
+    "intro": "Claude Code can make real videos by writing them as code (Remotion or plain HTML) and rendering them to MP4. Each skill here covers one kind of video: procedural animation, narrated explainers, launch reels and animated diagrams.",
+    "use": "Describe the video you want, for example 'a 20-second launch video for my app'. Rendering video needs tools such as Node.js or ffmpeg on your machine; each skill's README lists what it uses.",
+    "skills": [
+      {
+        "slug": "video-shotcraft",
+        "name": "video-shotcraft",
+        "path": ".",
+        "why": "Cinematic product videos from a web project or page, built with Remotion, with sound design."
+      },
+      {
+        "slug": "onetake",
+        "name": "onetake",
+        "path": ".",
+        "why": "Short product motion videos as one HTML composition rendered frame by frame, no Remotion needed."
+      },
+      {
+        "slug": "animate",
+        "name": "animate",
+        "path": "plugins/animate/skills/animate",
+        "why": "Short procedural animations in styles like cut paper or pixel art, with a generated score, rendered to MP4."
+      },
+      {
+        "slug": "anything2explainer",
+        "name": "anything2explainer",
+        "path": ".",
+        "why": "Narrated motion-graphics explainer videos in English or Chinese, built with Remotion."
+      },
+      {
+        "slug": "product-launch-motion",
+        "name": "product-launch-motion",
+        "path": ".",
+        "why": "Launch videos and UI motion reels rendered from HTML, with beat-synced music and sound effects."
+      },
+      {
+        "slug": "dashmotion",
+        "name": "dashmotion",
+        "path": "skills/dashmotion",
+        "why": "Animated flowcharts and architecture diagrams as self-contained HTML and SVG files."
+      }
+    ]
+  },
+  {
+    "slug": "research",
+    "title": "Research Pack",
+    "for": "students and researchers who read papers, run experiments and write them up",
+    "intro": "Skills for the research loop: finding papers, iterating toward a goal, writing the paper, cleaning up its language, condensing course material, and getting second opinions from other models before you commit to an idea.",
+    "use": "Ask Claude to find papers on a topic, revise a section, or make a cheat sheet from your slides. /llm-council needs API keys for the other models you want to ask.",
+    "skills": [
+      {
+        "slug": "paper-search-pro",
+        "name": "paper-search-pro",
+        "path": ".",
+        "why": "Searches up to 8 sources, including OpenAlex, Semantic Scholar, Crossref, PubMed and arXiv."
+      },
+      {
+        "slug": "autoresearch",
+        "name": "autoresearch",
+        "path": ".claude/skills/autoresearch",
+        "why": "An autonomous loop: change something, check it against a metric, keep or discard, repeat."
+      },
+      {
+        "slug": "research-paper-writing-skills",
+        "name": "research-paper-writing",
+        "path": "research-paper-writing",
+        "why": "Section structure, paragraph flow and self-review for ML, CV and NLP papers."
+      },
+      {
+        "slug": "academic-humanizer",
+        "name": "academic-humanizer",
+        "path": ".",
+        "why": "Improves clarity and voice in AI-assisted papers and NSF/NIH proposals, and never changes a number."
+      },
+      {
+        "slug": "cheatsheet-generator-skill",
+        "name": "cheatsheet-generator",
+        "path": "skills/cheatsheet-generator",
+        "why": "Turns course PDFs, slides and notes into a compact LaTeX exam cheat sheet."
+      },
+      {
+        "slug": "llm-council-skill",
+        "name": "llm-council",
+        "path": "llm-council",
+        "why": "Asks other models (ChatGPT, Gemini) through their APIs and merges their views into a plan. Needs your own API keys."
+      }
+    ]
+  },
+  {
+    "slug": "understand-ai-code",
+    "title": "Understand Your AI Code Pack",
+    "for": "developers who ship code Claude wrote and want to actually understand it",
+    "intro": "Accepting code you can't explain is how bugs and security holes get in. These skills slow things down in the right places: explaining what was written, teaching the concepts behind it, planning architecture before coding, stress-testing ideas, and learning from your own corrections.",
+    "use": "After Claude writes something, run /rederive or /antivibe to walk through it. Before a big change, start with /architect. Put a risky idea through /court.",
+    "skills": [
+      {
+        "slug": "rederive",
+        "name": "rederive",
+        "path": "skills/rederive",
+        "why": "Teaches you a codebase by having you re-derive its design decisions through Socratic questions."
+      },
+      {
+        "slug": "antivibe",
+        "name": "antivibe",
+        "path": ".",
+        "why": "Explains the what and why behind any code, including AI-written code, or audits its architecture."
+      },
+      {
+        "slug": "the-architect",
+        "name": "architect",
+        "path": "skills/architect",
+        "why": "Interviews you, designs the architecture, and writes a blueprint another Claude session can build from."
+      },
+      {
+        "slug": "court-skill",
+        "name": "court",
+        "path": "skills/court",
+        "why": "Puts your idea on trial: prosecutor, defense, twelve juror Claudes and a judge's verdict."
+      },
+      {
+        "slug": "eli5",
+        "name": "eli5",
+        "path": "skills/eli5",
+        "why": "Explains any topic, code or error for a chosen reader: a child, a manager or an engineer."
+      },
+      {
+        "slug": "one-skill-to-rule-them-all",
+        "name": "task-observer",
+        "path": "skills/task-observer",
+        "why": "Turns your corrections and repeated work into small skill updates, and stages each change for your approval."
+      }
+    ]
+  },
+  {
+    "slug": "slides-and-docs",
+    "title": "Slides & Documents Pack",
+    "for": "people who make decks, reports and Word documents for work or class",
+    "intro": "Skills for office work: web slide decks, consulting-style PowerPoint, editing Word files without breaking their formatting, writing the talk that goes with a deck, turning a plan into a diagram, and condensing long material into a cheat sheet.",
+    "use": "Ask for a deck or document as usual. /frontend-slides builds HTML slides; /mck-ppt-design builds .pptx; /docx-cli edits existing Word files.",
+    "skills": [
+      {
+        "slug": "frontend-slides",
+        "name": "frontend-slides",
+        "path": ".",
+        "why": "Animation-rich HTML slide decks, made from scratch or converted from PowerPoint."
+      },
+      {
+        "slug": "mck-ppt-design-skill",
+        "name": "mck-ppt-design",
+        "path": ".",
+        "why": "Consulting-style PowerPoint decks built with python-pptx."
+      },
+      {
+        "slug": "docx-cli",
+        "name": "docx-cli",
+        "path": "skills/docx-cli",
+        "why": "Edits Word files in place without breaking formatting: tracked changes, comments, forms and tables."
+      },
+      {
+        "slug": "speaker",
+        "name": "ppt-speech-writer",
+        "path": "ppt-speech-writer",
+        "why": "Reads a real .pptx, writes speaker notes for every slide and puts them in the notes pane."
+      },
+      {
+        "slug": "archify",
+        "name": "archify",
+        "path": "archify",
+        "why": "Turns requirements, Mermaid or code into architecture, workflow and sequence diagrams."
+      },
+      {
+        "slug": "cheatsheet-generator-skill",
+        "name": "cheatsheet-generator",
+        "path": "skills/cheatsheet-generator",
+        "why": "Turns course PDFs, slides and notes into a compact LaTeX exam cheat sheet."
+      }
+    ]
+  }
+]

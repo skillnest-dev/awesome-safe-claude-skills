@@ -227,6 +227,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/category/development/">Categories</a>
 <a href="/new/">New</a>
 <a href="/best/">Best skills</a>
+<a href="/packs/">Packs</a>
 <a href="/tools/skill-safety-checker/">Safety checker</a>
 <a href="/tools/skill-md-validator/">Validator</a>
 <a href="/tools/markdown-viewer/">Markdown viewer</a>
@@ -245,6 +246,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
+{SLASH_JS}
 </body>
 </html>
 """
@@ -336,6 +338,36 @@ HOME_TOPICS = [("seo", "SEO"), ("design", "Design"), ("video", "Video"), ("writi
                ("finance", "Finance"), ("mcp", "MCP")]
 
 
+def skill_of_day_html(skills: list[dict]) -> str:
+    """A different safe pick each day, chosen in the browser so it changes without a rebuild."""
+    pool = [s for s in skills if not s.get("thin") and (s.get("safety") or {}).get("verdict") == "low"
+            and (s.get("stars") or 0) >= 100 and len(s.get("short_description") or "") >= 40
+            and _re.search(r"[A-Za-z]{4}", s.get("short_description") or "")
+            and not _re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", s.get("short_description") or "")]
+    pool.sort(key=lambda s: s["slug"])
+    if len(pool) < 7:
+        return ""
+    data = json.dumps([[s["slug"], s.get("name") or s["slug"], (s.get("short_description") or "")[:160], s.get("stars") or 0,
+                        bool((s.get("safety") or {}).get("has_code"))] for s in pool], ensure_ascii=False).replace("</", "<\\/")
+    return ('<section style="padding-top:0"><h2>Skill of the day <span style="font-size:15px;color:var(--muted);font-weight:400">'
+            'a different Low-risk skill every day</span></h2><div id="sotd" class="card" style="max-width:720px"></div>'
+            '<script>(function(){var d=' + data + ';var day=Math.floor(Date.now()/864e5);var i=(day*2654435761>>>0)%d.length,s=d[i];'
+            'function e(x){return String(x).replace(/[&<>"\']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;","\'":"&#39;"}[c];});}'
+            'var st=s[3]>=1000?(Math.round(s[3]/100)/10)+"k":s[3];'
+            'document.getElementById("sotd").innerHTML="<h3><a href=\\"/skills/"+e(s[0])+"/\\">"+e(s[1])+"</a></h3><p>"+e(s[2])+"</p><div class=\\"meta\\"><span class=\\"chip\\">Low risk</span><span>"+st+" \\u2605</span><span>"+(s[4]?"runs scripts":"instructions only")+"</span><a href=\\"/skills/"+e(s[0])+"/#install\\">Install \\u2192</a></div>";})();</script>'
+            '<noscript><p><a href="/best/">Browse the best skills by topic</a></p></noscript></section>')
+
+
+def home_packs_html(skills: list[dict]) -> str:
+    ps = packs_for(skills)
+    if not ps:
+        return ""
+    links = "".join(f'<a href="/packs/{p["slug"]}/">{esc(p["title"].replace(" Pack", ""))} <span style="opacity:.6">· {len(p["rows"])}</span></a>' for p in ps)
+    return ('<section style="padding-top:0"><h2>Skill packs <span style="font-size:15px;color:var(--muted);font-weight:400">'
+            'hand-picked, all Low risk, one install script</span></h2>'
+            f'<div class="topics">{links}<a href="/packs/">All packs →</a></div></section>')
+
+
 def render_home(skills: list[dict]) -> str:
     featured = [s for s in skills if s.get("featured")][:6]
     featured_slugs = {s["slug"] for s in featured}
@@ -386,6 +418,10 @@ def render_home(skills: list[dict]) -> str:
 </div>
 <p style="font-size:14px;color:var(--muted);margin-top:10px">Install all three in Claude Code: <code>/plugin marketplace add skillnest-dev/awesome-safe-claude-skills</code></p>
 </section>
+
+{home_packs_html(skills)}
+
+{skill_of_day_html(skills)}
 
 <section>
 <h2>Featured</h2>
@@ -666,6 +702,24 @@ def answer_box_html(s: dict) -> str:
 
 
 _REL_CACHE: dict = {}
+_PACK_CACHE: dict = {}
+
+
+def packs_for(all_skills: list[dict]) -> list[dict]:
+    import packs_page as _pk
+    key = id(all_skills)
+    if key not in _PACK_CACHE:
+        _PACK_CACHE[key] = _pk.resolve(_pk.load(), {x["slug"]: x for x in all_skills})
+    return _PACK_CACHE[key]
+
+
+def pack_note_html(s: dict, all_skills: list[dict]) -> str:
+    import packs_page as _pk
+    ps = _pk.membership(packs_for(all_skills)).get(s["slug"]) or []
+    if not ps:
+        return ""
+    links = " and ".join(f'<a href="/packs/{p["slug"]}/">{esc(p["title"])}</a>' for p in ps)
+    return f'<p class="featured">Also in the {links}: install it with {len(ps[0]["rows"]) - 1} related safety-scanned skills in one go.</p>'
 
 
 def related_plan(all_skills: list[dict]) -> dict[str, list[dict]]:
@@ -742,6 +796,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <p class="short">{esc(s.get('short_description', ''))}</p>
 {answer_box_html(s)}
 {best_links_html(s, all_skills)}
+{pack_note_html(s, all_skills)}
 {X.glance_html(s)}
 <div class="m-only" style="gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0"><a style="background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a><span style="color:var(--muted);font-size:14px">{format(s.get('stars') or 0, ',')} ★ · by {esc(s['author'])}</span>{SV.chip(s)}</div>
 {shared_note(s)}
@@ -1671,7 +1726,7 @@ def website_jsonld() -> str:
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
-SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills by name, tag or use case…" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button></div>
+SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills by name, tag or use case… (press /)" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button></div>
 <div id="results" class="grid" style="margin-top:16px"></div>
 <script>
 (function(){
@@ -2389,6 +2444,7 @@ TAG_SYNONYMS = {"claude-skill": "claude-skills", "claude-code-skill": "claude-co
 GENERIC_NAMES = {"skills", "skill", "agent skills", "claude skills", "claude code skills", "ai skills", "my skills"}
 
 
+SLASH_JS = """<script>document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;var a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(a&&a.isContentEditable))return;var q=document.getElementById('q');e.preventDefault();if(q){q.focus();q.select();}else{location.href='/#search';}});if(location.hash==='#search'){var q0=document.getElementById('q');if(q0){q0.focus();}}</script>"""
 COPY_JS = """<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmd]');if(!b)return;var c=b.getAttribute('data-cmd'),t=b.textContent;function done(){b.textContent='Copied \u2713';setTimeout(function(){b.textContent=t;},1500);}if(navigator.clipboard){navigator.clipboard.writeText(c).then(done,function(){window.prompt('Copy this command:',c);});}else{window.prompt('Copy this command:',c);}});</script>"""
 
 
@@ -2874,6 +2930,17 @@ def main() -> int:
         urls.append(f"/best/{slug}/")
     write_file("best/index.html", render_best_index(bests))
     urls.append("/best/")
+
+    # Skill packs
+    import packs_page as _pk
+    _packs = packs_for(skills)
+    for _p in _packs:
+        write_file(f"packs/{_p['slug']}/index.html", _pk.render_pack(_p, _packs, layout, esc, SITE_NAME))
+        urls.append(f"/packs/{_p['slug']}/")
+    if _packs:
+        write_file("packs/index.html", _pk.render_index(_packs, layout, esc, SITE_NAME))
+        urls.append("/packs/")
+    print(f"[gen] packs:          {len(_packs)} ({sum(len(p['rows']) for p in _packs)} skills)")
 
     # Blog
     for p in BLOG_POSTS:
