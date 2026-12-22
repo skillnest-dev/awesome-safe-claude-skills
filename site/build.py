@@ -54,6 +54,7 @@ def gumroad_url(placement: str) -> str:
     """Append UTM params for attribution."""
     sep = "&" if "?" in GUMROAD_URL else "?"
     return f"{GUMROAD_URL}{sep}utm_source=skillnest&utm_medium=directory&utm_campaign={placement}"
+NEWSLETTER_URL = "https://zc.vg/SfJSh"  # Zoho Campaigns hosted signup form (list: SkillNest Weekly)
 SITE_DESC = (
     "Browse 5,000+ open-source Claude Code skills, plugins and agents by category, "
     "with GitHub stars and a one-line install command for each."
@@ -132,7 +133,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .qa h2{font-size:18px;margin:0 0 8px}.qa p{margin:6px 0}.qa pre{overflow-x:auto;padding:10px;border-radius:6px;background:rgba(127,127,127,.15);margin:8px 0}
 .qa .qa-src{font-size:13px;color:var(--muted);margin-top:8px}
 footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px}
-.starbar{margin-top:60px;border-top:1px solid var(--border);background:#14101f;padding:22px 0}.starbar .wrap{display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.starbar p{margin:0;color:#c3c7cd;max-width:70ch}.starbar b{color:#fff}.starbar a,nav a.ghstar{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;text-decoration:none}.starbar a{background:#a78bfa;color:#14101f}.starbar a:hover{background:#c4b5fd}nav a.ghstar{white-space:nowrap;border:1px solid #a78bfa;color:#e9e3ff}nav a.ghstar:hover{background:#a78bfa;color:#14101f}
+.starbar{margin-top:60px;border-top:1px solid var(--border);background:#14101f;padding:22px 0}.starbar .wrap{display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.starbar .nl{margin-top:14px;padding-top:14px;border-top:1px solid #2a2340}.starbar p{margin:0;color:#c3c7cd;max-width:70ch}.starbar b{color:#fff}.starbar a,nav a.ghstar{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;text-decoration:none}.starbar a{background:#a78bfa;color:#14101f}.starbar a:hover{background:#c4b5fd}nav a.ghstar{white-space:nowrap;border:1px solid #a78bfa;color:#e9e3ff}nav a.ghstar:hover{background:#a78bfa;color:#14101f}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
 .tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
 .tag-cloud a{display:inline-block;padding:6px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--muted)}
@@ -238,7 +239,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a class="ghstar" href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star on GitHub</a>
 </div></nav>
 {body}
-<aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div></aside>
+<aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
 <div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
@@ -1246,12 +1247,13 @@ ADS_TXT = "google.com, pub-1165575823628186, DIRECT, f08c47fec0942fa0\n"
 
 PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
 <h1>Privacy policy</h1>
-<p class="short">Last updated: December 3, 2026</p>
+<p class="short">Last updated: December 22, 2026</p>
 <article class="long">
 <p>SkillNest (skillnest.dev) is a free directory of open-source Claude Code skills. This page explains what data is collected when you visit the site and how it is used.</p>
 <h2>What we collect</h2>
 <ul>
 <li><strong>No accounts.</strong> SkillNest has no sign-up or login, and we don't ask for your name, email or other personal details to browse the site.</li>
+<li><strong>Weekly email (optional).</strong> If you sign up for SkillNest Weekly, your email address (and name, if you give it) is stored by our email provider, Zoho Campaigns, and used only to send that newsletter. Every email has a one-click unsubscribe link, and we never sell or share the list.</li>
 <li><strong>Analytics.</strong> We use Google Analytics (via Google Tag Manager) and Cloudflare Web Analytics to count visits and see which pages are useful. These tools record things like the pages you view, your approximate location (country/city), browser and device type, and how you arrived at the site. Cloudflare Web Analytics does not use cookies.</li>
 <li><strong>Server logs.</strong> Our host, Cloudflare, processes IP addresses and request data to serve the site and protect it from abuse.</li>
 <li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you contact us, we use your details only to reply.</li>
