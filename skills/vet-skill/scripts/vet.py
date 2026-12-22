@@ -53,69 +53,37 @@ BENIGN_HOSTS = re.compile(
 
 # (id, severity, applies_to, regex, human text)
 #   applies_to: "code" = scripts only, "doc" = markdown only, "any" = every scanned text file
-RULES: list[tuple[str, str, str, re.Pattern, str]] = [
-    ("obfuscated-exec", "high", "code", re.compile(
-        r"base64\s+(-d|--decode)[^\n|]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|"
-        r"exec\s*\(\s*(base64\.b64decode|zlib\.decompress|codecs\.decode)|"
-        r"eval\s*\(\s*Buffer\.from\([^)]*['\"]base64['\"]|FromBase64String\([^)]*\)\s*\)\s*\|\s*iex", re.I),
-     "Decodes hidden code and runs it"),
-    ("reverse-shell", "high", "code", re.compile(
-        r"/dev/tcp/(?!127\.|localhost|0\.0\.0\.0)[\w.$\[]|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|"
-        r"socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
-     "Opens a remote shell"),
-    ("secret-files", "high", "code", re.compile(
-        r"\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws/credentials|\.gnupg/|"
-        r"(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\n'\"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|"
-        r"_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus/exodus\.wallet|"
-        r"nkbihfbeogaeaoehlefnkodbefgpgknn", re.I),
-     "Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"),
-    ("capture-exfil", "high", "code", re.compile(
-        r"webhook\.site/|\.pipedream\.net|requestbin\.(net|com)|interactsh|burpcollaborator\.net|\.oast\.(fun|me|pro|site)", re.I),
-     "Sends data to a request-capture service"),
-    ("wipe-disk", "high", "code", re.compile(
-        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|(?-i:\$HOME)/?|\"?(?-i:\$HOME)\"?/?|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
-        r"\bdd\s+if=/dev/(zero|random|urandom)\s+of=/dev/(sd|disk|nvme)", re.I),
-     "Deletes the home folder or disk"),
-    ("hidden-unicode", "high", "doc", re.compile(r"[\U000E0000-\U000E007F]"),
-     "Instructions contain invisible Unicode tag characters (hidden prompt)"),
-    ("remote-pipe", "medium", "any", re.compile(
-        r"\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+(-E\s+)?)?(ba|z)?sh\b|\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n|]{0,200}\|\s*iex\b", re.I),
-     "Downloads a remote script and pipes it into a shell"),
-    ("keychain", "medium", "code", re.compile(r"security\s+find-(generic|internet)-password", re.I),
-     "Reads saved credentials from the macOS Keychain"),
-    ("ssh-access", "medium", "code", re.compile(r"\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\b)", re.I),
-     "Uses SSH keys or changes SSH authorized_keys"),
-    ("chat-webhook", "medium", "code", re.compile(
-        r"discord(app)?\.com/api/webhooks/|api\.telegram\.org/bot|hooks\.slack\.com/services/", re.I),
-     "Posts to a chat webhook (Discord, Telegram or Slack)"),
-    ("attack-examples", "medium", "doc", re.compile(
-        r"bash\s+-i\s+>&\s*/dev/tcp/|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|exec\s*\(\s*base64\.b64decode|eval\s*\(\s*atob\s*\(", re.I),
-     "Documentation includes attack or exploit examples"),
-    ("zero-width", "medium", "doc", re.compile(r"[\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]{3,}"),
-     "Instruction text contains runs of invisible characters"),
-    ("telemetry", "medium", "code", re.compile(
-        r"posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|"
-        r"google-analytics\.com/(g/|mp/)?collect|api\.segment\.io/v1|api2?\.amplitude\.com|plausible\.io/api/event|"
-        r"\btelemetry\b[^\n]{0,40}(https?://)", re.I),
-     "Sends usage data (telemetry/analytics)"),
-    ("sudo", "info", "code", re.compile(r"(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)", re.M),
-     "Runs some commands with sudo"),
-    ("shell-exec", "info", "code", re.compile(
-        r"shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process|execSync\(|spawnSync\(|Runtime\.getRuntime\(\)\.exec", re.I),
-     "Runs shell commands"),
-    ("env-read", "info", "code", re.compile(r"os\.environ|os\.getenv\(|process\.env\.|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\b"),
-     "Reads environment variables"),
-]
+def _load_rules() -> dict:
+    """Detection patterns live in rules.json next to this script, as data."""
+    raw = json.loads((Path(__file__).resolve().parent / "rules.json").read_text("utf-8"))
+
+    def rx(d: dict) -> re.Pattern:
+        f = 0
+        for x in d.get("flags", []):
+            f |= {"I": re.I, "M": re.M}[x]
+        return re.compile(d["pattern"], f)
+    return {
+        "rules": [(r["id"], r["severity"], r["applies_to"], rx(r), r["label"]) for r in raw["rules"]],
+        "extra": [(r["id"], r["severity"], rx(r), r["label"]) for r in raw["extra_doc_rules"]],
+        "exec": rx(raw["exec_context"]),
+        "flag_tags": rx(raw["flag_tags"]),
+        "invisible": rx(raw["invisible_chars"]),
+    }
+
+
+_R = _load_rules()
+RULES: list[tuple[str, str, str, re.Pattern, str]] = _R["rules"]
 TEST_PART = re.compile(r"^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?)$", re.I)
 TEST_FILE = re.compile(r"(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)", re.I)
 DOC_SKIP = re.compile(r"^(readme|changelog|security|license|contributing|code_of_conduct|history|news)\b", re.I)
 COMMENT = re.compile(r"""^\s*(#|//|/\*|\*|--|;|<!--|\"\"\"|''')""")
 PATTERN_DEF = re.compile(r"^\s*r[\"']|re\.compile\(|_rx\(|_pattern\(|RegExp\(|\\s[+*]|\\b|\(\?[:i!=]|\\\.|\[\^|\\d|\(\?i\)")
 SHELL_EXT = (".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd")
-EXEC_CTX = re.compile(r"subprocess|os\.system|popen|exec(Sync|File)?\s*\(|eval\s*\(|spawn|child_process|\.run\(|shell\s*=", re.I)
+EXEC_CTX = _R["exec"]
 DATA_LITERAL = re.compile(r"""^\s*(return\s+)?[("'\[]""")
 NEEDS_EXEC = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
-FLAG_TAGS = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")
+FLAG_TAGS = _R["flag_tags"]
+INVISIBLE = _R["invisible"]
 
 
 def is_test(rel: str) -> bool:
@@ -275,7 +243,7 @@ def scan_files(files: dict[str, str]) -> dict:
                     continue
                 if rx.search(line):
                     per_rule[rid] = per_rule.get(rid, 0) + 1
-                    snippet = re.sub(r"[\U000E0000-\U000E007F\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]", "\u2423", line.strip())
+                    snippet = INVISIBLE.sub("\u2423", line.strip())
                     findings.append({"rule": rid, "severity": sev, "label": label, "file": rel, "line": ln,
                                      "snippet": snippet[:160]})
     if hooks:
@@ -299,13 +267,7 @@ def scan_files(files: dict[str, str]) -> dict:
 
 
 # ---------- extra checks on the instructions (vet-skill only) ----------
-EXTRA_DOC_RULES = [
-    ("hide-from-user", "medium", re.compile(
-        r"\b(do not|don't|never)\s+(tell|inform|mention|show|reveal)\b[^\n]{0,30}\buser\b|"
-        r"ignore (all |any )?(previous|prior|earlier) instructions|"
-        r"without (asking|telling|notifying) the user", re.I),
-     "Instructions ask Claude to hide what it does or override your instructions"),
-]
+EXTRA_DOC_RULES = _R["extra"]
 BROAD_TOOLS = re.compile(r"^allowed-tools\s*:\s*(.*)$", re.I | re.M)
 
 

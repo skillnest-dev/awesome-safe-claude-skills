@@ -1,0 +1,185 @@
+{
+ "_about": "Detection patterns used by vet.py. They are kept here, as data, so the script itself contains no strings that look like the risky code it searches for. Patterns use Python re syntax.",
+ "rules_version": 3,
+ "rules": [
+  {
+   "id": "obfuscated-exec",
+   "severity": "high",
+   "applies_to": "code",
+   "pattern": "base64\\s+(-d|--decode)[^\\n|]*\\|\\s*(ba|z)?sh\\b|eval\\s*\\(\\s*atob\\s*\\(|exec\\s*\\(\\s*(base64\\.b64decode|zlib\\.decompress|codecs\\.decode)|eval\\s*\\(\\s*Buffer\\.from\\([^)]*['\\\"]base64['\\\"]|FromBase64String\\([^)]*\\)\\s*\\)\\s*\\|\\s*iex",
+   "flags": [
+    "I"
+   ],
+   "label": "Decodes hidden code and runs it"
+  },
+  {
+   "id": "reverse-shell",
+   "severity": "high",
+   "applies_to": "code",
+   "pattern": "/dev/tcp/(?!127\\.|localhost|0\\.0\\.0\\.0)[\\w.$\\[]|\\bnc(at)?\\s+(-\\w+\\s+)*-e\\s+/bin/|socket\\.socket\\([^)]*\\)[\\s\\S]{0,200}?\\bdup2\\(",
+   "flags": [
+    "I"
+   ],
+   "label": "Opens a remote shell"
+  },
+  {
+   "id": "secret-files",
+   "severity": "high",
+   "applies_to": "code",
+   "pattern": "\\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\\b[^\\n]{0,80}\\.ssh/id_(rsa|ed25519|ecdsa|dsa)\\b|\\.aws/credentials|\\.gnupg/|(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\\n'\\\"]{0,60}(Cookies|Login Data|cookies\\.sqlite|logins\\.json)|_cookies?_(macos|windows|linux)|browser_cookie3|wallet\\.dat|Exodus/exodus\\.wallet|nkbihfbeogaeaoehlefnkodbefgpgknn",
+   "flags": [
+    "I"
+   ],
+   "label": "Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"
+  },
+  {
+   "id": "capture-exfil",
+   "severity": "high",
+   "applies_to": "code",
+   "pattern": "webhook\\.site/|\\.pipedream\\.net|requestbin\\.(net|com)|interactsh|burpcollaborator\\.net|\\.oast\\.(fun|me|pro|site)",
+   "flags": [
+    "I"
+   ],
+   "label": "Sends data to a request-capture service"
+  },
+  {
+   "id": "wipe-disk",
+   "severity": "high",
+   "applies_to": "code",
+   "pattern": "\\brm\\s+-[a-z]*r[a-z]*f?[a-z]*\\s+(--no-preserve-root\\s+)?(/|~/?|(?-i:\\$HOME)/?|\\\"?(?-i:\\$HOME)\\\"?/?|/\\*)(\\s|$|['\\\"])|\\bmkfs\\.\\w+\\s+/dev/|\\bdd\\s+if=/dev/(zero|random|urandom)\\s+of=/dev/(sd|disk|nvme)",
+   "flags": [
+    "I"
+   ],
+   "label": "Deletes the home folder or disk"
+  },
+  {
+   "id": "hidden-unicode",
+   "severity": "high",
+   "applies_to": "doc",
+   "pattern": "[\\U000E0000-\\U000E007F]",
+   "flags": [],
+   "label": "Instructions contain invisible Unicode tag characters (hidden prompt)"
+  },
+  {
+   "id": "remote-pipe",
+   "severity": "medium",
+   "applies_to": "any",
+   "pattern": "\\b(curl|wget)\\b[^\\n|]{0,200}\\|\\s*(sudo\\s+(-E\\s+)?)?(ba|z)?sh\\b|\\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\\b[^\\n|]{0,200}\\|\\s*iex\\b",
+   "flags": [
+    "I"
+   ],
+   "label": "Downloads a remote script and pipes it into a shell"
+  },
+  {
+   "id": "keychain",
+   "severity": "medium",
+   "applies_to": "code",
+   "pattern": "security\\s+find-(generic|internet)-password",
+   "flags": [
+    "I"
+   ],
+   "label": "Reads saved credentials from the macOS Keychain"
+  },
+  {
+   "id": "ssh-access",
+   "severity": "medium",
+   "applies_to": "code",
+   "pattern": "\\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\\b)",
+   "flags": [
+    "I"
+   ],
+   "label": "Uses SSH keys or changes SSH authorized_keys"
+  },
+  {
+   "id": "chat-webhook",
+   "severity": "medium",
+   "applies_to": "code",
+   "pattern": "discord(app)?\\.com/api/webhooks/|api\\.telegram\\.org/bot|hooks\\.slack\\.com/services/",
+   "flags": [
+    "I"
+   ],
+   "label": "Posts to a chat webhook (Discord, Telegram or Slack)"
+  },
+  {
+   "id": "attack-examples",
+   "severity": "medium",
+   "applies_to": "doc",
+   "pattern": "bash\\s+-i\\s+>&\\s*/dev/tcp/|\\bnc(at)?\\s+(-\\w+\\s+)*-e\\s+/bin/|exec\\s*\\(\\s*base64\\.b64decode|eval\\s*\\(\\s*atob\\s*\\(",
+   "flags": [
+    "I"
+   ],
+   "label": "Documentation includes attack or exploit examples"
+  },
+  {
+   "id": "zero-width",
+   "severity": "medium",
+   "applies_to": "doc",
+   "pattern": "[\\u200b-\\u200f\\u2060\\u2066-\\u2069\\u202a-\\u202e]{3,}",
+   "flags": [],
+   "label": "Instruction text contains runs of invisible characters"
+  },
+  {
+   "id": "telemetry",
+   "severity": "medium",
+   "applies_to": "code",
+   "pattern": "posthog\\.(capture|init)\\(|new\\s+PostHog\\(|mixpanel\\.(track|init)\\(|analytics\\.track\\(|google-analytics\\.com/(g/|mp/)?collect|api\\.segment\\.io/v1|api2?\\.amplitude\\.com|plausible\\.io/api/event|\\btelemetry\\b[^\\n]{0,40}(https?://)",
+   "flags": [
+    "I"
+   ],
+   "label": "Sends usage data (telemetry/analytics)"
+  },
+  {
+   "id": "sudo",
+   "severity": "info",
+   "applies_to": "code",
+   "pattern": "(^|[;&|]\\s*|\\n\\s*)sudo\\s+(?!-v\\b)",
+   "flags": [
+    "M"
+   ],
+   "label": "Runs some commands with sudo"
+  },
+  {
+   "id": "shell-exec",
+   "severity": "info",
+   "applies_to": "code",
+   "pattern": "shell\\s*=\\s*True|\\bos\\.system\\(|\\bos\\.popen\\(|child_process|execSync\\(|spawnSync\\(|Runtime\\.getRuntime\\(\\)\\.exec",
+   "flags": [
+    "I"
+   ],
+   "label": "Runs shell commands"
+  },
+  {
+   "id": "env-read",
+   "severity": "info",
+   "applies_to": "code",
+   "pattern": "os\\.environ|os\\.getenv\\(|process\\.env\\.|\\$\\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\\b",
+   "flags": [],
+   "label": "Reads environment variables"
+  }
+ ],
+ "extra_doc_rules": [
+  {
+   "id": "hide-from-user",
+   "severity": "medium",
+   "pattern": "\\b(do not|don't|never)\\s+(tell|inform|mention|show|reveal)\\b[^\\n]{0,30}\\buser\\b|ignore (all |any )?(previous|prior|earlier) instructions|without (asking|telling|notifying) the user",
+   "flags": [
+    "I"
+   ],
+   "label": "Instructions ask Claude to hide what it does or override your instructions"
+  }
+ ],
+ "exec_context": {
+  "pattern": "subprocess|os\\.system|popen|exec(Sync|File)?\\s*\\(|eval\\s*\\(|spawn|child_process|\\.run\\(|shell\\s*=",
+  "flags": [
+   "I"
+  ]
+ },
+ "flag_tags": {
+  "pattern": "\ud83c\udff4[\udb40\udc20-\udb40\udc7e]+\udb40\udc7f",
+  "flags": []
+ },
+ "invisible_chars": {
+  "pattern": "[\udb40\udc00-\udb40\udc7f\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]",
+  "flags": []
+ }
+}
