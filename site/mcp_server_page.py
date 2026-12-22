@@ -1,6 +1,6 @@
 """Landing page for the SkillNest MCP server (skillnest-mcp on npm)."""
 
-PUBLISHED = False  # flip to True once `npm publish` has run, so the page shows the install command as live
+PUBLISHED = True  # skillnest-mcp@1.0.0 is on npm (Dec 23 2026)
 
 
 def render(layout, esc) -> str:
@@ -15,7 +15,7 @@ def render(layout, esc) -> str:
 <section style="padding-top:8px">
 <h2>Install</h2>
 <p><strong>Claude Code</strong></p>
-<pre><code>claude mcp add skillnest -- npx -y skillnest-mcp</code></pre>
+<pre><code>claude mcp add skillnest --scope user -- npx -y skillnest-mcp</code></pre>
 <p><strong>Cursor, Claude Desktop, Windsurf and other MCP clients</strong>: add this to the MCP config.</p>
 <pre><code>{esc('{ "mcpServers": { "skillnest": { "command": "npx", "args": ["-y", "skillnest-mcp"] } } }')}</code></pre>
 <p>Needs Node.js 18 or newer.</p>
