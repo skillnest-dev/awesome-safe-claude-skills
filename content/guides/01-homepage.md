@@ -1,14 +1,14 @@
 ---
 url: https://skillnest.dev/
-title: "Claude Code Skills Directory: 1,000+ Skills | SkillNest"
-description: "Search 1,000+ open-source Claude Code skills, plugins, and SKILL.md workflows. Filter by category, GitHub stars, safety scan flags, and one-line install."
+title: "Claude Code Skills Directory: 5,000+ Safety-Scanned Skills"
+description: "Search 5,000+ open-source Claude Code skills and plugins, each scanned for risky code. Filter by category, GitHub stars and safety result; one-line install."
 h1: "Every Claude Code skill, one search away."
 ---
 
 # Every Claude Code skill, one search away.
 
 ## What SkillNest Indexes
-SkillNest is a weekly-updated directory of 1,000+ open-source Claude Code skills, plugins, and `SKILL.md` workflows indexed directly from public GitHub repositories. Instead of digging through scattered Reddit threads, outdated Awesome lists, or unmaintained gists, you can search and filter verified entries in seconds. Each listing surfaces what the skill does, what prompts or hooks trigger it, repository star count, software license, last commit date, and a clean one-line install command.
+SkillNest is a weekly-updated directory of 5,000+ open-source Claude Code skills, plugins, and `SKILL.md` workflows indexed directly from public GitHub repositories. Instead of digging through scattered Reddit threads, outdated Awesome lists, or unmaintained gists, you can search and filter verified entries in seconds. Each listing surfaces what the skill does, what prompts or hooks trigger it, repository star count, software license, last commit date, and a clean one-line install command.
 
 Most modern skills follow the open `SKILL.md` convention, which means a large share of the directory also works across Codex, Cursor, and other Markdown-driven coding agents with minimal or zero edits.
 

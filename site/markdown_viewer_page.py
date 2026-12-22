@@ -44,7 +44,24 @@ TOOL_HTML = r"""<h1>Markdown viewer</h1>
 </div>
 <div class="foot"><span id="count"></span><span id="msg" role="status"></span></div>"""
 
-INFO_HTML = r"""<h2>What the viewer handles</h2>
+INFO_HTML = r"""<h2>Markdown cheat sheet</h2>
+<table>
+<thead><tr><th>You type</th><th>You get</th></tr></thead>
+<tbody>
+<tr><td><code># Title</code>, <code>## Section</code></td><td>Headings, level 1 and 2</td></tr>
+<tr><td><code>**bold**</code>, <code>*italic*</code>, <code>~~gone~~</code></td><td>Bold, italic, strikethrough</td></tr>
+<tr><td><code>[text](https://example.com)</code></td><td>A link</td></tr>
+<tr><td><code>- item</code> or <code>1. item</code></td><td>Bulleted or numbered list</td></tr>
+<tr><td><code>- [ ] todo</code>, <code>- [x] done</code></td><td>Task list with checkboxes</td></tr>
+<tr><td><code>&gt; quote</code></td><td>Block quote</td></tr>
+<tr><td><code>`code`</code></td><td>Inline code</td></tr>
+<tr><td>Three backticks plus a language, e.g. <code>```python</code></td><td>Code block with syntax colors</td></tr>
+<tr><td><code>| a | b |</code> then <code>|---|---|</code></td><td>Table</td></tr>
+</tbody>
+</table>
+<h2>Why so many .md files?</h2>
+<p>AI coding tools write their notes, plans and instructions as Markdown: <code>CLAUDE.md</code>, <code>SKILL.md</code>, <code>README.md</code>, design docs and changelogs. Opened in a plain editor they are a wall of symbols. Here you can read them formatted, fix a line, and hand a clean PDF to someone who does not use Markdown.</p>
+<h2>What the viewer handles</h2>
 <div class="g">
 <div><h3>GitHub-style Markdown</h3><p>Headings, tables, task lists, strikethrough, links, quotes and fenced code with syntax colors.</p></div>
 <div><h3>SKILL.md and frontmatter</h3><p>The block between <code>---</code> lines is shown as a table, so you can read a skill's name and description at a glance. To check it for mistakes, use the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p></div>
@@ -54,6 +71,7 @@ INFO_HTML = r"""<h2>What the viewer handles</h2>
 <div class="g">
 <div><h3>How do I open a .md file?</h3><p>Press Open file and choose it, or drag it onto the editor. A .md file is plain text, so any text editor can open it too; this page shows it formatted.</p></div>
 <div><h3>Is my text uploaded?</h3><p>No. Formatting and PDF export run on your device. Your last draft is kept in this browser until you press Clear.</p></div>
+<div><h3>Can I edit the text?</h3><p>Yes. Type in the editor and the preview updates as you go. Save the result as a PDF or an HTML page, or copy the HTML.</p></div>
 <div><h3>What does the PDF leave out?</h3><p>Emoji and Chinese, Japanese, Korean, Arabic, Hebrew, Thai and Hindi letters are not supported in the PDF yet, and web images become links. The preview and HTML file keep the letters and emoji.</p></div>
 </div>"""
 
@@ -90,6 +108,14 @@ JSONLD = json.loads(r"""[
     "acceptedAnswer": {
      "@type": "Answer",
      "text": "No. Formatting and PDF export run on your device. Your last draft is kept in this browser until you press Clear."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Can I edit the text?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. Type in the editor and the preview updates as you go. Save the result as a PDF or an HTML page, or copy the HTML."
     }
    },
    {

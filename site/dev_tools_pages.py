@@ -116,7 +116,28 @@ mode.dispatchEvent(new Event('change'));
 })();
 """
 
-JY_INFO = r"""<h2>How the converter works</h2>
+JY_INFO = r"""<h2>Example</h2>
+<div class="g">
+<div><h3>JSON in</h3><pre><code>{
+  "name": "pdf-tools",
+  "version": 2,
+  "tags": ["pdf", "forms"],
+  "beta": false
+}</code></pre></div>
+<div><h3>YAML out</h3><pre><code>name: pdf-tools
+version: 2
+tags:
+  - pdf
+  - forms
+beta: false</code></pre></div>
+</div>
+<h2>Where this comes up with Claude Code</h2>
+<div class="g">
+<div><h3>SKILL.md frontmatter</h3><p>The block at the top of a SKILL.md file is YAML. If you keep skill metadata in JSON, convert it here and paste it between the <code>---</code> lines. Then check the file with the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p></div>
+<div><h3>Settings and MCP config</h3><p>Claude Code reads <code>settings.json</code> and <code>.mcp.json</code> as JSON. If you drafted a config in YAML, convert it to JSON first, because a YAML file in those places is not read.</p></div>
+<div><h3>CI and Docker files</h3><p>GitHub Actions workflows and Docker Compose files are YAML. Converting to JSON is a quick way to see exactly how a tool will read nested lists and maps.</p></div>
+</div>
+<h2>How the converter works</h2>
 <div class="g">
 <div><h3>Both directions</h3><p>Pick <b>JSON → YAML</b> or <b>YAML → JSON</b>. Press <b>Swap</b> to send the result back as input and convert it the other way.</p></div>
 <div><h3>Key order is kept</h3><p>Keys come out in the same order you wrote them. Strings that look like numbers or booleans are quoted in YAML so they stay strings.</p></div>
@@ -127,12 +148,16 @@ JY_INFO = r"""<h2>How the converter works</h2>
 <div><h3>Is my data uploaded?</h3><p>No. The conversion runs in your browser with the open-source js-yaml library. Your last input is kept in this browser until you press Clear.</p></div>
 <div><h3>Why does my JSON fail?</h3><p>JSON does not allow comments, trailing commas or single quotes, and every key needs double quotes. The message under the editor names the line where parsing stopped.</p></div>
 <div><h3>Are YAML comments kept?</h3><p>No. JSON has no comments, so comments in YAML are dropped when you convert to JSON.</p></div>
+<div><h3>Why does my YAML fail?</h3><p>YAML uses indentation for structure and does not allow tab characters for it. Mixed indentation inside one list is the most common cause. The message names the line.</p></div>
+<div><h3>Is valid JSON also valid YAML?</h3><p>Under YAML 1.2, almost always: JSON was made a subset of YAML. That is why you can paste JSON into many YAML files, though converting gives cleaner, easier to read YAML.</p></div>
 </div>"""
 
 JY_FAQ = [
     ("Is my data uploaded?", "No. The conversion runs in your browser with the open-source js-yaml library. Your last input is kept in this browser until you press Clear."),
     ("Why does my JSON fail?", "JSON does not allow comments, trailing commas or single quotes, and every key needs double quotes. The message under the editor names the line where parsing stopped."),
     ("Are YAML comments kept?", "No. JSON has no comments, so comments in YAML are dropped when you convert to JSON."),
+    ("Why does my YAML fail?", "YAML uses indentation for structure and does not allow tab characters for it. Mixed indentation inside one list is the most common cause. The message names the line."),
+    ("Is valid JSON also valid YAML?", "Under YAML 1.2, almost always: JSON was made a subset of YAML. That is why you can paste JSON into many YAML files, though converting gives cleaner, easier to read YAML."),
 ]
 
 # ---------------------------------------------------------------- CSV <-> JSON
@@ -199,7 +224,24 @@ mode.dispatchEvent(new Event('change'));
 })();
 """
 
-CJ_INFO = r"""<h2>How the converter works</h2>
+CJ_INFO = r"""<h2>Example</h2>
+<div class="g">
+<div><h3>CSV in</h3><pre><code>name,stars,tags
+pdf-tools,120,"pdf, forms"
+git-helper,85,git</code></pre></div>
+<div><h3>JSON out</h3><pre><code>[
+  {"name": "pdf-tools", "stars": 120, "tags": "pdf, forms"},
+  {"name": "git-helper", "stars": 85, "tags": "git"}
+]</code></pre></div>
+</div>
+<p>The quotes around <code>"pdf, forms"</code> keep the comma inside one cell. With <b>Numbers &amp; true/false</b> on, <code>120</code> becomes a number.</p>
+<h2>Common uses</h2>
+<div class="g">
+<div><h3>Feeding data to an AI tool</h3><p>Models and scripts usually handle a JSON array of objects more reliably than raw CSV, because each value carries its column name. Convert a spreadsheet export before you paste it into a prompt or a test fixture.</p></div>
+<div><h3>API results to a spreadsheet</h3><p>Paste a JSON array from an API response, download the CSV, and open it in Excel or Google Sheets to sort and filter.</p></div>
+<div><h3>Keeping IDs as text</h3><p>With <b>Numbers &amp; true/false</b> on, <code>007</code> becomes the number <code>7</code>. Turn it off for ZIP codes, phone numbers or IDs with leading zeros, so they stay exactly as written.</p></div>
+</div>
+<h2>How the converter works</h2>
 <div class="g">
 <div><h3>Real CSV rules</h3><p>Quoted fields, commas and line breaks inside quotes, and escaped quotes (<code>""</code>) are read correctly. The delimiter is detected for you, or pick comma, semicolon, tab or pipe.</p></div>
 <div><h3>Headers and types</h3><p>With <b>First row is headers</b> on, each row becomes an object. With <b>Numbers &amp; true/false</b> on, <code>34</code> becomes a number and <code>true</code> a boolean instead of text.</p></div>
@@ -210,12 +252,16 @@ CJ_INFO = r"""<h2>How the converter works</h2>
 <div><h3>Is my file uploaded?</h3><p>No. Parsing runs in your browser with the open-source Papa Parse library. Your last input is kept in this browser until you press Clear.</p></div>
 <div><h3>How do I open the CSV in Excel?</h3><p>Download the CSV and open it in Excel or Google Sheets. If your Excel uses semicolons as the list separator, choose Semicolon before you download.</p></div>
 <div><h3>Why do I get a row warning?</h3><p>A row has more or fewer cells than the header row, often because of a missing quote around a cell that contains a comma. The warning names the row.</p></div>
+<div><h3>Are dates converted?</h3><p>Plain dates such as <code>2026-12-22</code> stay as written. With <b>Numbers &amp; true/false</b> on, a full timestamp with a time zone, such as <code>2026-12-22T10:00:00+07:00</code>, is rewritten in UTC (<code>2026-12-22T03:00:00.000Z</code>). Turn the option off to keep timestamps exactly as written.</p></div>
+<div><h3>Can I convert a file without a header row?</h3><p>Yes. Turn <b>First row is headers</b> off and each row becomes an array of values instead of an object.</p></div>
 </div>"""
 
 CJ_FAQ = [
     ("Is my file uploaded?", "No. Parsing runs in your browser with the open-source Papa Parse library. Your last input is kept in this browser until you press Clear."),
     ("How do I open the CSV in Excel?", "Download the CSV and open it in Excel or Google Sheets. If your Excel uses semicolons as the list separator, choose Semicolon before you download."),
     ("Why do I get a row warning?", "A row has more or fewer cells than the header row, often because of a missing quote around a cell that contains a comma. The warning names the row."),
+    ("Are dates converted?", "Plain dates such as 2026-12-22 stay as written. With Numbers & true/false on, a full timestamp with a time zone is rewritten in UTC. Turn the option off to keep timestamps exactly as written."),
+    ("Can I convert a file without a header row?", "Yes. Turn First row is headers off and each row becomes an array of values instead of an object."),
 ]
 
 # ---------------------------------------------------------------- Token counter

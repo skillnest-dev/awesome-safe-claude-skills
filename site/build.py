@@ -55,7 +55,7 @@ def gumroad_url(placement: str) -> str:
     sep = "&" if "?" in GUMROAD_URL else "?"
     return f"{GUMROAD_URL}{sep}utm_source=skillnest&utm_medium=directory&utm_campaign={placement}"
 SITE_DESC = (
-    "Browse 1,000+ open-source Claude Code skills, plugins and agents by category, "
+    "Browse 5,000+ open-source Claude Code skills, plugins and agents by category, "
     "with GitHub stars and a one-line install command for each."
 )
 HOME_INTRO = (
@@ -1744,6 +1744,22 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
     return out
 
 
+def best_desc(label: str, items: list[dict]) -> str:
+    """Unique per page: names the leading skills and the safety-scan count, which also differ per topic."""
+    names = [s.get("name") or s["slug"] for s in items[:3]]
+    low = sum(1 for s in items if ((s.get("safety") or {}).get("verdict") == "low"))
+    lead = ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else (names[0] if names else "")
+    d = (f"{len(items)} Claude Code skills for {label} compared: {lead} lead. "
+         f"{low} of {len(items)} pass our safety scan with no flags. Install command for each.")
+    if len(d) > 165:  # long skill names: keep the first two
+        lead = " and ".join(names[:2])
+        d = (f"{len(items)} Claude Code skills for {label} compared: {lead} lead. "
+             f"{low} of {len(items)} pass our safety scan with no flags.")
+    if len(d) > 165:
+        d = f"{len(items)} Claude Code skills for {label}, ranked. {low} of {len(items)} pass our safety scan with no flags. Install command for each."
+    return d
+
+
 def render_best(slug: str, label: str, items: list[dict]) -> str:
     year = datetime.now().year
     title = f"Best Claude Code Skills for {label} ({year})"
@@ -1751,8 +1767,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
         title = f"Best Claude Skills for {label} ({year})"
     if len(html.unescape(title)) > 65:
         title = f"Best Claude Code Skills: {label}"
-    desc = (f"The top {len(items)} open-source Claude Code skills for {label}, ranked by relevance, then GitHub stars, "
-            f"with what each one does and a one-line install command.")
+    desc = best_desc(label, items)
     rows = []
     for i, s in enumerate(items, 1):
         rows.append(
@@ -2372,7 +2387,14 @@ def skill_title(s: dict) -> str:
     author = s.get("author") or ""
     if author and author.lower() not in name.lower():
         name = f"{name} ({author})"
-    # Add install intent when it fits without truncation; otherwise keep the short form.
+    # Lead with the safety scan result when it fits: it is what searchers want to know and no
+    # other directory puts it in the result title.
+    tag = {"low": "Low Risk", "review": "Review First", "high": "High Risk"}.get((s.get("safety") or {}).get("verdict") or "")
+    if tag:
+        for tail in (f" — Claude Code Skill ({tag})", f" — Claude Skill ({tag})"):
+            if len(html.unescape(name + tail)) <= 65:
+                return name + tail
+    # Otherwise add install intent when it fits without truncation; else keep the short form.
     if len(html.unescape(name + " — Claude Code Skill: Install & Usage")) <= 65:
         return name + " — Claude Code Skill: Install & Usage"
     if len(html.unescape(name + " — Claude Skill: Install & Usage")) <= 65:
