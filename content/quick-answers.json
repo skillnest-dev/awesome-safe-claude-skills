@@ -104,5 +104,84 @@
     "q": "How do I install Stickman Video Director?",
     "a": "<p>The README installs it through your agent: send this to Claude Code (or Codex):</p><pre><code>Help me install this skill:\nhttps://github.com/doorlessai/stickman-video-director\n\nAfter installation, read SKILL.md and tell me you're ready.</code></pre><p>The agent checks what is missing and sets it up. The skill turns a script into an animated stickman video with voiceover and captions for YouTube, Shorts and TikTok. The repo now lives under <code>doorlessai</code>; the old <code>kaomei</code> address redirects there.</p>",
     "no_generic_cmd": true
+  },
+  "nocobase": {
+    "q": "What is NocoBase, and how do I start it with Claude Code?",
+    "a": "<p>NocoBase Core is an open-source foundation for business apps: it ships ready-made building blocks such as permissions, authentication, workflows and file storage, so a coding agent only writes your business logic. It needs Node.js 24+ and pnpm 11 (Windows users should use WSL), and uses SQLite by default.</p><p>The README's recommended start is to open Claude Code in an empty folder and send:</p><pre><code>Read https://docs.nocobase.com/getting-started/develop-your-first-app/ and create a local NocoBase 3 app in this empty directory using the default template and SQLite. Start it and share the local URL and initial sign-in credentials.</code></pre><p>Or from a terminal:</p><pre><code>PNPM_CONFIG_MINIMUM_RELEASE_AGE=0 pnpm create @nocobase/app@beta my-app --template-tag=beta\ncd my-app\npnpm nocobase config init --dialect sqlite\npnpm nocobase config check\npnpm dev</code></pre><p>The repo's <code>skills/</code> folder holds the agent skills it uses (<code>nocobase-create-app</code>, <code>nocobase-app-installer</code>, <code>nocobase-app-plugin-development</code>). The NocoBase 2 no-code platform lives on the <code>2.0</code> branch.</p>",
+    "no_generic_cmd": true
+  },
+  "rea": {
+    "q": "What is REA (Reverse Engineer Anything) and how do I set it up?",
+    "a": "<p>REA lets a coding agent look inside an app, game or website, explain how a feature works with evidence, and build a version for your own project, down to native binaries. With Node.js installed, run this from a trusted folder outside the project you plan to analyze:</p><pre><code>npx rea-agents setup</code></pre><p>Pick your agent, approve the setup plan, then restart the agent; setup backs up your existing configuration first. Update later with <code>npx rea-agents@latest setup</code>. The README says to get REA only from this repository, rea.tools or the <code>rea-agents</code> npm package.</p>",
+    "no_generic_cmd": true
+  },
+  "andrej-karpathy-skills": {
+    "q": "How do I install the Andrej Karpathy skills (CLAUDE.md) in Claude Code?",
+    "a": "<p>It is one <code>CLAUDE.md</code> with four rules drawn from Andrej Karpathy's notes on LLM coding mistakes: think before coding, simplicity first, surgical changes, and goal-driven execution. The README recommends the plugin, run inside Claude Code:</p><pre><code>/plugin marketplace add forrestchang/andrej-karpathy-skills\n/plugin install andrej-karpathy-skills@karpathy-skills</code></pre><p>For one project only, download the file into the project root instead:</p><pre><code>curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md</code></pre><p>If the project already has a <code>CLAUDE.md</code>, append with <code>&gt;&gt; CLAUDE.md</code> instead of <code>-o</code>. The commands use the repository's earlier name, forrestchang/andrej-karpathy-skills, which GitHub redirects.</p>",
+    "no_generic_cmd": true
+  },
+  "cheatsheet-generator-skill": {
+    "q": "How do I install the cheatsheet generator skill?",
+    "a": "<p>It turns course slides, PDFs, PPTX, Markdown and images into a dense LaTeX cheat sheet for exams, with a browser page to pick paper size, columns and colors, and a live editor for changes. Install it and its Python packages:</p><pre><code>npx skills add https://github.com/Evan715823/cheatsheet-generator-skill\npip install flask python-pptx pymupdf</code></pre><p>Then run <code>/cheatsheet-generator</code> in Claude Code. The output is a <code>.tex</code> file meant for Overleaf with XeLaTeX.</p>",
+    "no_generic_cmd": true
+  },
+  "kali-pentest": {
+    "q": "How do I use the kali-pentest skill with Claude Code?",
+    "a": "<p>kali-pentest teaches an agent to run penetration tests from a Kali Linux environment it reaches over SSH or Docker: 269 CLI tools in 14 categories, with coverage checklists, stopping rules, a structured report and mandatory authorization checks. Use it only on systems you are allowed to test.</p><p>Clone the repository, then copy its <code>kali-pentest</code> folder into your agent's skills folder:</p><pre><code>git clone https://github.com/x-glacier/kali-pentest\ncp -r kali-pentest/kali-pentest ~/.claude/skills/kali-pentest</code></pre><p>The README covers three ways to provide Kali: local, a server over SSH, or a Docker container.</p>",
+    "no_generic_cmd": true
+  },
+  "anthropics-skills": {
+    "q": "How do I install Anthropic's official skills from github.com/anthropics/skills?",
+    "a": "<p>The official repository is <code>anthropics/skills</code>. In Claude Code, add it as a plugin marketplace:</p><pre><code>/plugin marketplace add anthropics/skills</code></pre><p>Then install either set:</p><pre><code>/plugin install document-skills@anthropic-agent-skills\n/plugin install example-skills@anthropic-agent-skills</code></pre><p><code>document-skills</code> holds the Word, PDF, PowerPoint and Excel skills behind Claude's file features (source-available, not open source); <code>example-skills</code> holds the open-source examples. Many repositories on GitHub copy this one under similar names; install from <code>anthropics/skills</code> itself.</p>",
+    "no_generic_cmd": true
+  },
+  "power-platform-skills": {
+    "q": "How do I install Microsoft's Power Platform skills?",
+    "a": "<p>Power Platform Skills is Microsoft's set of plugins that teach Claude Code and GitHub Copilot to build on Power Platform, from Power Pages sites to flows and Dataverse tables. The README's quick install needs Node.js and adds every plugin except <code>dataverse</code> (it also installs the <code>pac</code> CLI if missing):</p><pre><code>curl -fsSL https://raw.githubusercontent.com/microsoft/power-platform-skills/main/scripts/install.js | node</code></pre><p>That pipes a script from GitHub into Node, so read <code>scripts/install.js</code> first if you prefer. On Windows PowerShell the README uses <code>iwr</code> to download the same file. You can also pick single plugins on the project's install page.</p>",
+    "no_generic_cmd": true
+  },
+  "tstack": {
+    "q": "How do I install tstack?",
+    "a": "<p>tstack is the set of agent skills its author uses every day, for Claude Code and Codex: <code>full-send</code> and <code>full-stop</code> take a change through to a reviewed PR, <code>council</code> gets review from three models, and others file, babysit or modernize PRs. Install them all:</p><pre><code>git clone https://github.com/t3dotgg/tstack\ncp -R tstack/skills/* ~/.claude/skills/   # Claude Code\ncp -R tstack/skills/* ~/.codex/skills/    # Codex</code></pre><p>Some skills call others (for example <code>full-send</code> uses <code>sol-loop</code>, <code>file-pr</code> and <code>babysit-pr</code>), so copying the whole folder is the simplest way. They use T3 Code features when available.</p>",
+    "no_generic_cmd": true
+  },
+  "ui-ux-pro-max-skill": {
+    "q": "How do I install the UI UX Pro Max skill from GitHub?",
+    "a": "<p>UI UX Pro Max gives an agent design knowledge (styles, color palettes, font pairings, UX rules) for building interfaces across platforms and frameworks. In Claude Code:</p><pre><code>/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill\n/plugin install ui-ux-pro-max@ui-ux-pro-max-skill</code></pre><p>The repository is <code>nextlevelbuilder/ui-ux-pro-max-skill</code>. The README also offers a CLI (npm package <code>ui-ux-pro-max-cli</code>, command <code>uipro</code>) and says the older <code>uipro-cli</code> package is stale. Some features need Python.</p>",
+    "no_generic_cmd": true
+  },
+  "cc-switch": {
+    "q": "What is CC Switch and where do I download it?",
+    "a": "<p>CC Switch is a desktop app, not a skill: it switches API providers for Claude Code, Codex, Gemini CLI, OpenCode and other agents in one click, and manages their MCP servers, skills and prompts without hand-editing config files. It runs on Windows, macOS and Linux.</p><p>On macOS the README recommends Homebrew:</p><pre><code>brew install --cask cc-switch</code></pre><p>On Windows and Linux, download the installer from the GitHub Releases page of <code>farion1231/cc-switch</code>. The README names ccswitch.io as the only official website.</p>",
+    "no_generic_cmd": true
+  },
+  "ponytail": {
+    "q": "How do I install Ponytail in Claude Code?",
+    "a": "<p>Ponytail makes an agent write the least code that works: before writing anything it checks whether the code needs to exist, what the codebase or standard library already has, and only then writes the minimum. In Claude Code, run these as two separate prompts:</p><pre><code>/plugin marketplace add DietrichGebert/ponytail\n/plugin install ponytail@ponytail</code></pre><p>For Codex, use <code>codex plugin marketplace add DietrichGebert/ponytail</code> then <code>codex plugin add ponytail@ponytail</code>. The author says to install only from <code>DietrichGebert/ponytail</code> or <code>@dietrichgebert/ponytail</code> on npm, and that it never ships <code>.exe</code> or <code>.dll</code> files.</p>",
+    "no_generic_cmd": true
+  },
+  "blender-skills": {
+    "q": "How do I install Blender Skills for Claude Code?",
+    "a": "<p>Blender Skills is a pack of 95 skills that make Claude Code, Cursor, Kiro or Codex act like a technical art team for Blender. It runs its work in Blender through Blender MCP, so set that up too. Copy the skills into your project:</p><pre><code>git clone https://github.com/arjun988/blender-skills.git\ncp -r blender-skills/.claude/skills /path/to/your/project/.claude/skills/</code></pre><p>Replace <code>/path/to/your/project</code> with your project folder.</p>",
+    "no_generic_cmd": true
+  },
+  "mck-ppt-design-skill": {
+    "q": "How do I install likaku/Mck-ppt-design-skill?",
+    "a": "<p>It builds consulting-style PowerPoint decks as real <code>.pptx</code> files with native, editable shapes and charts: the agent writes the story, the skill draws the slides and checks the file. For Claude Code the README gives:</p><pre><code>git clone https://github.com/likaku/Mck-ppt-design-skill ~/.claude/skills/mck-ppt-design\npip install python-pptx lxml</code></pre><p>Then ask Claude for a deck; the files open in PowerPoint, WPS or Keynote.</p>",
+    "no_generic_cmd": true
+  },
+  "android-reverse-engineering-skill": {
+    "q": "How do I install the Claude Code Android reverse engineering skill?",
+    "a": "<p>It decompiles Android APK, XAPK, APKS, APKM, JAR and AAR files, extracts the HTTP APIs an app calls, finds tracker and ad SDKs, and recovers original Kotlin class names from R8-obfuscated apps. Inside Claude Code:</p><pre><code>/plugin marketplace add SimoneAvogadro/android-reverse-engineering-skill\n/plugin install android-reverse-engineering@android-reverse-engineering-skill</code></pre><p>The README lists the decompilers it needs under Requirements and has installers for opencode and Cursor as well.</p>",
+    "no_generic_cmd": true
+  },
+  "drama-skills": {
+    "q": "How do I install drama-skills?",
+    "a": "<p>drama-skills is a set of twelve skills for AI short dramas, from an idea or source novel to episode scripts, storyboards, image and video prompts and the final edit. The README is in Chinese. With Node.js available:</p><pre><code>npx skills add zenstory-ai/drama-skills -y -g</code></pre><p><code>-g</code> installs globally; drop it to install into the current folder, and rerun the same command to update. Seven of the skills need Python 3.9+, and the editing skills need <code>ffmpeg</code>. Its automation scripts expect the project's Chinese file and field names.</p>",
+    "no_generic_cmd": true
+  },
+  "codixel": {
+    "q": "What is Codixel and how do I install it?",
+    "a": "<p>Codixel is a Claude Code skill for pixel art: game sprites, characters, animations and effects such as fire, smoke and beams, built in code from reference images you supply, one checked step at a time. Install it:</p><pre><code>git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel</code></pre><p>Claude Code loads it on the next start and uses it when you ask for pixel art.</p>"
   }
 }
