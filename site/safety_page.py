@@ -155,7 +155,7 @@ def section(s: dict) -> str:
     scanned = ""
     if r.get("scanned_at"):
         scanned = f"Scanned {_e(r['scanned_at'])}"
-        if r.get("commit"):
+        if re.fullmatch(r"[0-9a-f]{7,40}", str(r.get("commit") or "")):  # older scans stored "HEAD", not a SHA
             scanned += f" at commit <code>{_e(r['commit'][:7])}</code>"
         scanned += f", {int(r.get('files_scanned') or 0)} files. "
     report = f"{ISSUES}?title={quote('Safety scan: ' + s['slug'])}&labels=safety"
