@@ -110830,6 +110830,23 @@
   "pushed_at": "2026-10-21",
   "v": 3
  },
+ "skill-compare": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "skillnest.dev"
+  ],
+  "findings": [],
+  "files_scanned": 4,
+  "scanned_at": "2026-12-22",
+  "commit": "",
+  "scope": "skills/skill-compare",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
+  "v": 3
+ },
  "skill-compass": {
   "verdict": "low",
   "has_code": true,

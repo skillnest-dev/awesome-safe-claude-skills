@@ -106134,6 +106134,32 @@
   "has_marketplace": true,
   "skill_path": ""
  },
+ "skill-compare": {
+  "license": "MIT",
+  "pushed_at": "2026-12-22",
+  "archived": false,
+  "repo_stars": 4,
+  "has_marketplace": true,
+  "skill_path": "skills/skill-compare",
+  "skill_md": {
+   "name": "skill-compare",
+   "description": "Compares two Claude Code skills (or plugins) side by side using only checkable facts - safety scan, hooks, MCP servers, code files, outside hosts, pre-approved tools, description quality, stars, last update and license. Use when the user asks which of two skills to install, says \"skill A or skill B\", \"compare these skills\", or pastes two skill links.",
+   "keys": [
+    "allowed-tools",
+    "description",
+    "name"
+   ],
+   "outline": [
+    "skill-compare",
+    "How to run it",
+    "What to tell the user",
+    "Notes"
+   ],
+   "excerpt": "# skill-compare\n\nHelps the user choose between two skills that do a similar job. Every row in the comparison comes from the skills' own files or from GitHub, with its source shown, so the choice rests on facts rather than on how each README sells itself. Nothing from either skill is installed or run.\n\n## How to run it\n\nThe script is `scripts/compare.py` next to this file and needs only Python 3. It bundles the same checker as vet-skill (`vet.py` and `rules.json`). Run it with the Bash tool and ask the user before you do, as for any other command.\n\n```bash\npython3 \"${CLAUDE_SKILL_DIR}/scripts/compare.py\" OWNER/REPO-A OWNER/REPO-B\npython3 \"${CLAUDE_SKILL_DIR}/scripts/compare.py\" https://github.com/o/r/tree/main/skills/x https://github.com/o2/r2\npython3 \"${CLAUDE_SKILL_DIR}/scripts/compare.py\" ./folder-a ./folder-b --local a --local b\n```\n…",
+   "lines": 32
+  },
+  "has_scripts": true
+ },
  "skill-compass": {
   "license": "",
   "pushed_at": "2026-12-20",

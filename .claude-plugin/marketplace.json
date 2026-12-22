@@ -15,12 +15,23 @@
       "source": "./",
       "strict": false,
       "version": "1.0.0",
-      "author": {"name": "SkillNest", "url": "https://skillnest.dev"},
+      "author": {
+        "name": "SkillNest",
+        "url": "https://skillnest.dev"
+      },
       "homepage": "https://skillnest.dev/skills/vet-skill/",
       "license": "MIT",
       "category": "security",
-      "keywords": ["security", "safety", "skills", "plugins", "audit"],
-      "skills": ["./skills/vet-skill"]
+      "keywords": [
+        "security",
+        "safety",
+        "skills",
+        "plugins",
+        "audit"
+      ],
+      "skills": [
+        "./skills/vet-skill"
+      ]
     },
     {
       "name": "skill-tidy",
@@ -28,12 +39,44 @@
       "source": "./",
       "strict": false,
       "version": "1.0.0",
-      "author": {"name": "SkillNest", "url": "https://skillnest.dev"},
+      "author": {
+        "name": "SkillNest",
+        "url": "https://skillnest.dev"
+      },
       "homepage": "https://skillnest.dev/skills/skill-tidy/",
       "license": "MIT",
       "category": "productivity",
-      "keywords": ["skills", "cleanup", "context", "productivity"],
-      "skills": ["./skills/skill-tidy"]
+      "keywords": [
+        "skills",
+        "cleanup",
+        "context",
+        "productivity"
+      ],
+      "skills": [
+        "./skills/skill-tidy"
+      ]
+    },
+    {
+      "name": "skill-compare",
+      "description": "Compare two Claude Code skills side by side on checkable facts: safety scan, hooks, MCP servers, outside hosts, permissions, stars and last update.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "author": {
+        "name": "SkillNest",
+        "url": "https://skillnest.dev"
+      },
+      "homepage": "https://skillnest.dev/skills/skill-compare/",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "compare",
+        "security"
+      ],
+      "skills": [
+        "./skills/skill-compare"
+      ]
     }
   ]
 }

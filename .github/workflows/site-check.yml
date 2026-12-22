@@ -12,6 +12,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/site_check.py'
+      - 'scripts/check_skill_copies.py'
+      - 'skills/**'
       - '.github/workflows/site-check.yml'
 
 permissions:
@@ -42,7 +44,9 @@ jobs:
         run: |
           set +e
           python3 scripts/site_check.py > report.md
-          echo "code=$?" >> "$GITHUB_OUTPUT"
+          code=$?
+          python3 scripts/check_skill_copies.py >> report.md || code=1
+          echo "code=$code" >> "$GITHUB_OUTPUT"
           cat report.md
 
       - name: Open or update the issue

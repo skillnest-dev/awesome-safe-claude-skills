@@ -31,7 +31,7 @@ DATA = PROJECT / "data" / "skills.json"
 OUT = ROOT / "dist"
 MIN_TAG_INDEX = 15
 BADGE_HOLDERS: dict = {}  # filled in main() from data/badge-holders.json
-OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief", "skill-scout", "vet-skill", "skill-tidy"}  # our own skills: always indexable, even with 0 stars
+OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief", "skill-scout", "vet-skill", "skill-tidy", "skill-compare"}  # our own skills: always indexable, even with 0 stars
 _ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
 SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
@@ -1362,7 +1362,7 @@ CATEGORY_OVERRIDES = {slug: cat for cat, slugs in {
 }.items() for slug in slugs}
 # Hand-checked fixes for high-star skills the automatic guess got wrong
 CATEGORY_OVERRIDES.update({
-    "skill-tidy": "meta", "ecc": "meta", "hermes-agent": "meta", "agency-agents": "meta", "gstack": "meta", "paperclip": "meta",
+    "skill-tidy": "meta", "skill-compare": "meta", "ecc": "meta", "hermes-agent": "meta", "agency-agents": "meta", "gstack": "meta", "paperclip": "meta",
     "firecrawl": "automation", "scrapling": "automation", "agent-reach": "automation",
     "graphify": "development", "impeccable": "design", "kami": "document-processing", "book-to-skill": "document-processing", "hyperframes": "content-creation", "ruview": "other",
 })

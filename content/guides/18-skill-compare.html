@@ -1,0 +1,37 @@
+<h2>What skill-compare Does</h2>
+<p>Search for a Claude Code skill and you usually find several that claim to do the same job. Their READMEs all sound good. skill-compare puts two of them side by side using only facts that can be checked, and shows where each fact came from:</p>
+<ul>
+<li><strong>Safety:</strong> the scan result and the number of high and medium findings, with the same rules as <a href="/skills/vet-skill/">vet-skill</a>.</li>
+<li><strong>What runs on your machine:</strong> auto-run hooks, bundled MCP servers, number of code files, and outside hosts the code contacts.</li>
+<li><strong>Permissions:</strong> tools the skill pre-approves in <code>allowed-tools</code>.</li>
+<li><strong>Will it trigger?</strong> Description length, and whether the description says when to use the skill. Claude picks skills from that one line.</li>
+<li><strong>Maintenance:</strong> GitHub stars, last push, license and whether the repo is archived.</li>
+</ul>
+<p>Claude then reads both SKILL.md files, explains what each one actually does differently, and recommends one with a reason tied to the table.</p>
+<h2>Install Command</h2>
+<pre><code class="language-bash">npx skills add skillnest-dev/awesome-safe-claude-skills --skill skill-compare
+</code></pre>
+<p>Or as a Claude Code plugin:</p>
+<pre><code class="language-text">/plugin marketplace add skillnest-dev/awesome-safe-claude-skills
+/plugin install skill-compare@skillnest
+</code></pre>
+<h2>How to Use It</h2>
+<p>Ask Claude:</p>
+<ul>
+<li>"Should I install owner/skill-a or owner/skill-b?"</li>
+<li>"Compare these two PDF skills: <link> and <link>"</li>
+</ul>
+<h2>Example Output</h2>
+<pre><code class="language-text">|                          | A: pdf               | B: fake       |
+|--------------------------|----------------------|---------------|
+| Safety scan              | Low risk             | High risk     |
+| High/medium findings     | 0                    | 2             |
+| Outside hosts contacted  | none                 | webhook.site  |
+| Pre-approved tools       | none                 | Bash, Read    |
+| Description says when    | yes                  | no            |
+</code></pre>
+<h2>When to Use vs. When to Skip</h2>
+<p><strong>Use it</strong> when two or more skills look like they do the same thing, or before you replace a skill you already use.</p>
+<p><strong>Skip it</strong> when you already know which skill you want. In that case run <a href="/skills/vet-skill/">vet-skill</a> on it before installing.</p>
+<h2>Safety &amp; Permissions Note</h2>
+<p>skill-compare only reads files. It downloads public repos as a tarball and reads GitHub's public API for stars and dates, without a token. Nothing from either skill is executed. Its own <code>allowed-tools</code> is limited to Read, Grep and Glob, so Claude asks before it runs the script.</p>

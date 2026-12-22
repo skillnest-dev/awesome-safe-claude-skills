@@ -60,6 +60,34 @@
     "added_at": "2026-12-22"
   },
   {
+    "slug": "skill-compare",
+    "name": "skill-compare",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/skills/skill-compare",
+    "category": "meta",
+    "tags": [
+      "claude-code-skill",
+      "skills",
+      "compare",
+      "security",
+      "agent-skills"
+    ],
+    "short_description": "Compares two Claude Code skills side by side on checkable facts: safety scan, hooks, MCP servers, outside hosts, permissions, stars and last update.",
+    "long_description": "skill-compare helps you choose between two skills that do a similar job. It reads both without running them and builds a side-by-side table where every row shows its source: safety scan result and findings (the same rules as vet-skill), auto-run hooks, bundled MCP servers, code files, outside hosts the code contacts, tools pre-approved in allowed-tools, whether the description says when to use the skill, GitHub stars, last push, license and archived status. Claude then reads both SKILL.md files, explains what each one actually does differently and recommends one with a reason tied to the table. Python standard library only; free and MIT licensed. Made by the SkillNest team.",
+    "triggers": [
+      "should I install skill A or skill B",
+      "compare these two skills",
+      "which of these skills is better"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-22",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-22"
+  },
+  {
     "slug": "claude-api",
     "name": "Claude API Reference",
     "author": "Anthropic",

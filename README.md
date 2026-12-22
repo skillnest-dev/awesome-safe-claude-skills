@@ -15,7 +15,8 @@ A skill can run shell commands on your machine, add hooks that fire on every too
 
 - **Check before you install, inside Claude Code:** [vet-skill](skills/vet-skill) is a free skill in this repo. Ask Claude "is this skill safe?" and it scans the repo, then explains every risky line. It can also audit everything you have installed: `npx skills add skillnest-dev/awesome-safe-claude-skills --skill vet-skill`
 - **Too many skills installed?** [skill-tidy](skills/skill-tidy) is a free, read-only skill that shows what your skills cost in context and which ones overlap, are broken or too vague to trigger: `npx skills add skillnest-dev/awesome-safe-claude-skills --skill skill-tidy`
-- **Install both as Claude Code plugins:** `/plugin marketplace add skillnest-dev/awesome-safe-claude-skills`, then `/plugin install vet-skill@skillnest` and `/plugin install skill-tidy@skillnest`
+- **Two skills that do the same job?** [skill-compare](skills/skill-compare) puts them side by side on checkable facts (safety scan, hooks, permissions, stars, last update): `npx skills add skillnest-dev/awesome-safe-claude-skills --skill skill-compare`
+- **Install as Claude Code plugins:** `/plugin marketplace add skillnest-dev/awesome-safe-claude-skills`, then `/plugin install vet-skill@skillnest`, `skill-tidy@skillnest` or `skill-compare@skillnest`
 - **Check one skill yourself:** the [Skill Safety Checker](https://skillnest.dev/tools/skill-safety-checker/) scans any public GitHub skill in your browser.
 - **Skill author?** Get a free [safety badge](https://skillnest.dev/badge/) for your README. Skills that show it get their own page on SkillNest.
 - **Use the data:** free JSON API with every skill and its scan result at [skillnest.dev/api](https://skillnest.dev/api/).
