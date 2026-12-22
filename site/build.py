@@ -856,6 +856,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 
 LISTING_CAP = 120
+KNOWN_URLS = set(json.loads((Path(__file__).resolve().parent.parent / "data" / "known-urls.json").read_text())["indexed"])
 
 
 def render_listing(title: str, description: str, skills: list[dict], canonical: str) -> str:
@@ -2514,7 +2515,7 @@ def tag_link(tag: str, all_skills: list[dict]) -> str:
     """Link a tag only if its page is indexable; thin tags stay plain text so crawlers skip noindex pages."""
     if not _TAG_COUNTS:
         _TAG_COUNTS.update(x for s in all_skills for x in (s.get("tags") or []))
-    if _TAG_COUNTS[tag] >= MIN_TAG_INDEX and tag in PILLAR_TAGS:
+    if (_TAG_COUNTS[tag] >= MIN_TAG_INDEX and tag in PILLAR_TAGS) or f"/tag/{tag}/" in KNOWN_URLS:
         return f'<a href="/tag/{esc(tag)}/">{esc(tag)}</a>'
     return f'<span style="opacity:.6">{esc(tag)}</span>'
 
@@ -2795,8 +2796,15 @@ def main() -> int:
     _bh_path = PROJECT / "data" / "badge-holders.json"
     BADGE_HOLDERS.update(json.loads(_bh_path.read_text()) if _bh_path.exists() else {})
     _allow |= set(BADGE_HOLDERS) & {s["slug"] for s in skills}
+    # URLs Google has indexed (data/known-urls.json) are never dropped: the skill page is rebuilt,
+    # or, for URL-shaped duplicate slugs, 301s to the repo. scripts/seo_audit.py enforces this.
+    _known_slugs = {u.split("/")[2] for u in KNOWN_URLS if u.startswith("/skills/")}
+    _all_slugs = {s["slug"] for s in skills}
+    _known_junk = {sl for sl in _known_slugs if sl.startswith("https-github-com")}
+    _allow |= (_known_slugs & _all_slugs) - _known_junk
     _REDIRECT_TO_REPO = {s["slug"]: s.get("repo_url") for s in skills
-                         if s["slug"] in _old_allow and s["slug"] not in _allow and (s.get("repo_url") or "").startswith("https://github.com/")}
+                         if (s["slug"] in _old_allow or s["slug"] in _known_junk) and s["slug"] not in _allow
+                         and (s.get("repo_url") or "").startswith("https://github.com/")}
     for s in skills:
         s["thin"] = s["slug"] not in _allow
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
@@ -2870,15 +2878,17 @@ def main() -> int:
     for s in skills:
         cats.setdefault(s.get("category", "other"), []).append(s)
     for cat, items in cats.items():
-        write_file(
-            f"category/{cat}/index.html",
-            render_listing(
-                title=f"{cat.replace('-', ' ').title()} Skills ({len(items)})",
-                description=category_desc(cat, items),
-                skills=items,
-                canonical=f"/category/{cat}/",
-            ).replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"'),
+        _cpage = render_listing(
+            title=f"{cat.replace('-', ' ').title()} Skills ({len(items)})",
+            description=category_desc(cat, items),
+            skills=items,
+            canonical=f"/category/{cat}/",
         )
+        if f"/category/{cat}/" in KNOWN_URLS:  # Google indexed it: keep it indexable
+            urls.append(f"/category/{cat}/")
+        else:
+            _cpage = _cpage.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+        write_file(f"category/{cat}/index.html", _cpage)
 
     # Tag pages
     tags: dict[str, list[dict]] = {}
@@ -2887,7 +2897,8 @@ def main() -> int:
             tags.setdefault(t, []).append(s)
     for tag, items in tags.items():
         # Dec 2026: thousands of thin tag pages made the site look mass-generated; build only pillar tags
-        if tag not in PILLAR_TAGS:
+        _known_tag = f"/tag/{tag}/" in KNOWN_URLS
+        if tag not in PILLAR_TAGS and not _known_tag:
             continue
         page = render_listing(
             title=tag_title(tag, len(items)),
@@ -2900,8 +2911,11 @@ def main() -> int:
         _is_orphan_tag = tag in _ORPHAN_NOINDEX_TAGS or tag not in PILLAR_TAGS
         if _is_orphan_tag:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"')
-        write_file(f"tag/{tag}/index.html", page)
-        page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')  # Dec 2026: all tag pages noindex
+        if _known_tag:  # Google indexed it: keep it indexable (data/known-urls.json)
+            page = page.replace('content="noindex,follow"', 'content="index,follow,max-image-preview:large"')
+            urls.append(f"/tag/{tag}/")
+        else:
+            page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')  # Dec 2026: other tag pages noindex
         write_file(f"tag/{tag}/index.html", page)
 
     # Compare pages — top 12 featured × 12 other = ~50 cross pairs
@@ -3189,6 +3203,9 @@ def main() -> int:
     _rr += [f"/skills/{slug}/ {url} 301" for slug, url in sorted(_REDIRECT_TO_REPO.items()) if slug not in _built][:1800]
     # No compare pages are built any more, so every old /compare/ URL goes to the topic guides
     # (Cloudflare applies redirects before files, so this is only safe while /compare/ is empty).
+    for _u in KNOWN_URLS:
+        if (_u.startswith("/tag/") or _u.startswith("/category/")) and not (OUT / _u.strip("/") / "index.html").exists():
+            _rr.append(f"{_u} /best/ 301")
     if not (OUT / "compare").exists():
         _rr.append("/compare/* /best/ 301")
     write_file("_redirects", "\n".join(_rr) + "\n")

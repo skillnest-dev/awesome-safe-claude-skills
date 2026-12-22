@@ -11,6 +11,7 @@ GitHub workflow fails (GitHub emails the owner):
   - an indexable page that is missing from the sitemap
   - a _redirects rule whose source is a real page (Cloudflare would hide the page)
   - a page over 1 MB of HTML
+  - a URL Google has indexed (data/known-urls.json) that would now 404 or be noindex
 
 WARNINGS are printed only: titles over 65 characters, short descriptions,
 duplicate descriptions, indexable pages with no internal links.
@@ -163,6 +164,16 @@ def audit(dist: Path) -> tuple[list[str], list[str]]:
             continue
         if src in pages or (src.rstrip("/") + "/") in pages:
             errors.append(f"_redirects source is a real page, which Cloudflare would hide: {src}")
+    # 5. URLs Google has indexed must stay alive: an indexable page, or a 301 (data/known-urls.json)
+    kpath = dist.parent.parent / "data" / "known-urls.json"
+    if kpath.exists():
+        for u in json.loads(kpath.read_text())["indexed"]:
+            h = pages.get(u)
+            if h is not None:
+                if "noindex" in _robots(h):
+                    errors.append(f"indexed URL is now noindex (Google would drop it): {u}")
+            elif not (u in rsrc or any(u.startswith(w) for w in rwild)):
+                errors.append(f"indexed URL would 404 (no page, no redirect): {u}")
     return errors, warnings
 
 
