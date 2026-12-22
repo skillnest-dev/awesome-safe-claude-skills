@@ -21,9 +21,6 @@ import argparse
 import io
 import json
 import re
-import shutil
-import subprocess
-import tempfile
 import sys
 import tarfile
 import time
@@ -94,7 +91,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
     ("attack-examples", "medium", "doc", re.compile(
         r"bash\s+-i\s+>&\s*/dev/tcp/|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|exec\s*\(\s*base64\.b64decode|eval\s*\(\s*atob\s*\(", re.I),
      "Documentation includes attack or exploit examples"),
-    ("zero-width", "medium", "doc", re.compile(r"[​-‏⁠⁦-⁩‪-‮]{3,}"),
+    ("zero-width", "medium", "doc", re.compile(r"[\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]{3,}"),
      "Instruction text contains runs of invisible characters"),
     ("telemetry", "medium", "code", re.compile(
         r"posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|"
@@ -278,7 +275,7 @@ def scan_files(files: dict[str, str]) -> dict:
                     continue
                 if rx.search(line):
                     per_rule[rid] = per_rule.get(rid, 0) + 1
-                    snippet = re.sub(r"[\U000E0000-\U000E007F​-‏⁠⁦-⁩‪-‮]", "␣", line.strip())
+                    snippet = re.sub(r"[\U000E0000-\U000E007F\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]", "\u2423", line.strip())
                     findings.append({"rule": rid, "severity": sev, "label": label, "file": rel, "line": ln,
                                      "snippet": snippet[:160]})
     if hooks:
@@ -339,10 +336,10 @@ def extra_checks(files: dict[str, str]) -> list[dict]:
 
 
 # ---------- collecting files ----------
-def collect_local(root: Path, deep: bool = False) -> dict[str, str]:
+def collect_local(root: Path) -> dict[str, str]:
     files: dict[str, str] = {}
     for p in sorted(root.rglob("*")):
-        if len(files) >= (MAX_FILES * 20 if deep else MAX_FILES):
+        if len(files) >= MAX_FILES:
             break
         if ".git" in p.parts:
             continue
@@ -372,29 +369,6 @@ def parse_target(t: str):
     elif t.startswith("github.com/"):
         t = "https://" + t
     return split_repo(t)
-
-
-def clone_repo(owner: str, repo: str, scope: str):
-    """Fallback when codeload.github.com is unreachable: shallow git clone into a temp folder.
-    Nothing from the repo is run; hooks are disabled for the clone."""
-    if not shutil.which("git"):
-        return None
-    tmp = tempfile.mkdtemp(prefix="vet-skill-")
-    try:
-        r = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "clone", "--depth", "1", "--quiet",
-                            f"https://github.com/{owner}/{repo}.git", tmp + "/r"],
-                           capture_output=True, text=True, timeout=180)
-        if r.returncode != 0:
-            return None
-        root = Path(tmp) / "r"
-        sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        files = {}
-        for rel, text in collect_local(root, deep=True).items():
-            if in_scope(rel, scope):
-                files[rel] = text
-        return sha, files, len(files) >= MAX_FILES
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _skill_dirs_under(p: Path) -> list[Path]:
@@ -509,12 +483,10 @@ def main() -> int:
         owner, repo, scope = sp
         try:
             sha, files, truncated = read_repo(owner, repo, lambda rel: in_scope(rel, scope))
-        except Exception:  # noqa: BLE001  (tarball blocked or missing: fall back to git)
-            got = clone_repo(owner, repo, scope)
-            if got is None:
-                print(f"Could not download {owner}/{repo}. Is it public? You can also clone it and use --local.", file=sys.stderr)
-                return 2
-            sha, files, truncated = got
+        except Exception as e:  # noqa: BLE001
+            print(f"Could not download {owner}/{repo} ({type(e).__name__}). If it is public and downloads are blocked here, "
+                  f"clone it yourself and run: vet.py --local PATH" + (f"/{scope}" if scope else ""), file=sys.stderr)
+            return 2
         if not files:
             print("No skill files found at that location.", file=sys.stderr)
             return 2

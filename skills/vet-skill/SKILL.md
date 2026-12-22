@@ -54,6 +54,7 @@ These are the same rules SkillNest runs every week on more than 5,000 public ski
 
 ## Notes
 
-- Repos are downloaded as a tarball from GitHub, or with a shallow `git clone` (git hooks disabled) if the tarball is blocked. Nothing from the repo is executed.
+- Repos are downloaded as a tarball from GitHub and read in memory. Nothing from the repo is executed.
+- If the download is blocked where you are running, ask the user, then clone the repo with `git clone --depth 1` into a temporary folder and run the checker with `--local` on that folder.
 - Only skill-related files are read: SKILL.md, scripts, hooks, plugin and MCP config, up to 120 files.
 - Test folders and comments are skipped for most rules to cut false alarms.

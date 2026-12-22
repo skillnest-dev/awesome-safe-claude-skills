@@ -76,4 +76,4 @@ This is a pattern scan, not a security audit. Code written to avoid detection ca
 [skill-tidy](/skills/skill-tidy/) checks whether the skills you already have work well together: context cost, overlaps, broken frontmatter and vague descriptions.
 
 ## Safety & Permissions Note
-vet-skill only reads files. It downloads public repos from GitHub as a tarball, or with a shallow `git clone` with git hooks turned off, then deletes the temporary copy. Its own `allowed-tools` is limited to Read, Grep and Glob, so Claude still asks before it runs the checker.
+vet-skill only reads files. It downloads public repos from GitHub as a tarball and reads them in memory, without writing them to disk. Its own `allowed-tools` is limited to Read, Grep and Glob, so Claude still asks before it runs the checker.

@@ -104,7 +104,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
     ("attack-examples", "medium", "doc", re.compile(
         r"bash\s+-i\s+>&\s*/dev/tcp/|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|exec\s*\(\s*base64\.b64decode|eval\s*\(\s*atob\s*\(", re.I),
      "Documentation includes attack or exploit examples"),
-    ("zero-width", "medium", "doc", re.compile(r"[​-‏⁠⁦-⁩‪-‮]{3,}"),
+    ("zero-width", "medium", "doc", re.compile(r"[\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]{3,}"),
      "Instruction text contains runs of invisible characters"),
     ("telemetry", "medium", "code", re.compile(
         r"posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|"
@@ -288,7 +288,7 @@ def scan_files(files: dict[str, str]) -> dict:
                     continue
                 if rx.search(line):
                     per_rule[rid] = per_rule.get(rid, 0) + 1
-                    snippet = re.sub(r"[\U000E0000-\U000E007F​-‏⁠⁦-⁩‪-‮]", "␣", line.strip())
+                    snippet = re.sub(r"[\U000E0000-\U000E007F\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]", "\u2423", line.strip())
                     findings.append({"rule": rid, "severity": sev, "label": label, "file": rel, "line": ln,
                                      "snippet": snippet[:160]})
     if hooks:
