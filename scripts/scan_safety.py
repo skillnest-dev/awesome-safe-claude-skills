@@ -399,7 +399,9 @@ TRACKED = ("verdict", "has_code", "hooks", "mcp")
 def _state(r: dict) -> dict:
     return {"verdict": r.get("verdict"), "has_code": bool(r.get("has_code")), "hooks": bool(r.get("hooks")),
             "mcp": bool(r.get("mcp")), "hosts": len(r.get("hosts") or []),
-            "high": sum(1 for f in r.get("findings") or [] if f.get("severity") == "high")}
+            "high": sum(1 for f in r.get("findings") or [] if f.get("severity") == "high"),
+            # which medium/high rules fired, so a change can say what appeared or went away
+            "rules": sorted({f.get("rule") for f in r.get("findings") or [] if f.get("severity") in ("high", "medium")})}
 
 
 def record_history(out: dict) -> None:
@@ -413,10 +415,13 @@ def record_history(out: dict) -> None:
             continue
         st = _state(r)
         ev = hist.setdefault(slug, [])
+        if ev and "rules" not in ev[-1]:
+            # Events written before rules were tracked: fill them in instead of logging a fake change.
+            ev[-1]["rules"] = st["rules"]
         last = {k: ev[-1].get(k) for k in st} if ev else None
         if last == st:
             continue
-        ev.append({"date": r.get("scanned_at") or today, "commit": "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:7], **st})
+        ev.append({"date": r.get("scanned_at") or today, "commit": "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:12], **st})
         del ev[:-25]
         changed += 1
     HISTORY.write_text(json.dumps(dict(sorted(hist.items())), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -62,6 +62,24 @@ def _repo(url: str):
     return (m.group(1), m.group(2).removesuffix(".git")) if m else None
 
 
+RULE_TEXT = {
+    "remote-pipe": "pipes a remote script into a shell",
+    "mcp": "bundles an MCP server",
+    "hooks": "installs hooks that run automatically",
+    "ssh-access": "touches SSH keys",
+    "keychain": "reads macOS Keychain credentials",
+    "chat-webhook": "posts to a chat webhook",
+    "zero-width": "has invisible characters in its instructions",
+    "hidden-unicode": "has hidden Unicode in its instructions",
+    "attack-examples": "includes exploit examples in its docs",
+    "secret-files": "reads credential or wallet files",
+    "obfuscated-exec": "decodes hidden code and runs it",
+    "wipe-disk": "can delete the home folder or disk",
+    "capture-exfil": "sends data to a request-capture service",
+    "reverse-shell": "opens a remote shell",
+}
+
+
 def _describe(prev: dict | None, ev: dict) -> str:
     vl = lambda v: VERDICTS.get(v, VERDICTS["unscanned"])[0]  # noqa: E731
     if not prev:
@@ -78,6 +96,14 @@ def _describe(prev: dict | None, ev: dict) -> str:
                        ("mcp", "added an MCP server", "removed its MCP server")):
         if bool(prev.get(k)) != bool(ev.get(k)):
             ch.append(on if ev.get(k) else off)
+    if "rules" in prev and "rules" in ev:
+        before, after = set(prev.get("rules") or []), set(ev.get("rules") or [])
+        for r in sorted(after - before):
+            if r not in ("hooks", "mcp") and r in RULE_TEXT:
+                ch.append("now " + RULE_TEXT[r])
+        for r in sorted(before - after):
+            if r not in ("hooks", "mcp") and r in RULE_TEXT:
+                ch.append("no longer " + RULE_TEXT[r])
     if (prev.get("hosts") or 0) != (ev.get("hosts") or 0):
         ch.append(f"outside hosts {prev.get('hosts') or 0} → {ev.get('hosts') or 0}")
     if (prev.get("high") or 0) != (ev.get("high") or 0):
@@ -86,17 +112,23 @@ def _describe(prev: dict | None, ev: dict) -> str:
     return txt[:1].upper() + txt[1:] if txt else "Rescanned"
 
 
-def history_html(events: list[dict]) -> str:
-    """Week-by-week record of how this skill's scan result changed. Only shown once there is a change."""
-    if len(events) < 2:
+def history_html(events: list[dict], slug: str = "") -> str:
+    """Week-by-week record of how this skill's scan result changed, with a feed to follow it."""
+    follow = (f' <a href="/skills/{_e(slug)}/changes.xml" rel="nofollow">Follow changes (RSS)</a>'
+              f' · <a href="/safety/changes/">all recent changes</a>') if slug else ""
+    if not events:
         return ""
+    if len(events) < 2:
+        return (f'<p style="margin-top:12px;font-size:13px;color:var(--muted)"><b style="color:var(--fg)">Scan history:</b> '
+                f'first scanned {_e(events[0].get("date"))}; no change in its scan result since. Checked weekly; rescanned whenever the repository changes.{follow}</p>')
     rows, prev = [], None
     for ev in events:
         rows.append((ev, _describe(prev, ev)))
         prev = ev
     items = "".join(f'<li><b>{_e(ev.get("date"))}</b>{" · <code>" + _e(ev["commit"]) + "</code>" if ev.get("commit") else ""} · {_e(txt)}</li>'
                     for ev, txt in reversed(rows[-8:]))
-    return f'<p style="margin-top:12px;font-weight:600;font-size:14px">Scan history</p><ul class="hist">{items}</ul>'
+    return (f'<p style="margin-top:12px;font-weight:600;font-size:14px">Scan history</p><ul class="hist">{items}</ul>'
+            f'<p style="font-size:13px;color:var(--muted);margin:6px 0 0">Checked weekly; rescanned whenever the repository changes.{follow}</p>')
 
 
 def section(s: dict) -> str:
@@ -132,7 +164,7 @@ def section(s: dict) -> str:
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
 {"<ul>" + facts_html + "</ul>" if facts_html else ""}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
-{history_html(s.get("safety_history") or [])}
+{history_html(s.get("safety_history") or [], s["slug"])}
 <p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="/tools/skill-safety-checker/">Check another skill</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
 </div>"""
 
@@ -157,6 +189,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 <section class="hero" style="padding:50px 0 20px">
 <h1>Are Claude Code skills safe?</h1>
 <p>A skill can run scripts on your machine with your permissions. SkillNest scans every listed skill's files for risky patterns and shows the result on its page, with the exact file and line. Summary of the findings: <a href="/blog/claude-code-skills-security-report/">Claude Code skills security report</a>. Check any skill yourself with the <a href="/tools/skill-safety-checker/">safety checker</a>.</p>
+<p>Skills change after you install them: see <a href="/safety/changes/">which results changed this week</a> or <a href="/safety/changes.xml">follow changes by RSS</a>.</p>
 </section>
 <section style="padding-top:0">
 <div class="sv-stats">
@@ -338,3 +371,64 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
                   body=body, canonical="/safety/claude-skills-security-risks/",
                   extra_head=f'<script type="application/ld+json">{json.dumps(faq_ld)}</script>'
                              f'<script type="application/ld+json">{json.dumps(art_ld)}</script>')
+
+
+def all_changes(skills: list[dict]) -> list[dict]:
+    """Every scan-result change after a skill's first scan, newest first."""
+    out = []
+    for s in skills:
+        evs = s.get("safety_history") or []
+        for prev, ev in zip(evs, evs[1:]):
+            out.append({"date": ev.get("date") or "", "skill": s, "from": prev.get("verdict"), "to": ev.get("verdict"),
+                        "commit": ev.get("commit") or "", "text": _describe(prev, ev)})
+    out.sort(key=lambda c: (c["date"], c["skill"]["slug"]), reverse=True)
+    return out
+
+
+def _rfc822(d: str) -> str:
+    from datetime import datetime
+    try:
+        return datetime.strptime(d[:10], "%Y-%m-%d").strftime("%a, %d %b %Y 00:00:00 GMT")
+    except ValueError:
+        return ""
+
+
+def changes_feed(title: str, link: str, desc: str, changes: list[dict], site_url: str) -> str:
+    items = []
+    for c in changes[:100]:
+        s = c["skill"]
+        url = f"{site_url}/skills/{s['slug']}/#safety"
+        vl = VERDICTS.get(c["to"], VERDICTS["unscanned"])[0]
+        guid = f"{url}?change={c['date']}-{c['commit'] or c['to']}"
+        items.append(f"<item><title>{_e(s.get('name') or s['slug'])}: {_e(vl)}</title><link>{_e(url)}</link>"
+                     f'<guid isPermaLink="false">{_e(guid)}</guid><pubDate>{_rfc822(c["date"])}</pubDate>'
+                     f"<description>{_e(c['text'])}</description></item>")
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{_e(title)}</title>'
+            f"<link>{_e(link)}</link><description>{_e(desc)}</description>{''.join(items)}</channel></rss>\n")
+
+
+def render_changes_page(layout, changes: list[dict], site_name: str) -> str:
+    rows = []
+    for c in changes[:200]:
+        s = c["skill"]
+        label, bg, fg, _ = VERDICTS.get(c["to"], VERDICTS["unscanned"])
+        link = (f'<a href="/skills/{_e(s["slug"])}/#safety">{_e(s.get("name") or s["slug"])}</a>' if not s.get("thin")
+                else f'<a href="{_e(s.get("repo_url") or "#")}" rel="nofollow noopener">{_e(s.get("name") or s["slug"])}</a>')
+        rows.append(f'<tr><td style="white-space:nowrap">{_e(c["date"])}</td><td>{link}</td>'
+                    f'<td><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span></td><td>{_e(c["text"])}</td></tr>')
+    table = ('<div style="overflow-x:auto"><table class="cmp-table"><tr><th>Date</th><th>Skill</th><th>Now</th><th>What changed</th></tr>'
+             + "".join(rows) + "</table></div>") if rows else (
+        "<p><strong>No changes yet.</strong> Every listed skill is checked each week and rescanned when its repository changes; when a result changes "
+        "(a skill adds hooks, starts piping a remote script into a shell, or drops a risky script) it shows up here first.</p>")
+    body = f"""{CSS}<div class="wrap" style="max-width:980px">
+<section class="hero" style="padding:44px 0 12px">
+<h1>Claude Code skill safety changes</h1>
+<p>Skills change after you install them. Every week {_e(site_name)} checks each listed skill, rescans the ones with new commits, and records when a result changes, with the commit and what appeared or went away.</p>
+<p><a href="/safety/changes.xml">Follow all changes (RSS)</a> · each skill page also has its own feed · <a href="/safety/">how the scan works</a></p>
+</section>
+<section style="padding-top:8px">{table}</section>
+<section><p class="long" style="font-size:14px;color:var(--muted)">This is an automated pattern scan, not a security audit. A change to Review first or High risk means new code is worth reading, not that the skill is malicious.</p></section>
+</div>"""
+    return layout(title="Claude Code Skill Safety Changes: Weekly Rescan Results",
+                  description="Which Claude Code skills changed their safety scan result this week: new hooks, remote scripts, MCP servers or removed risks. Free RSS alerts.",
+                  body=body, canonical="/safety/changes/", noindex=len(changes) < 10)

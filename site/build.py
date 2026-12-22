@@ -243,7 +243,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -1323,6 +1323,12 @@ Access-Control-Allow-Origin: *
 X-Robots-Tag: noindex
 
 /new/feed.xml
+X-Robots-Tag: noindex
+
+/safety/changes.xml
+X-Robots-Tag: noindex
+
+/skills/*/changes.xml
 X-Robots-Tag: noindex
 
 /api/v1/*
@@ -2850,6 +2856,22 @@ def main() -> int:
     write_file("about/index.html", layout(title=f"About {SITE_NAME}: Claude Code Skills Directory", description="SkillNest is a free, independent directory of open-source Claude Code skills, with install commands, use-case guides and a weekly safety scan.", body=ABOUT_HTML, canonical="/about/"))
     urls += ["/about/", "/privacy/"]
     write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
+    # Safety changes: site-wide page + feed, and one feed per skill page
+    _changes = SV.all_changes(skills)
+    write_file("safety/changes/index.html", SV.render_changes_page(layout, _changes, SITE_NAME))
+    write_file("safety/changes.xml", SV.changes_feed(f"Claude Code skill safety changes — {SITE_NAME}", f"{SITE_URL}/safety/changes/",
+                                                     "Weekly rescan: Claude Code skills whose safety scan result changed.", _changes, SITE_URL))
+    if len(_changes) >= 10:
+        urls.append("/safety/changes/")
+    _by_slug_changes: dict[str, list] = {}
+    for _c in _changes:
+        _by_slug_changes.setdefault(_c["skill"]["slug"], []).append(_c)
+    for s in skills:
+        if (OUT / "skills" / s["slug"] / "index.html").exists():
+            write_file(f"skills/{s['slug']}/changes.xml", SV.changes_feed(
+                f"{s.get('name') or s['slug']}: safety scan changes — {SITE_NAME}", f"{SITE_URL}/skills/{s['slug']}/#safety",
+                f"Weekly rescan results for {s.get('name') or s['slug']} when they change.", _by_slug_changes.get(s["slug"], []), SITE_URL))
+    print(f"[gen] safety changes: {len(_changes)}")
     urls.append("/safety/")
     write_file("safety/claude-skills-security-risks/index.html", SV.render_risks(layout, skills, SITE_NAME))
     urls.append("/safety/claude-skills-security-risks/")
