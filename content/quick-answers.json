@@ -1230,5 +1230,593 @@
     "a": "<p>This skill (by Guizang) turns an article, copy, screenshots, product notes, subtitles, photos or your own videos into Xiaohongshu (RedNote) image sets, Live Photo motion cards and WeChat Official Account cover pairs (21:9 plus 1:1). It has two visual systems, including an editorial magazine style, sharing one workflow. The README is in Chinese with an English version.</p><pre><code>npx skills add https://github.com/op7418/guizang-social-card-skill --skill guizang-social-card-skill</code></pre><p>Or clone it into <code>~/.claude/skills/guizang-social-card-skill</code>. Then give Claude your text or media and ask for a card set.</p>",
     "desc": "guizang-social-card-skill (op7418): turns articles and media into Xiaohongshu card sets, Live Photo cards and WeChat covers in Claude Code. Install.",
     "no_generic_cmd": true
+  },
+  "headroom": {
+    "q": "How do I use Headroom to cut Claude Code's token use?",
+    "a": "<p>Headroom (<code>headroom-ai</code>) compresses what your agent reads before it reaches the model: tool outputs, logs, search results, RAG chunks, files and conversation history. The project reports 21–57% fewer input tokens on its agent benchmarks with the same answers. Its skill helps you add compression to your own Python or TypeScript app.</p><pre><code>uv tool install --python 3.13 \"headroom-ai[all]\"\nheadroom wrap claude</code></pre><p><code>headroom wrap claude</code> runs Claude Code through Headroom. Other modes: <code>headroom deploy</code> for a local setup with agent config, or <code>headroom proxy --port 8787</code> as a drop-in proxy. <code>pip install \"headroom-ai[all]\"</code> also ships the CLI; the npm package is the TypeScript SDK only. Compare answers with and without it on your own tasks before relying on it.</p>",
+    "desc": "Headroom (headroomlabs-ai): compresses tool output, logs and history before they reach Claude to cut input tokens. Install and wrap Claude Code.",
+    "no_generic_cmd": true
+  },
+  "higgsfield-ai-prompt-skill": {
+    "q": "Is the Higgsfield AI Prompt Skill still maintained?",
+    "a": "<p>No. The authors (O-Side Media) archived it in November 2026; v3.42.0 is the final release. It wrote prompts for Higgsfield's AI video and image models, with 35 sub-skills, but its model specs are a snapshot from September 2026 and will fall behind as Higgsfield changes its models. Issues and pull requests are closed.</p><p>You can still install it for reference:</p><pre><code>git clone https://github.com/OSideMedia/higgsfield-ai-prompt-skill ~/.claude/skills/higgsfield</code></pre><p>Claude Code registers it as one skill, <code>higgsfield</code>, which routes to the sub-skills; its scripts need only <code>python3</code>. For current models, check Higgsfield's own documentation, or a maintained skill such as <a href=\"/skills/ai-video-generator-claude/\">AI Video Generator</a>.</p>",
+    "desc": "Higgsfield AI Prompt Skill (OSideMedia) was archived in Nov 2026; its model specs are frozen. How to install it for reference and what to use now.",
+    "no_generic_cmd": true
+  },
+  "hotclip": {
+    "q": "How do I add HotClip to Claude Code?",
+    "a": "<p>HotClip is a free, local alternative to Opus Clip: it turns long videos, livestream replays and podcasts into vertical 9:16 shorts with AI highlight detection, motion caption templates and multi-camera podcast switching, with no credits, watermark or uploads. It can also export editable Jianying/CapCut drafts, FCPXML timelines or an offline review page.</p><pre><code>claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz</code></pre><p>That registers its 12-tool MCP server without cloning the repo; the README says <code>npx -y hotclip-mcp</code> will work once it is on npm. A desktop app is also available. Make sure you have the rights to the footage you clip.</p>",
+    "desc": "HotClip (xixihhhh): a free local Opus Clip alternative that turns long videos into vertical shorts, with a 12-tool MCP server for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "html-explainer": {
+    "q": "How do I install html-explainer?",
+    "a": "<p>html-explainer makes a narrated explainer video on any topic without a video-generation model. The agent writes the visuals in HTML/CSS (with GSAP-style motion), renders them deterministically frame by frame to a real MP4 (up to 4K60 with motion blur), and adds a voice-over, word-level burned-in subtitles and a cover. Its core runs locally with no API key. The README is in Chinese.</p><p>The README's recommended install is to tell your agent to install the skill from <code>https://github.com/OneMoh/html-explainer.git</code> and check the runtime. Manually, clone it into your skills folder:</p><pre><code>git clone https://github.com/OneMoh/html-explainer.git ~/.claude/skills/html-explainer</code></pre><p>It needs Python 3.9+, Node 18+, Chrome or Edge, and ffmpeg. Start a new session afterwards.</p>",
+    "desc": "html-explainer (OneMoh): makes narrated explainer videos rendered from HTML/CSS to MP4 with subtitles, locally, no video model. Install and needs.",
+    "no_generic_cmd": true
+  },
+  "hue": {
+    "q": "How do I install hue for brand design systems?",
+    "a": "<p>hue is a meta-skill that learns a brand from a URL, a name or a screenshot and generates a design-language skill from it: color tokens, typography, spacing, components, light and dark mode, hero layouts and an icon kit. After that, every component your assistant builds matches that look.</p><pre><code>git clone https://github.com/dominikmartn/hue ~/.claude/skills/hue</code></pre><p>For Codex, clone it into <code>~/.agents/skills/hue</code>. Then say, for example, \"make a design skill from cursor.com\" or \"create a design language inspired by raycast\". Use another company's look as inspiration; copying its brand closely can raise trademark issues.</p>",
+    "desc": "hue (dominikmartn): a skill that learns a brand from a URL or screenshot and generates a full design-system skill for Claude Code and Codex.",
+    "no_generic_cmd": true
+  },
+  "humanizer-de": {
+    "q": "How do I install humanizer-de for German text?",
+    "a": "<p>humanizer-de edits German AI drafts so they read naturally: it measures register and rhythm, dissolves filler phrases and heavy nominal style, varies sentence length, checks naturalness and removes typical AI patterns while keeping your facts and voice. It works in Claude Code, Codex and Claude.ai. The README is in German.</p><pre><code>/plugin marketplace add https://github.com/marmbiz/humanizer-de.git\n/plugin install humanizer-de@humanizer-de\n/reload-plugins</code></pre><p>For Codex: <code>codex plugin marketplace add marmbiz/humanizer-de</code>, then install it from <code>/plugins</code>. The README also explains how to upload it to Claude in the browser. For English text, see <a href=\"/skills/humanizer-skill/\">humanizer-skill</a>.</p>",
+    "desc": "humanizer-de (marmbiz): a skill that edits German AI drafts into natural German, removing filler and AI patterns. Install for Claude Code and Codex.",
+    "no_generic_cmd": true
+  },
+  "humanizer-skill": {
+    "q": "How do I install Humanizer (Aboudjem) in Claude Code?",
+    "a": "<p>Humanizer finds 55 AI writing patterns in a draft, quotes the exact words that sound machine-written (its CLI ranks them in a \"fix first\" list), then rewrites the text in one of five voice profiles. An optional score from 0 to 100 shows how AI-like it reads; the bundled example drops from 57 to 6. A <code>compare</code> check verifies the facts were kept.</p><pre><code>npx skills add Aboudjem/humanizer-skill -g</code></pre><p>Pick Claude Code in the menu; <code>-g</code> installs it for all projects. In scripts without an interactive terminal, add <code>-a claude-code</code>, or it installs into every agent folder. Use it to improve your own drafts, not to pass off generated text where AI use must be disclosed.</p>",
+    "desc": "Humanizer (Aboudjem): finds 55 AI writing patterns, quotes the culprit words and rewrites in 5 voices with a 0-100 score. Install for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "hypergrok-trading-desk": {
+    "q": "What is HyperGrok Trading Desk and is it safe?",
+    "a": "<p>HyperGrok is a trading desk for AI agents on Hyperliquid, a crypto derivatives exchange. Seven roles split the work, from reading the order book to reviewing a trade, and only the Execution Trader role can send an order. Market briefs work with no keys. Trading needs your own Hyperliquid API wallet, which can trade but cannot withdraw funds, and by default you approve each ticket before it is sent.</p><pre><code>git clone --depth 1 --branch v1.11.1 https://github.com/galleonlabs/hypergrok-trading-desk.git</code></pre><p>Then follow the setup guide for your tool. Keep the per-ticket approval on, start with small sizes, and never give it a key that can withdraw. Leveraged trading can lose more than you expect quickly; the agent's analysis is not financial advice.</p>",
+    "desc": "HyperGrok Trading Desk (galleonlabs): AI agent roles for trading on Hyperliquid with per-ticket approval and a no-withdraw API wallet. Setup and risks.",
+    "no_generic_cmd": true
+  },
+  "i-have-adhd": {
+    "q": "How do I install the i-have-adhd skill?",
+    "a": "<p>i-have-adhd stops your coding assistant from burying the answer. It leads with the next action, numbers multi-step work, restates where you are across turns, cuts tangents, gives specific time estimates and makes progress visible. You don't need an ADHD diagnosis to find it useful.</p><p>The README's install is a prompt you paste into your CLI:</p><pre><code>Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd, refer to the repo's AGENTS.md for instructions.</code></pre><p>The agent follows <code>AGENTS.md</code> to install it for your tool. To remove it in Claude Code: <code>claude plugin uninstall i-have-adhd</code>. A similar option is <a href=\"/skills/attention-control/\">Attention Control</a>, which works as a Claude Code output style.</p>",
+    "desc": "i-have-adhd (ayghri): a skill that makes Claude lead with the next action, number steps and skip tangents. Install by prompt for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "kubai-icons": {
+    "q": "How do I install Kubai Icons?",
+    "a": "<p>Kubai Icons is an agent skill that draws icons in one consistent style, including animated layered icons (the default) and two other styles, with rules, a drawing engine and a self-check. The project also offers 5,300+ open-source icons drawn with it, packaged for React, Vue, Svelte, Solid, SwiftUI, Go and plain JavaScript.</p><p>Paste this into Claude Code:</p><pre><code>Install the Kubai Icons skill for me: clone https://github.com/kubai087/kubai-icons into your skills folder as kubai-icons (~/.claude/skills in Claude Code), make sure SKILL.md exists in that folder, and tell me when it's ready.</code></pre><p>Restart your agent, then describe the icons you need for your product. If you only need ready-made icons, install the package for your framework from the docs instead.</p>",
+    "desc": "Kubai Icons (kubai087): a skill that draws animated icons in one consistent style, plus 5,300+ open icons for React, Vue and SwiftUI. Install.",
+    "no_generic_cmd": true
+  },
+  "labrat": {
+    "q": "How do I install Lab Rat for ML research in Claude Code?",
+    "a": "<p>Lab Rat teaches your coding agent to work like a careful ML researcher: reproduce papers, launch runs and compare them at the same epoch, and check every claim before it costs weeks of compute. When an experiment fails, it gathers evidence first (process list, <code>dmesg</code>, GPU stats, logs, checkpoint state) before guessing a cause. Its guardrails come from 2,200+ real Claude Code and Codex sessions.</p><pre><code>claude plugin marketplace add fcakyon/labrat\nclaude plugin install labrat@labrat</code></pre><p>Update with <code>claude plugin update labrat@labrat</code>. If you used the older <code>phd-skills</code>, uninstall it and remove its marketplace first. In Claude.ai or the desktop app: Customize → Plugins → Add marketplace → <code>fcakyon/labrat</code>.</p>",
+    "desc": "Lab Rat (fcakyon): makes Claude Code a careful ML researcher that reproduces papers, compares runs fairly and diagnoses failed experiments. Install.",
+    "no_generic_cmd": true
+  },
+  "lazarus": {
+    "q": "What is Lazarus (DoctorDean/lazarus)?",
+    "a": "<p>Lazarus revives abandoned research code, especially in computational biology, and turns it into a callable pipeline component. It pins dependencies to the versions that existed when the code was written (without running the repo), and its agent loop rebuilds and tests the tool in Docker. It won the Build track of the Claude Science hackathon in July 2026.</p><pre><code>pip install lazarus-bio\nlazarus pin --date 2019-01-01 tensorflow numpy scipy</code></pre><p><code>pip install \"lazarus-bio[agent]\"</code> adds the autonomous revive loop, which needs Python 3.10+ and Docker. A Colab notebook gives a two-minute tour with no setup. Old research code may have unfixed security issues, so run revived tools in a container.</p>",
+    "desc": "Lazarus (DoctorDean): revives dead research code into callable pipeline tools by pinning period dependencies and rebuilding in Docker. Install.",
+    "no_generic_cmd": true
+  },
+  "lemo-opuscar": {
+    "q": "How do I install Lemo-Opuscar for code-made films?",
+    "a": "<p>Lemo-Opuscar gives your coding agent 99 film styles (impasto oil painting, watercolor brush, ukiyo-e and many more), each with a sample short made entirely in code. Pick a style, bring your story, and the agent directs and produces the film. A gallery shows every style.</p><pre><code>claude plugin marketplace add lemomo-ai/lemo-opuscar\nclaude plugin install lemo-opuscar@lemolab</code></pre><p>Use it from any folder. On first use it downloads the guides, tools and style prompts to <code>~/lemo-opuscar</code>, shared by all your films; each film's project goes in the folder you started from. For other agents, copy <code>plugin/skills/lemo-opuscar/</code> into their skills folder. The README is in English and Chinese.</p>",
+    "desc": "Lemo-Opuscar (lemomo-ai): 99 film styles for Claude Code to make short films entirely in code, from oil painting to ukiyo-e. Plugin install.",
+    "no_generic_cmd": true
+  },
+  "lobehub": {
+    "q": "Is LobeHub a Claude Code skill?",
+    "a": "<p>No. LobeHub is an open-source AI agent platform (formerly the LobeChat app): it adds \"super-agents\" to the chats your team already uses, which take on work by themselves, with a large marketplace of agents and plugins. It runs as LobeHub Cloud or self-hosted with Docker. The skill found in its repo creates pull requests for LobeHub's own codebase.</p><p>To use it, sign up for the cloud version or follow the self-hosting docs. Its marketplace CLI starts with <code>npx -y @lobehub/market-cli login</code>. The project notes it is under active development.</p>",
+    "desc": "LobeHub (lobehub/lobehub) is an open-source AI agent platform with cloud and Docker versions, not a Claude Code skill. What it is and how to start.",
+    "no_generic_cmd": true
+  },
+  "machine-skill": {
+    "q": "How do I install Machine Skill for Claude Code?",
+    "a": "<p>Machine Skill turns one line, such as \"a turbofan jet engine\" or \"a mechanical watch\", into a photoreal, physics-based, interactive 3D simulation of that machine in a single HTML file (three.js), plus a short film to post. Claude researches the real machine, writes down its real dimensions and physics, and computes every number on screen.</p><pre><code>npx skills add AirsupHQ/machine-skill -g -a claude-code</code></pre><p>Then run <code>/machine a mechanical watch movement, the escapement ticking</code>. Open the HTML to drag, cut, explode or break it. To film it: <code>node ~/.claude/skills/machine/scripts/record.mjs watch.html out/watch.mp4</code>. It is a visual model for learning, not an engineering tool.</p>",
+    "desc": "Machine Skill (AirsupHQ): Claude Code builds a physics-based interactive 3D simulation of any machine in one HTML file, plus a video. Install.",
+    "no_generic_cmd": true
+  },
+  "marketing-skill": {
+    "q": "How do I install Marketing Skills (marcosmodly)?",
+    "a": "<p>Marketing Skills is an open-source marketing studio for Claude Code with 14 skills in one plugin: competitor research, social content calendars, LinkedIn and X posts, SEO content briefs, ad copy for Meta, Google Search and LinkedIn (several variants per hook, sized to each platform), email sequences and videos. Nothing posts or sends without your approval.</p><pre><code>claude plugin marketplace add marcosmodly/marketing-skill\nclaude plugin install marketing-skill@marketing-skill</code></pre><p>The README notes the marketplace tracks the repo's default branch; to try an unmerged branch, clone it and point Claude Code at your local checkout. Don't confuse it with coreyhaines31's <a href=\"/skills/marketingskills/\">marketingskills</a>, a separate collection.</p>",
+    "desc": "Marketing Skills (marcosmodly): 14 Claude Code skills for competitor research, posts, ad copy, emails and videos, with approval before publishing.",
+    "no_generic_cmd": true
+  },
+  "marketingskills": {
+    "q": "How do I install marketingskills (Corey Haines)?",
+    "a": "<p>marketingskills is a collection of agent skills for technical marketers and founders: conversion optimization, copywriting, SEO, analytics, A/B testing (sample size, duration, whether a result is real) and growth engineering. It works with Claude Code, Codex, Cursor, Windsurf and any agent that supports Agent Skills.</p><pre><code>npx skills add coreyhaines31/marketingskills --all</code></pre><p>Or install only some: run without <code>--all</code> to pick from a menu, use <code>--skill cro copywriting</code> to name them, or <code>--list</code> to see them all. The CLI detects your agents.</p>",
+    "desc": "marketingskills (coreyhaines31): agent skills for CRO, copywriting, SEO, analytics and A/B testing in Claude Code and Codex. Install with npx skills.",
+    "no_generic_cmd": true
+  },
+  "meihua-yishu": {
+    "q": "How do I install the Meihua Yishu (梅花易數) skill?",
+    "a": "<p>This skill brings Meihua Yishu (Plum Blossom I Ching numerology), a traditional Chinese divination method attributed to Shao Yong of the Song dynasty, to Claude Code: casting hexagrams and character analysis (測字). It triggers on keywords such as 占卜 or 占卦. The README is in English and Traditional Chinese, and a web app version exists.</p><pre><code>git clone https://github.com/muyen/meihua-yishu.git ~/.claude/skills/meihua-yishu</code></pre><p>Or paste the repo URL into Claude Code and ask it to install the skill. It is a cultural practice for reflection and interest, not a basis for medical, legal or financial decisions.</p>",
+    "desc": "Meihua Yishu (muyen): a Claude Code skill for Plum Blossom I Ching (梅花易數) divination and character analysis. Install steps.",
+    "no_generic_cmd": true
+  },
+  "memori": {
+    "q": "What is Memori and how do I use it?",
+    "a": "<p>Memori (MemoriLabs) is a memory layer for AI agents that learns from what agents do, not only what they say. It works with any LLM, datastore and framework, and plugs into your existing architecture. It is an SDK for building your own apps, not a Claude Code skill.</p><pre><code>pip install memori</code></pre><p>Or <code>npm install @memorilabs/memori</code> for TypeScript. The quickstart uses Memori Cloud: sign up at app.memorilabs.ai for an API key, set <code>MEMORI_API_KEY</code> plus your LLM key, then wrap your LLM client. OpenClaw has a plugin (<code>openclaw plugins install @memorilabs/openclaw-memori</code>). With the cloud version, memories are stored on Memori's servers.</p>",
+    "desc": "Memori (MemoriLabs): an LLM-agnostic memory SDK for AI agents in Python and TypeScript, with a cloud option. What it is and how to start.",
+    "no_generic_cmd": true
+  },
+  "memsearch": {
+    "q": "How do I install memsearch for Claude Code?",
+    "a": "<p>memsearch (Zilliz) gives coding agents cross-platform semantic memory. It captures every conversation turn into daily Markdown files and recalls relevant past context later; it also supports Antigravity, Pi and DeepSeek Harness, with optional reranking. A skill helps diagnose and configure it (summaries, <code>PROJECT.md</code>/<code>USER.md</code>, memory folders, index health).</p><pre><code>/plugin marketplace add zilliztech/memsearch\n/plugin install memsearch</code></pre><p>Restart Claude Code, then chat as usual. After a few sessions check <code>.memsearch/memory/</code> for daily <code>.md</code> files. Because it records every turn, keep secrets out of chats or exclude that folder from version control.</p>",
+    "desc": "memsearch (zilliztech): semantic memory for Claude Code that saves every turn to Markdown and recalls past context. Plugin install and check.",
+    "no_generic_cmd": true
+  },
+  "modularity": {
+    "q": "How do I install Modularity skills for Claude Code?",
+    "a": "<p>Modularity is a Claude Code plugin for designing and analysing modular software with the Balanced Coupling model (by Vlad Khononov). Instead of line-level feedback, it looks at how modules depend on each other, where the costly architectural mistakes hide. <code>/modularity:review</code> analyses an existing codebase for coupling imbalances; other skills help design new boundaries.</p><pre><code>/plugin marketplace add vladikk/modularity\n/plugin install modularity@vladikk-modularity</code></pre><p>It needs Claude Code v1.0.33 or later. You can also clone the repo and run <code>claude --plugin-dir ./modularity</code>.</p>",
+    "desc": "Modularity (vladikk): a Claude Code plugin that reviews and designs module boundaries with the Balanced Coupling model. Install and /modularity:review.",
+    "no_generic_cmd": true
+  },
+  "motion-design-skills": {
+    "q": "How do I install Motion Design Skills?",
+    "a": "<p>Motion Design Skills packages motion-design fundamentals and tools as agent skills: animation principles (timing, easing, the 12 principles), typography, color, composition, Adobe After Effects (expressions such as wiggle, loopOut or inertial bounce, and rigging), Remotion, logos and backgrounds. They run in Claude Code, Cursor, Codex and 40+ agents.</p><pre><code>npx skills add iart-ai/motion-design-skills</code></pre><p>Or <code>/plugin marketplace add iart-ai/motion-design-skills</code>, then <code>/plugin install motion-design-skills</code>. The same team publishes separate TikTok video skills; the full agent runs on iart.ai.</p>",
+    "desc": "Motion Design Skills (iart-ai): skills for animation principles, After Effects expressions, Remotion, typography and color in Claude Code. Install.",
+    "no_generic_cmd": true
+  },
+  "motion-dev-animations-skill": {
+    "q": "How do I install the Motion.dev animations skill?",
+    "a": "<p>This skill makes Claude Code write production-grade web animations with Motion.dev (the successor to Framer Motion) for React, Next.js, Svelte and Astro: GPU-accelerated, 120fps-capable effects such as hero animations, scroll effects and page transitions, in TypeScript with accessibility (reduced motion) and performance handled.</p><pre><code>git clone https://github.com/199-biotechnologies/motion-dev-animations-skill.git ~/.claude/skills/motion-dev-animations</code></pre><p>Or add it to a project as a git submodule under <code>.claude/skills/motion-dev-animations</code>. It activates when you mention animations, Motion.dev or scroll effects, for example \"add a hero animation\".</p>",
+    "desc": "Motion.dev Animations skill: Claude Code writes accessible, GPU-accelerated Motion.dev animations for React, Next.js, Svelte and Astro. Install.",
+    "no_generic_cmd": true
+  },
+  "n8n-skills": {
+    "q": "How do I install n8n-skills for Claude Code?",
+    "a": "<p>n8n-skills (by the author of n8n-mcp) is a set of 14 complementary Claude Code skills, plus an always-on router skill and a hooks layer, for building correct n8n workflows: expressions, node configuration, validation, code nodes and AI agent nodes (LangChain nodes such as AI Agent, LLM chain and Text Classifier).</p><p>First install and configure the <b>n8n-mcp</b> MCP server (version 2.97.0+ is recommended), then install the skills as a Claude Code plugin following the README's command. Claude can then search nodes, read their real options and build or fix workflows in your n8n instance. Test changes on a copy of a workflow before touching production automations.</p>",
+    "desc": "n8n-skills (czlonkowski): 14 Claude Code skills plus a router and hooks for building correct n8n workflows with the n8n-mcp server. Setup.",
+    "no_generic_cmd": true
+  },
+  "nanoclaw": {
+    "q": "What is NanoClaw?",
+    "a": "<p>NanoClaw is a lightweight, self-hosted AI assistant that runs agents securely in their own containers and connects them to messaging apps (with a free NanoClaw account, each agent can get its own Slack app). It is built to be easy to understand and customize. It is an application, not a skill; the skills in its repo extend NanoClaw itself, for example <code>add-anydoc</code>, which lets agents read Word, PowerPoint and Excel attachments as Markdown.</p><p>Setup runs through its <code>nanoclaw.sh</code> script. The README suggests first asking your coding agent to check, with read-only commands, whether your computer is ready. Docs are at nanoclaw.dev in several languages.</p>",
+    "desc": "NanoClaw (nanocoai): a self-hosted assistant that runs AI agents in containers and connects them to Slack and other chat apps. What it is and setup.",
+    "no_generic_cmd": true
+  },
+  "nightly": {
+    "q": "What is Nightly (gamemann/nightly)?",
+    "a": "<p>Nightly is a database and web panel that autonomous Claude Code runs work from: a task queue, schedules, run reports, a live board where concurrent agents claim file paths, project and asset tooling for games, and measurements that show whether a fix worked. It grew out of a cron job for the author's game-modding project. Everything in the panel is also a command in <code>bin/nightly</code>.</p><p>One feature works on its own: <code>/usage</code> and <code>nightly usage ingest</code> read Claude Code's transcript files on disk and show where your tokens go, with charts and breakdowns by session. Setup steps are in the repo's docs. It is a young project with few users.</p>",
+    "desc": "Nightly (gamemann): a task queue and web panel for running autonomous Claude Code jobs, plus a token-usage report from your transcripts.",
+    "no_generic_cmd": true
+  },
+  "notebooklm-skill": {
+    "q": "How do I install notebooklm-skill?",
+    "a": "<p>notebooklm-skill gives terminals and MCP clients one interface to Google NotebookLM: create notebooks from URLs, text or local files, ask questions with citations, run fast or deep web research, and generate or download NotebookLM outputs. It is built on the unofficial <code>notebooklm-py</code> library and FastMCP.</p><pre><code>git clone https://github.com/claude-world/notebooklm-skill.git\ncd notebooklm-skill\n./install.sh\nnotebooklm-auth setup</code></pre><p>The installer creates its own virtual environment, installs Chromium, links five commands into <code>~/.local/bin</code> (make sure it's on your <code>PATH</code>) and installs the Claude Code skill. It signs in to your Google account through a browser; because it uses an unofficial API, it can break when Google changes NotebookLM.</p>",
+    "desc": "notebooklm-skill (claude-world): use Google NotebookLM from Claude Code and MCP clients to build notebooks, ask cited questions and research. Install.",
+    "no_generic_cmd": true
+  },
+  "notfair-plugin": {
+    "q": "How do I install the NotFair plugin?",
+    "a": "<p>NotFair is an open-source plugin of SEO, GEO (AI-search visibility) and marketing workflows for Claude Code, Codex and other agents: audit a site, investigate a traffic drop, analyse GA4 and Search Console, find wasted ad spend on Google, Meta, X, LinkedIn, Reddit, TikTok and ChatGPT Ads, and run backlink audits.</p><pre><code>/plugin marketplace add nowork-studio/notfair-plugin\n/plugin install notfair@nowork-studio</code></pre><p>Then use commands such as <code>/notfair:seo-analysis</code>, <code>/notfair:search-console</code> or <code>/notfair:google-ads-audit</code>, or ask in plain language (\"audit my site and tell me why organic traffic dropped\"). The analytics workflows need access to your accounts.</p>",
+    "desc": "NotFair plugin (nowork-studio): SEO, GEO and ad-audit workflows for Claude Code, incl. Search Console and GA4 analysis. Install and commands.",
+    "no_generic_cmd": true
+  },
+  "obsidian-second-brain": {
+    "q": "How do I install obsidian-second-brain?",
+    "a": "<p>obsidian-second-brain gives Claude Code (and Codex, Cursor and others) persistent memory in your Obsidian vault. Talk to Claude as usual; it saves what matters as plain Markdown you own and remembers it in the next session.</p><pre><code>/plugin marketplace add eugeniughelbur/obsidian-second-brain\n/plugin install obsidian-second-brain@obsidian-second-brain</code></pre><p>Then add your vault path to the <code>env</code> section of <code>~/.claude/settings.json</code>, for example <code>\"OBSIDIAN_VAULT_PATH\": \"/path/to/your/vault\"</code>, restart Claude Code and run <code>/obsidian-second-brain:obsidian-init</code> inside the vault. Back up the vault first.</p>",
+    "desc": "obsidian-second-brain: gives Claude Code persistent memory as Markdown in your Obsidian vault. Plugin install, vault path setting and first command.",
+    "no_generic_cmd": true
+  },
+  "oh-my-mermaid": {
+    "q": "How do I install oh-my-mermaid?",
+    "a": "<p>oh-my-mermaid (omm) generates architecture documentation with Mermaid diagrams from your codebase, so humans can understand code that an AI wrote in seconds. Your AI coding tool scans the project with the <code>/omm-scan</code> skill, and you browse the result locally.</p><pre><code>npm install -g oh-my-mermaid && omm setup</code></pre><p>Then run <code>/omm-scan</code> in your AI coding tool and <code>omm view</code> to see the docs. Run the scan again as the code changes. An optional <code>omm-push</code> skill uploads the docs to the oh-my-mermaid cloud for sharing; that sends your architecture outside your machine.</p>",
+    "desc": "oh-my-mermaid (omm): scans your codebase with Claude Code and generates Mermaid architecture docs you view locally. Install and /omm-scan.",
+    "no_generic_cmd": true
+  },
+  "oh-my-openagent": {
+    "q": "What is oh-my-openagent (OmO)?",
+    "a": "<p>oh-my-openagent, known as OmO and formerly oh-my-opencode, is an agent harness that runs on top of coding agents (version 5.0 builds on Pi). It adds multi-model orchestration (\"ultrawork\"), a memory system, CodeMode and support for Anthropic subscriptions; typing <code>ulw</code> with a prompt starts its multi-model mode. It is a tool you install, not a Claude Code skill.</p><pre><code>curl -fsSL https://get.omo.dev/install.sh | bash\nomo</code></pre><p>On Windows PowerShell: <code>irm https://get.omo.dev/install.ps1 | iex</code>. The script installs the native <code>omo</code> binary into <code>~/.local/bin</code> and checks it against release checksums. Read the script before piping it to your shell, and check your model providers' terms when using subscriptions through third-party tools.</p>",
+    "desc": "oh-my-openagent (OmO, formerly oh-my-opencode): a multi-model agent harness with memory and ultrawork mode. What it is and how to install omo.",
+    "no_generic_cmd": true
+  },
+  "oh-story-claudecode": {
+    "q": "How do I install Oh Story for web-novel writing?",
+    "a": "<p>Oh Story is a pack of 14 skills for Chinese web-novel (网文) writing, long and short form: scanning bestseller lists for topics, breaking down hit novels, building outlines, writing chapters, removing the \"AI flavour\" and generating cover images. It installs into the coding agent you already use. The README is in Chinese with an English version.</p><pre><code>npx skills add zenstory-ai/oh-story -y -g</code></pre><p><code>-g</code> installs it globally; drop it to install only in the current folder. Run the same command again to update. Then run <code>/story-setup</code> in your writing project's root. One skill controls Chrome through CDP to reuse your logged-in sessions for scanning lists, so use a separate browser profile.</p>",
+    "desc": "Oh Story (zenstory-ai): 14 skills for Chinese web-novel writing, from trend scanning and outlines to de-AI editing and covers. Install for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "oil-ui": {
+    "q": "How do I install Oil UI for Claude Code?",
+    "a": "<p>Oil UI is a full-lifecycle UI/UX design skill for coding agents: designing an interface from scratch, comparing three visual directions on demand, recreating a screenshot, reviewing in an isolated real browser, renovating an existing codebase and keeping a <code>DESIGN.md</code> as the source of truth. You can browse 141 live examples, each with its prompt and model, before installing.</p><pre><code>npx skills add oil-oil/oil-ui --skill oil-ui -a claude-code</code></pre><p>Drop <code>-a claude-code</code> to pick hosts from a menu (Codex, Cursor and others are supported). Then ask it to design, refine or review a page, app screen, dashboard or component.</p>",
+    "desc": "Oil UI (oil-oil): a UI design skill for Claude Code that explores 3 directions, recreates screenshots and reviews in a real browser. Install.",
+    "no_generic_cmd": true
+  },
+  "omniroute": {
+    "q": "What is OmniRoute and how does it work with Claude Code?",
+    "a": "<p>OmniRoute is a self-hosted AI gateway. It puts the free tiers of many AI providers, plus your paid keys and any OpenAI-compatible or Anthropic endpoint, behind one <code>/v1</code> API, picks a route for each request and moves to the next provider when one hits its limit, tracking every quota. It can also launch Claude Code against another model, for example <code>omniroute run claude --model openai/gpt-5.4</code>. Its skills include a CLI for its agent-to-agent (A2A) server.</p><p>After installing it, connect a provider and create an OmniRoute key in Dashboard → API Keys, then call <code>http://localhost:20128/v1/chat/completions</code> with <code>\"model\": \"auto\"</code>. Free tiers change often and have their own terms; rotating accounts to get around limits can break them.</p>",
+    "desc": "OmniRoute: a self-hosted gateway that routes requests across many AI providers' free tiers and your keys behind one API, incl. for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "one-skill-to-rule-them-all": {
+    "q": "How do I install task-observer (One Skill to Rule Them All)?",
+    "a": "<p>task-observer is a meta-skill that improves your other skills, and itself. It watches your work sessions for corrections, repeated workflows and judgement calls, logs each observation with its source, and turns them into small skill updates that wait for your approval. You decide which changes are installed.</p><pre><code>npx skills@1.8.1 add rebelytics/one-skill-to-rule-them-all --skill task-observer -g</code></pre><p><code>-g</code> installs it for all projects; it needs Node.js. In the Claude apps (web, desktop, mobile), upload the <code>.skill</code> bundle from the latest release under Settings → Customize instead. Then follow the README's activation step.</p>",
+    "desc": "task-observer (rebelytics): a meta-skill that turns your corrections and repeated workflows into approved updates to your Claude skills. Install.",
+    "no_generic_cmd": true
+  },
+  "onetake": {
+    "q": "How do I install onetake for motion videos?",
+    "a": "<p>onetake makes short product and skill motion videos (10–30 seconds; narrated demos up to about 60) as one continuous take, where each beat grows out of the previous one instead of cutting like slides. It renders a single HTML composition frame by frame with motion blur and sound, without HyperFrames or Remotion. Use it for launch films, teasers, UI reels or feature demos rebuilt from screenshots.</p><pre><code>git clone https://github.com/feitangyuan/onetake.git ~/.claude/skills/onetake</code></pre><p>For Codex, clone into <code>~/.agents/skills/onetake</code>. Then ask, for example, \"Make a 15 s launch video for my app\". Check the README's requirements and license: it is free for non-commercial use.</p>",
+    "desc": "onetake (feitangyuan): a Claude skill that makes one-continuous-take product and launch videos rendered from HTML with motion blur. Install.",
+    "no_generic_cmd": true
+  },
+  "onlook": {
+    "q": "Is Onlook a Claude Code skill?",
+    "a": "<p>No. Onlook is a free, local-first visual editor for designers who work in code: you design and adjust a real React/Next.js app visually and the changes are written back to the code. It is a desktop application, not a skill.</p><p>Download the desktop app for macOS (Apple Silicon or Intel) or Windows from the project's site. There is no Linux build yet (there is a waitlist). To build from source on a Mac, follow <code>SOURCE_BUILD.md</code>; no Onlook account or cloud keys are needed.</p>",
+    "desc": "Onlook (onlook-dev) is a free, local-first visual code editor for designers, not a Claude Code skill. What it does and how to install it.",
+    "no_generic_cmd": true
+  },
+  "onlyshot": {
+    "q": "How do I install OnlyShot for AI short dramas?",
+    "a": "<p>OnlyShot is a Claude Code skill that turns a rough idea into a vertical AI short-drama episode for platforms like Douyin: market research, script, storyboard, storyboard images, video segments, an automatic rough cut and a pre-release check. It works in three phases, with reference images iterated before any video is generated. The README is in Chinese with English.</p><pre><code>git clone https://github.com/A-cat-with-carrots/OnlyShot ~/.claude/skills/ai-short-drama</code></pre><p>On Windows PowerShell use <code>\"$env:USERPROFILE\\.claude\\skills\\ai-short-drama\"</code>, or clone into a project's <code>.claude/skills/</code>. Our scan flagged a setup line that pipes a remote script into a shell; read it before running. Video generation uses your accounts and credits on the chosen platforms.</p>",
+    "desc": "OnlyShot: a Claude Code skill that turns an idea into a vertical AI short-drama episode, from script and storyboards to a rough cut. Install.",
+    "no_generic_cmd": true
+  },
+  "openinterpreter": {
+    "q": "What is Open Interpreter now?",
+    "a": "<p>Open Interpreter is a coding agent built for low-cost models. It is a fork of OpenAI's Codex that focuses on emulating the agent harness each model performs best with, switchable with <code>/harness</code>, including a Rust reimplementation of the Kimi Code harness. It is a standalone agent, not a Claude Code skill; the skill in its repo handles image generation inside the agent.</p><pre><code>curl -fsSL https://www.openinterpreter.com/install | sh</code></pre><p>On Windows: <code>irm https://www.openinterpreter.com/install.ps1 | iex</code>. Then type <code>i</code> or <code>interpreter</code> to start. Read install scripts before piping them into your shell.</p>",
+    "desc": "Open Interpreter: a Codex-based coding agent tuned for low-cost models with switchable harnesses. What it is now and how to install it.",
+    "no_generic_cmd": true
+  },
+  "openmausbot": {
+    "q": "What is OpenMausBot?",
+    "a": "<p>OpenMausBot is an open-source, local-first chat app where you run your own team of AI bots with the agents and models you already use (bring your own agent), as an alternative to hosted bot products. It is an app, not a Claude Code skill; its skills extend the bots, for example <code>animated-avatar</code>, which makes a looping mascot GIF for a bot's avatar.</p><p>Download the app from openmausbot.com. You can install a complete team (bots, a chief of staff, channels, playbooks, routines) from one Markdown file: import it under Teams → Import, review what will be created, then confirm. Check what connectors a team asks for before giving it access to your accounts.</p>",
+    "desc": "OpenMausBot: an open-source, local-first chat app for running your own team of AI bots with your own agents and models. What it is and setup.",
+    "no_generic_cmd": true
+  },
+  "openmontage": {
+    "q": "How do I set up OpenMontage with Claude Code?",
+    "a": "<p>OpenMontage is an open-source, agentic video production system: it turns your AI coding assistant (Claude Code, Cursor, Copilot, Windsurf or Codex) into a video studio. Describe the video and the agent plans it, generates clips (for example text-to-video and image-to-video with LTX-2.3) and edits them through its pipelines and providers. A desktop Studio app is also available.</p><p>Prerequisites: Python 3.10+, FFmpeg, a patched Node.js release (22.x, 24.x or 26.x line) and one of those assistants. Then clone the repository, run its <code>make</code> setup and open the folder in your assistant, following the README's Self Setup section. Generation with hosted providers costs credits on those services; local models need a capable GPU.</p>",
+    "desc": "OpenMontage: an open-source agentic video production system that turns Claude Code or Cursor into a video studio. Requirements and setup.",
+    "no_generic_cmd": true
+  },
+  "openosint": {
+    "q": "How do I use OpenOSINT with Claude Code?",
+    "a": "<p>OpenOSINT is an open-source OSINT agent for investigators and security researchers: 22 public-source tools behind a natural-language interface, with an MCP server and a Claude Code plugin. Its <code>exposure</code> skill grades a domain's external exposure from A to F (email authentication, TLS, registration, security headers).</p><pre><code>uvx openosint web\nuvx openosint --allow-active exposure example.com</code></pre><p>The first starts a local web app with chat, a graph and a globe; the second runs one check with no AI involved. Both need <code>uv</code> and no API keys. <code>--allow-active</code> lets it contact the target, so only run active checks on domains you own or may test. In Claude Code: <code>/plugin marketplace add OpenOSINT/OpenOSINT</code>.</p>",
+    "desc": "OpenOSINT: an open-source OSINT agent with 22 public-source tools, an MCP server and a Claude Code plugin, incl. domain exposure grading. Setup.",
+    "no_generic_cmd": true
+  },
+  "openqodex": {
+    "q": "How do I install OpenQodex for code review?",
+    "a": "<p>OpenQodex is open-source AI code review (Apache 2.0), an alternative to CodeRabbit and Greptile. Before you push, one command runs the security, secret, dependency and lint scanners that fit the changed files plus a separate reviewer model that checks every change your agent wrote. You pick the model or use your existing Claude Code or ChatGPT/Codex subscription. It also reviews pull requests in CI through a GitHub Action.</p><pre><code>npx openqodex init</code></pre><p>Run it in each repository; it asks once before writing its files and runs a first review. Afterwards run <code>~/.openqodex/bin/openqodex review</code> (the npx install doesn't add it to your <code>PATH</code>). For agents: <code>npx -y openqodex@latest init --yes --agent claude-code</code>.</p>",
+    "desc": "OpenQodex: open-source AI code review (CodeRabbit alternative) that runs scanners and a second reviewer before you push. Install with npx.",
+    "no_generic_cmd": true
+  },
+  "orca": {
+    "q": "What is Orca (stablyai/orca)?",
+    "a": "<p>Orca is an open-source agent IDE with bots: bring your own Claude Code or Codex, your local or remote machines and your tools, and run many agents side by side. You can ask an Orca bot from Slack, Linear, GitHub or your phone, and it tells you when it needs you. It is an app, not a single skill; its skills extend the bots, for example <code>jira-tickets</code>.</p><pre><code>brew install --cask stablyai/orca/orca</code></pre><p>Use the full cask name; plain <code>orca</code> is an unrelated Plotly package. Builds for macOS, Windows (.exe) and Linux (AppImage) are on orca.dev.</p>",
+    "desc": "Orca (stablyai): an open-source agent IDE that runs Claude Code or Codex bots you can ask from Slack, Linear or GitHub. What it is and install.",
+    "no_generic_cmd": true
+  },
+  "pake": {
+    "q": "How do I use Pake with Claude Code?",
+    "a": "<p>Pake turns any website, or a local web build, into a lightweight desktop app for macOS, Windows and Linux with one command (it uses Tauri, so apps are much smaller than Electron ones). The repo includes a skill that helps an agent package a site: CLI options, icons, bundle identifiers and WebView proxy setup.</p><pre><code>pnpm install -g pake-cli</code></pre><p>Then run <code>pake</code> with a URL and options such as the app name and icon. Without a command line, use the separate Pake desktop app or its online building service. Only package sites you're allowed to redistribute as an app.</p>",
+    "desc": "Pake (tw93): turns any website into a lightweight desktop app with one command, plus a skill that helps Claude Code package it. Install.",
+    "no_generic_cmd": true
+  },
+  "paper-reel": {
+    "q": "How do I install paper-reel?",
+    "a": "<p>paper-reel makes faceless 9:16 explainer reels in a cut-paper style: flat textured paper shapes, a box mascot in a different hat each scene, a headline sign, rubber stamps, counters, and captions that pop in one paper scrap per word. Give Claude a topic; it writes six or seven lines and one command renders the MP4 with a voice-over.</p><pre><code>git clone https://github.com/haiderfarooq3/paper-reel ~/.claude/skills/paper-reel\ncd ~/.claude/skills/paper-reel && npm install && npx playwright install chromium\nbrew install ffmpeg whisper-cpp\n~/.claude/skills/paper-reel/bin/reel doctor</code></pre><p>It needs macOS and Node 18+. <code>reel doctor</code> checks everything and prints the command for anything missing, such as the Whisper model and the Kokoro voice files.</p>",
+    "desc": "paper-reel (haiderfarooq3): a Claude Code skill that makes 9:16 cut-paper explainer reels with voice-over and per-word captions. Install on macOS.",
+    "no_generic_cmd": true
+  },
+  "paper-search-pro": {
+    "q": "How do I install paper-search-pro?",
+    "a": "<p>paper-search-pro finds academic papers across up to eight sources: OpenAlex, Semantic Scholar, CrossRef, PubMed, arXiv, OpenReview for AI venues, and two Chinese sources (NSSD and the Chinese Medical Association journals). It ranks results in four tiers with journal partitions, writes paste-ready search strategies for Web of Science, Scopus, Embase and CNKI, and produces a single-file HTML report.</p><pre><code>git clone https://github.com/O0000-code/paper-search-pro ~/.claude/skills/paper-search-pro</code></pre><p>For Codex use <code>~/.codex/skills/</code>; the README lists paths for other agents. A live demo report is linked in the README. Always open and read the papers before citing them.</p>",
+    "desc": "paper-search-pro: a skill that searches 8 academic sources incl. PubMed, arXiv and Chinese databases, ranks papers and writes search strategies.",
+    "no_generic_cmd": true
+  },
+  "paperclip": {
+    "q": "What is Paperclip (paperclipai)?",
+    "a": "<p>Paperclip is open-source orchestration for teams of AI agents: a Node.js server and React UI where you bring your own agents, give them goals and roles, and manage their work like a company (\"if OpenClaw is an employee, Paperclip is the company\"). It is self-hosted and needs no Paperclip account. The repo's skill lets an agent work inside a Paperclip instance.</p><pre><code>npx paperclipai@latest onboard --yes</code></pre><p>It needs Node.js 24.11+. Your configuration and data stay on your machine. To try it quickly with Claude: <code>ANTHROPIC_API_KEY=... npx paperclipai test-drive</code>. Agents running on their own can spend API credits fast, so set budgets.</p>",
+    "desc": "Paperclip (paperclipai): self-hosted, open-source orchestration for teams of AI agents with goals and roles. What it is and how to start.",
+    "no_generic_cmd": true
+  },
+  "paseo": {
+    "q": "What is Paseo and how does it work with Claude Code?",
+    "a": "<p>Paseo is an open-source agentic development environment with one interface for Claude Code, Codex, Copilot, OpenCode, Pi, Antigravity and other agents, on desktop, mobile, web and CLI. Agents, editor, terminals, diffs, pull requests and a browser share one window, and you can run many agents at once, each in its own worktree, on one machine or several. Its skill is a reference for managing hosts, projects, workspaces, agents and schedules.</p><pre><code>npm install -g @getpaseo/cli</code></pre><p>Paseo runs a local daemon that the apps and CLI connect to. You need at least one agent CLI (for example Claude Code) installed and signed in; Paseo uses its credentials.</p>",
+    "desc": "Paseo (getpaseo): an open-source environment to run Claude Code, Codex and other agents in parallel worktrees from desktop, mobile or CLI.",
+    "no_generic_cmd": true
+  },
+  "pitchcraft": {
+    "q": "How do I install pitchcraft (汇报.Skill)?",
+    "a": "<p>pitchcraft is a structured-persuasion skill for tech leads, PMs and founders, so reports make the case instead of listing activity. It covers five scenarios (project kickoff, status update, wrap-up, investor pitch and solution selling) on one five-part framework that starts with a hook. The README is in English and Simplified Chinese.</p><pre><code>/plugin marketplace add moshuying/pitchcraft\n/plugin install pitchcraft</code></pre><p>Or <code>npx skills add moshuying/pitchcraft -a claude-code -y</code>, or <code>npm install -g pitchcraft</code>, which installs into <code>~/.claude/skills/pitchcraft/</code>. Then ask it to turn your notes into a status update or pitch.</p>",
+    "desc": "pitchcraft (moshuying): a skill that turns work notes into persuasive kickoffs, status updates, wrap-ups and investor pitches. Install for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "pixel-path": {
+    "q": "How do I install Pixel Path?",
+    "a": "<p>Pixel Path turns any two places, optionally with waypoints, into a pixel-art fly-through of the real road. Ask Claude for \"a pixel path from Bath to Bristol\" and it routes the trip, builds the real buildings, land cover, landmarks, hills and horizon along it from OpenStreetMap and elevation data, generates regional scenery art with RetroDiffusion, checks its own work with screenshots and gives you a page you can zoom along.</p><pre><code>/plugin marketplace add jonwheatley/pixel-path\n/plugin install pixel-path@pixel-path</code></pre><p>Or copy the folder so the skill sits at <code>~/.claude/skills/pixel-path/SKILL.md</code>. It needs Node 18+; the scenery art uses a RetroDiffusion account (the README's link is an affiliate link), which may cost credits.</p>",
+    "desc": "Pixel Path (jonwheatley): Claude Code turns a route between two places into a pixel-art fly-through built from OpenStreetMap data. Install.",
+    "no_generic_cmd": true
+  },
+  "pixel2motion": {
+    "q": "What does pixel2motion do and how do I set it up?",
+    "a": "<p>pixel2motion turns a raster logo (PNG, JPG, WebP or a screenshot) into a clean, minimal SVG, with smooth edges as the main quality gate and shape accuracy (IoU) pushed as high as reasonable, then animates the SVG and builds an interactive HTML motion page. It is an open-source skill; the authors also run paid commercial services on top of it.</p><p>The skill uses Python tooling: clone the repo, create a virtual environment (<code>python3 -m venv .venv</code>), install its requirements as the README describes, and copy the skill folder into <code>~/.claude/skills/</code>. Only vectorize and animate logos you own or have the right to modify.</p>",
+    "desc": "pixel2motion: a skill that converts a raster logo into a clean SVG, animates it and builds an HTML motion page. What it does and setup.",
+    "no_generic_cmd": true
+  },
+  "playwright-mcp": {
+    "q": "What is oss-invisible's playwright_mcp?",
+    "a": "<p>This is a browser-automation MCP server (and standalone web agent) that drives a patched Firefox built to avoid anti-bot detection and captchas. Its <code>setup</code> skill explains what the server needs on your machine; it downloads the patched Firefox itself on first run. It is not Microsoft's official Playwright MCP.</p><p>Install steps for Windows and Linux (via <code>uv</code>) and the commands to add it to Claude Code, Codex and Gemini CLI are in the README. Evading a site's bot protection often breaks its terms of service. For testing your own apps, Microsoft's official Playwright MCP (<code>@playwright/mcp</code>) is the standard choice.</p>",
+    "desc": "oss-invisible playwright_mcp: an MCP browser server using a patched Firefox to avoid bot detection. What it is, its caveats and the official alternative.",
+    "no_generic_cmd": true
+  },
+  "pptx": {
+    "q": "How do I install Anthropic's pptx skill for PowerPoint?",
+    "a": "<p>pptx is one of Anthropic's official document skills. It lets Claude create, read and edit PowerPoint files: building decks from an outline, working with layouts, templates and speaker notes, editing existing slides, and extracting text from a <code>.pptx</code>.</p><p>In the Claude apps it is built in. In Claude Code, install Anthropic's skills repository as a plugin:</p><pre><code>/plugin marketplace add anthropics/skills</code></pre><p>then install the document skills from it; the collection also includes <code>docx</code>, <code>pdf</code> and <code>xlsx</code>. Check the license file in the repo: Anthropic's document skills are source-available rather than open source.</p>",
+    "desc": "pptx (anthropics/skills): Anthropic's official skill for creating and editing PowerPoint decks in Claude. How to install it in Claude Code.",
+    "no_generic_cmd": true
+  },
+  "principle-deepdive-html-style": {
+    "q": "How do I install Principle Deepdive HTML Style?",
+    "a": "<p>This skill gives Claude Code (and Cursor) a reusable visual recipe for single-file analytical HTML articles: dark and light themes, indigo and amber accents, hand-drawn-style inline SVG diagrams and collapsible cards, with no external dependencies and under 300 KB, readable offline. Ask for a \"principle deep-dive HTML\" and it uses the style.</p><pre><code>git clone https://github.com/Misakakuroko/principle-deepdive-html-style.git ~/.claude/skills/principle-deepdive-html-style</code></pre><p>The README also has one-line installers (<code>install.sh</code> / <code>install.ps1</code>) that detect Claude Code and Cursor and install to both; they pipe a remote script into your shell, so read them first. It is a new project with few users.</p>",
+    "desc": "Principle Deepdive HTML Style: a skill for single-file, offline deep-dive HTML articles with dual themes and inline SVG diagrams. Install.",
+    "no_generic_cmd": true
+  },
+  "prismantis": {
+    "q": "How do I install prismantis for Claude Code?",
+    "a": "<p>prismantis makes Claude Code's terminal output readable: it draws Mermaid as real flowcharts and charts (sequence, state, ER, bar, line, pie, Gantt and more), shows tables with colored headers and aligned numbers, colors code, turns replies into chat bubbles and quiets tool calls into compact rows. It has 19 themes and also runs in OpenCode, Codex and Antigravity.</p><pre><code>/plugin marketplace add NahumLitvin/prismantis\n/plugin install prismantis@prismantis</code></pre><p>It needs Claude Code 2.1.287 or later. Then <code>/prismantis setup</code> picks a theme and styles from drawn samples, and <code>/prismantis demo</code> shows every feature. Update with <code>claude plugin marketplace update prismantis && claude plugin update prismantis@prismantis</code>.</p>",
+    "desc": "prismantis (NahumLitvin): draws Mermaid charts, colored tables and code in Claude Code's terminal, with 19 themes. Plugin install and setup.",
+    "no_generic_cmd": true
+  },
+  "pro-workflow": {
+    "q": "How do I install Pro Workflow for Claude Code?",
+    "a": "<p>Pro Workflow gives Claude Code a searchable record of your coding decisions. Save a correction, find the reasoning behind it later and hand the next session a concrete task. Example: before touching checkout code again, look up why a past retry bug charged customers twice. Its main skill also carries a change from a user scenario through implementation, verification and handoff.</p><pre><code>claude plugin marketplace add rohitg00/pro-workflow</code></pre><p>Then install the plugin from that marketplace; it includes commands, hooks and a local SQLite database, so your records stay on your machine. For Codex, Cursor and others, install individual skills such as <code>session-handoff</code> instead.</p>",
+    "desc": "Pro Workflow (rohitg00): a searchable local record of coding decisions plus a scenario-to-handoff workflow for Claude Code. Plugin install.",
+    "no_generic_cmd": true
+  },
+  "product-launch-motion": {
+    "q": "How do I install Product Launch Motion?",
+    "a": "<p>Product Launch Motion makes a product launch video from your website. Paste your URL; Claude reads the site, writes the story, directs each scene and renders an MP4 from HTML. It also makes UI motion reels, Dribbble-style UI animations and animated logo stings.</p><pre><code>npx skills add AbubakrChan/product-launch-motion</code></pre><p>Then in Claude Code: \"Make a launch video for https://your-website.com\". Update with <code>npx skills update</code>. If you had the older <code>motion-launch-video</code> skill, remove it with <code>npx skills remove motion-launch-video</code>. The author also sells a done-for-you service.</p>",
+    "desc": "Product Launch Motion (AbubakrChan): Claude Code turns your website into a rendered product launch video or UI motion reel. Install with npx skills.",
+    "no_generic_cmd": true
+  },
+  "product-manager-skills": {
+    "q": "How do I install Product Manager Skills (Digidai)?",
+    "a": "<p>Product Manager Skills turns your coding agent into a PM operator rather than a template pack: it critiques PRDs, diagnoses SaaS metrics, plans roadmaps, runs discovery, pressure-tests AI product decisions and coaches PM career moves. It is human-readable Markdown, with optional helper scripts that never run automatically.</p><pre><code>npx skills add Digidai/product-manager-skills</code></pre><p>OpenClaw users can run <code>clawhub install product-manager-skills</code>. Then try a prompt like \"Analyze these metrics: MRR $50k, 500 customers, 80% gross margin, 8% monthly churn, CAC $500\" or \"Help me write a PRD for notification preferences; label your assumptions\".</p>",
+    "desc": "Product Manager Skills (Digidai): critiques PRDs, diagnoses SaaS metrics and plans roadmaps in Claude Code, Codex or Cursor. Install with npx.",
+    "no_generic_cmd": true
+  },
+  "project-butler": {
+    "q": "How do I install project-butler?",
+    "a": "<p>project-butler makes AI coding agents remember your project between sessions, so Claude Code, Cursor or Codex work like a long-term teammate instead of starting from scratch. Daily use is four actions: set up, work, <code>end session</code> and <code>continue</code>. It also organizes files, archives documents, keeps versioned update logs and can create a project profile for product, architecture and roadmap alignment.</p><pre><code>git clone https://github.com/JamesShi96/project-butler.git ~/.claude/skills/project-butler</code></pre><p>Open a project and run <code>/project-butler</code>. At the end of a work session say \"end session\"; next time say \"continue\". The README is in English and Chinese.</p>",
+    "desc": "project-butler (JamesShi96): a skill that gives Claude Code project memory between sessions with end-session and continue. Install steps.",
+    "no_generic_cmd": true
+  },
+  "prompt-optimizer": {
+    "q": "How do I install prompt-optimizer (codyhxyz)?",
+    "a": "<p>prompt-optimizer is a Claude Code agent that turns a vague task request into a grounded spec your executor can actually run with. It only writes the brief and never touches code. The author built it because newer models punish vague prompts by re-reading files, hedging through assumptions and over-scoping the work.</p><pre><code>/plugin marketplace add codyhxyz/codyhxyz-plugins\n/plugin install prompt-optimizer@codyhxyz-plugins</code></pre><p>Or install straight from its own repo with <code>/plugin marketplace add codyhxyz/prompt-optimizer</code> and <code>/plugin install prompt-optimizer@prompt-optimizer</code>. Then hand it a rough request and pass its spec to the main session. It is a new project.</p>",
+    "desc": "prompt-optimizer (codyhxyz): a Claude Code agent that turns vague task requests into grounded, runnable specs without touching code. Install.",
+    "no_generic_cmd": true
+  },
+  "pya": {
+    "q": "How do I install PYA for security audits in Claude Code?",
+    "a": "<p>PYA (\"Protect Your Ass\") is a free security audit plugin for Claude Code. Type <code>/pya</code> in a project and nine specialist agents review your code at the same time; a verifier double-checks every serious finding, and you get a score from 0 to 100 with a fix list in priority order.</p><pre><code>/plugin install pya --marketplace AgriciDaniel/pya</code></pre><p>That one command works on Claude Code 2.1.275+. On older versions or from a terminal: <code>claude plugin marketplace add AgriciDaniel/pya</code> then <code>claude plugin install pya@pya</code>. Version 1 was called <code>/cybersecurity</code>; see the changelog to upgrade. An AI audit is a strong first pass, not a replacement for a professional penetration test on high-risk systems.</p>",
+    "desc": "PYA (AgriciDaniel): a free Claude Code plugin where nine agents audit your code for security issues and give a 0-100 score with fixes. Install.",
+    "no_generic_cmd": true
+  },
+  "qingsheng-skill": {
+    "q": "What is qingsheng-skill (情圣.skill)?",
+    "a": "<p>情圣.skill is a Chinese dating and social coach for men: it helps read what a message from a woman means, suggests replies on WeChat, and advises on moments like being left on read, asking someone out or confessing feelings. The README and skill are in Chinese.</p><p>In Claude Code, send this and Claude installs it: \"帮我安装情圣 skill：https://github.com/tomwong001/qingsheng-skill\". Upgrade later with <code>/qingsheng-upgrade</code>. In the Claude desktop app, download <code>qingsheng-skill.skill</code> and upload it under Customize.</p><p>Use its suggestions as ideas, not scripts: replies that sound like you and respect the other person's signals work better than tactics.</p>",
+    "desc": "情圣.skill (qingsheng-skill): a Chinese dating and WeChat chat coach skill for Claude Code that reads messages and suggests replies. Install.",
+    "no_generic_cmd": true
+  },
+  "research-paper-writing-skills": {
+    "q": "How do I install Research Paper Writing Skills?",
+    "a": "<p>This skill improves academic papers in the ML, computer vision and NLP style: clear section structure, paragraph flow and reviewer-facing presentation for the abstract, introduction, method, experiments and other sections. Most of its methodology comes from Prof. Peng Sida's open study notes; the repo author organized them into a skill.</p><p>From the repository root, copy the skill folder for Claude Code:</p><pre><code>git clone https://github.com/Master-cai/Research-Paper-Writing-Skills.git\ncd Research-Paper-Writing-Skills\nmkdir -p \"$HOME/.claude/skills\"\ncp -R research-paper-writing \"$HOME/.claude/skills/\"</code></pre><p>For Codex, copy it into <code>$CODEX_HOME/skills/</code> and use <code>$research-paper-writing</code>. Then ask it to improve a section, such as your introduction.</p>",
+    "desc": "Research Paper Writing Skills (Master-cai): improves ML/CV/NLP paper structure and flow from the abstract to experiments. Install for Claude Code.",
+    "no_generic_cmd": true
+  },
+  "ruflo": {
+    "q": "What is Ruflo and how do I set it up?",
+    "a": "<p>Ruflo is a multi-agent orchestration platform, an \"agent meta-harness\" for Claude Code, Codex and many other agents. <code>init</code> adds ruflo's agents, hooks, memory and MCP server to your project, and Claude Code picks them up on its next start. Its skill helps install, initialise and run it.</p><pre><code>npx ruflo@latest init wizard</code></pre><p>The wizard works on every platform including Windows; <code>npx ruflo@latest init</code> skips the questions. There is also a Claude Code plugin (<code>/plugin marketplace add ruvnet/ruflo</code>) and a one-line install script for POSIX shells. Run it in a test project first: it adds hooks and an MCP server that act on every session.</p>",
+    "desc": "Ruflo (ruvnet): a multi-agent orchestration harness that adds agents, hooks, memory and an MCP server to Claude Code projects. Setup steps.",
+    "no_generic_cmd": true
+  },
+  "ruview": {
+    "q": "What is RuView and how does its Claude Code plugin work?",
+    "a": "<p>RuView turns ordinary WiFi signals into a sensing system: it detects people, estimates breathing and heart rate and tracks movement through walls and in the dark, without cameras or wearables, using ESP32 boards. It connects to Home Assistant and other smart-home ecosystems.</p><pre><code>/plugin marketplace add ruvnet/RuView\n/plugin install ruview@ruview</code></pre><p>The plugin guides you with <code>/ruview-start</code> (a Docker demo, a repo build or live ESP32 hardware), <code>/ruview-flash</code> to build and flash firmware and <code>/ruview-provision</code> for WiFi settings. Sensing people through walls raises real privacy issues: use it only in spaces you control, with the knowledge of the people there, and treat its vital-sign readings as estimates, not medical data.</p>",
+    "desc": "RuView (ruvnet): WiFi-based sensing of presence, breathing and movement with ESP32, plus a Claude Code plugin to set it up. What it is and caveats.",
+    "no_generic_cmd": true
+  },
+  "safe-anything": {
+    "q": "How do I install safe-anything?",
+    "a": "<p>safe-anything is a security scanner with 115 rules: code vulnerabilities (SQL and command injection, XSS, SSRF, path traversal, unsafe deserialization, weak crypto), leaked secrets, risky mobile and cloud configuration, vulnerable dependencies and risky AI-agent setups. Every finding includes the line, the reason and the fix. It ships as a CLI, MCP tools, a Claude Code plugin and a GitHub Action.</p><pre><code>cargo install safe-anything\nsafe-anything .</code></pre><p>Or run it without installing: <code>npx safe-anything .</code>. No config, account or upload. It exits with 1 on high or critical findings, so it works as a pre-commit or CI check; exit code 2 means the scan didn't finish (for example the dependency database was unreachable).</p>",
+    "desc": "safe-anything (erkamyaman): a 115-rule scanner for vulnerabilities, secrets, risky config and agent setups, as CLI, MCP and Claude Code plugin.",
+    "no_generic_cmd": true
+  },
+  "saiyanmod": {
+    "q": "What is SaiyanMod for Claude Code?",
+    "a": "<p>SaiyanMod is a small collection of Claude Code UI mods. Its <code>saiyan</code> mod adds one bar above the prompt with two views, your Claude plan's usage limits and your sub-agents' progress, plus a spiky-haired mascot that reflects the current model and effort level; clicking it picks the model and effort for your next message. It replaces the author's earlier agents-progress and usage-limits mods.</p><pre><code>/plugin install saiyan --marketplace MHermand/SaiyanMod</code></pre><p>Screenshots and settings are in <code>saiyan/README.md</code>. It is a new project with few users.</p>",
+    "desc": "SaiyanMod (MHermand): a Claude Code mod bar showing plan usage limits and sub-agent progress, with a mascot to pick model and effort. Install.",
+    "no_generic_cmd": true
+  },
+  "senior-engineering-partner": {
+    "q": "How do I install senior-engineering-partner?",
+    "a": "<p>senior-engineering-partner is a strict code reviewer, pair programmer, debugger and mentor skill for Python, Bash, Google Apps Script, JavaScript and Swift/Apple platforms. It enforces a security-first spec → plan → TDD → verify workflow and activates with <code>/senior-engineering-partner</code> or automatically when you write or review code.</p><pre><code>/plugin marketplace add bjgreenberg/senior-engineering-partner\n/plugin install senior-engineering-partner@bjgreenberg</code></pre><p>Pick either the plugin or a manual clone, not both, or the skill loads twice. Updates follow the repo's versioned releases.</p>",
+    "desc": "senior-engineering-partner: a strict reviewer, pair programmer and mentor skill for Python, JS, Bash, Apps Script and Swift in Claude Code. Install.",
+    "no_generic_cmd": true
+  },
+  "serena": {
+    "q": "How do I install Serena for Claude Code?",
+    "a": "<p>Serena gives your coding agent IDE-like tools: semantic code retrieval, editing, refactoring and debugging at the symbol level, using language servers. Instead of reading whole files, the agent can find a symbol's definition and references and edit just that symbol, which helps on large codebases. It works with any client through MCP.</p><pre><code>uv tool install -p 3.13 serena-agent</code></pre><p>uv is the only prerequisite. After installing, the <code>serena</code> command is available; register it in Claude Code as an MCP server following the README. The authors warn not to install Serena from MCP or plugin marketplaces, which carry outdated commands.</p>",
+    "desc": "Serena (oraios): an MCP server that gives Claude Code IDE-like semantic tools to find and edit code by symbol. Install with uv.",
+    "no_generic_cmd": true
+  },
+  "sketchy": {
+    "q": "How do I install Sketchy for diagrams in Claude?",
+    "a": "<p>Sketchy lets Claude draw while it explains: clean, hand-drawn, interactive diagrams (architecture, flows with step-by-step walkthroughs, comparisons, metaphors, Arduino circuits, molecules and maps) rendered next to the answer. The AI decides what to draw and label; Sketchy's part library decides where things go, so diagrams stay tidy.</p><p>In the Claude chat (web, desktop and mobile apps) it is a skill you add, with nothing to install locally. While coding, add the MCP server:</p><pre><code>claude mcp add sketchy --scope user -- npx -y @ddkbs/sketchy</code></pre><p>For Codex: <code>codex mcp add sketchy -- npx -y @ddkbs/sketchy</code>. The coding extension adds photo labeling, SVG, PNG and Excalidraw export.</p>",
+    "desc": "Sketchy (ddkbs): Claude draws hand-sketched interactive diagrams in chat, or via an MCP server in Claude Code, with SVG and Excalidraw export. Install.",
+    "no_generic_cmd": true
+  },
+  "skill-anthropic-grade-optimizer": {
+    "q": "How do I install grade-optimizer for my Claude Code setup?",
+    "a": "<p>grade-optimizer is a Claude Code plugin that reviews your setup against Anthropic's published guidance. It measures what loads, what that costs in context and what actually gets used, then finds skills, rules and settings that are misplaced, colliding or unused, and suggests changes. It is an independent review, not an Anthropic benchmark.</p><pre><code>/plugin marketplace add l0z4n0-a1/skill-anthropic-grade-optimizer\n/plugin install grade-optimizer@l0z4n0-a1-skills\n/reload-plugins</code></pre><p>Or try it for one session from a clone with <code>claude --plugin-dir ./skill-anthropic-grade-optimizer</code>. The marketplace doesn't auto-update by default; turn auto-update on or update by hand. It is a new project with few users.</p>",
+    "desc": "grade-optimizer: a Claude Code plugin that reviews your skills and settings against Anthropic's guidance and flags unused or costly setup. Install.",
+    "no_generic_cmd": true
+  },
+  "skill-creator": {
+    "q": "How do I install Anthropic's skill-creator?",
+    "a": "<p>skill-creator is Anthropic's official skill for making skills. It interviews you about what the skill should do, writes the <code>SKILL.md</code> and supporting files, helps write a description that triggers at the right moments, and can test and improve an existing skill with evaluations.</p><p>In the Claude apps it is available as a built-in skill. In Claude Code, install Anthropic's skills repository as a plugin:</p><pre><code>/plugin marketplace add anthropics/skills</code></pre><p>then install the example skills from it, which include <code>skill-creator</code>. Ask \"help me create a skill that…\" to start. Before sharing a skill you made, check it with a validator such as our <a href=\"/tools/skill-md-validator/\">SKILL.md validator</a>.</p>",
+    "desc": "skill-creator (anthropics/skills): Anthropic's official skill for writing, testing and improving Claude skills. How to install it in Claude Code.",
+    "no_generic_cmd": true
+  },
+  "skill-optimizer": {
+    "q": "How do I install skill-optimizer (hqhq1025)?",
+    "a": "<p>skill-optimizer is three skills for making better <code>SKILL.md</code> files: <b>skill-miner</b> finds skill-worthy workflows in your agent history and repeated work, <b>skill-personalizer</b> adapts downloaded or community skills to your own tools and habits, and <b>skill-generalizer</b> turns private skills into publishable ones by removing personal paths, habits and credentials.</p><pre><code>git clone https://github.com/hqhq1025/skill-optimizer.git /tmp/skill-optimizer\ncp -r /tmp/skill-optimizer/skills/* ~/.claude/skills/</code></pre><p>Or paste \"Install the skills from https://github.com/hqhq1025/skill-optimizer\" into Claude Code. Before publishing a skill, still check it by hand for secrets the generalizer might miss.</p>",
+    "desc": "skill-optimizer (hqhq1025): skills that mine your workflows into skills, personalize community skills and make private skills safe to publish.",
+    "no_generic_cmd": true
+  },
+  "skyll": {
+    "q": "What is Skyll and how do I use it?",
+    "a": "<p>Skyll is a REST API and MCP server that lets an AI agent search for and load agent skills at runtime. It aggregates skills from several sources, fetches the full <code>SKILL.md</code> from GitHub and returns structured JSON ready to put in the agent's context. Its own skill teaches an agent when to look up a skill.</p><pre><code>pip install skyll</code></pre><p>The Python client uses the hosted API at api.skyll.app by default, so no server setup is needed; an MCP server option is in the README. Loading skills from the internet at runtime means running instructions you haven't reviewed, so restrict it to sources you trust.</p>",
+    "desc": "Skyll (assafelovic): a REST API and MCP server that lets agents search and load SKILL.md skills at runtime. What it does and how to start.",
+    "no_generic_cmd": true
+  },
+  "smart-ralph": {
+    "q": "How do I install Smart Ralph in Claude Code?",
+    "a": "<p>Smart Ralph is spec-driven development for Claude Code and Codex. It turns a feature request into research, requirements, design and a task list, then runs the tasks one at a time, each with fresh context, in a self-contained loop. A skill answers questions about its options (quick mode, max iterations, state file, execution modes).</p><pre><code>/plugin marketplace add tzachbon/smart-ralph\n/plugin install ralph-specum@smart-ralph</code></pre><p>Restart Claude Code afterwards. For Codex, add the marketplace with the sparse options in the README, then review the bundled Stop hook under <code>/hooks</code> before trusting it. Long loops use many tokens, so set a sensible max-iterations value.</p>",
+    "desc": "Smart Ralph (tzachbon): spec-driven development that turns a request into specs and runs tasks one by one with fresh context in Claude Code.",
+    "no_generic_cmd": true
+  },
+  "speaker": {
+    "q": "How do I use speaker for PowerPoint speaker notes?",
+    "a": "<p>speaker writes academic speaker notes for a real <code>.pptx</code>. It reads the deck with text extraction, slide-structure inspection, slide rendering, OCR and visual review, writes notes grounded in what each slide actually shows, and puts the clean script into PowerPoint's notes pane.</p><p>For Codex, import the packaged <code>speaker-v8.skill</code>. For Claude Code, the repo includes a project skill at <code>.claude/skills/ppt-speech-writer</code>: clone the repo, start Claude Code in its root and run <code>/ppt-speech-writer</code> on your deck. The README is in English and Chinese. Read the notes through before presenting; OCR can misread charts and formulas.</p>",
+    "desc": "speaker (AI272): reads a real .pptx with OCR and visual review and writes grounded academic speaker notes into PowerPoint. How to use it.",
+    "no_generic_cmd": true
+  },
+  "spec-weaver": {
+    "q": "Is spec-weaver (SpecForge) safe to install?",
+    "a": "<p>We advise against it. The repository has no stars, and its README describes \"SpecForge\" with install routes that don't match the repo: a command that pipes a GitHub Pages URL into <code>bash</code>, a <code>winget</code> package and a Docker image under a different name, and model names that look invented. Mismatched install instructions like these are a common sign of copycat or bait repositories, and piping an unknown URL into your shell runs whatever it serves.</p><p>To turn a vague request into a clear spec, use a skill whose files you can read first, such as <a href=\"/skills/prompt-optimizer/\">prompt-optimizer</a> or <a href=\"/skills/cc-sdd/\">cc-sdd</a>.</p>",
+    "desc": "spec-weaver (\"SpecForge\") has no stars and install commands that don't match the repo. Why we advise against it and safer spec-writing skills.",
+    "no_generic_cmd": true
+  },
+  "stitch-skills": {
+    "q": "How do I install Google's Stitch skills in Claude Code?",
+    "a": "<p>Stitch Skills are Google Labs' agent skills and plugins for Google Stitch, its AI UI design tool, for Claude Code, Codex, Cursor, Copilot, Antigravity and OpenCode. For example, one skill turns a Stitch project into a walkthrough video with Remotion, with transitions, zooms and text overlays.</p><p>They need the Stitch MCP server. Create a Stitch API key at stitch.withgoogle.com (Settings → API Keys), then add the server, for example:</p><pre><code>claude mcp add --transport http stitch https://stitch.googleapis.com/mcp</code></pre><p>with your API key header as the README shows. Then ask your agent: \"Install all Stitch Design Skills from https://github.com/google-labs-code/stitch-skills for this coding agent (globally)\", and it follows the README's recommended method.</p>",
+    "desc": "Stitch Skills (google-labs-code): Google's agent skills for its Stitch UI design tool in Claude Code and Codex, via the Stitch MCP server. Setup.",
+    "no_generic_cmd": true
+  },
+  "sub2api": {
+    "q": "What is Sub2API?",
+    "a": "<p>Sub2API is a self-hosted gateway that distributes AI subscription quotas (such as Claude subscriptions) as API access to other users, with accounts, groups, redeem codes and proxies managed through an admin API; its skill drives that admin API. It runs on a Linux server with PostgreSQL and Redis.</p><p>Its own README warns that using it may violate the terms of service of Anthropic and other providers, and that all risk falls on the user. Sharing or reselling a personal subscription this way can get the accounts involved suspended. For shared team access to Claude, use an official option such as a Team plan or the API with your own keys.</p>",
+    "desc": "Sub2API: a self-hosted gateway that shares AI subscription quotas as APIs. Its own README warns it may break Anthropic's terms. What to know.",
+    "no_generic_cmd": true
+  },
+  "superdesign-skill": {
+    "q": "How do I install Superdesign in Claude Code?",
+    "a": "<p>Superdesign gives your coding agent design judgment so the UI it ships doesn't look generic. It designs or redesigns front-end pages, flows, slide decks and graphics on the Superdesign canvas, with a choice of AI models, finds real design direction and iterates on high-quality variations.</p><pre><code>/plugin marketplace add superdesigndev/superdesign-skill\n/plugin install superdesign@superdesign</code></pre><p>It is then called as <code>/superdesign:superdesign</code> and updates with <code>/plugin update</code>. For other agents use <code>npx skills add superdesigndev/superdesign-skill</code>, but don't install both ways in Claude Code. The canvas is Superdesign's hosted service, which needs an account.</p>",
+    "desc": "Superdesign: a skill that gives Claude Code design judgment and designs UI, decks and graphics on the Superdesign canvas. Plugin install.",
+    "no_generic_cmd": true
+  },
+  "taste-skill": {
+    "q": "How do I install Taste Skill?",
+    "a": "<p>Taste Skill (version 2.6) helps your coding agent design and build websites, portfolios and dashboards that don't look like generic AI output. Give it a brief and your assets: it picks a layout, writes the copy and checks the result in a browser, including phone layouts. A separate Taste Copywriting skill handles copy alone.</p><pre><code>npx skills add https://github.com/Leonxlnx/taste-skill --skill \"design-taste-frontend\"</code></pre><p>Run it in your project and choose your agent. For the copywriting skill only, use <code>--skill taste-copywriting</code>. In Claude Code you can install it as a plugin instead (<code>/plugin marketplace add Leonxlnx/taste-skill</code>), which namespaces it under <code>taste-skill:</code>.</p>",
+    "desc": "Taste Skill (Leonxlnx): helps Claude Code design and build websites and dashboards with real taste, checked in a browser. Install with npx skills.",
+    "no_generic_cmd": true
+  },
+  "the-architect": {
+    "q": "How do I install The Architect in Claude Code?",
+    "a": "<p>The Architect is a Claude Code meta-agent that designs complete software blueprints before any code is written. Describe what you want to build; it produces a full plan (structure, components, data and the build steps), the way a house needs a blueprint before construction, and Claude Code can then build from it.</p><pre><code>/plugin marketplace add soyenriquerocha/the-architect\n/plugin install the-architect@soyenriquerocha</code></pre><p>Then type <code>/architect</code> in any folder; blueprints are written to <code>./blueprints/</code> there. The README is in English and Spanish.</p>",
+    "desc": "The Architect (soyenriquerocha): a Claude Code meta-agent that writes a complete software blueprint before building. Install and /architect.",
+    "no_generic_cmd": true
+  },
+  "the-talk-me-as-per-anthropic-academy-skill": {
+    "q": "What is the Talk To Me 4D guardrails skill?",
+    "a": "<p>This community skill turns the \"4D\" prompting framework taught in Anthropic Academy into standing guardrails against six common AI failure modes: hallucination, silent failure (missing or unfit content), broken reasoning, unwarranted confidence, sycophancy and outdated knowledge. It is platform-agnostic Markdown, not made by Anthropic.</p><p>Copy the skill folder into <code>~/.claude/skills/</code>, or paste its text into your assistant's custom instructions. It is a new project with few users. Guardrails reduce these failures but don't remove them, so keep checking important facts against sources.</p>",
+    "desc": "Talk To Me: a community skill applying Anthropic Academy's 4D prompting framework as guardrails against hallucination and sycophancy.",
+    "no_generic_cmd": true
+  },
+  "thinkpad": {
+    "q": "Is thinkPad still maintained?",
+    "a": "<p>No. thinkPad has been archived; its author points to the successor project, <b>yat (your-ai-tutor)</b>. thinkPad was a harness that turned Claude into a Socratic tutor: it teaches by asking questions so the learner writes every line that matters, and includes Anki integration through AnkiConnect (making cards from a session, leech checks and review syncing).</p><p>For new setups, use yat instead. If you want a maintained Socratic tutor skill for Claude Code today, see <a href=\"/skills/bloomtutor/\">BloomTutor</a>.</p>",
+    "desc": "thinkPad (rdennler), a Socratic tutor harness for Claude with Anki integration, is archived. Its successor and a maintained alternative.",
+    "no_generic_cmd": true
+  },
+  "unbrowse": {
+    "q": "What is Unbrowse and how does it work with Claude Code?",
+    "a": "<p>Unbrowse turns websites into direct API calls for AI agents. A local node watches a page once in its browser, learns the site's own internal API call as a reusable \"route\", then replays it over plain HTTP: no browser, milliseconds instead of seconds and far fewer tokens. Its skill tells an agent to use <code>unbrowse_do</code> with a page URL instead of a browser. Routes can also be shared with other users.</p><p>Download the desktop app for macOS (Apple silicon), Windows or Debian/Ubuntu from the README, or <code>npm install -g unbrowse</code>. Opening the app starts the local node, with an MCP endpoint at <code>http://127.0.0.1:7788/mcp</code>. Calling a site's internal APIs can break its terms of service, and shared routes come from other people, so review what you run.</p>",
+    "desc": "Unbrowse: learns a website's internal API once and lets Claude Code call it directly without a browser, via a local MCP node. What to know.",
+    "no_generic_cmd": true
+  },
+  "universal-modder": {
+    "q": "How do I install Universal Modder in Claude Code?",
+    "a": "<p>Universal Modder is a set of skills, tools and a shared knowledge base that let an AI coding agent mod almost any PC game you own. The agent finds the game, works out its engine and modding route, reads the real code, builds the mod, makes art, 3D and sound with fal, tests it in the running game, cuts a video and records what it learned for the next agent. Skills include an asset pipeline that turns art into what the engine loads (sprite cutouts, palettes, sprite sheets).</p><pre><code>/plugin marketplace add rehan-remade/universal-modder\n/plugin install universal-modder@universal-modder</code></pre><p>Each agent also gets the fal MCP server and the <code>um</code> CLI (<code>uv tool install git+https://github.com/rehan-remade/universal-modder</code>). Asset generation uses a paid fal key. Mod only games you own, and avoid online multiplayer games, where mods can get you banned.</p>",
+    "desc": "Universal Modder (rehan-remade): skills and tools that let Claude Code mod almost any PC game, from code to art and testing. Install and cautions.",
+    "no_generic_cmd": true
+  },
+  "vbsec": {
+    "q": "How do I install vbsec for security scans?",
+    "a": "<p>vbsec is a free, open-source security scanning skill for Claude Code, Codex and Antigravity, aimed at AI-written code. It reads your code, finds 30 vulnerability types, from classic injection bugs to logic flaws in multi-tenant SaaS and AI agents, and shows how to fix each one. The README has a sample report and a Vietnamese version.</p><pre><code>git clone https://github.com/tanviet12/vbsec ~/vbsec\n~/vbsec/scripts/install.sh</code></pre><p>The script detects which tools you have and installs the skill for each. Update with <code>cd ~/vbsec && git pull</code>. In Claude Code, run <code>/vbs-scan-security</code>.</p>",
+    "desc": "vbsec (tanviet12): a free security scanning skill for Claude Code and Codex that finds 30 vulnerability types in AI-written code. Install and run.",
+    "no_generic_cmd": true
+  },
+  "video-recap-skills": {
+    "q": "How do I install Video Recap Skills?",
+    "a": "<p>Video Recap Skills let a coding agent edit and narrate videos: it watches the footage, works out the plot, cuts and mixes, adds voice-over and subtitles, produces a local review report and exports multi-track Jianying/CapCut drafts you can keep polishing. It covers montages, quick dialogue cuts, short recaps and long multi-episode commentary. The README is in Chinese.</p><p>You need Python 3.10+ and <code>ffmpeg</code>/<code>ffprobe</code> on your <code>PATH</code> (on macOS: <code>brew install ffmpeg</code>). Then install the skills for your agent as the README's install section describes; open-source vision models download on first use. Only recap footage you have the rights to use.</p>",
+    "desc": "Video Recap Skills (zenstory-ai): Claude Code edits, narrates and subtitles videos and exports CapCut drafts. Requirements and install.",
+    "no_generic_cmd": true
+  },
+  "video-shotcraft": {
+    "q": "How do I install video-shotcraft?",
+    "a": "<p>video-shotcraft makes cinematic product promo videos from your front-end project or web pages. Tell Claude Code or Codex \"make a promo for my product\": it captures your real pages, picks shots from a library of 150 tuned motion recipes, storyboards the film, animates it with Remotion, cuts to the beat, adds sound design and checks every frame.</p><pre><code>npx skills add Vincentwei1021/video-shotcraft</code></pre><p>Or tell your agent: \"Install this skill for me: https://github.com/Vincentwei1021/video-shotcraft\", or clone it and symlink it into <code>~/.claude/skills/</code>. Remotion has its own license terms for company use.</p>",
+    "desc": "video-shotcraft (Vincentwei1021): Claude Code turns your real web pages into a cinematic Remotion product promo with beat sync and sound. Install.",
+    "no_generic_cmd": true
+  },
+  "visual-style-ppt-skill": {
+    "q": "How do I install visual-style-ppt?",
+    "a": "<p>visual-style-ppt is a Codex skill that turns documents, articles and visual references into image-first slide decks. Every slide image is generated with an Image 2.5 model in a chosen visual style, then the images are packed into an image-only <code>.pptx</code>. It also manages reusable style libraries built from documents or reference images. It refuses to fall back to HTML or other rendering if the image model isn't available.</p><pre><code>cd ~/.codex/skills\ngit clone https://github.com/irenerachel/visual-style-ppt-skill.git visual-style-ppt</code></pre><p>It is written for Codex; in Claude Code you would need an equivalent image-generation tool. Because slides are images, the text isn't editable in PowerPoint. The README is mainly in Chinese.</p>",
+    "desc": "visual-style-ppt: a Codex skill that makes image-only PPTX decks in a consistent visual style with an Image 2.5 model. What it does and install.",
+    "no_generic_cmd": true
+  },
+  "vocaloid-style-mv-pipeline": {
+    "q": "How do I install the Vocaloid-style MV pipeline?",
+    "a": "<p>vocaloid-style-mv-pipeline is a Claude Code skill and project template for Vocaloid-style hand-drawn (手書き, tegaki) lyric MVs and motion-graphics showreels. Give the agent a song and its lyrics; a deterministic front-end animation engine renders every frame. It is MIT licensed, with docs in English, Simplified Chinese and Japanese.</p><pre><code>python skills/vocaloid-style-mv/scripts/check_env.py\nmkdir -p ~/.claude/skills && cp -r skills/vocaloid-style-mv ~/.claude/skills/</code></pre><p>Run both from a clone of the repo: the first checks your machine, the second installs the skill (the README has the PowerShell version for Windows). Use songs you made or have the rights to.</p>",
+    "desc": "Vocaloid-style MV pipeline (EGSECDA): a Claude Code skill and template for hand-drawn-style lyric music videos rendered frame by frame. Install.",
+    "no_generic_cmd": true
+  },
+  "vox-director": {
+    "q": "How do I install Vox Director?",
+    "a": "<p>Vox Director turns one topic into a finished Vox-style paper-collage explainer or ad video: script, collage keyframes, motion, voice-over, music and captions, all automated. It runs end to end on the Atlas Cloud API plus local <code>ffmpeg</code>, and works in any coding agent that can run scripts.</p><pre><code>git clone https://github.com/Alisa0808/vox-director.git ~/.claude/skills/vox-director</code></pre><p>Or download <code>vox-director.skill</code> and install it through your Claude skills settings. You need <code>ffmpeg</code> and an Atlas Cloud API key, which is billed per generation. Then give it a one-line topic and it returns an MP4. \"Vox-style\" describes the look; the output is not affiliated with Vox.</p>",
+    "desc": "Vox Director (Alisa0808): a skill that turns one topic into a paper-collage explainer video with script, voice-over and captions. Install and needs.",
+    "no_generic_cmd": true
+  },
+  "waza": {
+    "q": "How do I install Waza (tw93) skills?",
+    "a": "<p>Waza turns Tw93's engineering habits into eight skills, each a folder with reference docs, helper scripts and gotchas from real failures. In Claude Code you call them as slash commands, for example <code>/think</code> to work through a problem and <code>/check</code> to review diffs and PRs, check release readiness and follow through on publishing.</p><pre><code>npx skills add tw93/Waza -a claude-code codex cursor -g -y</code></pre><p>One copy goes into the shared <code>~/.agents/skills</code> folder, symlinked into Claude Code and read by Codex, Cursor, Gemini CLI and other agents. A Claude Code plugin is also available and updates with <code>claude plugin update waza</code>.</p>",
+    "desc": "Waza (tw93): eight engineering-habit skills like /think and /check for reviews and releases in Claude Code, Codex and Cursor. Install with npx.",
+    "no_generic_cmd": true
+  },
+  "wenlan": {
+    "q": "What is Wenlan and how do I set it up?",
+    "a": "<p>Wenlan is a free, open-source alternative to Notion for docs and wikis that runs on your computer, usable from a browser, desktop app, terminal and your coding agents. It keeps docs up to date, syncs rules and skills into the files your agents read, turns notes and memories into source-backed pages and lets you reuse artifacts across sessions. The skill listed here is Wenlan's own verification loop for its developers.</p><pre><code>npx -y wenlan setup</code></pre><p>The setup command installs it and connects it to your agents. Data stays on your machine. Docs are available in English, Chinese and Spanish.</p>",
+    "desc": "Wenlan: a free, open-source, local Notion alternative for docs and wikis that syncs rules and skills to Claude Code. Set it up with npx.",
+    "no_generic_cmd": true
+  },
+  "xcode-tools-docs": {
+    "q": "How do I connect Claude Code to Xcode's MCP server?",
+    "a": "<p>xcode-tools-docs is reference documentation for the MCP server built into Xcode 27, which lets AI coding assistants browse and edit projects, build apps, run tests and render previews. Read it as a website; its skill helps maintainers update the docs when a new Xcode ships.</p><p>Open your project or workspace in Xcode 27, then register the bridge in Claude Code:</p><pre><code>claude mcp add --transport stdio xcode -- xcrun mcpbridge</code></pre><p>(For Codex: <code>codex mcp add xcode -- xcrun mcpbridge</code>.) Check it with <code>claude mcp list</code>, then ask Claude to call <code>XcodeListWindows</code>. The docs also cover headless mode without an Xcode window. It is a community reference, not Apple's documentation.</p>",
+    "desc": "xcode-tools-docs: a reference for Xcode 27's MCP server and how to connect it to Claude Code with xcrun mcpbridge to build, test and preview.",
+    "no_generic_cmd": true
+  },
+  "xiaodou-open-platform": {
+    "q": "What is the Xiaodou payment open-platform skill?",
+    "a": "<p>This skill helps merchant developers and their AI coding assistants integrate with the Xiaodou payment open platform: RSA2 request signing (XD-Signature-v1), creating and re-launching orders and handling payment notifications, for aggregated Alipay and WeChat Pay collection on digital goods and virtual cards. The docs are in Chinese.</p><p>Clone the repo and copy the skill into <code>~/.claude/skills/</code>, then ask Claude to wire up payments following its docs. Before going live, confirm the provider's licensing and settlement arrangements, keep your private signing key out of the code and the chat, and test in a sandbox. Payment integrations for individuals and digital goods can fall under strict rules in mainland China.</p>",
+    "desc": "Xiaodou payment open-platform skill: helps Claude integrate Alipay and WeChat Pay collection with RSA2 signing. What it covers and caution.",
+    "no_generic_cmd": true
+  },
+  "xiaoma-durex-copywriter": {
+    "q": "How do I install xiaoma-durex-copywriter?",
+    "a": "<p>This skill writes copy and posters using the \"double meaning plus white space\" method from Durex China's well-known social campaigns of 2011–2017. It first identifies what you want and offers three to five directions, then writes short copy (and long copy if needed). The author notes the method transfers to other categories, such as courses, careers, finance or fitness. It is a community skill, not affiliated with the brand. The README is in Chinese.</p><pre><code>git clone https://github.com/crawfordxx/xiaoma-durex-copywriter.git ~/.claude/skills/xiaoma-durex-copywriter</code></pre><p>It triggers on requests like \"写个文案\" or \"节日海报\". Poster images are optional and need either <code>npm i @napi-rs/canvas</code> or <code>pip install playwright</code>.</p>",
+    "desc": "xiaoma-durex-copywriter: a Chinese copywriting skill using the double-meaning, white-space method of classic Durex China campaigns. Install.",
+    "no_generic_cmd": true
   }
 }
