@@ -665,24 +665,48 @@ def answer_box_html(s: dict) -> str:
     return f'<section class="qa" id="answer"><h2>{esc(qa["q"])}</h2>{qa["a"]}{src}</section>'
 
 
+_REL_CACHE: dict = {}
+
+
+def related_plan(all_skills: list[dict]) -> dict[str, list[dict]]:
+    """Pick 'Related skills' for every page at once. Four slots go to the closest matches; two go to
+    relevant pages that few other pages link to yet, so weakly linked pages get crawled too."""
+    key = id(all_skills)
+    if key in _REL_CACHE:
+        return _REL_CACHE[key]
+    bm = best_membership(all_skills)
+    tags = {x["slug"]: {t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS for x in all_skills}
+    topics = {x["slug"]: {t for t, _ in (bm.get(x["slug"]) or [])} for x in all_skills}
+    live = [x for x in all_skills if not x.get("thin")]
+    pools = {}
+    for s in all_skills:
+        me, mt = tags[s["slug"]], topics[s["slug"]]
+        def _k(x):
+            ov = len(me & tags[x["slug"]])
+            spread = int(hashlib.md5((s["slug"] + "|" + x["slug"]).encode()).hexdigest()[:6], 16)
+            return (x.get("category") != s.get("category"), -ov, spread)
+        pool = [x for x in live if x["slug"] != s["slug"] and ((me & tags[x["slug"]]) or (mt & topics[x["slug"]]))]
+        pool.sort(key=_k)
+        pools[s["slug"]] = pool
+    inbound: dict[str, int] = {}
+    plan = {}
+    for s in sorted(all_skills, key=lambda x: x["slug"]):
+        pool = pools[s["slug"]]
+        pick = pool[:4]
+        rest = sorted(pool[4:20], key=lambda x: (inbound.get(x["slug"], 0), pool.index(x)))
+        pick += rest[:2]
+        if len(pick) < 6:
+            pick += [x for x in pool if x not in pick][:6 - len(pick)]
+        for x in pick:
+            inbound[x["slug"]] = inbound.get(x["slug"], 0) + 1
+        plan[s["slug"]] = pick
+    _REL_CACHE[key] = plan
+    return plan
+
+
 def render_skill(s: dict, all_skills: list[dict]) -> str:
-    # Related: indexable skills in the same category, closest by shared tags. A stable
-    # per-page tie-break spreads links across many pages instead of always the top 3 by stars.
-    _mytags = {t.lower() for t in (s.get("tags") or [])} - GENERIC_TAGS
-    def _rel_key(x: dict):
-        overlap = len(_mytags & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS))
-        spread = int(hashlib.md5((s["slug"] + "|" + x["slug"]).encode()).hexdigest()[:6], 16)
-        return (-overlap, spread)
-    # Only link skills that share a specific tag or a /best/ topic with this one. Same-category
-    # filler (a T3 Code page pointing at fortune-telling skills) reads as low quality to Google.
-    _topics = {t for t, _ in (best_membership(all_skills).get(s["slug"]) or [])}
-    def _shares(x: dict) -> bool:
-        if _mytags & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS):
-            return True
-        return bool(_topics & {t for t, _ in (best_membership(all_skills).get(x["slug"]) or [])})
-    _pool = [x for x in all_skills if x["slug"] != s["slug"] and not x.get("thin") and _shares(x)]
-    _pool.sort(key=lambda x: (x.get("category") != s.get("category"),) + _rel_key(x))
-    related = _pool[:6]
+    # Related: 4 closest matches plus 2 relevant but weakly linked pages (see related_plan).
+    related = related_plan(all_skills).get(s["slug"]) or []
     related_html = "".join(
         f'<li><a href="/skills/{esc(r["slug"])}/">{esc(r.get("name") or r["slug"])}</a> <span class="muted">· {fmt_stars(r.get("stars"))} ★</span></li>'
         for r in related)
