@@ -126931,6 +126931,32 @@
   "pushed_at": "2026-12-20",
   "v": 3
  },
+ "vet-skill": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "skillnest.dev"
+  ],
+  "findings": [
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "skills/vet-skill/scripts/vet.py",
+    "line": 107,
+    "snippet": "r\"shell\\s*=\\s*True|\\bos\\.system\\(|\\bos\\.popen\\(|child_process|execSync\\(|spawnSync\\(|Runtime\\.getRuntime\\(\\)\\.exec\", re.I),"
+   }
+  ],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-22",
+  "commit": "0885ee56ec13ffa7dc4a42b36fd13306eaad396d",
+  "scope": "skills/vet-skill",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
+  "v": 3
+ },
  "vexjoy-agent": {
   "verdict": "review",
   "has_code": true,

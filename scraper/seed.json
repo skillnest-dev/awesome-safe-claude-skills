@@ -445,5 +445,35 @@
     "price": "free",
     "difficulty": "beginner",
     "featured": false
+  },
+  {
+    "slug": "vet-skill",
+    "name": "vet-skill",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/skills/vet-skill",
+    "category": "meta",
+    "tags": [
+      "claude-code-skill",
+      "security",
+      "safety",
+      "skill-md",
+      "plugins",
+      "agent-skills"
+    ],
+    "short_description": "Checks a Claude Code skill or plugin for risky code before you install it, and audits the skills you already have, with the file and line for every finding.",
+    "long_description": "vet-skill reads a skill, plugin or MCP repo without running it and reports anything risky: hidden code execution, reverse shells, reads of SSH keys, cloud credentials or browser cookies, data sent to capture services, remote scripts piped into a shell, hooks that run automatically, bundled MCP servers, telemetry, and instructions that tell Claude to keep its actions from you. Every finding comes with the file, the line and the code, and Claude reads the flagged lines and explains them in plain words before you decide. It can also audit every skill you have installed in one go. Uses the same rules SkillNest runs weekly on 5,000+ public skills; Python standard library only; free and MIT licensed. Made by the SkillNest team.",
+    "triggers": [
+      "is this skill safe",
+      "check this plugin before I install it",
+      "vet this GitHub repo",
+      "audit my installed skills"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-22",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-22"
   }
 ]

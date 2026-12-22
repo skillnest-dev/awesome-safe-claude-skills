@@ -141,8 +141,25 @@ function render(r,p,ref,truncated,listed){
  var list=listed?'<p style="margin-top:10px">This skill is listed on SkillNest: <a href="'+(listed.page===false?esc(listed.repo_url):'/skills/'+esc(listed.slug)+'/')+'">'+esc(listed.name||listed.slug)+'</a> (install command, alternatives, weekly re-scan'+(r.verdict==="low"?', README badge':'')+').</p>':'<p style="margin-top:10px">Not listed on SkillNest yet. <a href="/submit/">Submit it</a> to get a weekly scan and a page with install commands.</p>';
  $("sc-out").innerHTML='<div class="safety-box"><div class="head"><span class="sv" style="background:'+V[1]+';color:'+V[2]+'"><i></i>'+V[0]+'</span><span style="font-size:14px">'+esc(V[3])+'</span></div>'
   +'<ul>'+facts.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+(items?'<ul>'+items+'</ul>':'')
-  +'<p class="foot">Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code.</p></div>'+list;
+  +'<p class="foot">Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code.</p></div>'+list+badge(r,p,listed);
+ if(location.hash==="#badge"&&$("sc-badge"))$("sc-badge").scrollIntoView({behavior:"smooth"});
 }
+function badge(r,p,listed){
+ if(r.verdict==="high")return '<div class="badge-box" id="sc-badge"><p><strong>Your skill?</strong> Fix or explain the high-risk lines above, then run the check again to get a README badge.</p></div>';
+ var site="https://skillnest.dev",md,note;
+ if(listed&&listed.page!==false){
+  md="[![SkillNest safety scan]("+site+"/badge/"+listed.slug+".svg)]("+site+"/skills/"+listed.slug+"/#safety)";
+  note="This badge shows your skill's latest weekly scan result and links to its SkillNest page.";
+ }else{
+  var target=p.owner+"/"+p.repo+(p.path?"/tree/"+(p.ref||"HEAD")+"/"+p.path:"");
+  md="[![SkillNest safety scan]("+site+"/badge/scanned.svg)]("+site+"/tools/skill-safety-checker/?repo="+encodeURI(target)+")";
+  note="The badge links to a live re-scan of your repo, so readers always see the current result. Once it is in your README, your skill gets its own page on SkillNest at the next weekly update (if it has a SKILL.md and is in the index; <a href=\"/submit/\">submit it</a> if not).";
+ }
+ return '<div class="badge-box" id="sc-badge"><p><strong>Your skill?</strong> Add the free safety badge to your README:</p>'
+  +'<div class="snippet"><label>Markdown</label><pre><code>'+esc(md)+'</code></pre><button type="button" class="copy-btn" id="sc-copy">Copy</button></div>'
+  +'<p class="muted">'+note+' Nobody can pay to change a scan result. <a href="/badge/">How the badge program works</a></p></div>';
+}
+document.addEventListener("click",function(e){if(e.target&&e.target.id==="sc-copy"){var c=e.target.closest(".snippet").querySelector("code");navigator.clipboard.writeText(c.textContent).then(function(){e.target.textContent="Copied!";setTimeout(function(){e.target.textContent="Copy";},1500);});}});
 window.SKILLNEST_SCAN=scan;window.SKILLNEST_SCOPE=inScope;
 $("sc-run").addEventListener("click",run);
 $("sc-url").addEventListener("keydown",function(e){if(e.key==="Enter")run();});

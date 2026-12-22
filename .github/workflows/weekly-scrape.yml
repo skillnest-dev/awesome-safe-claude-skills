@@ -49,6 +49,9 @@ jobs:
       - name: Snapshot star counts (for /rising/)
         run: python scripts/snapshot_stars.py
 
+      - name: Find skills that show the SkillNest badge
+        run: python scripts/find_badges.py || echo "badge check failed, keeping last data"
+
       - name: Build static site
         env:
           SITE_URL: https://skillnest.dev
@@ -68,6 +71,7 @@ jobs:
           [ -f data/installs.json ] && git add data/installs.json
           [ -f data/mcp.json ] && git add data/mcp.json
           [ -f data/skill_meta.json ] && git add data/skill_meta.json
+          [ -f data/badge-holders.json ] && git add data/badge-holders.json
           [ -f data/stars-history.json ] && git add data/stars-history.json
           if git diff --cached --quiet; then
             echo "No changes to skills.json — nothing to commit."

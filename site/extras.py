@@ -192,9 +192,10 @@ def _tw(text: str) -> int:
     return int(sum(4 if c in narrow else 7 for c in text))
 
 
-def safety_badge_svg(verdict: str) -> str:
+def safety_badge_svg(verdict: str, right: str = "", color: str = "") -> str:
     """Shields-style per-skill badge: 'SkillNest scan | low risk'."""
-    right, color = SAFETY_BADGE.get(verdict or "unscanned", SAFETY_BADGE["unscanned"])
+    if not right:
+        right, color = SAFETY_BADGE.get(verdict or "unscanned", SAFETY_BADGE["unscanned"])
     left = "SkillNest scan"
     lw, rw = _tw(left) + 12, _tw(right) + 12
     w = lw + rw
@@ -272,30 +273,58 @@ def safety_badge_box(s: dict, site_url: str) -> str:
     )
 
 
-def render_badge_page(layout, site_url: str, site_name: str) -> str:
-    md = badge_md(site_url, "YOUR-SKILL-SLUG")
-    htm = f'<a href="{site_url}/skills/YOUR-SKILL-SLUG/"><img src="{site_url}/badge.svg" alt="Listed on SkillNest" width="142" height="20"></a>'
+def scanned_badge_svg() -> str:
+    """Generic badge for repos not (yet) on SkillNest: links to a live re-scan."""
+    return safety_badge_svg("", "checked", "#7c5cff")
+
+
+BADGE_FORM_JS = """<script>(function(){var f=document.getElementById('bf');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('bf-url').value.trim();if(!v)return;location.href='/tools/skill-safety-checker/?repo='+encodeURIComponent(v)+'#badge';});})();</script>"""
+
+
+def render_badge_page(layout, site_url: str, site_name: str, holders: list | None = None) -> str:
+    holders = holders or []
+    md_low = safety_badge_md(site_url, "YOUR-SKILL-SLUG")
+    if holders:
+        items = "".join(f'<li><a href="/skills/{esc(h["slug"])}/">{esc(h["name"])}</a> <span style="color:var(--muted)">by {esc(h["author"])}</span></li>' for h in holders)
+        wall = f"<h2 style=\"margin-top:34px\">Skills that show the badge ({len(holders)})</h2>\n<p>Found in their READMEs during the weekly check. Each one has a page with its install command and full scan.</p>\n<ul>{items}</ul>"
+    else:
+        wall = ""
     body = f"""<div class="wrap" style="max-width:820px">
 <section class="hero" style="padding:50px 0 20px">
-<h1>Add a SkillNest badge to your skill</h1>
-<p>Is your Claude Code skill listed on {esc(site_name)}? Show it in your README so people can find the install command, alternatives and related skills.</p>
+<h1>Free safety badge for your Claude Code skill</h1>
+<p>Scan your skill, add one line to your README, and get a page on {esc(site_name)} with your install command and the full scan result. Free, and nobody can pay to change a result.</p>
 </section>
-<p><img src="/badge.svg" alt="Listed on SkillNest" width="142" height="20"></p>
-<h2 style="margin-top:30px">Markdown (GitHub README)</h2>
-<p>Replace <code>YOUR-SKILL-SLUG</code> with the last part of your skill's URL here, for example <code>{site_url}/skills/<strong>my-skill</strong>/</code>. Every skill page also shows its own ready-made snippet near the bottom.</p>
-<pre style="white-space:pre-wrap"><code>{esc(md)}</code></pre>{COPY_BTN.format(cmd=esc(md))}
-<h2 style="margin-top:30px">HTML</h2>
-<pre style="white-space:pre-wrap"><code>{esc(htm)}</code></pre>{COPY_BTN.format(cmd=esc(htm))}
-<h2 style="margin-top:30px">Safety scan badge</h2>
-<p>Every listed skill also has a live badge that shows its latest <a href="/safety/">safety scan</a> result. It is rebuilt after each weekly scan, so it always matches the skill page:</p>
-<p><img src="/badge/example-low.svg" alt="low risk" height="20"> <img src="/badge/example-review.svg" alt="review first" height="20"> <img src="/badge/example-high.svg" alt="high risk" height="20"></p>
-<pre style="white-space:pre-wrap"><code>{esc(safety_badge_md(site_url, "YOUR-SKILL-SLUG"))}</code></pre>
-<p>The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit, and nobody can pay to change a result. Think a result is wrong? <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues">Open an issue</a>.</p>
-<h2 style="margin-top:30px">Not listed yet?</h2>
-<p>The index rescans GitHub every week. To be picked up, put a <code>SKILL.md</code> in your repo and add the <code>claude-code-skill</code> or <code>agent-skills</code> topic, or <a href="/submit/">submit it</a>. Check your file first with the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p>
-</div>"""
-    return layout(title=f"SkillNest README Badge for Claude Code Skill Authors — {site_name}",
-                  description="Copy a 'Listed on SkillNest' badge for your Claude Code skill's README, in Markdown or HTML.",
+<form id="bf" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px">
+<input id="bf-url" type="text" placeholder="https://github.com/you/your-skill" aria-label="GitHub repository URL" style="flex:1;min-width:240px;padding:11px 12px;border-radius:6px;border:1px solid #333340;background:#0a0a0f;color:var(--fg);font-size:15px">
+<button type="submit" class="copy-btn" style="padding:11px 18px;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer">Scan and get my badge</button>
+</form>
+<p style="font-size:13px;color:var(--muted)">Runs in your browser against the public repo. Nothing is uploaded.</p>
+<p style="margin-top:18px"><img src="/badge/example-low.svg" alt="SkillNest scan: low risk" height="20"> <img src="/badge/example-review.svg" alt="SkillNest scan: review first" height="20"> <img src="/badge/scanned.svg" alt="SkillNest scan: checked" height="20"></p>
+
+<h2 style="margin-top:30px">How it works</h2>
+<ol>
+<li><strong>Scan.</strong> The checker reads your SKILL.md, scripts, hooks and MCP config and reports every finding with its file and line, for free.</li>
+<li><strong>Copy the badge.</strong> If nothing high-risk is found you get a Markdown line for your README. Listed skills get a badge that shows their latest weekly result; other repos get a badge that links to a live re-scan.</li>
+<li><strong>Get listed.</strong> Every week we look for the badge in the READMEs of indexed skills. Skills that show it always get their own page here, with the install command, the full scan and related skills, and appear in the list below.</li>
+</ol>
+
+<h2 style="margin-top:30px">Why authors add it</h2>
+<ul>
+<li>People ask "is this skill safe?" before they install. The badge answers it on your README, with a link to the evidence.</li>
+<li>The scan is re-run every week, so the badge stays honest when your code changes.</li>
+<li>Every finding is shown in full with file and line. No paid tier hides the details.</li>
+</ul>
+
+<h2 style="margin-top:30px">Already listed? Badge by slug</h2>
+<p>Replace <code>YOUR-SKILL-SLUG</code> with the last part of your skill's URL here, for example <code>{site_url}/skills/<strong>my-skill</strong>/</code>. Skill pages also show the ready-made line near the bottom.</p>
+<pre style="white-space:pre-wrap"><code>{esc(md_low)}</code></pre>{COPY_BTN.format(cmd=esc(md_low))}
+{wall}
+<h2 style="margin-top:30px">Check before you install, inside Claude Code</h2>
+<p>Installing someone else's skill? The free <a href="/skills/vet-skill/">vet-skill</a> skill runs the same checks from Claude Code and can audit every skill you already have installed.</p>
+<p style="font-size:14px;color:var(--muted)">The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit. Think a result is wrong? <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues">Open an issue</a>.</p>
+</div>{BADGE_FORM_JS}"""
+    return layout(title=f"Free Safety Badge for Claude Code Skills — {site_name}",
+                  description="Scan your Claude Code skill for free, add a safety badge to your README and get a SkillNest page with your install command and full scan result.",
                   body=body, canonical="/badge/")
 
 

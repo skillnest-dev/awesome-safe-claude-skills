@@ -30,7 +30,8 @@ PROJECT = ROOT.parent
 DATA = PROJECT / "data" / "skills.json"
 OUT = ROOT / "dist"
 MIN_TAG_INDEX = 15
-OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief", "skill-scout"}  # our own skills: always indexable, even with 0 stars
+BADGE_HOLDERS: dict = {}  # filled in main() from data/badge-holders.json
+OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief", "skill-scout", "vet-skill"}  # our own skills: always indexable, even with 0 stars
 _ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
 SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
@@ -372,7 +373,7 @@ def render_home(skills: list[dict]) -> str:
 <div><b>{len(categories)}</b>categories</div>
 <div><b>{len(tags)}</b>tags</div>
 </div>
-<p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. <a href="/tools/pagesnap/">New: PageSnap</a>, a Chrome extension for full-page screenshots you can annotate and paste into Claude Code.</p>
+<p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. <strong>New:</strong> <a href="/skills/vet-skill/">vet-skill</a>, a free skill that checks any skill or plugin for risky code before you install it. Skill author? Get the free <a href="/badge/">safety badge</a>.</p>
 </section>
 
 <section>
@@ -1342,6 +1343,7 @@ SEED_URLS["security-review"] = "https://github.com/anthropics/claude-code-securi
 SKILL_RX = _re.compile(r"claude|skill|\bmcp\b|anthropic|codex|agent", _re.I)
 CATEGORY_OVERRIDES = {slug: cat for cat, slugs in {
     "game-dev": ["godogen", "godotmaker"],
+    "security": ["vet-skill"],
     "design": ["oil-ui", "motion-dev-animations-skill"],
     "content-creation": ["narrator-ai-cli-skill", "nano-banana-pro-prompts-recommend-skill", "banana-claude",
                          "video-fetcher-to-markdown", "claude-shorts", "humanizer-skill", "html-explainer",
@@ -1401,7 +1403,7 @@ def clean_skills(raw: list[dict]) -> list[dict]:
         slug = s.get("slug", "")
         if slug in FAKE_SEEDS or slug in LEAKED:
             continue
-        if NON_SKILL_RX.search(s.get("repo_url") or ""):
+        if NON_SKILL_RX.search(s.get("repo_url") or "") and slug not in OWN_SKILLS:
             continue  # curated list / tutorial / template, not a skill
         if SCAM_RX.search(" ".join([s.get("name") or "", s.get("short_description") or "", s.get("long_description") or ""])):
             continue  # fake installer / cracked-software bait
@@ -2575,6 +2577,11 @@ def main() -> int:
     # Dec 22 2026: Search Console showed the Dec 17 redirects handed ~40% of impressions to GitHub.
     # Every skill page Google actually showed in the last 90 days is built and indexable again.
     _allow |= set(_keep_cfg.get("gsc_90d", [])) & {s["slug"] for s in skills}
+    # Badge program: skills whose README shows a SkillNest badge or link always get a page
+    # (scripts/find_badges.py, weekly). The badge links to that page, so it must exist.
+    _bh_path = PROJECT / "data" / "badge-holders.json"
+    BADGE_HOLDERS.update(json.loads(_bh_path.read_text()) if _bh_path.exists() else {})
+    _allow |= set(BADGE_HOLDERS) & {s["slug"] for s in skills}
     _REDIRECT_TO_REPO = {s["slug"]: s.get("repo_url") for s in skills
                          if s["slug"] in _old_allow and s["slug"] not in _allow and (s.get("repo_url") or "").startswith("https://github.com/")}
     for s in skills:
@@ -2742,7 +2749,9 @@ def main() -> int:
         write_file(f"badge/{s['slug']}.svg", X.safety_badge_svg((s.get("safety") or {}).get("verdict") or "unscanned"))
     for v in ("low", "review", "high"):
         write_file(f"badge/example-{v}.svg", X.safety_badge_svg(v))
-    write_file("badge/index.html", X.render_badge_page(layout, SITE_URL, SITE_NAME))
+    write_file("badge/scanned.svg", X.scanned_badge_svg())
+    _holders = sorted((s for s in skills if s["slug"] in BADGE_HOLDERS and not s.get("thin")), key=lambda s: -(s.get("stars") or 0))
+    write_file("badge/index.html", X.render_badge_page(layout, SITE_URL, SITE_NAME, _holders))
     urls.append("/badge/")
     if len(fresh) >= 3:
         urls.append("/new/")

@@ -121073,6 +121073,37 @@
   "skill_md_path": "skills/very-happy-plugins",
   "has_scripts": false
  },
+ "vet-skill": {
+  "license": "MIT",
+  "pushed_at": "2026-12-22",
+  "archived": false,
+  "repo_stars": 4,
+  "has_marketplace": false,
+  "skill_path": "skills/vet-skill",
+  "skill_md": {
+   "name": "vet-skill",
+   "description": "Checks a Claude Code skill, plugin or MCP repo for risky code before you install it, or audits the skills you already have installed. Use when the user asks \"is this skill safe\", \"check this skill/plugin before I install it\", \"vet this GitHub repo\", \"audit my installed skills\", or pastes a GitHub link to a skill and asks whether to install it.",
+   "keys": [
+    "allowed-tools",
+    "description",
+    "name"
+   ],
+   "outline": [
+    "vet-skill",
+    "When to use",
+    "How to run it",
+    "a repo, or one skill inside a repo",
+    "a folder already on disk",
+    "everything installed (~/.claude/skills, ./.claude/skills, ~/.claude/plugins)",
+    "What to tell the user",
+    "What it checks",
+    "Notes"
+   ],
+   "excerpt": "# vet-skill\n\nReads a skill's files and reports anything risky, with the file and line, before the user installs it. It never installs or runs anything from the skill being checked.\n\n## When to use\n\n- The user pastes a GitHub link to a skill, plugin or MCP server and asks if it is safe, or asks you to install it.\n- The user asks to audit or clean up the skills they already have.\n- Before you install any third-party skill on the user's behalf, run this first and show the result.\n\n## How to run it\n\nThe checker is `scripts/vet.py` next to this file. It needs only Python 3 (standard library). Run it with the Bash tool and ask the user before you do, as for any other command.\n\n```bash\n# a repo, or one skill inside a repo\npython3 \"${CLAUDE_SKILL_DIR}/scripts/vet.py\" https://github.com/OWNER/REPO\npython3 \"${CLAUDE_SKILL_DIR}/scripts/vet.py\" https://github.com/OWNER/REPO/tree/main/skills/NAME\n…",
+   "lines": 55
+  },
+  "has_scripts": true
+ },
  "vexjoy-agent": {
   "license": "MIT",
   "pushed_at": "2026-12-19",

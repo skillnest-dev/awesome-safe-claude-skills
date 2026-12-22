@@ -13,7 +13,9 @@ A skill can run shell commands on your machine, add hooks that fire on every too
 | Drops dead repos (no commit in 6 months) | ✅ | Rarely |
 | Updated | Every week, automatically | When someone sends a PR |
 
+- **Check before you install, inside Claude Code:** [vet-skill](skills/vet-skill) is a free skill in this repo. Ask Claude "is this skill safe?" and it scans the repo, then explains every risky line. It can also audit everything you have installed: `npx skills add skillnest-dev/awesome-safe-claude-skills --skill vet-skill`
 - **Check one skill yourself:** the [Skill Safety Checker](https://skillnest.dev/tools/skill-safety-checker/) scans any public GitHub skill in your browser.
+- **Skill author?** Get a free [safety badge](https://skillnest.dev/badge/) for your README. Skills that show it get their own page on SkillNest.
 - **Use the data:** free JSON API with every skill and its scan result at [skillnest.dev/api](https://skillnest.dev/api/).
 
 If this list stops you installing something sketchy, a ⭐ helps other people find it.
@@ -21,7 +23,7 @@ If this list stops you installing something sketchy, a ⭐ helps other people fi
 ## The list
 
 <!-- LIST:START -->
-_144 skills picked from 5,332 indexed. Updated December 22, 2026 by the weekly scan._
+_144 skills picked from 5,333 indexed. Updated December 22, 2026 by the weekly scan._
 
 🟢 low risk: nothing risky found by the scan · 🟡 review first: runs shell commands, adds hooks or talks to remote hosts, so read it before installing. High-risk and unscanned skills are left out. [How the scan works](https://skillnest.dev/safety/)
 
