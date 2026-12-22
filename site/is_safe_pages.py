@@ -548,6 +548,11 @@ MORE = [
 SKILLS += MORE
 
 
+
+def _fit_title(options) -> str:
+    """First option that fits Google's ~65-character title width, else the shortest."""
+    return next((x for x in options if len(x) <= 65), min(options, key=len))
+
 def _e(s: str) -> str:
     return html.escape(s, quote=True)
 
@@ -606,7 +611,10 @@ def render_page(layout, d: dict) -> str:
     ]
     head = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
     return layout(
-        title=f"Is {d['name']} safe? Security review of {d['repo']}",
+        title=_fit_title((f"Is {d['name']} safe? Security review of {d['repo']}",
+                          f"Is {d['name']} safe? Scan of {d['repo']}",
+                          f"Is {d['repo']} safe? Security review",
+                          f"Is {d['name']} safe? Security review")),
         description=f"Is the {d['name']} agent skill safe? {_strip(d['short'])}",
         body=body, canonical=f"/is-it-safe/{d['slug']}/", extra_head=head)
 

@@ -36,7 +36,7 @@ SETUP = [
 },
 {
  "slug": "claude-code-dangerously-skip-permissions",
- "title": "claude --dangerously-skip-permissions: What It Skips & Safer Options",
+ "title": "--dangerously-skip-permissions: What It Skips & Safer Options",
  "desc": "What --dangerously-skip-permissions (bypassPermissions mode) does in Claude Code, what it still blocks, why it fails as root, and safer alternatives like auto mode and allow rules.",
  "h1": "--dangerously-skip-permissions in Claude Code: What It Really Does",
  "answer": "<code>claude --dangerously-skip-permissions</code> starts Claude Code in <strong>bypassPermissions</strong> mode: tool calls run without asking, including edits and shell commands. Deny rules and explicit <code>ask</code> rules still apply. Anthropic says to use it only in isolated containers or VMs. For everyday work, <code>--permission-mode auto</code> or <code>acceptEdits</code> with allow rules is safer.",

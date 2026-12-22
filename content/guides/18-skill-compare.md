@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/skill-compare/
-title: "skill-compare: Which Claude Code Skill Should I Install? Compare Two"
+title: "skill-compare: Compare Two Claude Code Skills Side by Side"
 description: "Free Claude Code skill that compares two skills side by side on checkable facts: safety scan, hooks, MCP servers, outside hosts, permissions, stars and last update."
 h1: "skill-compare — Pick Between Two Claude Code Skills on Facts"
 repo: "skillnest-dev/awesome-safe-claude-skills"

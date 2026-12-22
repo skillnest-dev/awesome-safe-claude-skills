@@ -243,7 +243,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -3181,13 +3181,21 @@ def main() -> int:
     # Links to skills without a page point to their GitHub repo
     # Any skill whose page was not built (thin, or no search demand) links to GitHub instead of a 404.
     _ext = {x["slug"]: x.get("repo_url") or "" for x in skills if not (OUT / "skills" / x["slug"] / "index.html").exists()}
-    _rx = _re.compile(r'href="/skills/([^"/]+)/"')
+    _rx = _re.compile(r'href="/skills/([^"/]+)/(#[^"]*)?"')
     _fixed = 0
     for _p in OUT.rglob("*.html"):
         _t = _p.read_text(encoding="utf-8")
         if '/skills/' not in _t:
             continue
-        _n = _rx.sub(lambda m: (f'href="{html.escape(_ext[m.group(1)])}" rel="nofollow noopener"' if _ext.get(m.group(1)) else m.group(0)) if m.group(1) in _ext else m.group(0), _t)
+        def _to(m):
+            slug, frag = m.group(1), m.group(2) or ""
+            if slug not in _ext or not _ext[slug]:
+                return m.group(0)
+            if frag == "#safety":  # safety chip: run the full scan for that repo in the checker
+                repo = _ext[slug].replace("https://github.com/", "")
+                return f'href="/tools/skill-safety-checker/?repo={html.escape(repo)}" rel="nofollow"'
+            return f'href="{html.escape(_ext[slug])}" rel="nofollow noopener"'
+        _n = _rx.sub(_to, _t)
         # JSON-LD ItemList entries too: Google follows those URLs as well.
         _n = _re.sub(r'"url": "https://skillnest\.dev/skills/([^"/]+)/"',
                      lambda m: f'"url": "{_ext[m.group(1)]}"' if _ext.get(m.group(1)) else m.group(0), _n)

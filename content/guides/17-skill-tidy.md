@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/skill-tidy/
-title: "skill-tidy: Find Duplicate, Broken and Overlapping Claude Code Skills"
+title: "skill-tidy: Find Duplicate and Broken Claude Code Skills"
 description: "Free, read-only Claude Code skill that reports what your installed skills cost in context, which ones overlap or are broken, and which descriptions are too vague to trigger."
 h1: "skill-tidy — Tidy Up Your Installed Claude Code Skills"
 repo: "skillnest-dev/awesome-safe-claude-skills"

@@ -58,7 +58,7 @@ def render(layout) -> str:
 </main>"""
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
-    return layout(title="Skill Scan GitHub Action: check agent skills in every PR | SkillNest",
+    return layout(title="Skill Scan GitHub Action: check agent skills in every PR",
                   description="Free GitHub Action that scans every SKILL.md folder in your repo for curl | bash, credential reads, auto-running hooks and MCP servers, and fails risky pull requests.",
                   body=body, canonical="/tools/skill-scan-action/",
                   extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>')

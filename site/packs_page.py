@@ -145,6 +145,8 @@ def render_pack(p: dict, packs: list[dict], layout, esc, site_name: str) -> str:
 <p class="muted" style="font-size:13px">Want one skill only? Each skill page has its own install command. Before installing anything else, run it through the free <a href="/tools/skill-safety-checker/">skill safety checker</a>.</p>
 </div>"""
     title = f"{p['title']}: {n} Safe Claude Code Skills, One Install"
+    if len(title) > 65:
+        title = f"{p['title']}: {n} Safe Claude Code Skills"
     desc = (f"{n} hand-picked Claude Code skills for {p['for'].split(' who ')[0]}, all Low risk in our safety scan. "
             "One readable install script, pinned to the scanned commit.")
     return layout(title=title, description=desc[:165], body=body, canonical=f"/packs/{p['slug']}/",

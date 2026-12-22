@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/vet-skill/
-title: "vet-skill: Check a Claude Code Skill for Risky Code Before You Install It"
+title: "vet-skill: Check a Claude Code Skill for Risky Code First"
 description: "Free Claude Code skill that scans a skill, plugin or MCP repo for credential theft, hidden code, auto-run hooks and remote scripts before you install it, with file and line for every finding."
 h1: "vet-skill — Check Any Claude Code Skill Before You Install It"
 repo: "skillnest-dev/awesome-safe-claude-skills"

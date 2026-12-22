@@ -116,7 +116,7 @@ SETUP2 = [
 },
 {
  "slug": "claude-code-compact",
- "title": "Claude Code /compact, /clear & /context: Manage the Context Window",
+ "title": "Claude Code /compact, /clear & /context: Manage Context",
  "desc": "When to use /compact vs /clear in Claude Code, how to steer a compaction, what survives it, and how /context shows what fills the context window.",
  "h1": "/compact, /clear and /context in Claude Code",
  "answer": "<code>/compact</code> replaces the conversation history with a summary so you can keep going; <code>/clear</code> starts a fresh conversation; <code>/context</code> shows what's filling the window. Compact at natural breaks between steps of one task, clear between unrelated tasks, and add focus instructions such as <code>/compact keep the API design decisions</code>.",
@@ -281,7 +281,7 @@ SETUP2 = [
 },
 {
  "slug": "claude-code-change-model",
- "title": "How to Change the Model in Claude Code (/model, --model, opusplan)",
+ "title": "Change the Model in Claude Code (/model, --model, opusplan)",
  "desc": "Switch models in Claude Code with /model, claude --model or settings.json: aliases sonnet, opus, haiku, fable and opusplan, effort levels with /effort, and 1M context.",
  "h1": "How to Change the Model in Claude Code",
  "answer": "Type <code>/model</code> for a picker (Enter saves it as your default, <code>s</code> switches for this session only) or <code>/model sonnet</code> directly. Start a session on a model with <code>claude --model opus</code>, or set <code>\"model\": \"sonnet\"</code> in settings.json. Aliases: <code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code>, <code>opusplan</code>, <code>default</code>.",
@@ -312,7 +312,7 @@ SETUP2 = [
 },
 {
  "slug": "claude-code-vscode-extension-not-working",
- "title": "Claude Code VS Code Extension Not Working? Fixes for Common Errors",
+ "title": "Claude Code VS Code Extension Not Working? Common Fixes",
  "desc": "Fix the Claude Code VS Code extension: icon not showing, blank chat panel, 'Not logged in', 'Could not locate the Claude CLI on PATH', and 'claude' not found in the terminal.",
  "h1": "Claude Code VS Code Extension Not Working: Fixes",
  "answer": "Update the extension in the Extensions view, then run <strong>Developer: Reload Window</strong> from the Command Palette (<code>Cmd/Ctrl+Shift+P</code>). If the Claude icon is missing: open a file, trust the workspace (the extension doesn't run in Restricted Mode), check VS Code is 1.94.0 or later, and temporarily disable other AI extensions.",
