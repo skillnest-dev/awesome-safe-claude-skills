@@ -43,11 +43,6 @@
   "Trystan-SA/product-engineer-skills": "#8 2026-12-21"
  },
  "proposed": {
-  "ljagiello/ctf-skills": "2026-12-16",
-  "NiazMorshed2007/reanimate": "2026-12-16",
-  "alexgreensh/anidoodle": "2026-12-16",
-  "yctimlin/mcp_excalidraw": "2026-12-16",
-  "digitalsamba/agent-video-toolkit": "2026-12-16",
   "zemul/wifi-optimizer": "2026-12-20",
   "Mingo07-dev/Clean_your_phone": "2026-12-20",
   "jnMetaCode/ai-shortfilm-prompts": "2026-12-20",
@@ -57,7 +52,12 @@
   "doorlessai/explainer-video": "2026-12-21",
   "mankidev/antialgorithm": "2026-12-21",
   "TiElixir/blender-anything": "2026-12-21",
-  "AgriciDaniel/claude-youtube": "2026-12-21"
+  "AgriciDaniel/claude-youtube": "2026-12-21",
+  "sybil-solutions/skill-distill": "2026-12-22",
+  "AhmadHassan-BTed/MyAgentIsSchizophrenic": "2026-12-22",
+  "wuwangzhang1216/DirectorSKILL": "2026-12-22",
+  "Garinmckayl/anima": "2026-12-22",
+  "deenukhan/animation-styles": "2026-12-22"
  },
  "skipped": {
   "amElnagdy/delegate-skills": "live scan says review first, 2026-12-21",
