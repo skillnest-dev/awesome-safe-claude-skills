@@ -1599,9 +1599,13 @@ def guess_category(s: dict) -> str | None:
     return None
 
 
+DUP_SLUGS: dict[str, str] = {}  # dropped duplicate slug -> kept slug
+
+
 def clean_skills(raw: list[dict]) -> list[dict]:
     out: list[dict] = []
     seen: set[str] = set()
+    seen_repo: dict[tuple, str] = {}
     for s in raw:
         slug = s.get("slug", "")
         if slug in FAKE_SEEDS or slug in LEAKED:
@@ -1629,6 +1633,14 @@ def clean_skills(raw: list[dict]) -> list[dict]:
                 s["slug"] = f"{m.group(1)}-{m.group(2)}".lower()
         if s["slug"] in seen:
             continue
+        # The same skill can arrive twice under two slugs (e.g. a repo whose owner was renamed,
+        # shadcn/ui -> shadcn-ui/ui). Keep the first one, send the other slug to it.
+        dup_key = ((s.get("repo_url") or "").rstrip("/").lower(), (s.get("name") or "").lower(),
+                   (s.get("short_description") or "").strip())
+        if dup_key[0] and dup_key in seen_repo:
+            DUP_SLUGS[s["slug"]] = seen_repo[dup_key]
+            continue
+        seen_repo[dup_key] = s["slug"]
         seen.add(s["slug"])
         s["featured"] = False
         out.append(s)
@@ -3297,6 +3309,9 @@ def main() -> int:
     for _u in KNOWN_URLS:
         if (_u.startswith("/tag/") or _u.startswith("/category/")) and not (OUT / _u.strip("/") / "index.html").exists():
             _rr.append(f"{_u} /best/ 301")
+    for _d, _k in sorted(DUP_SLUGS.items()):
+        if _d not in _built and (OUT / "skills" / _k).is_dir():
+            _rr.append(f"/skills/{_d}/ /skills/{_k}/ 301")
     if not (OUT / "compare").exists():
         _rr.append("/compare/* /best/ 301")
     write_file("_redirects", "\n".join(_rr) + "\n")

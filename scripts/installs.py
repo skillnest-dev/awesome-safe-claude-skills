@@ -142,6 +142,9 @@ def main() -> int:
         # skip forks, archived repos and brand-new repos with almost no stars (install counts can be gamed)
         if not info or info.get("archived") or info.get("fork") or (info.get("stargazers_count") or 0) < 20:
             continue
+        # skills.sh can list a repo under an old owner name (shadcn/ui is now shadcn-ui/ui)
+        if repo_of(info.get("html_url")) in have_repos:
+            continue
         slug = re.sub(r"[^a-z0-9-]+", "-", info["name"].lower()).strip("-")
         if slug in have_slugs:
             slug = f"{info['owner']['login'].lower()}-{slug}"
