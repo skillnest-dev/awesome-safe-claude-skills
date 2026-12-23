@@ -79,6 +79,18 @@ nav .brand{font-weight:800;color:#fff;font-size:17px}
 nav a{color:var(--muted);font-weight:500}
 nav a:hover{color:#fff;text-decoration:none}
 nav a.navhl{color:#34d399;font-weight:600;white-space:nowrap}nav a.navhl:hover{color:#6ee7b7}
+nav .navl{display:flex;gap:22px;align-items:center}nav a,nav summary{white-space:nowrap}
+nav .dd{position:relative}nav .dd summary{list-style:none;cursor:pointer;color:var(--muted);font-weight:500;user-select:none}
+nav .dd summary::-webkit-details-marker{display:none}nav .dd>summary:after{content:" ▾";font-size:11px}nav .dd summary:hover{color:#fff}
+nav .ddp{position:absolute;top:calc(100% + 14px);left:-12px;min-width:250px;background:#12121a;border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
+nav .ddp a{display:block;padding:8px 10px;border-radius:8px;color:#e5e7eb;font-weight:500}nav .ddp a:hover{background:rgba(127,127,127,.14);text-decoration:none}
+nav .ddp .h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 10px 4px}
+nav .mcheck,nav .mm{display:none}
+@media(max-width:1000px){nav .navl,nav a.nsub,nav a.ghstar{display:none!important}
+nav .mcheck{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #1f5f45;background:#0f2a1f;color:#34d399;font-weight:600;font-size:14px}
+nav .mm{display:block}nav .mm>summary{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:18px}
+nav .mm>summary:after{content:none}nav .mm .ddp{left:auto;right:0;top:calc(100% + 10px);width:min(320px,calc(100vw - 24px));max-height:75vh;overflow:auto}
+nav .mm .ddp a{padding:12px 12px;font-size:15px}}
 .checkcta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 4px;padding:12px 16px;border:1px solid #1f5f45;border-radius:12px;background:#0f2a1f;font-size:15px}
 .checkcta b{color:#86efac}.checkcta a{color:#34d399;font-weight:600;white-space:nowrap}
 nav .spacer{flex:1}
@@ -112,8 +124,8 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .detail{display:grid;grid-template-columns:1fr 280px;gap:40px;padding:40px 0}
 @media(max-width:800px){.detail{grid-template-columns:1fr}}
 @media(max-width:800px){.m-only{display:flex}}
-@media(max-width:1100px){nav .wrap{overflow-x:auto;white-space:nowrap;scrollbar-width:none}nav .wrap::-webkit-scrollbar{display:none}nav a{flex:none}}
-@media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:0;position:static}nav:after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,#0a0a0f);pointer-events:none}nav{position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+
+@media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:10px 0;position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{gap:10px}nav .brand{font-size:16px}.hero h1{font-size:30px}.search button{font-size:12px!important;padding:0 10px!important}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
 .detail h1{font-size:40px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
 .detail .short{font-size:18px;color:var(--muted);margin-bottom:28px}
 .detail .long{font-size:16px;color:var(--fg);line-height:1.7;margin-bottom:28px}
@@ -175,6 +187,18 @@ def esc(s: str | None) -> str:
     return html.escape(s or "", quote=True)
 
 
+NAV_TOOLS = ('<div class="h">Skill tools</div>'
+             '<a href="/tools/skill-md-validator/">SKILL.md validator</a>'
+             '<a href="/safety/">Safety scan results</a>'
+             '<a href="/packs/">Skill packs</a>'
+             '<a href="/tools/skillnest-extension/">Chrome extension</a>'
+             '<a href="/badge/">Safety badge for authors</a>'
+             '<div class="h">Other tools</div>'
+             '<a href="/tools/markdown-viewer/">Markdown viewer</a>'
+             '<a href="/tools/llm-cost-calculator/">LLM cost calculator</a>'
+             '<a href="/tools/pagesnap/">PageSnap</a>')
+
+
 def layout(title: str, description: str, body: str, canonical: str, extra_head: str = "", noindex: bool = False) -> str:
     _d = " ".join(description.split())
     if len(_d) > 155:  # end on a full sentence if possible, else a whole word, never half a word
@@ -227,21 +251,21 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <body>
 <nav><div class="wrap">
 <a class="brand" href="/">⬢ {SITE_NAME}</a>
+<div class="navl">
 <a href="/category/development/">Categories</a>
 <a class="navhl" href="/tools/skill-safety-checker/">✓ Safety checker</a>
-<a href="/new/">New</a>
 <a href="/best/">Best skills</a>
-<a href="/packs/">Packs</a>
-<a href="/tools/skill-md-validator/">Validator</a>
-<a href="/tools/markdown-viewer/">Markdown viewer</a>
-<a href="/tools/llm-cost-calculator/">LLM costs</a>
-<a href="/tools/pagesnap/">PageSnap</a>
-<a href="/safety/">Safety</a>
+<a href="/new/">New</a>
 <a href="/blog/">Blog</a>
-<a href="/submit/">Submit a skill</a>
+<details class="dd"><summary>Tools</summary><div class="ddp">{NAV_TOOLS}</div></details>
+</div>
 <div class="spacer"></div>
+<a class="nsub" href="/submit/">Submit a skill</a>
 <a class="ghstar" href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star on GitHub</a>
+<a class="mcheck" href="/tools/skill-safety-checker/">✓ Check a skill</a>
+<details class="dd mm"><summary aria-label="Menu">☰</summary><div class="ddp"><a href="/category/development/">Categories</a><a href="/best/">Best skills</a><a href="/new/">New skills</a><a href="/blog/">Blog</a><a href="/submit/">Submit a skill</a>{NAV_TOOLS}<a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star on GitHub</a></div></details>
 </div></nav>
+<script>document.addEventListener("click",function(e){{document.querySelectorAll("nav details[open]").forEach(function(d){{if(!d.contains(e.target))d.removeAttribute("open");}});}});document.addEventListener("keydown",function(e){{if(e.key==="Escape")document.querySelectorAll("nav details[open]").forEach(function(d){{d.removeAttribute("open");}});}});</script>
 {body}
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
@@ -1797,11 +1821,13 @@ def website_jsonld() -> str:
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
-SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills by name, tag or use case… (press /)" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button></div>
+SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills…" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button></div>
 <div id="results" class="grid" style="margin-top:16px"></div>
 <script>
 (function(){
-  var q=document.getElementById('q'),out=document.getElementById('results'),data=null;
+  var q=document.getElementById('q'),qs=document.getElementById('qScripts'),out=document.getElementById('results'),data=null,onlyScripts=false;
+  function hasScr(s){return !!s.has_scripts;}
+  if(window.innerWidth>700)q.placeholder='Search skills by name, tag or use case… (press /)';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtStars(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+'k':String(n);}
   function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
@@ -1809,9 +1835,10 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
   function commitDate(s){return String(s.pushed_at||s.updated_at||'');}
   function run(){
     var v=q.value.trim().toLowerCase();
+    if(qs){qs.setAttribute('aria-pressed',onlyScripts?'true':'false');qs.style.background=onlyScripts?'rgba(167,139,250,.2)':'var(--card)';}
     if(!v){out.innerHTML='';return;}
     var terms=v.split(/\\s+/);
-    var hits=data.filter(function(s){var t=[s.name,s.slug,s.short_description,(s.tags||[]).join(' '),s.category].join(' ').toLowerCase();return terms.every(function(w){return t.indexOf(w)>-1;});});
+    var hits=data.filter(function(s){var t=[s.name,s.slug,s.short_description,(s.tags||[]).join(' '),s.category].join(' ').toLowerCase();return (!onlyScripts||hasScr(s))&&terms.every(function(w){return t.indexOf(w)>-1;});});
     if(sortMode==='commit'){
       hits.sort(function(a,b){var da=commitDate(a),db=commitDate(b);if(da===db)return (b.stars||0)-(a.stars||0);if(!da)return 1;if(!db)return -1;return db.localeCompare(da);});
     }else{
@@ -3191,6 +3218,7 @@ def main() -> int:
     urls.append("/api/")
     for s in skills:
         s["page"] = not s.get("thin")
+        s["has_scripts"] = bool((s.get("meta") or {}).get("has_scripts"))  # used by the home search "Has scripts" filter
         s.pop("meta", None)
         s.pop("safety", None)
         s.pop("repo_listings", None)
