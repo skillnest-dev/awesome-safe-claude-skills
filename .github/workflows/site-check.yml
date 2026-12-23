@@ -1,6 +1,7 @@
 name: Site check
 
-# Every day: check the live site and the README links.
+# Every day, and a few minutes after every push that changes the site: check the live site, the README links,
+# and (in a real browser) that search, the nav menus and the safety checker still work.
 # If something is broken, open (or update) one issue titled "Site check failed",
 # which GitHub emails to the repo owner. When everything passes again, the issue is closed.
 
@@ -12,6 +13,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/site_check.py'
+      - 'scripts/browser_check.py'
+      - 'site/**'
       - 'scripts/check_skill_copies.py'
       - 'skills/**'
       - '.github/workflows/site-check.yml'
@@ -35,6 +38,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install the browser for the browser check
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
       - name: Wait for a fresh deploy
         if: github.event_name == 'push'
         run: sleep 180
@@ -46,6 +54,7 @@ jobs:
           python3 scripts/site_check.py > report.md
           code=$?
           python3 scripts/check_skill_copies.py >> report.md || code=1
+          python3 scripts/browser_check.py >> report.md || code=1
           echo "code=$code" >> "$GITHUB_OUTPUT"
           cat report.md
 
