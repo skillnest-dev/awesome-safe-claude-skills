@@ -3,7 +3,7 @@
   "name": "SkillNest – Skill Safety for GitHub & skills.sh",
   "short_name": "SkillNest",
   "version": "1.2.0",
-  "description": "See the SkillNest safety scan result for Claude Code skills on their GitHub and skills.sh pages: Low risk, Review first or High risk.",
+  "description": "See the SkillNest safety scan for Claude Code skills on their GitHub and skills.sh pages: Low risk, Review first or High risk.",
   "homepage_url": "https://skillnest.dev/tools/skillnest-extension/",
   "permissions": [
     "storage",
