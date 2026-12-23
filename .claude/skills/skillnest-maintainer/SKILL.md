@@ -62,9 +62,11 @@ Do these in order. Skip a step when there's nothing to do.
    - **Check:**
      - The repo exists, is public, not archived and not a fork.
      - It contains at least one real `SKILL.md`: a Claude Code skill, plugin or MCP server, not a SaaS landing page, prompt list or "awesome" list.
-     - Run `python scripts/scan_safety.py` on it. Its README must not ask users to download binaries, enter wallet keys or pay to unlock.
+     - Scan it: `git clone --depth 1 <repo> /tmp/sub-REPO` (into its own empty folder; never run its code), then `python3 -I action/skill_scan.py --path /tmp/sub-REPO`.
+     - Its README must not ask users to download binaries, enter wallet keys or pay to unlock.
    - **Accept** when all checks pass:
      - Add an entry to `scraper/seed.json` in the same format as the existing ones. `repo_url` points to the skill folder when the repo holds many things. Use the author's own description, trimmed; no marketing claims.
+     - Also append the same entry to `data/skills.json` (with `added_at` = today) so the page builds now, not after the next scrape. Then run `python scripts/scan_safety.py --only SLUG` so the site shows the scan result.
      - Build, audit and push.
      - Once the page or listing is live, comment: thank the author, link the page, give the scan result, and mention the optional badge (`https://skillnest.dev/badge/SLUG.svg`). Then close the issue.
      - Don't promise rankings, features or traffic.
