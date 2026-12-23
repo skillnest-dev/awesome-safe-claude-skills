@@ -78,6 +78,9 @@ nav .wrap{display:flex;gap:22px;align-items:center}
 nav .brand{font-weight:800;color:#fff;font-size:17px}
 nav a{color:var(--muted);font-weight:500}
 nav a:hover{color:#fff;text-decoration:none}
+nav a.navhl{color:#34d399;font-weight:600;white-space:nowrap}nav a.navhl:hover{color:#6ee7b7}
+.checkcta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 4px;padding:12px 16px;border:1px solid #1f5f45;border-radius:12px;background:#0f2a1f;font-size:15px}
+.checkcta b{color:#86efac}.checkcta a{color:#34d399;font-weight:600;white-space:nowrap}
 nav .spacer{flex:1}
 .hero{padding:80px 0 50px}
 .hero h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.02em;font-weight:800;color:#fff;margin-bottom:18px}
@@ -225,10 +228,10 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <nav><div class="wrap">
 <a class="brand" href="/">⬢ {SITE_NAME}</a>
 <a href="/category/development/">Categories</a>
+<a class="navhl" href="/tools/skill-safety-checker/">✓ Safety checker</a>
 <a href="/new/">New</a>
 <a href="/best/">Best skills</a>
 <a href="/packs/">Packs</a>
-<a href="/tools/skill-safety-checker/">Safety checker</a>
 <a href="/tools/skill-md-validator/">Validator</a>
 <a href="/tools/markdown-viewer/">Markdown viewer</a>
 <a href="/tools/llm-cost-calculator/">LLM costs</a>
@@ -399,6 +402,7 @@ def render_home(skills: list[dict]) -> str:
 <section class="hero">
 <h1>Every Claude Code skill,<br><span>one search away.</span></h1>
 {SEARCH_HTML}
+<div class="checkcta"><b>Found a skill on GitHub or skills.sh?</b><span>Paste its link and see what it runs on your machine before you install it.</span><a href="/tools/skill-safety-checker/">Check if it's safe →</a></div>
 <div class="topics" aria-label="Best skills by topic">{"".join(f'<a href="/best/{t}/">{lbl}</a>' for t, lbl in HOME_TOPICS)}<a href="/best/">All topics →</a></div>
 <p>{esc(HOME_INTRO)}</p>
 <div class="stats">
