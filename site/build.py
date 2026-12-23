@@ -20,6 +20,7 @@ from collections import Counter
 import itertools
 import hashlib
 import json
+import urllib.parse
 import os
 import shutil
 from datetime import datetime, timezone
@@ -187,6 +188,21 @@ def esc(s: str | None) -> str:
     return html.escape(s or "", quote=True)
 
 
+ISSUES_URL = "https://github.com/skillnest-dev/awesome-safe-claude-skills/issues/new"
+FEEDBACK_URL = ISSUES_URL + "?" + urllib.parse.urlencode({
+    "title": "Feedback: ",
+    "body": "What happened, or what would you like to see on SkillNest?\n\n\nPage (if any): \n"})
+
+
+def report_url(s: dict) -> str:
+    """Prefilled GitHub issue for a problem with one skill's listing or scan result."""
+    r = s.get("safety") or {}
+    body = (f"Skill: {s.get('name') or s['slug']}\nPage: {SITE_URL}/skills/{s['slug']}/\nRepository: {s.get('repo_url') or ''}\n"
+            f"Scan result: {r.get('verdict') or 'not scanned'} ({r.get('scanned_at') or 'n/a'})\n\n"
+            "What is wrong? (a finding that is a false positive, wrong description, wrong install command, the skill moved...)\n\n")
+    return ISSUES_URL + "?" + urllib.parse.urlencode({"title": f"[{s['slug']}] Listing or scan problem", "body": body})
+
+
 NAV_TOOLS = ('<div class="h">Skill tools</div>'
              '<a href="/tools/skill-md-validator/">SKILL.md validator</a>'
              '<a href="/safety/">Safety scan results</a>'
@@ -196,7 +212,9 @@ NAV_TOOLS = ('<div class="h">Skill tools</div>'
              '<div class="h">Other tools</div>'
              '<a href="/tools/markdown-viewer/">Markdown viewer</a>'
              '<a href="/tools/llm-cost-calculator/">LLM cost calculator</a>'
-             '<a href="/tools/pagesnap/">PageSnap</a>')
+             '<a href="/tools/pagesnap/">PageSnap</a>'
+             '<div class="h">Help</div>'
+             f'<a href="{FEEDBACK_URL}" rel="noopener">Send feedback or report a bug</a>')
 
 
 def layout(title: str, description: str, body: str, canonical: str, extra_head: str = "", noindex: bool = False) -> str:
@@ -270,7 +288,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -817,7 +835,9 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
                                      "The author's steps above may set up more, such as scripts or an MCP server.</p>")
     faq, faq_jsonld = faq_block(s, cmd, all_skills)
 
-    safety_html = SV.section(s)
+    safety_html = SV.section(s) + (
+        f'<p class="muted" style="font-size:14px;margin-top:8px">Something wrong with this listing or its scan result? '
+        f'<a href="{esc(report_url(s))}" rel="noopener nofollow">Report a problem</a> (opens a GitHub issue).</p>')
     jsonld = jsonld_software_app(s) + faq_jsonld + breadcrumb_jsonld(s)
     body = f"""<div class="wrap">
 <div class="detail">

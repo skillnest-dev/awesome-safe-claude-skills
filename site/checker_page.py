@@ -137,6 +137,7 @@ async function run(){
   await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
   var res=scan(files),listed=await listing(p.owner,p.repo,p.path);
   render(res,p,ref,truncated,listed);
+  try{(window.dataLayer=window.dataLayer||[]).push({event:"skill_check",check_source:p.from||"github",check_verdict:res.verdict,check_listed:!!listed});}catch(e){}
  }catch(e){status(e.message||String(e));}
  finally{$("sc-run").disabled=false;}
 }
@@ -151,8 +152,13 @@ function render(r,p,ref,truncated,listed){
  var list=listed?'<p style="margin-top:10px">This skill is listed on SkillNest: <a href="'+(listed.page===false?esc(listed.repo_url):'/skills/'+esc(listed.slug)+'/')+'">'+esc(listed.name||listed.slug)+'</a> (install command, alternatives, weekly re-scan'+(r.verdict==="low"?', README badge':'')+').</p>':'<p style="margin-top:10px">Not listed on SkillNest yet. <a href="/submit/">Submit it</a> to get a weekly scan and a page with install commands.</p>';
  $("sc-out").innerHTML='<div class="safety-box"><div class="head"><span class="sv" style="background:'+V[1]+';color:'+V[2]+'"><i></i>'+V[0]+'</span><span style="font-size:14px">'+esc(V[3])+'</span></div>'
   +'<ul>'+facts.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+(items?'<ul>'+items+'</ul>':'')
-  +'<p class="foot">'+(p.from?'Resolved from the '+esc(p.from)+' link to its GitHub source. ':'')+'Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code.</p></div>'+list+badge(r,p,listed);
+  +'<p class="foot">'+(p.from?'Resolved from the '+esc(p.from)+' link to its GitHub source. ':'')+'Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. <a href="'+esc(wrongUrl(r,p,ref))+'" target="_blank" rel="noopener nofollow">Wrong result? Tell us</a>.</p></div>'+list+badge(r,p,listed);
  if(location.hash==="#badge"&&$("sc-badge"))$("sc-badge").scrollIntoView({behavior:"smooth"});
+}
+function wrongUrl(r,p,ref){
+ var where=p.owner+"/"+p.repo+(p.path?"/"+p.path:"");
+ var body="Checked: https://github.com/"+p.owner+"/"+p.repo+(p.path?"/tree/"+ref+"/"+p.path:"")+"\nResult: "+r.verdict+" ("+r.findings.length+" findings)\n\nWhich finding is wrong, or what did the checker miss?\n\n";
+ return "https://github.com/skillnest-dev/awesome-safe-claude-skills/issues/new?title="+encodeURIComponent("Checker result for "+where)+"&body="+encodeURIComponent(body);
 }
 function badge(r,p,listed){
  if(r.verdict==="high")return '<div class="badge-box" id="sc-badge"><p><strong>Your skill?</strong> Fix or explain the high-risk lines above, then run the check again to get a README badge.</p></div>';
