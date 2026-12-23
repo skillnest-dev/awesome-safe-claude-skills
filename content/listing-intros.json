@@ -44,5 +44,8 @@
  },
  "/category/design/": {
   "intro": "<p>Design skills help Claude produce interfaces that don't look generic. For building pages and apps, <a href=\"/skills/taste-skill/\">Taste Skill</a>, <a href=\"/skills/impeccable/\">Impeccable</a> and <a href=\"/skills/oil-ui/\">Oil UI</a> add design judgment and check results in a browser. <a href=\"/skills/hue/\">hue</a> turns a brand into a reusable design system, <a href=\"/skills/dashboard-design-skill/\">Dashboard Design</a> handles data screens and <a href=\"/skills/frontend-slides/\">Frontend Slides</a> makes HTML presentations.</p><p>Use \"Has scripts only\" to see which skills run code, and sort by last commit to find actively maintained ones.</p>"
+ },
+ "/tag/codex/": {
+  "intro": "<p>These projects work with OpenAI's Codex as well as Claude Code. Many are ordinary skills or plugins that install in both, such as <a href=\"/skills/understand-anything/\">Understand Anything</a> or <a href=\"/skills/ui-ux-pro-max-skill/\">UI UX Pro Max</a>. Others are tools around the agents: desktop managers that switch between them, like <a href=\"/skills/cc-switch/\">CC Switch</a>, runtimes and orchestrators that run several at once, like <a href=\"/skills/orca/\">Orca</a>, and code-aware MCP servers such as <a href=\"/skills/serena/\">Serena</a>.</p><p>A group of them are proxies that put Claude, Codex or other subscriptions behind one API endpoint. Before using one, check where your prompts and keys go, and whether sharing or reselling a subscription that way is allowed by its terms; each skill page notes what the safety scan found.</p>"
  }
 }
