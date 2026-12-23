@@ -60,7 +60,7 @@ open a page straight from the table that routes you to it.</p>
 </tr>
 <tr>
 <td><code>references/code-audit.md</code></td>
-<td>What to search for in source code: hand-drawn Apple Pay buttons and marks, Liquid Glass misuse, and code that blocks iPhone Duo adaptation, each with its citation and replacement</td>
+<td>What to search for in source code: hand-drawn Apple Pay buttons and marks, Liquid Glass misuse, code that blocks iPhone Duo adaptation, and mouse handling that limits touch on a Mac, each with its citation and replacement</td>
 </tr>
 <tr>
 <td><code>references/heritage.md</code></td>
@@ -68,24 +68,20 @@ open a page straight from the table that routes you to it.</p>
 </tr>
 <tr>
 <td><code>references/tokens.md</code></td>
-<td>Every value the skill gives, with its source class and the date it was checked: type scale, contrast floors, control sizes, and the tokens in the stylesheet</td>
+<td>Every value the skill gives, with its source class and the date it was checked: type scale, contrast floors, control sizes, and the color, spacing, and radius tokens for web pages</td>
 </tr>
 <tr>
 <td><code>references/web-build.md</code></td>
-<td>Build track for new HTML and CSS screens: steps, references to load, checks, and delivery</td>
+<td>Build track for new HTML and CSS screens: steps, references to load, the size and color of each component, checks, and delivery</td>
 </tr>
 <tr>
 <td><code>references/pt-br-copy.md</code></td>
 <td>Copy in Brazilian Portuguese: capitalization, button labels with their verification status, and checks</td>
 </tr>
-<tr>
-<td><code>assets/apple-style.css</code>, <code>assets/exemplo.html</code></td>
-<td>Web tokens and components for light and dark mode, and a self-contained example screen</td>
-</tr>
 </tbody>
 </table>
 <p>&lt;!-- repository-only --&gt;
-The repository also holds Apple's pages and the tools that maintain and check them:</p>
+The repository also holds Apple's pages, a ready-made stylesheet, and the tools that maintain and check them:</p>
 <table>
 <thead>
 <tr>
@@ -101,6 +97,10 @@ The repository also holds Apple's pages and the tools that maintain and check th
 <tr>
 <td><code>references/hig-lookup.md</code></td>
 <td>Generated table of the same pages with Apple's one-line summary of each, the date Apple last changed it, and the pages Apple publishes that are left out, with the reason. Open it to check what a page covers when its name is ambiguous, or to see which Apple pages are out of scope</td>
+</tr>
+<tr>
+<td><code>assets/apple-style.css</code>, <code>assets/exemplo.html</code></td>
+<td>The web tokens and components as a stylesheet for light and dark mode, and a self-contained example screen</td>
 </tr>
 <tr>
 <td><code>scripts/contrast.mjs</code></td>
@@ -127,8 +127,9 @@ The repository also holds Apple's pages and the tools that maintain and check th
 <p>Rules for using them:</p>
 <ul>
 <li><strong>Read before you cite.</strong> Open the file and quote the guideline. Do not review from memory;
-  Apple changed 15 pages in June 2026, rewrote <code>layout.md</code> in September, and updated
-  <code>widgets.md</code> and <code>live-activities.md</code> in October.</li>
+  Apple changed 15 pages in June 2026, rewrote <code>layout.md</code> in September, and in October updated
+  <code>widgets.md</code>, <code>live-activities.md</code>, and <code>app-icons.md</code> and added touch on a Mac to <code>gestures.md</code>,
+  <code>pointing-devices.md</code>, and <code>designing-for-macos.md</code>.</li>
 <li><strong>Load about 8 to 12 files per review</strong>, never the whole directory: the always-load set, then
   3 to 6 more for what is on screen.</li>
 <li><strong>Cite file and heading</strong>, for example <code>buttons.md › Style</code>. If no reference covers a point,
@@ -203,6 +204,10 @@ UIKit, or AppKit, also load <code>references/cross-platform.md</code> to transla
 <tr>
 <td>Windows, menu bar, keyboard, pointer (desktop)</td>
 <td><code>windows.md</code>, <code>the-menu-bar.md</code>, <code>keyboards.md</code>, <code>pointing-devices.md</code>, <code>focus-and-selection.md</code></td>
+</tr>
+<tr>
+<td>Mac app used by touch: a touch display, or iPad with Sidecar</td>
+<td><code>gestures.md</code>, <code>pointing-devices.md</code>, <code>context-menus.md</code></td>
 </tr>
 <tr>
 <td>iPhone Duo: two displays, a fold, bars on the side</td>
@@ -426,7 +431,7 @@ files you actually opened.</p>
   Swipe to go back and swipe actions on list rows work. iPhone Duo side bars follow system order.</li>
 </ul>
 <p>Desktop, distilled from <code>designing-for-macos.md</code>, <code>windows.md</code>, <code>the-menu-bar.md</code>, <code>sidebars.md</code>,
-<code>keyboards.md</code>, and <code>settings.md</code>:</p>
+<code>keyboards.md</code>, <code>pointing-devices.md</code>, and <code>settings.md</code>:</p>
 <ul>
 <li>Every command is reachable from the menu bar, including every toolbar item. Standard shortcuts
   are respected and custom ones are few.</li>
@@ -435,7 +440,8 @@ files you actually opened.</p>
 <li>Sidebars show at most two levels, can be hidden, and don't hold critical actions at the bottom.</li>
 <li>Settings live under the app menu in a fixed-toolbar settings window that holds general,
   infrequently changed options.</li>
-<li>Everything interactive has pointer feedback, a hover state, and a comfortable hit region.</li>
+<li>Everything interactive has pointer feedback, a hover state, and a comfortable hit region.
+  Nothing essential depends on hover alone: a touch display has none.</li>
 </ul>
 <p>Both: light and dark appearance with no app-specific appearance switch, semantic colors, and
 Liquid Glass or any blur only on the floating functional layer, never in content
@@ -506,31 +512,22 @@ color, type, imagery, tone of voice, and a few defining moments.</p>
 <li>No jargon, no filler, one job per element.</li>
 </ul>
 <h5>Step 4: Write the report</h5>
-<pre><code>#### Design review: &lt;name&gt;
-
-##### Summary
-Two or three sentences. Overall rating: Excellent / Good / Needs work / Critical issues.
-Name the design's thesis and the one thing it will be remembered by, or that it lacks one.
-
-##### Critical
-Must fix: accessibility failures, convention breaks that confuse people.
-- **What**: the problem, with numbers when you have them
-- **Why**: the principle, cited by page and heading, as in `buttons.md › Style`, with a short quote
-- **Fix**: the concrete change, in the user's framework
-
-##### Improvements
-Should fix. Same format, each finding tagged High, Medium, or Low.
-
-##### Craft notes
-Point of view, typography, signature element, restraint. Same format with tags, or a short
-paragraph when the design is strong.
-
-##### What works
-Patterns to keep. Be specific so they survive the next iteration.
-
-##### Platform notes
-Anything specific to mobile versus desktop, to iPhone Duo, or to the framework.
-</code></pre>
+<p>Open with a second-level heading: "Design review", then the name of the app or screen. Under it, give
+each of these sections a third-level heading, in this order:</p>
+<ol>
+<li><strong>Summary.</strong> Two or three sentences. Overall rating: Excellent, Good, Needs work, or Critical
+   issues. Name the design's thesis and the one thing it will be remembered by, or that it lacks one.</li>
+<li><strong>Critical.</strong> Must fix: accessibility failures, convention breaks that confuse people. Each finding
+   has three bullets:
+   - <strong>What</strong>: the problem, with numbers when you have them
+   - <strong>Why</strong>: the principle, cited by page and heading, as in <code>buttons.md › Style</code>, with a short quote
+   - <strong>Fix</strong>: the concrete change, in the user's framework</li>
+<li><strong>Improvements.</strong> Should fix. Same format, each finding tagged High, Medium, or Low.</li>
+<li><strong>Craft notes.</strong> Point of view, typography, signature element, restraint. Same format with tags, or
+   a short paragraph when the design is strong.</li>
+<li><strong>What works.</strong> Patterns to keep. Be specific so they survive the next iteration.</li>
+<li><strong>Platform notes.</strong> Anything specific to mobile versus desktop, to iPhone Duo, or to the framework.</li>
+</ol>
 <p>Include only the sections that have content; Summary always appears. A design with no Critical
 or High findings gets a short review: Summary, What works, and a few Improvements at most.</p>
 <p>Severity, tagged on every finding:</p>
@@ -570,7 +567,7 @@ and the craft lens found a point of view.</p>
   Guideline 4.9 rejects it. Include web checkouts the app opens.</li>
 <li><strong>Code audit.</strong> When given source code or a repository, follow <code>references/code-audit.md</code>:
   search, read each match, and cite <code>path:line</code> beside the guideline. It covers Apple Pay,
-  Liquid Glass, and iPhone Duo in code; the lenses above still apply to the rest.</li>
+  Liquid Glass, iPhone Duo, and touch on a Mac in code; the lenses above still apply to the rest.</li>
 <li><strong>Navigation structure.</strong> <code>tab-bars.md</code>, <code>sidebars.md</code>, <code>split-views.md</code>, <code>toolbars.md</code>,
   <code>searching.md</code>, <code>layout.md</code>. Map the hierarchy, count tabs and levels, check that every section
   is reachable, that the current location is always visible, and that tablet, desktop, and iPhone
@@ -582,6 +579,13 @@ and the craft lens found a point of view.</p>
   or across the fold. Apple's automatic adaptations cover standard components; custom ones,
   including bars and dialogs drawn by Flutter or in JavaScript, adapt only through the framework
   or your code. With the code in hand, run the iPhone Duo table in <code>references/code-audit.md</code>.</li>
+<li><strong>Touch on a Mac.</strong> <code>gestures.md</code>, <code>pointing-devices.md</code>, <code>designing-for-macos.md</code>. Touch is the
+  secondary input: check that actions only a pointer can perform have a touch equivalent, that
+  essential controls revealed on hover also appear on a tap and sit in a context menu, and that
+  nothing works by touch alone. Skip tooltips and anything touch already reaches another way, such
+  as a carousel people can swipe. Ask for larger tap targets on custom controls, not permanently
+  larger controls or a looser layout; a temporary larger version on tap is fine. With the code in
+  hand, run the touch table in <code>references/code-audit.md</code>.</li>
 <li><strong>Onboarding and permissions.</strong> <code>onboarding.md</code>, <code>launching.md</code>, <code>managing-accounts.md</code>,
   <code>privacy.md</code>. Launch instantly, teach through use, delay sign-in, ask for permission in context
   with an honest purpose string, never advertise on launch.</li>

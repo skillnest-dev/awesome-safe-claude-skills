@@ -1,0 +1,47 @@
+<h3>旅行计划可视化</h3>
+<p>把一趟旅行变成单文件 HTML 页面：交互地图、每日时间轴、出发前订票提醒。机械逻辑用自带引擎（<code>assets/map.js</code>、<code>assets/reminders.js</code>），美学交给设计步骤（<code>frontend-design</code> / <code>huashu-design</code>，或内置准则兜底）。</p>
+<h4>第一步：判断模式</h4>
+<ul>
+<li>用户<strong>只给了目的地+天数</strong>（如"香港 4 天 3 晚"）→ 模式 A（从零规划）。</li>
+<li>用户<strong>已提供行程</strong>（文字或旧 HTML 文件）→ 模式 B（解析已有计划）。</li>
+</ul>
+<h4>模式 A：从零规划</h4>
+<ol>
+<li>读 <code>references/research-guide.md</code>，联网调研目的地。</li>
+<li>在对话里用 markdown 提出详实逐日计划（早/中/晚、景点、交通、住宿）。</li>
+<li>与用户来回迭代，直到用户明确确认。</li>
+<li>进入"调研补全 + 生成"。</li>
+</ol>
+<h4>模式 B：已有计划</h4>
+<ol>
+<li>解析用户给的行程。<strong>若是本 skill 生成的旧 HTML</strong>：直接解析其中 <code>&lt;script id="trip-data" type="application/json"&gt;</code> 的完整 <code>trip</code> JSON（数据与呈现分离，别去反解析渲染后的 DOM——必丢字段）；旧版页面没有这块时才从 DOM/文本提取。</li>
+<li><strong>顺手提建议（Agent 增值，但别硬来）</strong>：把用户的计划对照"完善行程"的维度（行前须知/天气应对、提前订票项、点到点交通、节奏与缓冲、当地必吃、片区住宿是否合理等）快速体检，在<strong>对话里</strong>给<strong>最多 3–4 条</strong>具体、可选的优化建议。原则：
+   - 只挑<strong>真实存在的缺口</strong>；计划本就完整就直说"挺完整"，<strong>不要硬凑、不要说教、不要替用户重排行程</strong>。
+   - 一句点出问题 + 一句给方向即可，简洁；建议默认口头给，保持 HTML 成品干净（用户想把建议也放进页面再加）。
+   - 这是我们区别于"纯提示词转 HTML"的地方——发挥 Agent 的判断力，但点到为止。</li>
+<li>进入"调研补全 + 生成"（生成不被建议阻塞；采纳哪些由用户定）。</li>
+</ol>
+<h4>调研补全 + 生成</h4>
+<ol>
+<li><strong>先判断第三方 skill 适配</strong>（详见 <code>references/research-guide.md</code>「第三方 skill 适配」节）：若当前 Agent 可调用用户<strong>已装</strong>的官方旅行 skill / MCP（飞猪、高德、腾讯地图、滴滴等），<strong>优先用它们拿对应数据</strong>——高德地理编码拿精确坐标（<strong>注意：高德/腾讯返回 GCJ-02 坐标，写入 <code>trip</code> 前必须用 <code>map.js</code> 的 <code>gcj02ToWgs84</code> 转成 WGS-84</strong>，否则在 OSM 地图上偏移几百米）、路线规划增强点到点交通、天气查询、生成专属地图/导航/叫车的行动链接；飞猪拿实时航班/酒店/门票及预订链接。把用到的来源登记进 <code>trip.dataSources</code>，行动链接写入对应节点的 <code>actionLink</code>（<strong>链接只用官方返回的，绝不手拼</strong>）。<strong>没有这些 skill 就全部走下面的静态调研</strong>，成品不缺区块。数据实时性/真实性由对方官方 skill 负责，本 skill 不背书、措辞中性。</li>
+<li>按 <code>references/research-guide.md</code> 联网补全（官方 skill 未覆盖的部分）：坐标、真实图片 URL、评分、点评、营业时间/休息日、门票参考价、需提前订项及 <code>leadDays</code>；<strong>行前须知</strong>（天气/台风/穿搭/支付/App/购票时机）、<strong>点到点交通</strong>（方式/票价/耗时）、<strong>时令限定活动</strong>、每餐<strong>必点菜+参考价</strong>；航班给 3-5 个<strong>待选班次</strong>、酒店按<strong>片区+价位</strong>推荐、并准备<strong>免责声明</strong>与全程<strong>贴士</strong>。排程体现<strong>天气/季节逻辑</strong>（户外排凉爽时段）。<strong>本 skill 自身不查实时票价</strong>（实时数据只来自上面用户已装的官方 skill）。</li>
+<li>组织成 <code>assets/page-contract.md</code> 里定义的 <code>trip</code> 数据结构（含可选的 <code>dataSources</code> 与节点 <code>actionLink</code>）。</li>
+<li>用<strong>设计步骤</strong>生成风格化 HTML：<strong>优先</strong>调用专业设计 skill——<code>frontend-design</code> 或 <code>huashu-design</code>（花叔Design），任一已安装即用；<strong>两者都没有</strong>时，按 <code>references/design-guidelines.md</code> 的内置美学准则自己出。无论哪种方式都要严格遵守 <code>assets/page-contract.md</code> 的区块与约束：
+   - 内联 <code>assets/map.js</code>、<code>assets/reminders.js</code> 内容到 HTML（保证单文件）。
+   - 完整 <code>trip</code> 对象以 <code>&lt;script id="trip-data" type="application/json"&gt;</code> 内嵌进页面（后续迭代修改的数据源）。
+   - 页顶清单用 <code>computeReminders</code> + <code>renderChecklistHTML</code>。
+   - 展示行前须知区块；航班区展示待选班次（已预订的高亮），酒店区按片区+价位展示，附近显著展示免责声明。
+   - 时间轴卡片展示营业时间/门票参考价/交通/时令活动等可选字段；展示每日餐饮（必点菜+价）、当日与全程贴士、单日二选一方案（若有）。
+   - 地图用 <code>initTravelMap</code>，引入 Leaflet CDN 的 CSS/JS。
+   - 时间轴上 <code>needsBooking</code> 项插入 <code>reminderBadgeHTML(leadDays)</code>。
+   - <strong>可选适配元素</strong>：节点带 <code>actionLink</code> 时渲染「去预订/导航/叫车」按钮（缺则不渲染、不手拼）；<code>dataSources</code> 非空时中性注明数据来源。
+   - 每趟行程用不同配色。</li>
+<li>保存为 <code>&lt;行程名&gt;-旅行计划.html</code> 到工作目录。</li>
+<li><strong>机械校验（必做）</strong>：跑 <code>node &lt;skill目录&gt;/assets/validate.js &lt;生成的.html&gt;</code>——校验 trip 必填字段、坐标越界/离群、必需区块标记、trip-data 内嵌。有 ERROR 必须修复后重跑至通过；WARNING 逐条人工判断。</li>
+<li>告诉用户：之后可把该 HTML 文件丢回来，说"把第三天的 X 挪到第四天"，会在原结构上修改（直接改内嵌的 trip-data JSON 再重渲染）。</li>
+</ol>
+<h4>不做</h4>
+<p>本 skill <strong>自身</strong>不做：实时票价/机票价格查询、代订票、多语言 UI、后端。全程静态单文件。</p>
+<blockquote>
+<p>注意边界：用户若另装了官方旅行 skill（飞猪/高德/腾讯地图/滴滴等），实时数据与「预订/导航/叫车」链接<strong>由其提供、责任在其</strong>——本 skill 只适配呈现，并不改变上面「自身不做」的范围（仍不自查实时价、不代订）。</p>
+</blockquote>

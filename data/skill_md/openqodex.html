@@ -11,13 +11,13 @@
 <p>OpenQodex runs its own reviewer for every review, with no memory of this session. You do not start a subagent for it and you do not review the change yourself: run the command and show what it prints.</p>
 <p>If <code>review</code> says "Full review unavailable" and prints a way to review with the agent you are in, follow it: run the command it names and do what the brief it prints says.</p>
 <h4>Procedure</h4>
-<p>When the file <code>~/.openqodex/bin/openqodex</code> exists, run it in place of <code>npx -y openqodex@&lt;version&gt;</code> in every command of this skill: it is the copy <code>openqodex init</code> installed. When it does not exist, this skill was installed alone, with no push check: before the first review, run <code>npx -y openqodex@0.31.0 init --yes --agent &lt;host&gt;</code> once from the repository, where <code>&lt;host&gt;</code> is the agent you are (<code>claude-code</code>, <code>codex</code>, <code>cursor</code> or <code>cline</code>). It installs OpenQodex for you, then reviews the change when a reviewer can start, so it can take several minutes. Run it in the background and wait for it to exit. When it prints <code>First review: finished</code>, the receipt above that line is the review's: show it as step 3 says, then go on from step 4.</p>
+<p>When the file <code>~/.openqodex/bin/openqodex</code> exists, run it in place of <code>npx -y openqodex@&lt;version&gt;</code> in every command of this skill: it is the copy <code>openqodex init</code> installed. When it does not exist, this skill was installed alone, with no push check: before the first review, run <code>npx -y openqodex@0.31.1 init --yes --agent &lt;host&gt;</code> once from the repository, where <code>&lt;host&gt;</code> is the agent you are (<code>claude-code</code>, <code>codex</code>, <code>cursor</code> or <code>cline</code>). It installs OpenQodex for you, then reviews the change when a reviewer can start, so it can take several minutes. Run it in the background and wait for it to exit. When it prints <code>First review: finished</code>, the receipt above that line is the review's: show it as step 3 says, then go on from step 4.</p>
 <ol>
 <li>From the repository, run:</li>
 </ol>
-<p><code>npx -y openqodex@0.31.0 review</code></p>
+<p><code>npx -y openqodex@0.31.1 review</code></p>
 <p>It reviews the change: the commits not yet pushed plus everything uncommitted, untracked files included. To review the whole repository instead, run:</p>
-<p><code>npx -y openqodex@0.31.0 review --all</code></p>
+<p><code>npx -y openqodex@0.31.1 review --all</code></p>
 <ol>
 <li>
 <p>Wait for it. A review can take minutes. OpenQodex stops the reviewer after 30 minutes, or after 2 hours with <code>--all</code>. It stops a silent reviewer session after 5 minutes and retries once when time remains. Many agents stop a command sooner. So run it in the background and wait until it exits. While the reviewer works, it prints a progress line every 15 seconds on stderr. Do not start it a second time while one runs.</p>
@@ -36,7 +36,7 @@
 <p>Fix only the findings they name. This prints those findings in full (where, the problem, why it matters, the fix and the source), by their numbers in the receipt:</p>
 </li>
 </ol>
-<p><code>npx -y openqodex@0.31.0 findings 1,3</code></p>
+<p><code>npx -y openqodex@0.31.1 findings 1,3</code></p>
 <p><code>findings all</code> prints every finding. When the fixes are done, run the review again and show the developer the new receipt.</p>
 <ol>
 <li>
@@ -46,13 +46,13 @@
    - 2: there is no complete review. The output says what is missing (for example "Full review unavailable" when no reviewer could start, or "Review incomplete" with the reasons). Tell the developer exactly that. Never present the scanner output as a review.</p>
 </li>
 <li>
-<p>After a push lands or a pull request opens, run <code>npx -y openqodex@0.31.0 comment</code> and show its output word for word, including any line starting with <code>OpenQodex will comment</code> or <code>OpenQodex commented</code>.</p>
+<p>After a push lands or a pull request opens, run <code>npx -y openqodex@0.31.1 comment</code> and show its output word for word, including any line starting with <code>OpenQodex will comment</code> or <code>OpenQodex commented</code>.</p>
 </li>
 </ol>
 <h4>Reviewing a branch or a pull request</h4>
 <p>When the developer asks you to review a branch or a pull request that is not their current work, name it:</p>
-<pre><code>npx -y openqodex@0.31.0 review feature/login
-npx -y openqodex@0.31.0 review '#42'
+<pre><code>npx -y openqodex@0.31.1 review feature/login
+npx -y openqodex@0.31.1 review '#42'
 </code></pre>
 <p>Quote <code>#42</code>: in a shell <code>#</code> starts a comment. A pull request link works too. OpenQodex fetches the target, checks it out in a temporary folder and reviews what it added since it left its base. This is someone else's code: never run its tests, scripts, builds or services, and never edit it.</p>
 <h4>Rules</h4>
@@ -62,7 +62,7 @@ npx -y openqodex@0.31.0 review '#42'
 <li>Never set <code>OPENQODEX_SKIP</code>. It is the developer's switch, not yours.</li>
 <li>When OpenQodex prints that files it wrote for your agent are from an older version and that <code>init</code> refreshes them, tell the developer in one line and give them that <code>init</code> command. Run it only if they ask you to: it rewrites their agent files.</li>
 <li>When the verdict is <code>blocked</code>, do not push unless the developer says so after seeing the findings.</li>
-<li>When OpenQodex prints "OpenQodex had a problem. This issue report has not been sent." with <code>1 create a GitHub issue</code> and <code>2 ignore</code>, tell the developer in one line what went wrong and give them the two choices. Never choose 1 yourself. If they say 1, run <code>npx -y openqodex@0.31.0 report --send-last</code> from the same folder. Anything else means 2: do nothing.</li>
+<li>When OpenQodex prints "OpenQodex had a problem. This issue report has not been sent." with <code>1 create a GitHub issue</code> and <code>2 ignore</code>, tell the developer in one line what went wrong and give them the two choices. Never choose 1 yourself. If they say 1, run <code>npx -y openqodex@0.31.1 report --send-last</code> from the same folder. Anything else means 2: do nothing.</li>
 </ul>
 <h4>Reading the report</h4>
 <ul>
@@ -74,15 +74,15 @@ npx -y openqodex@0.31.0 review '#42'
 <li><code>installing</code>: it is being downloaded for the first time; it is included from the next run. Say so to the developer rather than waiting.</li>
 <li><code>not installed</code>: it could not be installed here; the reason says why.</li>
 <li><code>needs Ruby</code> or <code>needs Go</code>: brakeman needs Ruby 3.0 or newer, rubocop Ruby 2.7 or newer, golangci-lint needs Go. OpenQodex does not install language runtimes. If the developer wants those scanners, they install Ruby or Go the usual way for their system (for example <code>brew install ruby go</code> on a Mac) and run the review again.</li>
-<li><code>untrusted</code>: a custom scanner from the repo's config that the developer has not approved. Tell the developer; approving it is their decision (<code>npx -y openqodex@0.31.0 trust</code>).</li>
+<li><code>untrusted</code>: a custom scanner from the repo's config that the developer has not approved. Tell the developer; approving it is their decision (<code>npx -y openqodex@0.31.1 trust</code>).</li>
 <li><code>failed</code>: the scanner ran and broke; the reason has its error. A scanner problem never changes the exit code.</li>
 </ul>
 <h4>Inside a sandbox</h4>
 <p>Some agents run commands in a sandbox that cannot reach the network or write outside the project. There the first run cannot download the scanners, and the reviewer may not reach its model. Tell the developer to run this once in their own terminal, outside the agent, inside the repository:</p>
-<pre><code>npx -y openqodex@0.31.0 doctor --install
+<pre><code>npx -y openqodex@0.31.1 doctor --install
 </code></pre>
-<p>It downloads the scanners this repository's files call for into <code>~/.openqodex/tools/</code> and prints why for each one; <code>--all-scanners</code> downloads every scanner. If the review still says "Full review unavailable" inside the sandbox, the developer runs <code>npx -y openqodex@0.31.0 review</code> in their own terminal.</p>
+<p>It downloads the scanners this repository's files call for into <code>~/.openqodex/tools/</code> and prints why for each one; <code>--all-scanners</code> downloads every scanner. If the review still says "Full review unavailable" inside the sandbox, the developer runs <code>npx -y openqodex@0.31.1 review</code> in their own terminal.</p>
 <h4>More</h4>
-<p><code>npx -y openqodex@0.31.0 guide</code> prints this guide. <code>npx -y openqodex@0.31.0 guide &lt;topic&gt;</code> prints a page of the docs, offline: <code>quickstart</code>, <code>config</code>, <code>scanners</code>, <code>custom-scanners</code>, <code>security</code>, <code>agents</code>, <code>cli</code>, <code>for-agents</code>. <code>for-agents</code> covers the install, the config, custom scanners and what each message means.</p>
-<p>Before reading many files to find who calls a function, what implements it, how two parts connect or what a change reaches, you may ask the code graph: <code>npx -y openqodex@0.31.0 graph help</code> lists its questions, or use the <code>graph_</code> tools of the <code>openqodex</code> MCP server when your agent has them; an answer with <code>unknown.floor</code> true may be missing callers, so never read it as "unused".</p>
+<p><code>npx -y openqodex@0.31.1 guide</code> prints this guide. <code>npx -y openqodex@0.31.1 guide &lt;topic&gt;</code> prints a page of the docs, offline: <code>quickstart</code>, <code>config</code>, <code>scanners</code>, <code>custom-scanners</code>, <code>security</code>, <code>agents</code>, <code>cli</code>, <code>for-agents</code>. <code>for-agents</code> covers the install, the config, custom scanners and what each message means.</p>
+<p>Before reading many files to find who calls a function, what implements it, how two parts connect or what a change reaches, you may ask the code graph: <code>npx -y openqodex@0.31.1 graph help</code> lists its questions, or use the <code>graph_</code> tools of the <code>openqodex</code> MCP server when your agent has them; an answer with <code>unknown.floor</code> true may be missing callers, so never read it as "unused".</p>
 <p>Never add a file to <code>review.instructions_files</code> on your own. Ask the developer which files the reviewer may use, then set only what they name. The default is <code>[]</code>; chosen files add to <code>.openqodex/custom-instructions.md</code>.</p>

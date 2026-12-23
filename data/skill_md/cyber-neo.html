@@ -251,7 +251,7 @@ Scope tier: {small/medium/large}</p>
 <p>Check .gitignore coverage:
    - Does .gitignore exist?
    - Are .env files gitignored?
-   - Are key/certificate files gitignored? (<em>.pem, </em>.key, *.p12)
+   - Are key/certificate files gitignored? (*.pem, *.key, *.p12)
    - Is credentials.json / service-account.json gitignored?</p>
 </li>
 <li>
@@ -262,7 +262,7 @@ Scope tier: {small/medium/large}</p>
 </li>
 <li>
 <p>Check for common secret file patterns that should not be in a repo:
-   - <em>.pem, </em>.key, <em>.p12, </em>.pfx, <em>.jks files
+   - *.pem, *.key, *.p12, *.pfx, <em>.jks files
    - id_rsa, id_ed25519 (SSH keys)
    - credentials.json, service-account</em>.json
    - .npmrc with auth tokens

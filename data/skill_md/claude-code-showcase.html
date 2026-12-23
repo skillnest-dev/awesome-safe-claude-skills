@@ -1,0 +1,298 @@
+<h3>Core Components</h3>
+<h4>Design System Overview</h4>
+<p>Use components from your core library instead of raw platform components. This ensures consistent styling and behavior.</p>
+<h4>Design Tokens</h4>
+<p><strong>NEVER hard-code values. Always use design tokens.</strong></p>
+<h5>Spacing Tokens</h5>
+<pre><code>// CORRECT - Use tokens
+&lt;Box padding=&quot;$4&quot; marginBottom=&quot;$2&quot; /&gt;
+
+// WRONG - Hard-coded values
+&lt;Box padding={16} marginBottom={8} /&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$1</code></td>
+<td>4px</td>
+</tr>
+<tr>
+<td><code>$2</code></td>
+<td>8px</td>
+</tr>
+<tr>
+<td><code>$3</code></td>
+<td>12px</td>
+</tr>
+<tr>
+<td><code>$4</code></td>
+<td>16px</td>
+</tr>
+<tr>
+<td><code>$6</code></td>
+<td>24px</td>
+</tr>
+<tr>
+<td><code>$8</code></td>
+<td>32px</td>
+</tr>
+</tbody>
+</table>
+<h5>Color Tokens</h5>
+<pre><code>// CORRECT - Semantic tokens
+&lt;Text color=&quot;$textPrimary&quot; /&gt;
+&lt;Box backgroundColor=&quot;$backgroundSecondary&quot; /&gt;
+
+// WRONG - Hard-coded colors
+&lt;Text color=&quot;#333333&quot; /&gt;
+&lt;Box backgroundColor=&quot;rgb(245, 245, 245)&quot; /&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Semantic Token</th>
+<th>Use For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$textPrimary</code></td>
+<td>Main text</td>
+</tr>
+<tr>
+<td><code>$textSecondary</code></td>
+<td>Supporting text</td>
+</tr>
+<tr>
+<td><code>$textTertiary</code></td>
+<td>Disabled/hint text</td>
+</tr>
+<tr>
+<td><code>$primary500</code></td>
+<td>Brand/accent color</td>
+</tr>
+<tr>
+<td><code>$statusError</code></td>
+<td>Error states</td>
+</tr>
+<tr>
+<td><code>$statusSuccess</code></td>
+<td>Success states</td>
+</tr>
+</tbody>
+</table>
+<h5>Typography Tokens</h5>
+<pre><code>&lt;Text fontSize=&quot;$lg&quot; fontWeight=&quot;$semibold&quot; /&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$xs</code></td>
+<td>12px</td>
+</tr>
+<tr>
+<td><code>$sm</code></td>
+<td>14px</td>
+</tr>
+<tr>
+<td><code>$md</code></td>
+<td>16px</td>
+</tr>
+<tr>
+<td><code>$lg</code></td>
+<td>18px</td>
+</tr>
+<tr>
+<td><code>$xl</code></td>
+<td>20px</td>
+</tr>
+<tr>
+<td><code>$2xl</code></td>
+<td>24px</td>
+</tr>
+</tbody>
+</table>
+<h4>Core Components</h4>
+<h5>Box</h5>
+<p>Base layout component with token support:</p>
+<pre><code>&lt;Box
+  padding=&quot;$4&quot;
+  backgroundColor=&quot;$backgroundPrimary&quot;
+  borderRadius=&quot;$lg&quot;
+&gt;
+  {children}
+&lt;/Box&gt;
+</code></pre>
+<h5>HStack / VStack</h5>
+<p>Horizontal and vertical flex layouts:</p>
+<pre><code>&lt;HStack gap=&quot;$3&quot; alignItems=&quot;center&quot;&gt;
+  &lt;Icon name=&quot;user&quot; /&gt;
+  &lt;Text&gt;Username&lt;/Text&gt;
+&lt;/HStack&gt;
+
+&lt;VStack gap=&quot;$4&quot; padding=&quot;$4&quot;&gt;
+  &lt;Heading&gt;Title&lt;/Heading&gt;
+  &lt;Text&gt;Content&lt;/Text&gt;
+&lt;/VStack&gt;
+</code></pre>
+<h5>Text</h5>
+<p>Typography with token support:</p>
+<pre><code>&lt;Text
+  fontSize=&quot;$lg&quot;
+  fontWeight=&quot;$semibold&quot;
+  color=&quot;$textPrimary&quot;
+&gt;
+  Hello World
+&lt;/Text&gt;
+</code></pre>
+<h5>Button</h5>
+<p>Interactive button with variants:</p>
+<pre><code>&lt;Button
+  onPress={handlePress}
+  variant=&quot;solid&quot;
+  size=&quot;md&quot;
+  isLoading={loading}
+  isDisabled={disabled}
+&gt;
+  Click Me
+&lt;/Button&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Use For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>solid</code></td>
+<td>Primary actions</td>
+</tr>
+<tr>
+<td><code>outline</code></td>
+<td>Secondary actions</td>
+</tr>
+<tr>
+<td><code>ghost</code></td>
+<td>Tertiary/subtle actions</td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>Inline actions</td>
+</tr>
+</tbody>
+</table>
+<h5>Input</h5>
+<p>Form input with validation:</p>
+<pre><code>&lt;Input
+  value={value}
+  onChangeText={setValue}
+  placeholder=&quot;Enter text&quot;
+  error={touched ? errors.field : undefined}
+  label=&quot;Field Name&quot;
+/&gt;
+</code></pre>
+<h5>Card</h5>
+<p>Content container:</p>
+<pre><code>&lt;Card padding=&quot;$4&quot; gap=&quot;$3&quot;&gt;
+  &lt;CardHeader&gt;
+    &lt;Heading size=&quot;sm&quot;&gt;Card Title&lt;/Heading&gt;
+  &lt;/CardHeader&gt;
+  &lt;CardBody&gt;
+    &lt;Text&gt;Card content&lt;/Text&gt;
+  &lt;/CardBody&gt;
+&lt;/Card&gt;
+</code></pre>
+<h4>Layout Patterns</h4>
+<h5>Screen Layout</h5>
+<pre><code>const MyScreen = () =&gt; (
+  &lt;Screen&gt;
+    &lt;ScreenHeader title=&quot;Page Title&quot; /&gt;
+    &lt;ScreenContent padding=&quot;$4&quot;&gt;
+      {/* Content */}
+    &lt;/ScreenContent&gt;
+  &lt;/Screen&gt;
+);
+</code></pre>
+<h5>Form Layout</h5>
+<pre><code>&lt;VStack gap=&quot;$4&quot; padding=&quot;$4&quot;&gt;
+  &lt;Input label=&quot;Name&quot; {...nameProps} /&gt;
+  &lt;Input label=&quot;Email&quot; {...emailProps} /&gt;
+  &lt;Button isLoading={loading}&gt;Submit&lt;/Button&gt;
+&lt;/VStack&gt;
+</code></pre>
+<h5>List Item Layout</h5>
+<pre><code>&lt;HStack
+  padding=&quot;$4&quot;
+  gap=&quot;$3&quot;
+  alignItems=&quot;center&quot;
+  borderBottomWidth={1}
+  borderColor=&quot;$borderLight&quot;
+&gt;
+  &lt;Avatar source={{ uri: imageUrl }} size=&quot;md&quot; /&gt;
+  &lt;VStack flex={1}&gt;
+    &lt;Text fontWeight=&quot;$semibold&quot;&gt;{title}&lt;/Text&gt;
+    &lt;Text color=&quot;$textSecondary&quot; fontSize=&quot;$sm&quot;&gt;{subtitle}&lt;/Text&gt;
+  &lt;/VStack&gt;
+  &lt;Icon name=&quot;chevron-right&quot; color=&quot;$textTertiary&quot; /&gt;
+&lt;/HStack&gt;
+</code></pre>
+<h4>Anti-Patterns</h4>
+<pre><code>// WRONG - Hard-coded values
+&lt;View style={{ padding: 16, backgroundColor: '#fff' }}&gt;
+
+// CORRECT - Design tokens
+&lt;Box padding=&quot;$4&quot; backgroundColor=&quot;$backgroundPrimary&quot;&gt;
+
+
+// WRONG - Raw platform components
+import { View, Text } from 'react-native';
+
+// CORRECT - Core components
+import { Box, Text } from 'components/core';
+
+
+// WRONG - Inline styles
+&lt;Text style={{ fontSize: 18, fontWeight: '600' }}&gt;
+
+// CORRECT - Token props
+&lt;Text fontSize=&quot;$lg&quot; fontWeight=&quot;$semibold&quot;&gt;
+</code></pre>
+<h4>Component Props Pattern</h4>
+<p>When creating components, use token-based props:</p>
+<pre><code>interface CardProps {
+  padding?: '$2' | '$4' | '$6';
+  variant?: 'elevated' | 'outlined' | 'filled';
+  children: React.ReactNode;
+}
+
+const Card = ({ padding = '$4', variant = 'elevated', children }: CardProps) =&gt; (
+  &lt;Box
+    padding={padding}
+    backgroundColor=&quot;$backgroundPrimary&quot;
+    borderRadius=&quot;$lg&quot;
+    {...variantStyles[variant]}
+  &gt;
+    {children}
+  &lt;/Box&gt;
+);
+</code></pre>
+<h4>Integration with Other Skills</h4>
+<ul>
+<li><strong>react-ui-patterns</strong>: Use core components for UI states</li>
+<li><strong>testing-patterns</strong>: Mock core components in tests</li>
+<li><strong>storybook</strong>: Document component variants</li>
+</ul>

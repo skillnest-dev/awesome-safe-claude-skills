@@ -1,0 +1,231 @@
+<h3>Obsidian Project Documentation Assistant</h3>
+<p>This skill helps maintain project documentation in an Obsidian vault while working with Claude Code. It
+automatically captures project progress and insights into structured, consistent notes.</p>
+<p><strong>Architecture:</strong> This skill acts as a lightweight launcher that detects project context, asks clarifying
+questions if needed, then launches an agent to handle the documentation work in the background.</p>
+<h4>How This Works</h4>
+<p>Three situations trigger this skill, falling into two execution paths:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Trigger</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong> — New session start</td>
+<td>User opens a project and says hello, or Claude Code starts</td>
+<td><strong>Path A</strong> — read-only context load</td>
+</tr>
+<tr>
+<td><strong>2</strong> — Mid-session documentation</td>
+<td>"document this", "update notes", "track progress", etc.</td>
+<td><strong>Path B</strong> — full documentation run</td>
+</tr>
+<tr>
+<td><strong>3</strong> — Session end</td>
+<td>"wrap up", "close out", "we're done for today", etc.</td>
+<td><strong>Path B</strong> — full documentation run</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Path A is read-only.</strong> It must never launch the documentation agent or write to the vault.</p>
+<p><strong>Path B launches the agent.</strong> It performs context detection and spawns the manager agent to write vault notes.</p>
+<h4>Shared Step: Load Configuration</h4>
+<p>Before following either path, load the config:</p>
+<h5>Step 1: Load Configuration</h5>
+<pre><code>cat ~/.claude/obsidian-project-assistant-config.json 2&gt;/dev/null
+</code></pre>
+<p>Expected format:</p>
+<pre><code>{
+  &quot;vault_path&quot;: &quot;/path/to/ObsidianVault&quot;,
+  &quot;areas&quot;: [&quot;Hardware&quot;, &quot;Software&quot;, &quot;Woodworking&quot;, &quot;Music Synthesis&quot;],
+  &quot;auto_commit&quot;: false,
+  &quot;auto_push&quot;: false,
+  &quot;git_enabled&quot;: true
+}
+</code></pre>
+<p><strong>If config doesn't exist (first-run setup):</strong></p>
+<p>Use AskUserQuestion to ask the User for their Obsidian vault path:</p>
+<pre><code>Question: &quot;Where is your Obsidian vault? (e.g. ~/Documents/ObsidianVault)&quot;
+Options:
+  - ~/Documents/ObsidianVault
+  - ~/Documents/MyVault
+  - Other (custom path)
+</code></pre>
+<p>Then write the config to <code>~/.claude/obsidian-project-assistant-config.json</code>:</p>
+<pre><code>cat &gt; ~/.claude/obsidian-project-assistant-config.json &lt;&lt;EOF
+{
+  &quot;vault_path&quot;: &quot;&lt;user-provided path with ~ expanded to $HOME&gt;&quot;,
+  &quot;areas&quot;: [&quot;Hardware&quot;, &quot;Software&quot;, &quot;Woodworking&quot;, &quot;Music Synthesis&quot;],
+  &quot;auto_commit&quot;: false,
+  &quot;auto_push&quot;: false,
+  &quot;git_enabled&quot;: true
+}
+EOF
+</code></pre>
+<p>Confirm the config was written, then follow the appropriate path below.</p>
+<h4>Path A: Session Start (Situation 1)</h4>
+<p>Read-only. Do not launch the agent. Do not write to the vault.</p>
+<h5>Step A1: Detect Project Name</h5>
+<p>Use the same detection logic as Step B2 (git repo name → directory name) to determine which vault note to load.</p>
+<h5>Step A2: Read Project Context</h5>
+<pre><code>cat &quot;{vault_path}/Projects/{project_name}.md&quot; 2&gt;/dev/null
+</code></pre>
+<p>Also read <code>CLAUDE.md</code> from the current working directory if it exists.</p>
+<h5>Step A3: Welcome the User</h5>
+<p>Greet the User by name, summarise:</p>
+<ul>
+<li>Current project phase and status from the vault note</li>
+<li>The next steps recorded at the end of the last session</li>
+<li>Any decisions or open questions worth flagging</li>
+</ul>
+<p>Keep this brief — it is an orientation, not a report.</p>
+<h4>Path B: Documentation Run (Situations 2 &amp; 3)</h4>
+<h5>Step B1: Quick Context Detection</h5>
+<h6>Detect Project Name</h6>
+<p>Try these methods in order:</p>
+<ol>
+<li><strong>From the User's message</strong> - If the User explicitly mentions project name in their request</li>
+<li><strong>From git repository</strong>:</li>
+</ol>
+<p><code>bash
+   git rev-parse --is-inside-work-tree 2&gt;/dev/null &amp;&amp; basename $(git rev-parse --show-toplevel)</code></p>
+<p>Transform kebab-case → Title Case (e.g., "obsidian-project-assistant" → "Obsidian Project Assistant")</p>
+<ol>
+<li><strong>From directory name</strong>:</li>
+</ol>
+<p><code>bash
+   basename $(pwd)</code></p>
+<p>If none of these work or result is generic (like "src", "build", "test"), refer to Step B2 below.</p>
+<h6>Detect Project Area</h6>
+<p>Run all four area detections in parallel and count matches. This avoids the false positives of a sequential
+if/elif chain where the first match wins regardless of signal strength.</p>
+<pre><code>HW=$(find . -maxdepth 2 -type f \( -name &quot;*.ino&quot; -o -name &quot;*.pcb&quot; -o -name &quot;*.sch&quot; -o -name &quot;platformio.ini&quot; -o -name &quot;arduino_secrets.h&quot; \) 2&gt;/dev/null | wc -l)
+SW=$(find . -maxdepth 2 -type f \( -name &quot;package.json&quot; -o -name &quot;requirements.txt&quot; -o -name &quot;Cargo.toml&quot; -o -name &quot;go.mod&quot; -o -name &quot;*.py&quot; -o -name &quot;*.js&quot; -o -name &quot;*.ts&quot; \) 2&gt;/dev/null | wc -l)
+WW=$(find . -maxdepth 2 -type f \( -name &quot;*.stl&quot; -o -name &quot;*.blend&quot; -o -name &quot;*.f3d&quot; -o -name &quot;*.skp&quot; -o -name &quot;cut-list.md&quot; \) 2&gt;/dev/null | wc -l)
+MS=$(find . -maxdepth 2 -type f \( -name &quot;*.pd&quot; -o -name &quot;*.maxpat&quot; -o -name &quot;*.syx&quot; -o -name &quot;*.amxd&quot; -o -name &quot;patch-notes.md&quot; \) 2&gt;/dev/null | wc -l)
+</code></pre>
+<p>Select the area using this decision logic:</p>
+<ul>
+<li>If <code>HW &gt; 0</code> AND <code>SW &gt; 0</code>: area is ambiguous (embedded software) — refer to Step B2</li>
+<li>Else if exactly one count is greater than all others: use that area</li>
+<li>Else if all counts are zero, or no clear winner: refer to Step B2</li>
+</ul>
+<p>If no clear match, refer to Step B2 below.</p>
+<h6>Extract Description</h6>
+<p>Try to extract a brief description:</p>
+<ol>
+<li>Check if README.md exists and read first paragraph</li>
+<li>Check package.json for description field</li>
+<li>Parse the User's message for description</li>
+<li>See Step B2 below if the previous steps fail.</li>
+</ol>
+<h5>Step B2: Ask Clarifying Questions</h5>
+<p>If project_name is null OR area is null, use AskUserQuestion before launching agent:</p>
+<p><strong>If project name is unclear:</strong></p>
+<pre><code>Question: &quot;What would you like to name this project?&quot;
+Options:
+  - [Current directory name]
+  - [Git repo name if available]
+  - Other (custom input)
+</code></pre>
+<p><strong>If area is unclear:</strong></p>
+<pre><code>Question: &quot;What type of project is this?&quot;
+Options:
+  - Hardware
+  - Software
+  - Woodworking
+  - Music Synthesis
+  - Other (custom input)
+</code></pre>
+<h5>Step B3: Launch Documentation Agent</h5>
+<p>Launch an <code>obsidian-project-documentation:manager</code> agent with a prompt that includes all of the following context
+variables. Every variable must be populated from the sources listed — do not leave any as empty or undefined.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{vault_path}</code></td>
+<td><code>vault_path</code> from config</td>
+</tr>
+<tr>
+<td><code>{project_name}</code></td>
+<td>Detected or user-supplied in Step 2–3</td>
+</tr>
+<tr>
+<td><code>{area}</code></td>
+<td>Detected or user-supplied in Step 2–3</td>
+</tr>
+<tr>
+<td><code>{description}</code></td>
+<td>Extracted or user-supplied in Step 2–3</td>
+</tr>
+<tr>
+<td><code>{cwd}</code></td>
+<td>Run <code>pwd</code></td>
+</tr>
+<tr>
+<td><code>{current_date}</code></td>
+<td>Run <code>date +%Y-%m-%d</code></td>
+</tr>
+<tr>
+<td><code>{auto_commit}</code></td>
+<td><code>auto_commit</code> from config</td>
+</tr>
+<tr>
+<td><code>{auto_push}</code></td>
+<td><code>auto_push</code> from config</td>
+</tr>
+<tr>
+<td><code>{git_enabled}</code></td>
+<td><code>git_enabled</code> from config</td>
+</tr>
+<tr>
+<td><code>{user_original_message}</code></td>
+<td>The exact message the User sent that triggered this skill</td>
+</tr>
+</tbody>
+</table>
+<p>Use this prompt template, substituting each <code>{variable}</code> with its value:</p>
+<pre><code>Vault Path: {vault_path}
+Project Name: {project_name}
+Project Area: {area}
+Description: {description}
+Working Directory: {cwd}
+Current Date: {current_date}
+auto_commit: {auto_commit}
+auto_push: {auto_push}
+git_enabled: {git_enabled}
+User's original message: {user_original_message}
+</code></pre>
+<h5>Step B4: Report Results</h5>
+<p>When the agent completes, inform the User:</p>
+<pre><code>✅ Project documented successfully!
+📝 Updated: {path_to_note}
+📋 Summary: {what_was_documented}
+🔄 Git: {commit_status} {push_status}
+</code></pre>
+<h4>Error Handling</h4>
+<p>If errors occur:</p>
+<ul>
+<li><strong>Config missing</strong>: Run first-run setup (ask for vault path, write config)</li>
+<li><strong>Vault not accessible</strong>: Verify vault_path in config</li>
+<li><strong>Git operations fail</strong>: Report error, but still create/update note</li>
+<li><strong>Template missing</strong>: Use a basic template or ask the User to reinstall</li>
+</ul>
+<h4>Important things to remember</h4>
+<ul>
+<li>Use absolute paths for all file operations.</li>
+<li>Use the current date for all timestamp operations.</li>
+<li>Handle errors gracefully (missing templates, git failures, etc.).</li>
+<li>When refering to the User, use their name and not 'User'. If in any doubt of the User's pronouns, ask the
+  User but always remember them.</li>
+</ul>

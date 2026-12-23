@@ -108,7 +108,7 @@ python3 &quot;$ENGRAM&quot; assessor-audit --file /tmp/engram-runs.json
 <ul>
 <li><strong><code>n == 0</code></strong> — say it straight: <em>"no capability has ever been measured here. You've got 7 concepts carrying a transfer probe and 2 are mature enough to be asked it — that's a different question from whether you remember them, and it's the one you actually paid for."</em> Then offer it; <code>/review</code> serves the probe automatically when a due node is <code>transfer_ready</code>.</li>
 <li>
-<p><strong><code>n &gt; 0</code></strong> — lead with <strong><code>owned_rate</code></strong>: <em>of the capabilities you have probed, how many do you own </em><em>right now</em><em>?</em> It is order-aware, exactly as <code>transfer.state</code> is.</p>
+<p><strong><code>n &gt; 0</code></strong> — lead with <strong><code>owned_rate</code></strong>: <em>of the capabilities you have probed, how many do you own <strong>right now</strong>?</em> It is order-aware, exactly as <code>transfer.state</code> is.</p>
 <blockquote>
 <h3>⚠ NEVER lead with <code>probe_fire_rate</code>. It is history, and it is order-blind.</h3>
 <p>v0.8.0 led with the lifetime probe pool and shipped this: a learner who had <strong>failed</strong> five capabilities twice and then <strong>mastered all five</strong> read <em>"FIRED on 33%"</em>, while one who had <strong>passed</strong> them twice and then <strong>lost all five</strong> read <em>"FIRED on 67%"</em>. <strong>The learner with zero current capability scored exactly double the one who owned all five</strong> — and the dashboard put <code>fired 67%</code> next to <code>owned 0</code>. Report <code>probe_fire_rate</code> if you like, but say the word <em>history</em> when you do.</p>
@@ -212,14 +212,14 @@ python3 &quot;$ENGRAM&quot; experiment start --preset contrast-first
 <li><strong>Say what leaves and what does not, in one breath, without softening it:</strong></li>
 </ol>
 <blockquote>
-<p><em>"Grades, timings, stability numbers, the experimental arm, and your grader's measured QWK. </em><em>Not</em><em> your answers. </em><em>Not</em><em> the probes. </em><em>Not</em><em> your goals. </em><em>Not</em><em> the topic names — those are hashed. The full stripped list is inside the file."</em></p>
+<p><em>"Grades, timings, stability numbers, the experimental arm, and your grader's measured QWK. <strong>Not</strong> your answers. <strong>Not</strong> the probes. <strong>Not</strong> your goals. <strong>Not</strong> the topic names — those are hashed. The full stripped list is inside the file."</em></p>
 </blockquote>
 <p>And the caveat, out loud, because it is real: <strong>a hash of a common topic name (<code>transformers</code>) is recoverable by dictionary attack.</strong> It hides the topic from a casual reader, not from someone who wants it. <em>"If a topic's name is sensitive to you, don't contribute that topic — <code>export --topic T</code> lets you pick."</em></p>
 <ol>
 <li><strong>Say the identity part BEFORE you ask, not after.</strong></li>
 </ol>
 <blockquote>
-<p><em>"This posts </em><em>publicly</em><em>, on GitHub, </em><em>as @their-handle</em><em>. It is not anonymous and we're not going to pretend it is — <code>gh</code> posts from your account, so a 'salted anonymous hash' would be theatre. Attribution is also the better science: a retention study has to follow </em><em>the same learner across months</em><em>, and that is the whole question."</em></p>
+<p><em>"This posts <strong>publicly</strong>, on GitHub, <strong>as @their-handle</strong>. It is not anonymous and we're not going to pretend it is — <code>gh</code> posts from your account, so a 'salted anonymous hash' would be theatre. Attribution is also the better science: a retention study has to follow <strong>the same learner across months</strong>, and that is the whole question."</em></p>
 </blockquote>
 <ol>
 <li><strong>Then, and only then, ask</strong> — arrow-key <code>AskUserQuestion</code>, with the handle <strong>in the option text</strong>. Post only on an explicit yes:</li>

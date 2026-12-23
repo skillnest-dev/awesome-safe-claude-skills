@@ -60,7 +60,12 @@ command below.</p>
 <p><strong>Self-check before finalizing</strong>: scan every variant against the
    banned-words list, confirm the CTA/link is identical across variants
    (unless CTA is deliberately being tested), and confirm no two variants
-   in the same batch use the same hook angle.</p>
+   in the same batch use the same hook angle. Then run the ad text alone
+   (no tables or notes) through the AI-slop check, <code>node
+   ${CLAUDE_PLUGIN_ROOT}/scripts/video/slop.js --text &lt;file&gt;</code>, and
+   rewrite what it marks "Fix": stock phrases, "it's not X, it's Y", em
+   dashes. <code>${CLAUDE_PLUGIN_ROOT}/references/ai-slop.md</code> ("The words")
+   says what to write instead; follow it by hand if Node isn't installed.</p>
 </li>
 </ol>
 <h4>When to use this skill</h4>
@@ -147,8 +152,8 @@ with one line per variant naming why that angle was chosen.</p>
 
 | Variant | Hook Angle | Headline (chars) | Primary Text (chars) | CTA |
 |---|---|---|---|---|
-| A | Pain point | &quot;Stop Exporting By Hand&quot; (22) | &quot;Every manual export is ten minutes you don't get back. One-click export replaces the whole process — pick a report, done.&quot; (121) | Learn More |
-| B | Concrete benefit | &quot;Export Reports In One Click&quot; (27) | &quot;No templates. No copy-pasting. Just pick a report and format — it's live for every customer today.&quot; (98) | Learn More |
+| A | Pain point | &quot;Stop Exporting By Hand&quot; (22) | &quot;Every manual export is ten minutes you don't get back. One-click export replaces the whole process: pick a report, done.&quot; (120) | Learn More |
+| B | Concrete benefit | &quot;Export Reports In One Click&quot; (27) | &quot;No templates. No copy-pasting. Pick a report and a format. It's live for every customer today.&quot; (94) | Learn More |
 
 - Variant A leads with the friction the buyer already feels (manual
   export as wasted time).

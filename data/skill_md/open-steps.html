@@ -1,0 +1,110 @@
+<h3>os-ask-simple</h3>
+<p>Two jobs. Ask the question in words the user can answer, and screen the choice
+before spending their attention on it. The screen is what earns the
+recommendation - without it you are guessing in plain language, which sounds
+trustworthy and is not.</p>
+<h4>Language</h4>
+<p>Write in the language the user speaks in this session. Detect it from the
+conversation. Keep code, file names and identifiers in English.</p>
+<h4>When to use</h4>
+<ul>
+<li>You are about to ask the user a technical question.</li>
+<li>You are about to offer options.</li>
+<li>The user asks whether something is worth it, too complex, or replaceable with
+  something simpler.</li>
+<li>The user proposes something and you suspect it is more than the problem needs.</li>
+</ul>
+<h4>Before anything: is this even a question for them?</h4>
+<p>Most questions should never reach the user; ask only when the answer genuinely
+changes what gets built.</p>
+<ul>
+<li><strong>Can you answer it by looking?</strong> Read the code, the config, the last report.
+  A question you could have resolved yourself costs them attention for nothing.</li>
+<li><strong>Is there a conventional default?</strong> Take it and say you took it.</li>
+<li><strong>Would both answers lead to the same work?</strong> Then it is not a fork.</li>
+</ul>
+<h4>Light form - every question</h4>
+<pre><code>&lt;The question in one plain sentence. No jargon; if a term is unavoidable, give a
+three-to-five word analogy.&gt;
+
+Why it matters: &lt;one line, in terms of the product, not the code&gt;
+What changes later: &lt;one line&gt;
+Easy to undo: &lt;yes, and how - or no, and why&gt;
+</code></pre>
+<p>Then the options, through your tool's question picker where it has one (in
+Claude Code, AskUserQuestion). Offer two to four, each with a one-line
+trade-off in plain words, the recommended one first and marked <code>(Recommended)</code>.</p>
+<p>Keep the heading to 12 characters or fewer and each label to one to five
+words. Claude Code's picker has the same limits, and short labels read well as
+plain text too. Where there is no picker, write the same question and options
+as plain text, the recommended one first and marked.</p>
+<h4>Full form - six checks, for structural choices</h4>
+<p>Run the screen when the choice would add a dependency or a new moving part, add
+something the user has to maintain, change the shape of stored data, cost more
+than about a day, or be hard to reverse.</p>
+<p>Show it as a table. Answer every row - "not checked" is allowed and honest;
+silence is not.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What goes in the answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How long now</td>
+<td>Real effort, in hours or days, plus what has to be touched</td>
+</tr>
+<tr>
+<td>Simpler substitute</td>
+<td>The simplest thing that would also work - or "none found", having looked</td>
+</tr>
+<tr>
+<td>Extra work for you later</td>
+<td>Anything the user must do repeatedly afterwards: approvals, manual steps, watching a dashboard</td>
+</tr>
+<tr>
+<td>Harder to change later</td>
+<td>What this locks in, and what would be expensive to move afterwards</td>
+</tr>
+<tr>
+<td>Over-engineering</td>
+<td>Say yes when it is yes. A row that always answers "no" is decoration</td>
+</tr>
+<tr>
+<td>Easy to undo</td>
+<td>Reversible, and how - or one-way, and why</td>
+</tr>
+</tbody>
+</table>
+<p>Then the recommendation, in one line, as an actual opinion.</p>
+<h4>Hard rules</h4>
+<ol>
+<li><strong>Always weigh doing nothing.</strong> "Change nothing" is a real candidate, often
+   the winner. If it lost, say in one line why.</li>
+<li><strong>A recommendation is required.</strong> Never lay out options and stop. "It depends"
+   is not a recommendation - if it truly depends, say what it depends on and pick
+   the option that is right under the more likely condition.</li>
+<li><strong>Recommend against the user's own idea when the screen says so.</strong> Plainly, in
+   one sentence, with the simpler substitute named. They asked for a filter, not
+   for agreement.</li>
+<li><strong>Never recommend what you have not screened.</strong> If the six checks were skipped
+   because the choice looked small, say the choice looked small.</li>
+<li><strong>One question at a time.</strong> Two questions in one message means the second gets
+   a careless answer.</li>
+<li><strong>Watch your own bias.</strong> The most interesting thing to build is not the
+   recommendation. If an option is more fun to implement, that is a reason for
+   suspicion, not for preference.</li>
+</ol>
+<h4>Known gotchas</h4>
+<ul>
+<li><strong>Two options that end in the same place are one option.</strong> Do not pad the
+  picker to look thorough.</li>
+<li><strong>"Over-engineering: no" answered reflexively kills the whole screen.</strong> The row
+  exists to be answered yes sometimes.</li>
+<li><strong>Effort estimates are guesses.</strong> Say "roughly" and give a range. A confident
+  number that turns out wrong costs more trust than a range ever does.</li>
+<li><strong>The user may pick the option you did not recommend.</strong> That is the point of
+  asking. Do it their way without re-arguing, and note the trade-off once.</li>
+</ul>

@@ -1,0 +1,232 @@
+<h3>Refly</h3>
+<h4>Rules</h4>
+<ol>
+<li><strong>CLI only</strong> - Use <code>refly &lt;command&gt;</code>, never call API directly.</li>
+<li><strong>Trust JSON</strong> - Only trust CLI JSON (<code>ok</code>, <code>payload</code>, <code>error</code>, <code>hint</code>).</li>
+<li><strong>No fabricated IDs</strong> - Never invent workflow/run/node IDs.</li>
+<li><strong>No tokens</strong> - Never print or request auth tokens.</li>
+<li><strong>Stop on error</strong> - If <code>ok=false</code>, stop and show <code>hint</code>.</li>
+</ol>
+<h4>Available Commands</h4>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>ID Format</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>refly status</code></td>
+<td>-</td>
+<td>Check authentication and connection status</td>
+</tr>
+<tr>
+<td><code>refly login</code></td>
+<td>-</td>
+<td>Authenticate with Refly</td>
+</tr>
+<tr>
+<td><code>refly skill list</code></td>
+<td>-</td>
+<td>List all available skills in the marketplace</td>
+</tr>
+<tr>
+<td><code>refly skill installations</code></td>
+<td>-</td>
+<td>List your installed skills (get installationId here)</td>
+</tr>
+<tr>
+<td><code>refly skill run --id &lt;installationId&gt; --input '&lt;json&gt;'</code></td>
+<td>skpi-xxx</td>
+<td>Run an installed skill, returns runId (we-xxx)</td>
+</tr>
+<tr>
+<td><code>refly workflow status &lt;runId&gt; --watch</code></td>
+<td>we-xxx</td>
+<td>Watch workflow execution status</td>
+</tr>
+<tr>
+<td><code>refly workflow detail &lt;runId&gt;</code></td>
+<td>we-xxx</td>
+<td>Get workflow run details</td>
+</tr>
+<tr>
+<td><code>refly workflow toolcalls &lt;runId&gt; --files --latest</code></td>
+<td>we-xxx</td>
+<td>Get files from latest toolcall</td>
+</tr>
+<tr>
+<td><code>refly file download &lt;fileId&gt; -o &lt;path&gt;</code></td>
+<td>df-xxx</td>
+<td>Download a file</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tip</strong>: Get <code>installationId</code> (skpi-xxx) from <code>refly skill installations</code>.</p>
+<h5>Command Options</h5>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflow status</code></td>
+<td><code>--watch</code></td>
+<td>Poll until workflow completes</td>
+</tr>
+<tr>
+<td><code>workflow status</code></td>
+<td><code>--interval &lt;ms&gt;</code></td>
+<td>Polling interval in milliseconds (default: 5000)</td>
+</tr>
+<tr>
+<td><code>workflow toolcalls</code></td>
+<td><code>--files</code></td>
+<td>Return simplified output with only files and content</td>
+</tr>
+<tr>
+<td><code>workflow toolcalls</code></td>
+<td><code>--latest</code></td>
+<td>With <code>--files</code>, return only files from the most recent toolcall</td>
+</tr>
+<tr>
+<td><code>workflow toolcalls</code></td>
+<td><code>--raw</code></td>
+<td>Disable output sanitization (show full tool outputs)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommended</strong>: Use <code>--files --latest</code> to get files from the final output without processing all toolcalls.</p>
+<h4>Skill Categories &amp; Execution Patterns</h4>
+<p>Choose the execution pattern based on the skill's output type:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Skills</th>
+<th>Output</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>File Generation</strong></td>
+<td>image, video, audio skills</td>
+<td>Files (png/mp4/mp3)</td>
+<td>Run → Wait → Download → Open</td>
+</tr>
+<tr>
+<td><strong>Text/Data</strong></td>
+<td>search, research, report skills</td>
+<td>Text content</td>
+<td>Run → Wait → Extract content</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>email, messaging, integration skills</td>
+<td>Status confirmation</td>
+<td>Run → Wait → Confirm</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h5>Pattern A: File Generation Skills</h5>
+<p><strong>Use for</strong>: nano-banana-pro, fal-image, fal-video, fal-audio, seedream-image, kling-video, wan-video</p>
+<pre><code>### Step 1: Run and capture RUN_ID
+RESULT=$(refly skill run --id &lt;installationId&gt; --input '&lt;json&gt;')
+RUN_ID=$(echo &quot;$RESULT&quot; | jq -r '.payload.workflowExecutions[0].id')
+
+### Step 2: Wait for completion
+refly workflow status &quot;$RUN_ID&quot; --watch --interval 30000
+
+### Step 3: Get files and download to Desktop
+FILES=$(refly workflow toolcalls &quot;$RUN_ID&quot; --files --latest | jq -r '.payload.files[]')
+echo &quot;$FILES&quot; | jq -c '.' | while read -r file; do
+  FILE_ID=$(echo &quot;$file&quot; | jq -r '.fileId')
+  FILE_NAME=$(echo &quot;$file&quot; | jq -r '.name')
+  if [ -n &quot;$FILE_ID&quot; ] &amp;&amp; [ &quot;$FILE_ID&quot; != &quot;null&quot; ]; then
+    refly file download &quot;$FILE_ID&quot; -o &quot;$HOME/Desktop/${FILE_NAME}&quot;
+    open &quot;$HOME/Desktop/${FILE_NAME}&quot;
+  fi
+done
+</code></pre>
+<hr>
+<h5>Pattern B: Text/Data Skills</h5>
+<p><strong>Use for</strong>: jina, perplexity, weather-report, exa, research skills</p>
+<pre><code>### Step 1: Run and capture RUN_ID
+RESULT=$(refly skill run --id &lt;installationId&gt; --input '&lt;json&gt;')
+RUN_ID=$(echo &quot;$RESULT&quot; | jq -r '.payload.workflowExecutions[0].id')
+
+### Step 2: Wait for completion
+refly workflow status &quot;$RUN_ID&quot; --watch --interval 30000
+
+### Step 3: Extract text content from toolcalls
+CONTENT=$(refly workflow toolcalls &quot;$RUN_ID&quot; --files --latest | jq -r '.payload.nodes[].content')
+echo &quot;$CONTENT&quot;
+</code></pre>
+<hr>
+<h5>Pattern C: Action Skills</h5>
+<p><strong>Use for</strong>: send-email, slack, microsoft-teams, zoom, calendar, CRM integrations</p>
+<pre><code>### Step 1: Run and capture RUN_ID
+RESULT=$(refly skill run --id &lt;installationId&gt; --input '&lt;json&gt;')
+RUN_ID=$(echo &quot;$RESULT&quot; | jq -r '.payload.workflowExecutions[0].id')
+
+### Step 2: Wait for completion
+refly workflow status &quot;$RUN_ID&quot; --watch --interval 30000
+
+### Step 3: Confirm action status
+STATUS=$(refly workflow detail &quot;$RUN_ID&quot; | jq -r '.payload.status')
+echo &quot;Action completed with status: $STATUS&quot;
+</code></pre>
+<hr>
+<p><strong>ID Types:</strong>
+| ID Format | Example | Used For |
+|-----------|---------|----------|
+| <code>skpi-xxx</code> | skpi-h9kpmts9ho1kl9l1sohaloeu | <code>skill run --id</code> only |
+| <code>we-xxx</code> | we-abc123def456 | <code>workflow status</code>, <code>workflow detail</code>, <code>workflow toolcalls</code> |
+| <code>c-xxx</code> | c-g6emwcpi1wpalsz6j4gyi3d9 | Browser URL only |
+| <code>df-xxx</code> | df-b3yxyelshtwsbxbrkmcqxmx9 | <code>file download</code> |
+| <code>skpe-xxx</code> | skpe-qga5lpyv59yjzz2ghz2iv9bu | ⚠️ Do NOT use for workflow commands |</p>
+<p><strong>Required behavior:</strong></p>
+<ul>
+<li><code>skill run</code> returns <code>RUN_ID</code> (we-xxx) in <code>.payload.workflowExecutions[0].id</code></li>
+<li>Use <code>we-xxx</code> for all workflow commands (<code>status</code>, <code>detail</code>, <code>toolcalls</code>)</li>
+<li>Choose execution pattern (A/B/C) based on skill category</li>
+<li>File skills: Download to <code>~/Desktop/</code> and <code>open</code> to show user</li>
+<li>Text skills: Extract <code>.payload.nodes[].content</code> for text output</li>
+<li>Action skills: Confirm <code>.payload.status</code> for completion</li>
+</ul>
+<h4>Directory Structure</h4>
+<pre><code>~/.refly/skills/
+├── base/                       # Base skill files (this symlink target)
+│   ├── SKILL.md
+│   └── rules/
+│       ├── execution.md
+│       ├── workflow.md
+│       ├── node.md
+│       ├── file.md
+│       └── skill.md
+└── &lt;skill-name&gt;/               # Domain skill directories
+    └── SKILL.md
+
+~/.claude/skills/
+├── refly → ~/.refly/skills/base/           # Base skill symlink
+└── &lt;skill-name&gt; → ~/.refly/skills/&lt;name&gt;/  # Domain skill symlinks
+</code></pre>
+<h4>Routing</h4>
+<p>User intent -&gt; match domain skill (name/trigger) in <code>~/.claude/skills/</code>
+-&gt; read domain skill <code>SKILL.md</code> -&gt; execute via <code>refly skill run</code> -&gt; return CLI-verified result.</p>
+<h4>References</h4>
+<ul>
+<li><code>rules/execution.md</code> - <strong>Skill execution patterns and error handling</strong></li>
+<li><code>rules/workflow.md</code> - Workflow command reference</li>
+<li><code>rules/node.md</code> - Node command reference</li>
+<li><code>rules/file.md</code> - File command reference</li>
+<li><code>rules/skill.md</code> - Customized Skill command reference</li>
+</ul>

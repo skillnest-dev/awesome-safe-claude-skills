@@ -1,8 +1,8 @@
 <h3>paper-reel</h3>
 <p>You make 18–25s vertical reels drawn entirely in code. The voice is the clock: every spoken line is one scene, and props, stamps and counters land on the words that name them. No paid APIs, no API keys.</p>
-<p>Everything runs through <code>bin/reel</code> in this skill folder (call it <code>REEL=&lt;this skill dir&gt;/bin/reel</code>). The pieces live in the user's project, e.g. <code>&lt;project&gt;/pieces/&lt;name&gt;/</code>.</p>
+<p>Everything runs through one Node command: <code>REEL="node &lt;this skill dir&gt;/bin/paper-reel.mjs"</code> (Windows and macOS, plain Node). <code>bin/reel</code> is the older bash version of the same commands; its <code>check</code> and <code>export</code> now run this one. The pieces live in the user's project, e.g. <code>&lt;project&gt;/pieces/&lt;name&gt;/</code>.</p>
 <h4>0. Setup check</h4>
-<p><code>$REEL doctor</code> checks node, ffmpeg, Playwright and Chromium, whisper-cli and its model, Kokoro (Python and model), and the fonts. Run it first. It prints the exact install command for anything missing; tell the user that command and stop until it's fixed.</p>
+<p><code>$REEL doctor</code> checks node, ffmpeg, Playwright and Chromium, whisper-cli and its model, Kokoro (Python and model files), and the fonts (Poppins and Besley ship in <code>styles/paper-reel/fonts/</code> and are embedded in every piece, so a reel looks the same on every computer). Run it first. It prints the exact install command for anything missing; tell the user that command and stop until it's fixed.</p>
 <h4>1. Script (approve with the user before drawing)</h4>
 <p>6–8 lines, 18–25s total, about 3.5 words/s. The proven arc:</p>
 <ol>
@@ -21,11 +21,11 @@
 </ul>
 <p>Put it in <code>voice/script.json</code>: <code>{ "lead": 0.15, "tail": 0.6, "lines": [{ "id": "hook", "text": "...", "after": 0.12 }, ...] }</code>.</p>
 <h4>2. Voice + timing</h4>
-<p><code>$REEL new &lt;project&gt;/pieces/&lt;name&gt;</code> copies the starter. <code>--from khan-skill</code> copies the full worked example instead. Edit the script, then run <code>$REEL voice &lt;piece&gt; [--voice am_michael] [--speed 1.32]</code>:</p>
+<p><code>$REEL new &lt;project&gt;/pieces/&lt;name&gt;</code> copies the starter. <code>--from khan-skill</code> copies the full worked example instead, <code>--from mohenjo-daro</code> the history one (Pakistan, a storyteller instead of the mascot). It also writes a <code>sources.md</code> with a TODO in it: the check says FAIL until it lists 2 or more different sites and a <code>Checked: &lt;date&gt;</code> line, or the line <code>No facts to check: ...</code>. Edit the script, then run <code>$REEL voice &lt;piece&gt; [--voice am_michael] [--speed 1.32]</code>:</p>
 <ul>
 <li>Kokoro writes one take per line. <code>voice.mjs</code> joins them into <code>voice/voice.wav</code>, and <code>align.mjs</code> writes every word's time into <code>voice.json</code> using whisper.cpp.</li>
 <li>Check the <code>align: N/M words heard</code> line and the heard text. Fix any mispronounced words by rewording, then rerun just those lines with <code>--only id1,id2</code>.</li>
-<li>Good Kokoro voices: <code>am_michael</code> (default, energetic male), <code>am_fenrir</code>, <code>af_heart</code> (female). Speed 1.25–1.35 hits about 3.5 words/s.</li>
+<li>Good Kokoro voices: <code>am_michael</code> (default, energetic male), <code>am_fenrir</code>, <code>af_heart</code> (female). Speed 1.25–1.35 hits about 3.5 words/s; 1.2 to 1.25 suits a calm history story.</li>
 <li><code>--say</code> uses the macOS voice instead. It only works from a normal Terminal, not inside sandboxed agents.</li>
 </ul>
 <h4>3. Scenes</h4>
@@ -37,14 +37,17 @@
 <li><strong>One hero prop that acts on a spoken word:</strong> cue it with <code>VW(line, word).t0</code> (write-on, <code>countUp</code> counter, <code>prStamp</code> slam, <code>prCheck</code>/<code>prCross</code> pop, a typing <code>prTerm</code>).</li>
 <li><strong>The mascot</strong> <code>clawd(CLAWD_X, CLAWD_Y, { hat, mood, hold, view })</code>, bottom right and cropped by the frame edge. Give it a different hat per scene: <code>guard</code>, <code>mortar</code>, <code>boater</code>, <code>ranger</code>, <code>cap</code>, <code>phones</code>, <code>beret</code>. Its mood changes on the payoff word (<code>happy</code>, <code>wow</code>, <code>flat</code>). Use <code>view: 'side', walk: true</code> when it walks or points.</li>
 <li><strong>3+ details of background life:</strong> a clock, bunting, books, a lamp, notes, stars, a moon, acoustic foam, lane marks moving.</li>
-<li><strong><code>prChips()</code> last.</strong> The captions are automatic, one paper scrap per spoken word. Keep the bottom-left band (y 1450–1600, x &lt; 930) free of other text.</li>
+<li><strong><code>prChips()</code> last.</strong> The captions are automatic, one paper scrap per spoken word. The last row sits at <code>CHIP_Y</code> (1470) and a second row stacks above it, so nothing slides under the phone's buttons. Keep the band y 1290–1530, x &lt; 930 free of other text. With a person instead of the mascot, set <code>CHIP_MAXX = 720</code>.</li>
 </ol>
 <h4>4. Check, then export</h4>
 <ul>
-<li><code>$REEL still &lt;piece&gt; 2.6,6,10,14 look.png --scale 0.4</code>. Look at the frames, and check them against <a href="https://github.com/haiderfarooq3/paper-reel/blob/HEAD/references/style.md" rel="nofollow noopener">references/style.md</a>.</li>
-<li><code>$REEL check &lt;piece&gt;</code> must say <code>text: PASS</code> and <code>deterministic: true</code>. Fix any overlaps it reports by moving props, not captions.</li>
-<li><code>$REEL export &lt;piece&gt; &lt;out.mp4&gt;</code> renders a 1080x1920 30fps video at about -14 LUFS in about 30 seconds and deletes the frame cache.</li>
-<li>Tell the user what you can't verify: you can't hear the mix, so ask them to listen.</li>
+<li><code>$REEL still &lt;piece&gt; "2.6,6,10,14" look.png --scale 0.4</code>. Look at the frames, and check them against <a href="https://github.com/haiderfarooq3/paper-reel/blob/HEAD/references/style.md" rel="nofollow noopener">references/style.md</a>.</li>
+<li><code>$REEL export &lt;piece&gt; &lt;out.mp4&gt;</code> does the whole job: it checks the piece first and stops if anything fails, renders 1080x1920 at 30 fps, mixes the voice over the music at -14 LUFS, then checks the finished file and writes <code>&lt;out&gt;.srt</code> and <code>&lt;out&gt;-sheet.jpg</code> (a contact sheet) next to it. The last line is <code>CHECK: PASS</code> or <code>CHECK: FAIL</code> (exit code 0 or 1).</li>
+<li><code>$REEL check &lt;piece&gt; [out.mp4]</code> runs the same check on its own. It covers: the build; every string whole, not on top of another, inside the safe zone (words above y 1540 and left of x 940); the fonts; a frame drawn twice is the same; the voice is the script word for word and starts in the first 0.6 s; <code>sources.md</code>; the words (below); and for the file: size, fps, length, black and frozen frames, loudness, true peak, clean start and end, clicks, captions against the script.</li>
+<li>Words: nothing about gambling, betting or crypto in the script, on a sign, or in the post texts next to the video (<code>title.txt</code>, <code>description.txt</code>, <code>caption.txt</code>, <code>tags.txt</code>, <code>pinned-comment.txt</code>), in English or Urdu, betting sites included. That can never be allowed: use other words. A game's name (Roblox, Minecraft, Fortnite) fails too, unless the piece is about it: <code>"allow": ["Minecraft"]</code> in <code>piece.json</code>. The list is <code>tools/words.mjs</code>.</li>
+<li>Fix overlaps by moving props, not captions. Text that must cross the edge on purpose: <code>"review": { "textIgnore": [[t0, t1, "why"]] }</code> in <code>piece.json</code>.</li>
+<li>No music (for TikTok, or a track added in the app): <code>"music": "none"</code> in <code>piece.json</code> keeps the voice and the sound effects; add <code>"sfx": false</code> for the voice alone.</li>
+<li>Look at the contact sheet, then tell the user what you can't verify: you can't hear the mix, so ask them to listen.</li>
 </ul>
 <h4>5. Deliver</h4>
 <p>Give the MP4 path, a contact strip, the checks' numbers, the weakest shot, and a post caption in this pattern:</p>
@@ -54,6 +57,9 @@ The catch: &lt;limitation&gt;.
 For the link, comment &quot;&lt;WORD&gt;&quot;.
 </code></pre>
 <p>Never post it anywhere without the user's explicit go-ahead.</p>
+<h4>History, places and people (styles/paper-reel/history.js)</h4>
+<p>For Pakistan and history pieces, loaded with the kit. A storyteller in local clothes who talks with the voice instead of the box mascot: <code>phPerson(x, y, { who: 'storyteller' | 'baba' (elder) | 'trader' | 'woman' | 'boy' | 'girl' | 'northman' | 'farmer' | 'digger' | 'prince' | 'king', s, look, flip, mood, arm, arm2, talk })</code> ((x, y) = the feet). Skies and land: <code>phSky(top, bottom)</code>, <code>phSun</code>, <code>phMoon</code>, <code>phCloud</code>, <code>phRidge(y, colour, seed, { snow, soft })</code>, <code>phGround</code>, <code>phLake</code>, <code>phRiver</code>, <code>phTree(x, y, s, 'pine' | 'palm')</code>. Old city: <code>phHouse</code>, <code>phCity</code>, <code>phDrain(x, y, w, { open })</code>, <code>phWell</code>, <code>phBath</code>, <code>phFort</code>, <code>phCamel</code>, <code>phFolk</code> (a crowd). Things: <code>phSeal</code>, <code>phPot</code>, <code>phScroll</code>, <code>phYear(4500, 'YEARS AGO', x, y, t)</code> (a date plaque that counts up), <code>phPin(x, y, 'PLACE', t)</code>, <code>phBubble</code>, <code>phFairy</code>. A slow push on the world, not on the words: <code>phPush(() =&gt; { ... }, { to: 1.08, x, y })</code>. No flags, no religious buildings or symbols, no army.
+Worked example: <code>examples/mohenjo-daro</code> (8 lines, 23 s, every line with 2 sources).</p>
 <h4>Kit API (styles/paper-reel/kit.js)</h4>
 <ul>
 <li><strong>Shapes:</strong> <code>pp(path, fill, { key, shadow, sb, sy, tex, rim, shade })</code>. Paths: <code>pR(x,y,w,h,r)</code>, <code>pE(cx,cy,rx,ry)</code>, <code>pG(points)</code>, <code>pA(cx,cy,r,a0,a1)</code>. Transforms: <code>withT(x,y,rot,scale,fn)</code>. Colours are in <code>PR.*</code>.</li>
@@ -71,5 +77,7 @@ For the link, comment &quot;&lt;WORD&gt;&quot;.
 <li><strong>Old copies of the style:</strong> <code>build.mjs</code> uses a <code>styles/paper-reel/</code> folder beside or above the piece before this skill's copy. Delete or refresh any old copy in the project.</li>
 <li><strong>Name clashes:</strong> <code>kit/core.js</code> and <code>kit/morph.js</code> already define many short top-level names (<code>smooth</code>, <code>grain</code>, <code>ink</code>, <code>burst</code>, <code>push</code>, <code>layer</code>, <code>W</code>, <code>H</code>, <code>F</code>, <code>B</code>…), so prefix your own scene helpers. A clash shows up as a <code>syntax error</code> at build.</li>
 <li><strong>Reviewing frames:</strong> the animate <code>review.mjs</code> sheets need ffmpeg's <code>drawtext</code>, which the Homebrew build lacks. Use <code>still</code> and <code>check</code> instead.</li>
+<li><strong>Where things are:</strong> <code>bin/paper-reel.mjs</code> looks for Kokoro's Python in <code>~/.venvs/kokoro</code> and for whisper in <code>~/.cache/whisper</code>. If they live somewhere else, set <code>KOKORO_PY</code>, <code>KOKORO_DIR</code>, <code>WHISPER_CLI</code> or <code>WHISPER_MODEL</code>, or write the paths once in <code>local.json</code> next to this file (it stays out of git): <code>{ "kokoroPy": "...", "whisperCli": "..." }</code>.</li>
+<li><strong>Windows:</strong> no Git Bash needed. In PowerShell put the times of <code>still</code> in quotes, <code>"2,6,10"</code>.</li>
 </ul>
 <p>Renderer and tools are vendored from the MIT-licensed <code>animate</code> skill (cth9191/animate); see NOTICE.md.</p>

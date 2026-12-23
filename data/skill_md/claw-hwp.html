@@ -359,7 +359,7 @@ dumping a form's full structure in one pass — add <code>--with-cell-text</code
 <li><strong>Removed in 1.5.x — <code>emphasis_dot</code> (강조점)</strong>: previously documented as a prop, but Hancom Docs (web/cloud) silently dropped it on render — confirmed in repeated 한컴독스 verification cycles. The CharShape write itself round-tripped through Hancom Office Desktop fine, but the cloud viewer never displayed the dot. Op no longer accepts the prop; if a caller still passes <code>emphasis_dot</code>, it's silently ignored. To get visible "강조점" emphasis, suggest the user use Hancom Office desktop manual styling or pick a different visual cue (e.g. <code>bold</code> + <code>color</code>).</li>
 </ul>
 </blockquote>
-<p><em>In-place editing — these are the </em><em><code>.hwp</code> raw-patch ops</em><em> (<code>create.js</code> → <code>cell-patch.js</code>); run on an existing file (omit <code>setup_document</code> so create.js loads the path instead of starting blank). For <code>.hwpx</code> in-place ops, see <code>references/hwpx-edit-ops.md</code>.</em></p>
+<p><em>In-place editing — these are the <strong><code>.hwp</code> raw-patch ops</strong> (<code>create.js</code> → <code>cell-patch.js</code>); run on an existing file (omit <code>setup_document</code> so create.js loads the path instead of starting blank). For <code>.hwpx</code> in-place ops, see <code>references/hwpx-edit-ops.md</code>.</em></p>
 <table>
 <thead>
 <tr>

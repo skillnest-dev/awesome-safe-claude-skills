@@ -1,7 +1,7 @@
 <h3>OpenOSINT: exposure report</h3>
 <p>Domain: $ARGUMENTS (ask for one if empty). Only run this on domains the user owns or is authorized to assess.</p>
 <p>First the email and registration checks. They use DNS and the registry, do not connect to the domain's web server, and give no grade:</p>
-<pre><code>uvx --from openosint==2.43.2 openosint --json exposure DOMAIN --checks email,registration
+<pre><code>uvx --from openosint==2.43.3 openosint --json exposure DOMAIN --checks email,registration
 </code></pre>
 <p>The grade also needs the TLS and header checks, which connect to the domain on port 443, and DKIM probes. Tell the user this and ask. Only after an explicit yes for this domain, run the same command without <code>--checks</code> and with <code>--allow-active</code> before <code>exposure</code>.</p>
 <ul>

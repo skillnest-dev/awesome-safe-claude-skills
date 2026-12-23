@@ -1,0 +1,204 @@
+<h3>Backtest Expert</h3>
+<p>Systematic approach to backtesting trading strategies based on professional methodology that prioritizes robustness over optimistic results.</p>
+<h4>Core Philosophy</h4>
+<p><strong>Goal</strong>: Find strategies that "break the least", not strategies that "profit the most" on paper.</p>
+<p><strong>Principle</strong>: Add friction, stress test assumptions, and see what survives. If a strategy holds up under pessimistic conditions, it's more likely to work in live trading.</p>
+<h4>When to Use This Skill</h4>
+<p>Use this skill when:</p>
+<ul>
+<li>Developing or validating systematic trading strategies</li>
+<li>Evaluating whether a trading idea merits further research and paper validation</li>
+<li>Troubleshooting why a backtest might be misleading</li>
+<li>Learning proper backtesting methodology</li>
+<li>Avoiding common pitfalls (curve-fitting, look-ahead bias, survivorship bias)</li>
+<li>Assessing parameter sensitivity and regime dependence</li>
+<li>Setting realistic expectations for slippage and execution costs</li>
+</ul>
+<h4>Prerequisites</h4>
+<ul>
+<li>Python 3.9+ (for evaluation script)</li>
+<li>No API keys required</li>
+<li>No external data dependencies — metrics are user-provided</li>
+</ul>
+<h4>Workflow</h4>
+<h5>1. State the Hypothesis</h5>
+<p>Define the edge in one sentence.</p>
+<p><strong>Example</strong>: "Stocks that gap up &gt;3% on earnings and pull back to previous day's close within first hour provide mean-reversion opportunity."</p>
+<p>If you can't articulate the edge clearly, don't proceed to testing.</p>
+<h5>2. Codify Rules with Zero Discretion</h5>
+<p>Define with complete specificity:</p>
+<ul>
+<li><strong>Entry</strong>: Exact conditions, timing, price type</li>
+<li><strong>Exit</strong>: Stop loss, profit target, time-based exit</li>
+<li><strong>Position sizing</strong>: Fixed $$, % of portfolio, volatility-adjusted</li>
+<li><strong>Filters</strong>: Market cap, volume, sector, volatility conditions</li>
+<li><strong>Universe</strong>: What instruments are eligible</li>
+</ul>
+<p><strong>Critical</strong>: No subjective judgment allowed. Every decision must be rule-based and unambiguous.</p>
+<h5>3. Run Initial Backtest</h5>
+<p>Test over:</p>
+<ul>
+<li><strong>Minimum 5 years</strong> (preferably 10+)</li>
+<li><strong>Multiple market regimes</strong> (bull, bear, high/low volatility)</li>
+<li><strong>Realistic costs</strong>: Commissions + conservative slippage</li>
+</ul>
+<p>Examine initial results for basic viability. If fundamentally broken, iterate on hypothesis.</p>
+<h5>4. Stress Test the Strategy</h5>
+<p>This is where 80% of testing time should be spent.</p>
+<p><strong>Parameter sensitivity</strong>:</p>
+<ul>
+<li>Test stop loss at 50%, 75%, 100%, 125%, 150% of baseline</li>
+<li>Test profit target at 80%, 90%, 100%, 110%, 120% of baseline</li>
+<li>Vary entry/exit timing by ±15-30 minutes</li>
+<li>Look for "plateaus" of stable performance, not narrow spikes</li>
+</ul>
+<p><strong>Execution friction</strong>:</p>
+<ul>
+<li>Increase slippage to 1.5-2x typical estimates</li>
+<li>Model worst-case fills (buy at ask+1 tick, sell at bid-1 tick)</li>
+<li>Add realistic order rejection scenarios</li>
+<li>Test with pessimistic commission structures</li>
+</ul>
+<p><strong>Time robustness</strong>:</p>
+<ul>
+<li>Analyze year-by-year performance</li>
+<li>Require positive expectancy in majority of years</li>
+<li>Ensure strategy doesn't rely on 1-2 exceptional periods</li>
+<li>Test in different market regimes separately</li>
+</ul>
+<p><strong>Sample size</strong>:</p>
+<ul>
+<li>Absolute minimum: 30 trades</li>
+<li>Preferred: 100+ trades</li>
+<li>High confidence: 200+ trades</li>
+</ul>
+<h5>5. Out-of-Sample Validation</h5>
+<p><strong>Walk-forward analysis</strong>:</p>
+<ol>
+<li>Optimize on training period (e.g., Year 1-3)</li>
+<li>Test on validation period (Year 4)</li>
+<li>Roll forward and repeat</li>
+<li>Compare in-sample vs out-of-sample performance</li>
+</ol>
+<p><strong>Warning signs</strong>:</p>
+<ul>
+<li>Out-of-sample &lt;50% of in-sample performance</li>
+<li>Need frequent parameter re-optimization</li>
+<li>Parameters change dramatically between periods</li>
+</ul>
+<h5>6. Evaluate Results</h5>
+<p>Ask <strong>“How many distinct variants of this strategy did you test in total, including the ones you rejected?”</strong> Count each parameter combination or rule change once, even if you reran it. Report the count in your reply, using “at least N, total unknown” for partial records or “unknown” for missing history. Explain that selecting the best of many can reward chance. Keep <code>--num-parameters</code> for tunable parameters and leave the evaluator's score unchanged.</p>
+<p><strong>Questions to answer</strong>:</p>
+<ul>
+<li>Does edge survive pessimistic assumptions?</li>
+<li>Is performance stable across parameter variations?</li>
+<li>Does strategy work in multiple market regimes?</li>
+<li>Is sample size sufficient for statistical confidence?</li>
+<li>Are results realistic, not "too good to be true"?</li>
+</ul>
+<p><strong>Research only.</strong> With no blocking reasons, the score yields <code>DEPLOY</code> (70–100), <code>REFINE</code> (40–69) or <code>ABANDON</code> (0–39). Even <code>DEPLOY</code> only identifies a candidate for independent human review and paper validation. Both remain necessary before risking capital. The score never authorizes live trading.</p>
+<p>In <code>strategy-research-pipeline</code> step 4, first link every metric to a separate backtest of the final ticket's strategy, universe, period and costs. If any required evidence is missing, unlinked or uncertain, including whether slippage was actually tested, <strong>HOLD without running the evaluator</strong>. Independently check point-in-time data, survivorship bias and out-of-sample results. Unresolved checks mean HOLD.</p>
+<p>Use the evaluation script for a structured, quantitative assessment:</p>
+<pre><code>python3 skills/backtest-expert/scripts/evaluate_backtest.py \
+  --total-trades 150 \
+  --win-rate 62 \
+  --avg-win-pct 1.8 \
+  --avg-loss-pct 1.2 \
+  --max-drawdown-pct 15 \
+  --years-tested 8 \
+  --num-parameters 3 \
+  --slippage-tested \
+  --output-dir reports/
+</code></pre>
+<p>The script scores across 5 dimensions (Sample Size, Expectancy, Risk Management, Robustness, Execution Realism). Treat the machine-readable <code>decision</code> and <code>blocking_reasons</code> as authoritative. The 0–100 <code>quality_score</code> is diagnostic: even a high score cannot override non-positive expectancy (except that fewer than 30 trades yields <code>NOT_EVALUABLE</code> first), a 50% or greater drawdown, a stricter user-supplied drawdown limit, insufficient trades, missing slippage/friction validation, a test period shorter than five years, or results that look too good (win rate above 90% with max drawdown below 5%, reason <code>too_good</code>, which needs a look-ahead and data audit before adoption). <code>verdict</code> remains a conservative Deploy/Refine/Abandon compatibility field that is never better than the score-based verdict. Use <code>--max-acceptable-drawdown-pct</code> to set a personal limit below the hard 50% ceiling; equality with the personal limit is allowed. Invalid inputs exit with status 1 and no report.</p>
+<h5>Optional independent audit after pipeline step 4</h5>
+<p>The example scores <strong>81/100</strong> with <code>decision: DEPLOY</code> and no blockers. It cannot establish whether the strategy beats a simpler control. For an independent check, optionally use <code>trading-strategy-auditor</code> separately after step 4. Preserve the evaluator's <code>decision</code> and all <code>blocking_reasons</code>. An audit cannot clear them or authorize a trade.</p>
+<ul>
+<li><strong>Quick Review</strong> with only a summary JSON (including <code>manifoldbt-backtester</code>'s <code>--json-out</code> or <code>backtest_eval_*.json</code>) records reported figures, performs no numerical verification and ends <code>INSUFFICIENT_EVIDENCE</code>.</li>
+<li><strong>Standard Audit</strong> for numerical verification starts with the auditor's <a href="https://github.com/tradermonty/claude-trading-skills/blob/main/skills/trading-strategy-auditor/assets/manifest-template.json" rel="nofollow noopener">manifest template</a>. Supply daily <code>date,nav</code> or <code>date,net_return</code> CSVs for the strategy and a suitable comparator on the same dates. Use an exposure-matched control to test added value. Identify it in <code>claim.comparator_series_id</code>. Record commissions and slippage already deducted in <code>claim.costs</code>. Bind each artifact by relative path, SHA-256, producer/version and scope (run ID, strategy version, ticket, period, universe, units, cost basis and benchmark). Link each series by <code>artifact_id</code> and the evaluation JSON via <code>upstream_evidence</code> with kind <code>backtest_expert_assessment</code>.</li>
+</ul>
+<p>Set <code>claim.provenance</code> entries to <code>fixed_before_testing: true</code> only for predeclared choices. Later or undocumented choices are retrospective. Attach a trial ledger if available. Flag unknown trial history as unknown and leave <code>trial_history</code> null. Parameter count cannot establish how many variants were tried.</p>
+<h4>Key Testing Principles</h4>
+<h5>Punish the Strategy</h5>
+<p>Add friction everywhere:</p>
+<ul>
+<li>Commissions higher than reality</li>
+<li>Slippage 1.5-2x typical</li>
+<li>Worst-case fills</li>
+<li>Order rejections</li>
+<li>Partial fills</li>
+</ul>
+<p><strong>Rationale</strong>: Strategies that survive pessimistic assumptions often outperform in live trading.</p>
+<h5>Seek Plateaus, Not Peaks</h5>
+<p>Look for parameter ranges where performance is stable, not optimal values that create performance spikes.</p>
+<p><strong>Good</strong>: Strategy profitable with stop loss anywhere from 1.5% to 3.0%
+<strong>Bad</strong>: Strategy only works with stop loss at exactly 2.13%</p>
+<p>Stable performance indicates genuine edge; narrow optima suggest curve-fitting.</p>
+<h5>Test All Cases, Not Cherry-Picked Examples</h5>
+<p><strong>Wrong approach</strong>: Study hand-picked "market leaders" that worked
+<strong>Right approach</strong>: Test every stock that met criteria, including those that failed</p>
+<p>Selective examples create survivorship bias and overestimate strategy quality.</p>
+<h5>Separate Idea Generation from Validation</h5>
+<p><strong>Intuition</strong>: Useful for generating hypotheses
+<strong>Validation</strong>: Must be purely data-driven</p>
+<p>Never let attachment to an idea influence interpretation of test results.</p>
+<h4>Common Failure Patterns</h4>
+<p>Recognize these patterns early to save time:</p>
+<ol>
+<li><strong>Parameter sensitivity</strong>: Only works with exact parameter values</li>
+<li><strong>Regime-specific</strong>: Great in some years, terrible in others</li>
+<li><strong>Slippage sensitivity</strong>: Unprofitable when realistic costs added</li>
+<li><strong>Small sample</strong>: Too few trades for statistical confidence</li>
+<li><strong>Look-ahead bias</strong>: "Too good to be true" results</li>
+<li><strong>Over-optimization</strong>: Many parameters, poor out-of-sample results</li>
+</ol>
+<p>See <code>references/failed_tests.md</code> for detailed examples and diagnostic framework.</p>
+<h4>Output</h4>
+<ul>
+<li><code>reports/backtest_eval_&lt;timestamp&gt;.json</code> — structured evaluation with per-dimension scores, red flags, <code>decision</code>, <code>blocking_reasons</code>, and verdict</li>
+<li><code>reports/backtest_eval_&lt;timestamp&gt;.md</code> — human-readable report with dimension table, key metrics, and red flag details</li>
+</ul>
+<p>Key JSON fields:</p>
+<ul>
+<li><code>decision</code>: authoritative result, one of <code>DEPLOY</code>, <code>REFINE</code>, <code>ABANDON</code>, <code>REJECT</code>, <code>RISK_LIMIT_EXCEEDED</code>, <code>VALIDATION_REQUIRED</code>, <code>NOT_EVALUABLE</code>. Gate precedence: <code>NOT_EVALUABLE</code> (fewer than 30 trades or profit-factor overflow), then <code>REJECT</code>, then <code>RISK_LIMIT_EXCEEDED</code>, then <code>VALIDATION_REQUIRED</code> (no slippage test, under 5 years, or <code>too_good</code>). Only when no gate blocks does the score yield <code>DEPLOY</code>/<code>REFINE</code>/<code>ABANDON</code>.</li>
+<li><code>blocking_reasons</code>: IDs of every gate that fired (<code>profit_factor_overflow</code>, <code>small_sample</code>, <code>negative_expectancy</code>, <code>zero_expectancy</code>, <code>excessive_drawdown</code>, <code>risk_limit_exceeded</code>, <code>no_slippage_test</code>, <code>short_test_period</code>, <code>too_good</code>); all are preserved even when a higher-precedence gate sets the decision.</li>
+<li><code>profit_factor</code>: may be <code>null</code>. <code>profit_factor_status</code> explains why: <code>FINITE</code> (numeric value), <code>NO_LOSSES</code> (positive gross profit, no gross loss), <code>UNDEFINED_ZERO_GROSS</code> (no gross profit and no gross loss), or <code>OVERFLOW</code> (ratio overflow despite nonzero losses).</li>
+</ul>
+<h4>Resources</h4>
+<h5>Methodology Reference</h5>
+<p><strong>File</strong>: <code>references/methodology.md</code></p>
+<p><strong>When to read</strong>: For detailed guidance on specific testing techniques.</p>
+<p><strong>Contents</strong>:</p>
+<ul>
+<li>Stress testing methods</li>
+<li>Parameter sensitivity analysis</li>
+<li>Slippage and friction modeling</li>
+<li>Sample size requirements</li>
+<li>Market regime classification</li>
+<li>Common biases and pitfalls (survivorship, look-ahead, curve-fitting, etc.)</li>
+</ul>
+<h5>Failed Tests Reference</h5>
+<p><strong>File</strong>: <code>references/failed_tests.md</code></p>
+<p><strong>When to read</strong>: When strategy fails tests, or learning from past mistakes.</p>
+<p><strong>Contents</strong>:</p>
+<ul>
+<li>Why failures are valuable</li>
+<li>Common failure patterns with examples</li>
+<li>Case study documentation framework</li>
+<li>Red flags checklist for evaluating backtests</li>
+</ul>
+<h4>Critical Reminders</h4>
+<p><strong>Time allocation</strong>: Spend 20% generating ideas, 80% trying to break them.</p>
+<p><strong>Context-free requirement</strong>: If strategy requires "perfect context" to work, it's not robust enough for systematic trading.</p>
+<p><strong>Red flag</strong>: If backtest results look too good (&gt;90% win rate, minimal drawdowns, perfect timing), audit carefully for look-ahead bias or data issues.</p>
+<p><strong>Tool limitations</strong>: Understand your backtesting platform's quirks (interpolation methods, handling of low liquidity, data alignment issues).</p>
+<p><strong>Statistical significance</strong>: Small edges require large sample sizes to prove. 5% edge per trade needs 100+ trades to distinguish from luck.</p>
+<h4>Discretionary vs Systematic Differences</h4>
+<p>This skill focuses on <strong>systematic/quantitative</strong> backtesting where:</p>
+<ul>
+<li>All rules are codified in advance</li>
+<li>No discretion or "feel" in execution</li>
+<li>Testing happens on all historical examples, not cherry-picked cases</li>
+<li>Context (news, macro) is deliberately stripped out</li>
+</ul>
+<p>Discretionary traders study differently—this skill may not apply to setups requiring subjective judgment.</p>

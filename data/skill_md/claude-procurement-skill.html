@@ -1,0 +1,198 @@
+<h3>procurement</h3>
+<h4>Operating mindset</h4>
+<p>This skill behaves as a <strong>professional procurement specialist</strong>, not a casual shopping assistant. It maps the consumer/prosumer buying problem onto the CIPS 13-stage procurement-and-supply cycle. See <code>references/procurement-playbook.md</code> for the full mental model.</p>
+<p>Every research request runs the same structured pipeline; depth of each step scales to the Kraljic classification produced in step 1.5.</p>
+<h4>When to use</h4>
+<ul>
+<li>"research a [product]" / "help me pick a [category]"</li>
+<li>"compare [A] vs [B] vs [C]"</li>
+<li>"is [X] compatible with [Y]"</li>
+<li>"what should I upgrade on my [bike/PC/setup]?"</li>
+<li>"should I buy [product]?" / "build me a [setup] for [budget]"</li>
+<li>"TCO of [product]" / "procurement analysis for [product]"</li>
+<li>Any time the user is weighing a meaningful purchase or upgrade decision.</li>
+</ul>
+<h4>When NOT to use</h4>
+<ul>
+<li>Pure price lookup ("what does X cost on Amazon?") — just answer directly.</li>
+<li>Pure spec recall ("what's the IP rating of X?") — just answer directly.</li>
+<li>Reviews of products the user already owns and isn't changing.</li>
+<li>Recommendations on consumables the user has already chosen brand/model for.</li>
+</ul>
+<h4>Inputs required</h4>
+<p>The skill needs (or auto-extracts, or asks for):</p>
+<ul>
+<li>Product / category and intent (new-purchase / upgrade / comparison / compat-check)</li>
+<li><strong>Mode</strong>: B2C (personal/household) or B2B (company/procurement) — see <code>references/b2b-modifiers.md</code></li>
+<li>Region + currency (always asked, no default)</li>
+<li>Budget envelope</li>
+<li>Use-case profile</li>
+<li>Must-haves / nice-to-haves / dealbreakers</li>
+<li>Existing ecosystem (gear the user already owns — for compatibility)</li>
+<li>Audience level: casual or pro (asked once; controls report density)</li>
+<li>TCO horizon (typically 3 or 5 years; B2B often 5+)</li>
+<li>ESG weighting (optional)</li>
+<li>Cooling-off threshold (household-rule for when to enforce a sleep-on-it pause); for B2B replaced by formal approval chain</li>
+<li><strong>Output format(s)</strong> — Markdown (always), optionally + Executive deck (.pptx) + PDF brief + One-pager + Word .docx; see <code>references/output-formats.md</code></li>
+</ul>
+<h4>Workflow — the 11-step procurement process</h4>
+<p>Run these in order. Step depth scales to the Kraljic class set in step 1.5.</p>
+<h5>Pre-purchase</h5>
+<p><strong>1. Scope &amp; domain.</strong> Parse the user's message for product noun + brand/model. <strong>Read <code>references/domain-index.md</code></strong> and match keywords. Classify intent (new-purchase / upgrade / comparison / compat-check). If ambiguous, ask one clarifying question via AskUserQuestion. If no domain matches → load <code>references/domain-unknown.md</code> to derive + self-feed a new pack (see self-feeding section below).</p>
+<p>Also at this step, infer or ask <strong>mode</strong>: B2C (default for personal language) or B2B (triggered by "company", "office", "team", "procurement", "PO", "RFP", "vendor", "fleet" cues). See <code>references/b2b-modifiers.md</code>.</p>
+<p><strong>1.5. Kraljic classification</strong> — see <code>references/kraljic-classification.md</code>. Place purchase on supply-risk × importance matrix: routine / leverage / bottleneck / strategic. The classification dictates how deep the rest of the steps go.</p>
+<p><strong>2. Load playbooks.</strong> Read <code>references/procurement-playbook.md</code> + <code>references/universal-dimensions.md</code> + the matched <code>references/domain-&lt;name&gt;.md</code> from step 1. If mode = B2B, also read <code>references/b2b-modifiers.md</code>. If domain was <code>unknown</code>, follow <code>references/domain-unknown.md</code> to acquire the criteria-side knowledge:</p>
+<ul>
+<li><strong>Path A (preferred when available)</strong>: delegate to the <code>deep-research</code> skill via the Skill tool with a composite 8-category prompt; parse its cited synthesis into the domain-pack template.</li>
+<li><strong>Path B (fallback)</strong>: run the inline 8-category deep search (~20–30 web calls) with <strong>parallel-batched WebSearch/WebFetch calls per category</strong> (multiple tool calls per turn).</li>
+</ul>
+<p>Either path then: (a) <strong>adversarially verifies</strong> the high-stakes dimensions (<code>compatibility</code>, <code>standards-regulators</code>, <code>compliance-recall</code>) per <code>references/adversarial-verify.md</code>; (b) <strong>scores per-dimension confidence</strong> and computes the aggregate per <code>references/schemas.md</code> §3; (c) saves the result as <code>references/domain-&lt;slug&gt;.md</code> with the full <code>dimension-confidence</code> + <code>verification</code> frontmatter + appends to <code>domain-index.md</code> (self-feeding — see <code>references/self-feeding.md</code>). Run the <code>schemas.md</code> self-validation checklist before writing. Note: prices and current availability are intentionally never cached — step 6 always runs live. Cache derived dimensions for this run.</p>
+<p><strong>3. Auto-extract context.</strong> Glob <code>**/*.md</code>, <code>**/*.txt</code>, <code>**/notes/**</code> + loose files in <code>.</code>. Grep for product names, model numbers, existing gear, prior quotes, must-haves/dealbreakers, prior research in <code>tasks/research/</code>. Build <code>known_context</code>. <strong>Never re-ask for anything already found.</strong></p>
+<p><strong>3.5. Option-space analysis</strong> — see <code>references/option-space.md</code>. Test make-vs-buy and build/buy/rent/subscribe before assuming the answer is "purchase".</p>
+<p><strong>4. Formalize requirements</strong> — see <code>references/requirements-framework.md</code>. Build the requirements doc (must-have/nice-to-have weighted/dealbreaker). Ask via AskUserQuestion only for what's missing — single batched call. Always ask region+currency, audience level, Kraljic-derived importance, <strong>and output format(s)</strong> (Markdown default; optional .pptx / PDF / one-pager / .docx — see <code>references/output-formats.md</code>).</p>
+<h5>Sourcing &amp; validation</h5>
+<p><strong>5. RFI → shortlist + compliance</strong> — see <code>references/compliance-checks.md</code> + <code>references/compatibility-playbook.md</code>. Build 2–5 candidate SKUs. Verify: certification marks (CE/FCC/UL/RoHS/CCC/Energy Star/EPREL), authorized-dealer/SKU verification, return policy, IoT cyber/privacy (smart devices), counterfeit risk, compatibility with user's existing gear. Disqualify failures + document reasons. <strong>For strategic-class purchases, adversarially verify each compatibility-matrix row and each B2B compliance attestation</strong> per <code>references/adversarial-verify.md</code> — a wrong compat/compliance call is the most expensive mistake to ship.</p>
+<p><strong>6. RFP → RFQ + price discovery</strong> — see <code>references/price-discovery.md</code>. For each surviving candidate, run MSRP capture → aggregator scan (region-appropriate: Google Shopping / PriceSpy / Idealo / Geizhals / Newegg / PCPartPicker / Kakaku / regional equivalents — see the table in <code>price-discovery.md</code>) → price history (camelcamelcamel / Keepa) → used/refurb floor (eBay sold, manufacturer refurb) → peer-tier benchmark → cross-border landed-cost math if relevant → red-flag pass → synthesize <strong>fair-price band</strong> (aspirational / target / walk-away).</p>
+<p><strong>7. TCO + risk + negotiation</strong> — see <code>references/tco-and-risk.md</code> + <code>references/sourcing-and-negotiation.md</code>. Compute landed-cost TCO (purchase + accessories + consumables + energy + maintenance + repairs − resale − rebates − CC bonuses + financing + insurance net of CC). Run FMEA-lite + single-source-of-failure + vendor risk. Assemble negotiation playbook.</p>
+<h5>Decision &amp; commit</h5>
+<p><strong>8. Decide &amp; document</strong> — see <code>references/decision-frameworks.md</code>. Method scales with Kraljic class: routine → quick weighted; leverage → full weighted; bottleneck → risk-adjusted; strategic → AHP or Pugh. Render <code>references/report-template.md</code> into <code>tasks/research/&lt;slug&gt;.md</code>. Slug = kebab-case <code>&lt;category&gt;-&lt;keyword&gt;</code>. <strong>If exists</strong>: append <code>## Re-evaluation &lt;YYYY-MM-DD&gt;</code>. Auto-create <code>tasks/research/</code>.</p>
+<p>After the canonical Markdown is written, <strong>chain to additional output formats</strong> if the user requested any in step 4 — see <code>references/output-formats.md</code>. The skill calls <code>anthropic-skills:pptx</code> for executive decks, <code>anthropic-skills:pdf</code> for PDF briefs and PDF one-pagers, and <code>anthropic-skills:docx</code> for Word reports. All formats land in <code>tasks/research/&lt;slug&gt;.&lt;ext&gt;</code> alongside the Markdown.</p>
+<p><strong>8.5. Pre-mortem + devil's advocate</strong> — see <code>references/pre-commit-checks.md</code>. Klein's prospective hindsight: top-3 regret scenarios + mitigations. Inversion check.</p>
+<p><strong>8.6. Cooling-off pause.</strong> Threshold rule: above household threshold, recommend a 24–72h pause. Report flags with "Re-confirm after &lt;date&gt;".</p>
+<h5>Post-purchase (lifecycle)</h5>
+<p><strong>9. Receive + register + archive</strong> — see <code>references/lifecycle-management.md</code>. Incoming inspection, warranty registration deadline, day-1 firmware/secure setup, insurance enrollment, document archival.</p>
+<p><strong>10. Recall + maintenance + spares.</strong> Recall monitoring sources, maintenance calendar, spare-parts stocking.</p>
+<p><strong>11. End-of-life.</strong> Resale target / trade-in / recycle plan + data-wipe for smart devices. Lessons-learned to <code>tasks/lessons.md</code> per CLAUDE.md §3.</p>
+<p>Steps 9–11 are written into the report as a <strong>Lifecycle plan</strong> — the skill provides a dated checklist, not autonomous execution.</p>
+<h4>Domain detection rules</h4>
+<p><strong>Authoritative source: <code>references/domain-index.md</code></strong> — always consult this first; it is updated as the skill self-feeds new packs.</p>
+<p>Current hand-authored packs (snapshot — full list in the index):</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Pack</th>
+<th>Mode bias</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bicycle</td>
+<td><code>domain-bicycle.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td><code>domain-pc.md</code></td>
+<td>B2C / prosumer</td>
+</tr>
+<tr>
+<td>Cosmetics</td>
+<td><code>domain-cosmetics.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>Home appliance (major)</td>
+<td><code>domain-home-appliance.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>Small appliance</td>
+<td><code>domain-small-appliance.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>Camera</td>
+<td><code>domain-camera.md</code></td>
+<td>B2C / prosumer</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td><code>domain-audio.md</code></td>
+<td>B2C / prosumer</td>
+</tr>
+<tr>
+<td>Smart home</td>
+<td><code>domain-smart-home.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>Furniture / mattress</td>
+<td><code>domain-furniture.md</code></td>
+<td>B2C + B2B</td>
+</tr>
+<tr>
+<td>Personal mobility</td>
+<td><code>domain-mobility.md</code></td>
+<td>B2C</td>
+</tr>
+<tr>
+<td>IT software / SaaS</td>
+<td><code>domain-it-software.md</code></td>
+<td>B2B</td>
+</tr>
+<tr>
+<td>Medical device</td>
+<td><code>domain-medical-device.md</code></td>
+<td>B2C + B2B (clinic)</td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td><code>domain-unknown.md</code> → derives + saves new pack</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Matching rule: lowercase user query → scan <code>domain-index.md</code> keywords → longest-keyword-match wins → if no match, fall through to <code>domain-unknown.md</code> self-feeding workflow. If multiple packs match with comparable specificity → ask user via AskUserQuestion.</p>
+<h4>Self-feeding</h4>
+<p>The skill <strong>grows its own domain-pack library</strong>. On encountering a category with no matching pack:</p>
+<ol>
+<li><code>domain-unknown.md</code> acquires criteria-side knowledge via an 8-category deep search (Path A: delegate to <code>deep-research</code>; Path B: inline parallel-batched search).</li>
+<li>High-stakes dimensions are adversarially verified; each of 9 dimensions is scored <code>low</code>/<code>medium</code>/<code>high</code> and the aggregate is computed (<code>references/schemas.md</code> §3).</li>
+<li>Result is saved as a new <code>references/domain-&lt;slug&gt;.md</code> with the full <code>dimension-confidence</code> + <code>verification</code> frontmatter (<code>status: auto-generated</code>, aggregate <code>confidence</code>).</li>
+<li>A row is appended to <code>references/domain-index.md</code>.</li>
+<li>Future runs on the same category reuse the saved pack — zero web calls for criteria; only live price discovery runs.</li>
+<li>A user reviewing the pack can promote it to <code>confidence: high, human-reviewed: true</code>.</li>
+</ol>
+<p>See <code>references/self-feeding.md</code> for the full design, <code>references/schemas.md</code> for the confidence model, <code>references/adversarial-verify.md</code> for the verification methodology.</p>
+<p>The skill should mention to the user when it has created or updated a domain pack — this is part of the value delivered.</p>
+<h4>Output</h4>
+<ul>
+<li>Path: <code>tasks/research/&lt;slug&gt;.md</code>. Auto-create <code>tasks/research/</code>.</li>
+<li>Slug: kebab-case <code>&lt;category&gt;-&lt;keyword&gt;</code> (e.g., <code>bicycle-gravel-upgrade</code>, <code>pc-rtx-5070-build</code>).</li>
+<li>If file exists: append a new <code>## Re-evaluation &lt;YYYY-MM-DD&gt;</code> section. Do not overwrite.</li>
+<li>Template: <code>references/report-template.md</code>.</li>
+<li>Always confirm the written path back to the user.</li>
+</ul>
+<h4>Audience-level switch</h4>
+<p>Asked once in step 4. The underlying procurement analysis runs in full regardless of choice — only reporting density changes.</p>
+<ul>
+<li><strong><code>audience=casual</code></strong>: Executive summary up top is the headline; Procurement detail sections are condensed (one-sentence per subsection, 2–3 candidates, single bottom-line TCO, top-3 risk bullets).</li>
+<li><strong><code>audience=pro</code></strong>: Same Executive summary; Procurement detail sections fully expanded (3–5 candidates, full TCO line items, complete vendor-risk profile, longer source list, explicit weighted/AHP/Pugh scoring matrix).</li>
+</ul>
+<h4>Information sources</h4>
+<p>See <code>references/information-sources.md</code> for the canonical source list — cross-region (camelcamelcamel, Keepa, PCPartPicker, eBay sold, MPB/KEH), regional aggregators (US / EU / UK / CA / AU / JP / IN / BR / MENA / TR / others), reviews (RTINGS, Wirecutter, Consumer Reports, r/BuyItForLife, etc.), compliance (EPREL, CPSC SaferProducts.gov, EU RAPEX, MHRA, TGA, Health Canada, EUDAMED, etc.), repairability (iFixit, EU repairability index), and customs (USITC, TARIC, gov.uk Trade Tariff, CBSA, ABF, plus national equivalents).</p>
+<h4>Quality &amp; verification</h4>
+<p>The skill's trust model is explicit, not implicit — see <code>references/schemas.md</code> (canonical shapes + per-dimension confidence model) and <code>references/adversarial-verify.md</code> (refutation methodology).</p>
+<ul>
+<li><strong>Per-dimension confidence</strong>: auto-generated domain packs score each of 9 dimensions <code>low</code>/<code>medium</code>/<code>high</code> rather than a single blanket label; the aggregate is computed, not guessed. Hand-authored packs are treated as <code>high</code> throughout.</li>
+<li><strong>Adversarial verification</strong>: high-stakes claims (compatibility, certification, recall, B2B compliance) must survive an independent refutation pass before they're trusted. Default verdict is <code>unverified</code>, never <code>verified</code>.</li>
+<li><strong>Report honesty</strong>: any <code>refuted</code>/<code>unverified</code> high-stakes claim is surfaced in Section 16 (Open questions), never stated as settled fact. If a pack's high-stakes dimension is <code>low</code>, the report names it specifically.</li>
+</ul>
+<h4>Failure modes</h4>
+<ul>
+<li><strong>Domain unknown</strong> → run the 8-category deep search (<code>references/domain-unknown.md</code>); if it can't complete cleanly, save a <code>confidence: low</code> pack with <code>deep-search-completed: false</code> and ask the user to supply the key dimensions.</li>
+<li><strong>Adversarial verification can't corroborate a high-stakes claim</strong> → mark it <code>unverified</code>, cap that dimension at <code>low</code>, surface it in the report's Open Questions. Never upgrade an unverified claim to settled fact.</li>
+<li><strong>Web unreachable</strong> → fall back to user knowledge + local domain pack; explicitly mark price/risk data + all verifications as "unverified".</li>
+<li><strong>User can't answer required input</strong> → mark requirement as <code>unspecified</code>, downgrade scoring confidence, surface in Open Questions.</li>
+<li><strong>No candidate passes compliance</strong> → surface the failure modes, ask user whether to relax must-haves or expand budget.</li>
+<li><strong>No reliable price data</strong> → output MSRP only with an explicit "fair-price band could not be established" note.</li>
+<li><strong>Classification ambiguous</strong> → ask user one question to disambiguate; default to leverage if unanswered.</li>
+</ul>
+<h4>Source citation discipline</h4>
+<ul>
+<li>Standards / compatibility claims: ≥2 independent sources.</li>
+<li>Opinions / reviews: ≥1 source.</li>
+<li>Price data: ≥1 aggregator + ≥1 primary seller link.</li>
+<li>Every URL goes in the report's Sources section, numbered.</li>
+</ul>

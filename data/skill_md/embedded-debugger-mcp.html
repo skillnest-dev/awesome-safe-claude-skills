@@ -1,0 +1,114 @@
+<h3>Embedded Debugger</h3>
+<p>Use the local <code>embedded-debugger-mcp</code> binary as the source of truth. Prefer CLI
+checks first, then MCP tools when an MCP client is available.</p>
+<h4>Entry Decision</h4>
+<ol>
+<li>If the user has an MCP client configured, start or verify the server:
+   <code>embedded-debugger-mcp serve</code></li>
+<li>If the user wants no MCP install, use CLI-first mode:
+   <code>embedded-debugger-mcp doctor</code>, <code>embedded-debugger-mcp probes list</code>, and
+   <code>embedded-debugger-mcp skill print-prompt</code>.</li>
+<li>If hardware access is required, confirm the probe and target are connected
+   before destructive actions such as flash erase or program.</li>
+</ol>
+<h4>CLI Workflow</h4>
+<p>Run these in order and report the exact outcome:</p>
+<pre><code>embedded-debugger-mcp doctor
+embedded-debugger-mcp probes list
+embedded-debugger-mcp config show
+</code></pre>
+<p>Use JSON for automation:</p>
+<pre><code>embedded-debugger-mcp doctor --json
+embedded-debugger-mcp probes list --json
+</code></pre>
+<h4>Backends</h4>
+<p>One tool set runs over two interchangeable engines, chosen at <code>connect</code>:</p>
+<ul>
+<li><code>backend: "probe-rs"</code> (default) — native probe-rs; supports flash and RTT.</li>
+<li><code>backend: "openocd"</code> (experimental) — talks to an already-running <code>openocd</code>
+  over its GDB port via <code>openocd_address</code> (default <code>127.0.0.1:3333</code>). Use for
+  chips probe-rs does not cover well (e.g. Xtensa ESP32 via openocd-esp32).
+  Memory access and halt/run/step/reset are validated on real ESP32-S3; flash
+  and RTT are not available on this backend. Register reads use openocd
+  <code>monitor reg &lt;name&gt;</code> (openocd resolves <code>pc</code>, <code>sp</code>/<code>a1</code>, and <code>lr</code>/<code>ra</code>/<code>a0</code>
+  per architecture), so PC/SP/LR are correct on Xtensa as well as ARM. They
+  were checked on a real ESP32-S3. <code>diagnose_fault</code> and <code>unwind_exception</code> are
+  Cortex-M specific and do not apply to Xtensa targets.</li>
+<li>Start openocd with <code>gdb_memory_map disable</code>, otherwise it probes flash on
+    the GDB connect, fails, and REJECTS the connection. Example:
+    <code>openocd -f board/esp32s3-builtin.cfg -c "gdb_memory_map disable"</code>.</li>
+</ul>
+<p>The AI uses the same tools regardless of backend; only <code>connect</code> differs.</p>
+<h4>MCP Workflow</h4>
+<p>Use MCP tools for session-based operations:</p>
+<ol>
+<li><code>list_probes</code></li>
+<li><code>connect</code> (add <code>backend: "openocd"</code> and <code>openocd_address</code> to use OpenOCD)</li>
+<li>Read-only checks such as <code>probe_info</code>, <code>get_status</code>, and <code>read_memory</code></li>
+<li>On a crash or halt, call <code>diagnose_fault</code>: it reads the Cortex-M SCB fault
+   registers (CFSR/HFSR/MMFAR/BFAR/SHCSR/CPUID) plus PC/SP/LR and returns a
+   compact structured evidence bundle in one call. Halt the target first for
+   meaningful values; reason over the set fault bits yourself. Then call
+   <code>unwind_exception</code> with <code>elf_path</code> to map the crash to a source line
+   (full DWARF backtrace on probe-rs; faulting PC/LR on OpenOCD).</li>
+<li>Mutating operations only after the user confirms target, file path, and risk:
+   <code>write_memory</code>, <code>flash_erase</code>, <code>flash_program</code>, <code>run_firmware</code> (probe-rs)</li>
+<li>RTT operations after firmware is running (probe-rs): <code>rtt_attach</code>,
+   <code>rtt_channels</code>, <code>rtt_read</code>, <code>rtt_write</code>, <code>rtt_detach</code>. Pass <code>elf_path</code> on
+   <code>rtt_attach</code>, or use <code>run_firmware</code> with RTT, so defmt frames decode to
+   text. Omit <code>elf_path</code>, set <code>defmt: false</code>, or use an ELF with no <code>.defmt</code>
+   section to keep plain text. Sample firmware: <code>examples/defmt_rtt</code>.</li>
+<li><code>disconnect</code></li>
+</ol>
+<h4>Fetch authoritative info yourself</h4>
+<p>You are a capable model: prefer fetching ground truth over relying on memorized
+or hardcoded chip data. This skill points you to sources; it does not embed
+register tables. In order of authority:</p>
+<ol>
+<li>The target itself (runtime, most authoritative for this exact chip):
+   registers are self-described by the GDB target description; memory is read
+   with <code>read_memory</code>; core identity from CPUID / the connected target.</li>
+<li>The firmware ELF (what is actually running): symbols and source lines come
+   from DWARF — use <code>unwind_exception</code> (pass <code>elf_path</code>) to map addresses to
+   <code>file:line</code>.</li>
+<li>The chip datasheet / reference manual (external, per-chip): for a peripheral
+   or fault register, find the peripheral's base in the memory-map chapter, add
+   the register offset, then <code>read_memory</code>. Search the vendor document for the
+   exact value; do not guess addresses from memory. CMSIS-SVD files are a
+   machine-readable source for register maps.</li>
+<li>ARM Cortex-M architecture registers (SCB fault regs, CPUID) are fixed by the
+   ARM architecture and identical across vendors — <code>diagnose_fault</code> reads them.
+   They do not exist on non-Cortex-M targets (e.g. Xtensa ESP32).</li>
+</ol>
+<p>Do not hardcode or invent register/peripheral addresses. If a value is not
+recoverable from the target, the ELF, or a cited datasheet, say so.</p>
+<h4>Know your versions</h4>
+<p>Behavior and target support depend on tool versions — check them before
+concluding something is unsupported or broken:</p>
+<ul>
+<li>probe-rs version determines which chips and architectures are supported
+  (e.g. Xtensa support is comparatively new). This server uses probe-rs 0.32,
+  whose built-in registry includes STM32U3 (added in 0.31). <code>connect</code> on the
+  probe-rs backend takes a package name such as <code>STM32U375CETx</code> or
+  <code>STM32U385RGTx</code>. Check <code>embedded-debugger-mcp doctor</code>.</li>
+<li>OpenOCD version and fork matter: the Espressif fork (openocd-esp32) is needed
+  for Xtensa ESP32, and some targets need flags like <code>gdb_memory_map disable</code>.
+  This server does not ship an OpenOCD STM32U3 script. Use the probe-rs backend
+  for STM32U3 unless the OpenOCD you already started includes <code>target/stm32u3x.cfg</code>.
+  Check <code>openocd --version</code>.</li>
+<li>Probe firmware (ST-Link / J-Link) can affect connectivity; <code>probes list</code>
+  reports the connected probe.</li>
+</ul>
+<h4>Safety Rules</h4>
+<ul>
+<li>Treat flash erase, flash program, memory write, reset, run, and RTT write as
+  mutating hardware operations.</li>
+<li>Prefer read-only discovery before mutation.</li>
+<li>Respect project configuration limits for file paths, file sizes, memory
+  ranges, and flash erase permissions.</li>
+<li>Do not claim hardware success from command text alone; cite the command or MCP
+  tool result that produced the evidence.</li>
+</ul>
+<h4>Prompt Reference</h4>
+<p>For a reusable CLI+Skill prompt, read
+<code>references/default-prompt.md</code>.</p>

@@ -1,0 +1,145 @@
+<h3>Spring HATEOAS</h3>
+<h4>Dependency</h4>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-hateoas&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+<h4>When to Add Links</h4>
+<ul>
+<li><code>self</code> — always, on every resource response</li>
+<li><code>collection</code> — link back to the list endpoint</li>
+<li><code>related resources</code> — when a client commonly needs to navigate to them</li>
+<li><code>actions</code> — links to state transitions (e.g., <code>cancel</code>, <code>ship</code>) when valid for current state</li>
+</ul>
+<h4>Resource Model</h4>
+<pre><code>@Getter // Jackson serializes through getters — without them the body is only &quot;_links&quot;
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+public class OrderModel extends RepresentationModel&lt;OrderModel&gt; {
+    private final UUID id;
+    private final String status;
+    private final String customerEmail;
+    private final Instant createdAt;
+
+    // Static factory with links
+    public static OrderModel from(Order order) {
+        OrderModel model = new OrderModel(
+            order.getId(), order.getStatus().name(),
+            order.getCustomerEmail(), order.getCreatedAt()
+        );
+
+        // Self link — always
+        model.add(linkTo(methodOn(OrderController.class).getById(order.getId())).withSelfRel());
+
+        // Collection link
+        model.add(linkTo(methodOn(OrderController.class).list(null)).withRel(&quot;orders&quot;));
+
+        // Conditional action links based on state
+        if (order.getStatus() == OrderStatus.PENDING) {
+            model.add(linkTo(methodOn(OrderController.class)
+                .cancelOrder(order.getId())).withRel(&quot;cancel&quot;));
+        }
+        if (order.getStatus() == OrderStatus.PROCESSING) {
+            model.add(linkTo(methodOn(OrderController.class)
+                .shipOrder(order.getId())).withRel(&quot;ship&quot;));
+        }
+
+        return model;
+    }
+}
+</code></pre>
+<h4>Controller</h4>
+<pre><code>@RestController
+@RequestMapping(&quot;/api/v1/orders&quot;)
+public class OrderController {
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;OrderModel&gt; getById(@PathVariable UUID id) {
+        Order order = orderService.findById(id);
+        return ResponseEntity.ok(OrderModel.from(order));
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;CollectionModel&lt;OrderModel&gt;&gt; list(Pageable pageable) {
+        Page&lt;Order&gt; orders = orderService.findAll(pageable);
+
+        List&lt;OrderModel&gt; models = orders.getContent().stream()
+            .map(OrderModel::from)
+            .toList();
+
+        CollectionModel&lt;OrderModel&gt; collection = CollectionModel.of(models,
+            linkTo(methodOn(OrderController.class).list(pageable)).withSelfRel()
+        );
+
+        // Pagination links
+        if (orders.hasNext()) {
+            collection.add(linkTo(methodOn(OrderController.class)
+                .list(pageable.next())).withRel(IanaLinkRelations.NEXT));
+        }
+        if (orders.hasPrevious()) {
+            collection.add(linkTo(methodOn(OrderController.class)
+                .list(pageable.previousOrFirst())).withRel(IanaLinkRelations.PREV));
+        }
+
+        return ResponseEntity.ok(collection);
+    }
+}
+</code></pre>
+<h4>Response Shape</h4>
+<pre><code>{
+  &quot;id&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+  &quot;status&quot;: &quot;PENDING&quot;,
+  &quot;customerEmail&quot;: &quot;user@example.com&quot;,
+  &quot;_links&quot;: {
+    &quot;self&quot;: { &quot;href&quot;: &quot;http://api.example.com/api/v1/orders/550e8400&quot; },
+    &quot;orders&quot;: { &quot;href&quot;: &quot;http://api.example.com/api/v1/orders&quot; },
+    &quot;cancel&quot;: { &quot;href&quot;: &quot;http://api.example.com/api/v1/orders/550e8400/cancel&quot; }
+  }
+}
+</code></pre>
+<h4>RepresentationModelAssembler Pattern</h4>
+<ul>
+<li>Spring's recommended way to build HATEOAS models from entities</li>
+<li>Implements <code>RepresentationModelAssembler&lt;Entity, Model&gt;</code> — reusable across controllers</li>
+<li>Inject the assembler into controllers instead of calling <code>Model.from()</code> directly</li>
+</ul>
+<pre><code>@Component
+public class OrderModelAssembler implements RepresentationModelAssembler&lt;Order, EntityModel&lt;OrderResponse&gt;&gt; {
+
+    @Override
+    public EntityModel&lt;OrderResponse&gt; toModel(Order order) {
+        EntityModel&lt;OrderResponse&gt; model = EntityModel.of(OrderResponse.from(order),
+            linkTo(methodOn(OrderController.class).getById(order.getId())).withSelfRel(),
+            linkTo(methodOn(OrderController.class).list(null)).withRel(&quot;orders&quot;));
+
+        if (order.getStatus() == OrderStatus.PENDING) {
+            model.add(linkTo(methodOn(OrderController.class)
+                .cancelOrder(order.getId())).withRel(&quot;cancel&quot;));
+        }
+        return model;
+    }
+}
+</code></pre>
+<h4>PagedModel for Paginated Collections</h4>
+<ul>
+<li>Use <code>PagedResourcesAssembler</code> for automatic pagination links (first, prev, next, last)</li>
+<li>Inject <code>PagedResourcesAssembler&lt;Order&gt;</code> into controllers — Spring creates it automatically</li>
+</ul>
+<pre><code>@GetMapping
+public ResponseEntity&lt;PagedModel&lt;EntityModel&lt;OrderResponse&gt;&gt;&gt; list(
+        Pageable pageable, PagedResourcesAssembler&lt;Order&gt; pagedAssembler) {
+    Page&lt;Order&gt; orders = orderService.findAll(pageable);
+    PagedModel&lt;EntityModel&lt;OrderResponse&gt;&gt; pagedModel =
+        pagedAssembler.toModel(orders, orderModelAssembler);
+    return ResponseEntity.ok(pagedModel);
+}
+</code></pre>
+<h4>Gotchas</h4>
+<ul>
+<li>Agent adds all links regardless of state — only add action links when the action is valid</li>
+<li>Agent hardcodes URLs in links — always use <code>linkTo(methodOn(...))</code> for type-safe links</li>
+<li>Agent returns plain DTO — wrap in <code>EntityModel.of(dto, links...)</code> or extend <code>RepresentationModel</code></li>
+<li>Agent puts link logic in controller — extract to <code>RepresentationModelAssembler</code></li>
+<li>Agent manually builds pagination links — use <code>PagedResourcesAssembler</code> instead</li>
+<li>Agent forgets <code>self</code> link — every resource must have a <code>self</code> link</li>
+</ul>

@@ -38,7 +38,7 @@
 <p>Before drawing, ask: <em>Would the reader learn more from this than from a well-written paragraph?</em> If no, don't draw.</p>
 <hr>
 <h4>3. Selection: semantic pattern, then visual type</h4>
-<p>When behavior, state, enforcement, or risk carries the meaning, first load <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/semantic-patterns.md" rel="nofollow noopener"><code>references/semantic-patterns.md</code></a> and choose one primary pattern. Then choose the nearest visual type for layout. If no pattern matches, choose the type directly.</p>
+<p>For behavior, state, enforcement, risk or distance, load <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/semantic-patterns.md" rel="nofollow noopener"><code>references/semantic-patterns.md</code></a> and choose one primary pattern. Use its nearest type for layout. If none fits, choose a type directly.</p>
 <table>
 <thead>
 <tr>
@@ -87,291 +87,14 @@
 <td>An agreed problem needs investigation questions, shared information dependencies, and one integration decision</td>
 <td><strong>Problem-investigation decomposition</strong> → Dependency graph</td>
 </tr>
+<tr>
+<td>Sites along a linear asset to scale; span lengths; a declared axis break</td>
+<td><strong>Route strip</strong> → Timeline</td>
+</tr>
 </tbody>
 </table>
 <p>The pattern owns semantic primitives and its tighter budget; the type owns layout grammar. Use <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/animation.md" rel="nofollow noopener"><code>references/animation.md</code></a> only when motion is requested or materially clarifies ordered change; static remains the default.</p>
-<h5>Visual-type guide (54)</h5>
-<table>
-<thead>
-<tr>
-<th>If you're showing…</th>
-<th>Use</th>
-<th>Reference</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Components + connections in one snapshot; nested admin vs traffic scopes</td>
-<td><strong>Architecture</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-architecture.md" rel="nofollow noopener">type-architecture.md</a></td>
-</tr>
-<tr>
-<td>Structural change between synchronized Before / After topologies, with a Changes ledger</td>
-<td><strong>Architecture delta</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-architecture-delta.md" rel="nofollow noopener">type-architecture-delta.md</a></td>
-</tr>
-<tr>
-<td>Legacy IT landscape by phase or department; shows the <em>before</em> state</td>
-<td><strong>IT current-state</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-it-state.md" rel="nofollow noopener">type-it-state.md</a></td>
-</tr>
-<tr>
-<td>Decision logic with branches</td>
-<td><strong>Flowchart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-flowchart.md" rel="nofollow noopener">type-flowchart.md</a></td>
-</tr>
-<tr>
-<td>Time-ordered messages between actors</td>
-<td><strong>Sequence</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-sequence.md" rel="nofollow noopener">type-sequence.md</a></td>
-</tr>
-<tr>
-<td>States + transitions + guards</td>
-<td><strong>State machine</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-state.md" rel="nofollow noopener">type-state.md</a></td>
-</tr>
-<tr>
-<td>Entities + fields + relationships</td>
-<td><strong>ER / data model</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-er.md" rel="nofollow noopener">type-er.md</a></td>
-</tr>
-<tr>
-<td>A short ordered method with numbered stages, icons, and brief explanations</td>
-<td><strong>Steps</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-steps.md" rel="nofollow noopener">type-steps.md</a></td>
-</tr>
-<tr>
-<td>Events positioned in time</td>
-<td><strong>Timeline</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-timeline.md" rel="nofollow noopener">type-timeline.md</a></td>
-</tr>
-<tr>
-<td>Branching models, release and hotfix flows, backports, rebase vs merge</td>
-<td><strong>Git graph</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-git-graph.md" rel="nofollow noopener">type-git-graph.md</a></td>
-</tr>
-<tr>
-<td>Cross-functional process with handoffs</td>
-<td><strong>Swimlane</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-swimlane.md" rel="nofollow noopener">type-swimlane.md</a></td>
-</tr>
-<tr>
-<td>Two-axis positioning / prioritization</td>
-<td><strong>Quadrant</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-quadrant.md" rel="nofollow noopener">type-quadrant.md</a></td>
-</tr>
-<tr>
-<td>Multiple entities scored across 3–5 quantitative criteria</td>
-<td><strong>Radar / Spider</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-radar.md" rel="nofollow noopener">type-radar.md</a></td>
-</tr>
-<tr>
-<td>One quantitative series across cyclic categories; angle=category, radius=magnitude</td>
-<td><strong>Polar chart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-polar.md" rel="nofollow noopener">type-polar.md</a></td>
-</tr>
-<tr>
-<td>Reinforcing cycle; the last step feeds the first and a hub accumulates state</td>
-<td><strong>Loop</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-loop.md" rel="nofollow noopener">type-loop.md</a></td>
-</tr>
-<tr>
-<td>Hierarchy through containment / scope</td>
-<td><strong>Nested</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-nested.md" rel="nofollow noopener">type-nested.md</a></td>
-</tr>
-<tr>
-<td>Parent → children relationships</td>
-<td><strong>Tree</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-tree.md" rel="nofollow noopener">type-tree.md</a></td>
-</tr>
-<tr>
-<td>Human/agent/team ownership, reporting, routing, escalation</td>
-<td><strong>Org chart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-org-chart.md" rel="nofollow noopener">type-org-chart.md</a></td>
-</tr>
-<tr>
-<td>Stacked abstraction levels</td>
-<td><strong>Layer stack</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-layers.md" rel="nofollow noopener">type-layers.md</a></td>
-</tr>
-<tr>
-<td>Parts of one object pulled apart along one axis: a teardown, an unboxing, assembly order</td>
-<td><strong>Exploded axonometric</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-exploded.md" rel="nofollow noopener">type-exploded.md</a></td>
-</tr>
-<tr>
-<td>One floor or site seen from above at an angle: rooms with furniture, buildings by phase</td>
-<td><strong>Axonometric plan</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-axonometric-plan.md" rel="nofollow noopener">type-axonometric-plan.md</a></td>
-</tr>
-<tr>
-<td>Overlap between sets</td>
-<td><strong>Venn</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-venn.md" rel="nofollow noopener">type-venn.md</a></td>
-</tr>
-<tr>
-<td>Ranked hierarchy or conversion drop-off</td>
-<td><strong>Pyramid / funnel</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-pyramid.md" rel="nofollow noopener">type-pyramid.md</a></td>
-</tr>
-<tr>
-<td>Quantitative comparison across categories</td>
-<td><strong>Bar chart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-bar.md" rel="nofollow noopener">type-bar.md</a></td>
-</tr>
-<tr>
-<td>A start total bridged to an end total by signed contributions (budget bridge, headcount deltas)</td>
-<td><strong>Waterfall</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-waterfall.md" rel="nofollow noopener">type-waterfall.md</a></td>
-</tr>
-<tr>
-<td>Part-of-whole where the relative sizes are the story</td>
-<td><strong>Treemap</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-treemap.md" rel="nofollow noopener">type-treemap.md</a></td>
-</tr>
-<tr>
-<td>Cross-tabulated data; fill encodes value per cell</td>
-<td><strong>Heatmap</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-heatmap.md" rel="nofollow noopener">type-heatmap.md</a></td>
-</tr>
-<tr>
-<td>Continuous trends over time, change between exactly two states (slopegraph), one distribution per series (ridgeline), or rank movement across several snapshots (bump)</td>
-<td><strong>Line chart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-line.md" rel="nofollow noopener">type-line.md</a></td>
-</tr>
-<tr>
-<td>Tasks and phases on a timeline</td>
-<td><strong>Gantt</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-gantt.md" rel="nofollow noopener">type-gantt.md</a></td>
-</tr>
-<tr>
-<td>Correlation or distribution of two variables; bubble (three variables), beeswarm (one variable, dot per item), and box plot (five-number summary per group) variants</td>
-<td><strong>Scatter plot</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-scatter.md" rel="nofollow noopener">type-scatter.md</a></td>
-</tr>
-<tr>
-<td>End-to-end data stack on a container cluster</td>
-<td><strong>High-Level</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-high-level.md" rel="nofollow noopener">type-high-level.md</a></td>
-</tr>
-<tr>
-<td>Multi-actor sequential process with data handoffs</td>
-<td><strong>Process</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-process.md" rel="nofollow noopener">type-process.md</a></td>
-</tr>
-<tr>
-<td>Multi-tier data storage with quality levels and access policies</td>
-<td><strong>Medallion</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-medallion.md" rel="nofollow noopener">type-medallion.md</a></td>
-</tr>
-<tr>
-<td>Role-scoped data flow: who does what at each pipeline step</td>
-<td><strong>Data flow</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-data-flow.md" rel="nofollow noopener">type-data-flow.md</a></td>
-</tr>
-<tr>
-<td>Integration topology of a data platform — sources → core → consumers</td>
-<td><strong>DP integration</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-dp-integration.md" rel="nofollow noopener">type-dp-integration.md</a></td>
-</tr>
-<tr>
-<td>Per-role / per-component access permissions matrix</td>
-<td><strong>DP security matrix</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-dp-security-matrix.md" rel="nofollow noopener">type-dp-security-matrix.md</a></td>
-</tr>
-<tr>
-<td>A quantity splitting and merging across stages, band width = amount</td>
-<td><strong>Sankey</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-sankey.md" rel="nofollow noopener">type-sankey.md</a></td>
-</tr>
-<tr>
-<td>Causes of one observed effect, grouped by category (root-cause analysis)</td>
-<td><strong>Fishbone</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-fishbone.md" rel="nofollow noopener">type-fishbone.md</a></td>
-</tr>
-<tr>
-<td>Value chain against evolution — what to build, buy, and what is moving</td>
-<td><strong>Wardley map</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-wardley.md" rel="nofollow noopener">type-wardley.md</a></td>
-</tr>
-<tr>
-<td>Work-in-progress by state, with WIP limits and blocked items</td>
-<td><strong>Kanban</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-kanban.md" rel="nofollow noopener">type-kanban.md</a></td>
-</tr>
-<tr>
-<td>What a person does across stages of an experience, and how it feels</td>
-<td><strong>User journey</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-journey.md" rel="nofollow noopener">type-journey.md</a></td>
-</tr>
-<tr>
-<td>What the customer does vs what the service hides, across stages, with a line of visibility</td>
-<td><strong>Service blueprint</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-service-blueprint.md" rel="nofollow noopener">type-service-blueprint.md</a></td>
-</tr>
-<tr>
-<td>Where software runs — zones, hosts, artifacts, replicas, ports</td>
-<td><strong>Deployment</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-deployment.md" rel="nofollow noopener">type-deployment.md</a></td>
-</tr>
-<tr>
-<td>What depends on what, with fan-in and cycles a tree cannot express; arc diagram (nodes on a line, height is skip-span) variant</td>
-<td><strong>Dependency graph</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-dependency.md" rel="nofollow noopener">type-dependency.md</a></td>
-</tr>
-<tr>
-<td>Classes with operations, inheritance, composition (other UML routes elsewhere)</td>
-<td><strong>UML class</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-uml-class.md" rel="nofollow noopener">type-uml-class.md</a></td>
-</tr>
-<tr>
-<td>Narrative backbone sliced into releases, with the cut line</td>
-<td><strong>Story map</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-story-map.md" rel="nofollow noopener">type-story-map.md</a></td>
-</tr>
-<tr>
-<td>Physical tables: SQL types, constraints, indexes, column-level FKs</td>
-<td><strong>Database schema</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-db-schema.md" rel="nofollow noopener">type-db-schema.md</a></td>
-</tr>
-<tr>
-<td>A biological process as a bipartite species/process graph</td>
-<td><strong>SBGN</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-sbgn.md" rel="nofollow noopener">type-sbgn.md</a></td>
-</tr>
-<tr>
-<td>Source requirements, design elements, and tests linked by stable IDs, with gaps explicit</td>
-<td><strong>Requirement traceability</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-requirement-traceability.md" rel="nofollow noopener">type-requirement-traceability.md</a></td>
-</tr>
-<tr>
-<td>Commands, resulting events, and read models across ordered stages</td>
-<td><strong>Event modeling</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-event-modeling.md" rel="nofollow noopener">type-event-modeling.md</a></td>
-</tr>
-<tr>
-<td>One bounded whole counted in equal discrete units out of 100</td>
-<td><strong>Unit Grid</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-unit-grid.md" rel="nofollow noopener">type-unit-grid.md</a></td>
-</tr>
-<tr>
-<td>Task precedence, critical paths and total float from durations</td>
-<td><strong>Schedule network</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-schedule-network.md" rel="nofollow noopener">type-schedule-network.md</a></td>
-</tr>
-<tr>
-<td>Fixed-width packet fields positioned and sized by bit offsets and lengths</td>
-<td><strong>Packet structure</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-packet-structure.md" rel="nofollow noopener">type-packet-structure.md</a></td>
-</tr>
-<tr>
-<td>People and paperwork through an administrative procedure: handoffs, delays, inspections, filing (AFMAN 38-102 symbols)</td>
-<td><strong>Procedure chart</strong></td>
-<td><a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/type-procedure-chart.md" rel="nofollow noopener">type-procedure-chart.md</a></td>
-</tr>
-</tbody>
-</table>
+<p>Load the <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/visual-type-guide.md" rel="nofollow noopener">visual-type guide</a> to choose the layout.</p>
 <p>Rules of thumb:</p>
 <ul>
 <li>If a 3-column table communicates the same thing, pick the table.</li>
@@ -383,71 +106,7 @@
 <p>Before rendering, state the plan in one short message: the chosen visual type (and semantic pattern, if routed), the size preset, and anything the complexity budget (§7) will force out. If the user is reachable, let them redirect before you draw; if not, proceed and note the assumptions beside the deliverable. Skip the pause only when the request already pins type, size, and content exactly, or when the user's standing instructions (CLAUDE.md, AGENTS.md, or similar) say to proceed without asking; then put the plan in one line of your report.</p>
 <hr>
 <h4>4. Universal Anti-patterns</h4>
-<p>These mark "AI slop" schematics of any type:</p>
-<table>
-<thead>
-<tr>
-<th>Anti-pattern</th>
-<th>Why it fails</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dark mode + cyan/purple glow</td>
-<td>Looks "technical" without design decisions</td>
-</tr>
-<tr>
-<td>JetBrains Mono as blanket "dev" font</td>
-<td>Mono is for <em>technical</em> content — ports, commands, URLs. Names go in Geist sans.</td>
-</tr>
-<tr>
-<td>Identical boxes for every node</td>
-<td>Erases hierarchy</td>
-</tr>
-<tr>
-<td>Legend floating inside the diagram area</td>
-<td>Collides with nodes</td>
-</tr>
-<tr>
-<td>Arrow labels with no masking rect</td>
-<td>Bleeds through the line</td>
-</tr>
-<tr>
-<td>Vertical <code>writing-mode</code> text on arrows</td>
-<td>Unreadable</td>
-</tr>
-<tr>
-<td>3 equal-width summary cards as default</td>
-<td>Generic grid — vary widths</td>
-</tr>
-<tr>
-<td>Shadow on any element</td>
-<td>Shadows are out. Borders are in.</td>
-</tr>
-<tr>
-<td><code>rounded-2xl</code> on boxes</td>
-<td>Max radius 6–10px or none</td>
-</tr>
-<tr>
-<td>Coral on every "important" node</td>
-<td>Coral is 1–2 editorial accents, not a signaling system</td>
-</tr>
-<tr>
-<td>Hidden-by-default disclosure (hover or <code>:target</code> panels)</td>
-<td>The default, no-interaction frame must carry every fact; PNG export, print, and embeds capture only that frame (nested <code>&lt;title&gt;</code> excepted — see <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/animation.md" rel="nofollow noopener">animation.md</a>)</td>
-</tr>
-<tr>
-<td>Reproducing Mermaid's renderer layout</td>
-<td>Imports automatic spacing and routing instead of making an editorial layout</td>
-</tr>
-<tr>
-<td>Any breach of the six §6 connector rules</td>
-<td>Automatic fail: diagonal slants, labels touching their stroke, masks clipped by a later node, overlapping paths, shared attach points, transit behind a non-endpoint box</td>
-</tr>
-</tbody>
-</table>
-<p>Type-specific anti-patterns live in each type reference linked in the guide.</p>
-<hr>
+<p>Before drawing, load the <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/drawing-checklist.md" rel="nofollow noopener">drawing checklist</a>: anti-patterns, primitives, and the §9 taste gate.</p>
 <h4>5. Design System</h4>
 <p><strong>The design system is skinnable.</strong> <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/style-guide.md" rel="nofollow noopener"><code>references/style-guide.md</code></a> is the single source of truth for colors, typography, tokens, and the default palette; this file names semantic roles (<code>paper</code>, <code>ink</code>, <code>muted</code>, <code>accent</code>, <code>link</code>, …). To apply a brand, edit <code>style-guide.md</code> or run the URL-based flow in <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/onboarding.md" rel="nofollow noopener"><code>references/onboarding.md</code></a>. Shipped presets <code>blueprint</code>, <code>mono-print</code>, and <code>graphite</code> load like named profiles; see <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/profiles.md" rel="nofollow noopener"><code>references/profiles.md</code></a>.</p>
 <blockquote>
@@ -496,19 +155,7 @@
 <p><strong>Mono is for technical content only</strong> — never as a blanket "dev" font, and never JetBrains Mono.</p>
 <hr>
 <h4>6. Core SVG Primitives</h4>
-<p>Universal building blocks. Type-specialized primitives (lifeline, activation bar, region) live in the relevant type reference linked in the guide. Optional primitives:</p>
-<ul>
-<li>Editorial callouts → <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitive-annotation.md" rel="nofollow noopener">primitive-annotation.md</a></li>
-<li>Hand-drawn variant → <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitive-sketchy.md" rel="nofollow noopener">primitive-sketchy.md</a></li>
-<li>Icon set (laptop, server, DB, K8s, Docker, AWS, …) → <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitive-icons.md" rel="nofollow noopener">primitive-icons.md</a>. Browse the gallery at <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/assets/icons.html" rel="nofollow noopener"><code>assets/icons.html</code></a>.</li>
-<li>Terminal / CLI-window variant → <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitive-terminal.md" rel="nofollow noopener">primitive-terminal.md</a></li>
-<li>Optional explanatory motion → <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/animation.md" rel="nofollow noopener">animation.md</a></li>
-</ul>
-<p>Exact markup (background, dotted paper, markers, node box, arrow label, legend) and the long form of each connector rule: <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitives-core.md" rel="nofollow noopener"><code>references/primitives-core.md</code></a>. The static templates (<code>template.html</code>, <code>template-dark.html</code>, <code>template-full.html</code>) already define the background and the <code>arrow</code>, <code>arrow-accent</code>, and <code>arrow-link</code> markers; <code>template-motion.html</code> defines only its own prefixed marker, so add the others from primitives-core.md when a motion diagram needs them.</p>
-<ul>
-<li><strong>Arrows:</strong> <code>muted</code> by default, <code>accent</code> for the headline path, <code>link</code> for HTTP/API and external calls, dashed <code>5,4</code> for optional, passive, return, or async. Draw arrows before boxes so lines sit behind nodes.</li>
-<li><strong>Node box:</strong> an opaque paper mask rect, then the styled box at <code>rx=6</code>, a rectangular type tag at <code>rx=2</code> (not a pill), the name in Geist 600, and a Geist Mono sublabel.</li>
-</ul>
+<p>Exact markup and optional primitives: <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitives-core.md" rel="nofollow noopener">primitives-core.md</a> and the drawing checklist.</p>
 <h5>Mandatory connector rules</h5>
 <p>Non-negotiable, and §9 checks each one. Full text and edge cases: <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitives-core.md#mandatory-connector-rules" rel="nofollow noopener">primitives-core.md § Mandatory connector rules</a>.</p>
 <ol>
@@ -519,7 +166,6 @@
 <li><strong>No transit behind a non-endpoint box.</strong> Reroute. Only when the box is geometrically unavoidable: dashed stroke (<code>4,3</code>), label at the visible end, no marker on the intervening box.</li>
 <li><strong>Mask before node.</strong> A label mask must not overlap a node drawn after it; badge masks fully inside a node and masks over earlier zones are fine. From the installed skill directory, verify with <code>python3 scripts/verify_geometry.py &lt;file&gt;</code>.</li>
 </ol>
-<hr>
 <h4>7. Layout &amp; Spacing</h4>
 <p>Structural geometry sits on a 4px grid: node origins, widths, heights, gaps, and padding divide by 4. Type sizes follow the role ramp in <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/output-spec.md" rel="nofollow noopener">output-spec.md</a>, not the grid. Allowed values, the off-grid exceptions, and page layout: <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/layout-budget.md" rel="nofollow noopener"><code>references/layout-budget.md</code></a>.</p>
 <h5>Complexity budget (per diagram)</h5>
@@ -555,50 +201,10 @@
 </table>
 <p>Per-type limits (lifelines, lanes, series, bars, stages, and the rest): <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/layout-budget.md#complexity-budget-per-diagram" rel="nofollow noopener">layout-budget.md § Complexity budget</a>. Check your type's row before drawing.</p>
 <p>If you exceed, split into two diagrams (overview + detail).</p>
-<hr>
 <h4>8. Summary Card Pattern</h4>
-<p>Don't use 3 identical generic cards. Vary the treatment: column widths such as <code>1.1fr 1fr 0.9fr</code>, a white background with a 1px hairline border and 6px radius, no <code>box-shadow</code>. Markup and the card-dot variants: <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/layout-budget.md#summary-card-pattern" rel="nofollow noopener">layout-budget.md § Summary Card Pattern</a>.</p>
-<hr>
+<p>Use the <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/layout-budget.md#summary-card-pattern" rel="nofollow noopener">summary card pattern</a>.</p>
 <h4>9. Pre-Output Checklist (Taste Gate)</h4>
-<p>Run before producing any diagram.</p>
-<p><strong>Type fit:</strong></p>
-<ul>
-<li>[ ] If behavior matters, did I choose one semantic pattern before the visual type and load <code>semantic-patterns.md</code>?</li>
-<li>[ ] Right visual type for the layout? (§3 visual-type guide)</li>
-<li>[ ] Stated type, pattern, size preset, and planned cuts before drawing — confirmed, or assumptions noted? (§3)</li>
-<li>[ ] Would a table / paragraph do the same job? (If yes — don't draw.)</li>
-<li>[ ] Loaded the matching type reference linked in the visual-type guide?</li>
-<li>[ ] If this is an import — format, size, detail level, and audience set? <code>viewBox</code> and type ramp match the size preset? (§11, <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/output-spec.md" rel="nofollow noopener">output-spec.md §6</a>)</li>
-<li>[ ] If this is an import — fidelity ledger ready to report? (§11)</li>
-</ul>
-<p><strong>Remove test:</strong></p>
-<ul>
-<li>[ ] Can I remove any node? (Would a reader still understand?)</li>
-<li>[ ] Can I merge any two nodes? (Do they always travel together?)</li>
-<li>[ ] Can I remove any arrow? (Is the relationship obvious from layout?)</li>
-<li>[ ] Can I remove any label? (Does color or shape already signal it?)</li>
-</ul>
-<p><strong>Signal:</strong></p>
-<ul>
-<li>[ ] Coral used on ≤2 elements? If more, which actually deserve focal status?</li>
-<li>[ ] Legend covers every type used — and nothing extra?</li>
-<li>[ ] Within the type's complexity budget (§7)?</li>
-</ul>
-<p><strong>Technical:</strong></p>
-<ul>
-<li>[ ] From the installed skill directory, did <code>python3 scripts/self_check.py &lt;file&gt;</code> pass? It covers the accessible-SVG contract (<code>role="img"</code>, <code>aria-labelledby</code>, <code>&lt;title&gt;</code> first, filled and prefixed <code>&lt;title&gt;</code> / <code>&lt;desc&gt;</code> IDs), single-file safety, document completeness, content inside the viewBox, and motion basics.</li>
-<li>[ ] All six §6 connector rules hold, and no box overlaps another? From the installed skill directory, run <code>python3 scripts/verify_geometry.py &lt;file&gt;</code> and fix each finding as it says, then check the rest on the render-and-look PNG (§10).</li>
-<li>[ ] Arrows drawn before boxes, every arrow label on an opaque <code>fill="{paper}"</code> rect, legend as a horizontal bottom strip with ~60px of extra <code>viewBox</code>, no vertical <code>writing-mode</code> text?</li>
-<li>[ ] <strong><code>min-width</code> equals the viewBox width, and the SVG sits in a local <code>overflow-x: auto</code> wrapper? (Otherwise a phone scrolls the whole page — or an <code>overflow: hidden</code> ancestor clips the diagram with no scrollbar at all. See <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/output-spec.md" rel="nofollow noopener">output-spec.md</a>.)</strong></li>
-<li>[ ] Node origins, dimensions, gaps, padding on the 4px grid; type sizes on the role ramp?</li>
-<li>[ ] If animated, does the complete static/no-JS frame work, does reduced motion hide/disable playback, and is the controller copied verbatim from <code>assets/template-motion.html</code>? From a repository checkout, also run <code>python3 &lt;repo-root&gt;/scripts/verify-motion.py path/to/generated.html</code> plus the skin linter; from an installed skill, manually check print and static-query states on top of the self-check.</li>
-</ul>
-<p><strong>Typography:</strong></p>
-<ul>
-<li>[ ] Geist sans names, Geist Mono technical labels, serif title and <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/primitive-annotation.md" rel="nofollow noopener">italic callouts</a> unless matching an all-sans brand on request? No JetBrains Mono?</li>
-<li>[ ] Brand match uses exact public families/weights, verified via <code>getComputedStyle</code>; fallbacks disclosed?</li>
-</ul>
-<hr>
+<p>Run every check in the <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/drawing-checklist.md" rel="nofollow noopener">drawing checklist</a> before delivery.</p>
 <h4>10. Templates &amp; Variants</h4>
 <p>Every diagram ships in three variants (see <code>assets/</code>):</p>
 <table>
@@ -715,11 +321,4 @@
 <p>For an imported diagram, pixel dimensions come from the <code>viewBox</code> × scale factor, so its size decision belongs to §11, not to export. For any diagram that needs an exact frame (an OG card or a slide image), see <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/export.md" rel="nofollow noopener"><code>export.md</code> § Sizing the export</a>.</p>
 <hr>
 <h4>13. Reporting a Problem With the Skill</h4>
-<p>When the skill itself fails or falls short, draft a GitHub issue. That covers a shipped script that crashes or gives a wrong verdict, an import or export that breaks, docs that contradict the code, and a request the skill can't serve yet. A user's own mistake or a difference in taste is not a bug, so don't report it.</p>
-<ol>
-<li>From this skill's directory, draft a bug with <code>python3 scripts/report_issue.py bug --title "&lt;summary&gt;" --area "&lt;area&gt;" --what "&lt;what happened&gt;" --steps "&lt;steps&gt;" --host "&lt;your agent&gt;"</code>. Add <code>--log &lt;file&gt;</code> (or <code>--log -</code> for stdin) for the error output and <code>--file &lt;diagram&gt;</code> to name the file involved. Draft a missing capability with <code>python3 scripts/report_issue.py feature --title "&lt;summary&gt;" --show "&lt;what they want to show&gt;" --scope "&lt;scope&gt;"</code>. <code>--help</code> lists the areas and scopes.</li>
-<li>Check the local draft for client names, paths and other private details the scrubber missed. Only with permission, use <code>--check-duplicates</code> to send scrubbed title keywords to GitHub.</li>
-<li>Show the full draft and scrub counts. Run <code>--submit</code> only after explicit approval for this public issue. Without a reply, leave it as a draft.</li>
-<li>File one issue per distinct problem. If <code>gh</code> is missing or not logged in, <code>--submit</code> prints a prefilled link instead; give it to the user.</li>
-</ol>
-<p>Never file a suspected security problem as an issue. Point the user to the private advisory form: https://github.com/cathrynlavery/diagram-design/security/advisories/new.</p>
+<p>Run <code>python3 scripts/report_issue.py</code> following the <a href="https://github.com/cathrynlavery/diagram-design/blob/HEAD/skills/diagram-design/references/reporting.md" rel="nofollow noopener">reporting instructions</a>. Keep drafts local and get explicit approval before filing each public issue.</p>

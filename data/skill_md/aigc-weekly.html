@@ -1,0 +1,170 @@
+<h3>Batch Research 技能</h3>
+<p>此技能用于指导 <code>/weekly</code> 命令如何高效、分批、并发地从多个数据源采集信息。</p>
+<h4>核心职责</h4>
+<p>作为批量调度器，负责：</p>
+<ol>
+<li>解析数据源列表</li>
+<li>生成所有待抓取 URL</li>
+<li>分批并发调用 <code>researcher</code> agent</li>
+<li>汇总结果生成报告</li>
+</ol>
+<h4>工作流程</h4>
+<h5>Step 1: 准备阶段</h5>
+<ol>
+<li><strong>读取数据源</strong>：从 <code>.opencode/REFERENCE.md</code> 获取完整数据源列表</li>
+<li><strong>生成 URL 列表</strong>：
+   - 静态 URL：直接使用
+   - 动态 URL（Hacker News）：使用 <code>generateHNUrls(start_date, end_date)</code></li>
+</ol>
+<pre><code>import { generateHNUrls } from '.opencode/utils.mjs'
+
+// Hacker News - 每天一个 URL
+const hnUrls = generateHNUrls(start_date, end_date)
+// 返回: [
+//   &quot;https://news.ycombinator.com/front?day=2026-03-22&quot;,
+//   &quot;https://news.ycombinator.com/front?day=2026-03-23&quot;,
+//   ...
+// ]
+</code></pre>
+<h5>Step 2: 分批策略</h5>
+<p>将所有 URL 按优先级分为 3 批，每批 10-12 个 URL：</p>
+<table>
+<thead>
+<tr>
+<th>批次</th>
+<th>数据源类型</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch 1</strong></td>
+<td>Important Resources</td>
+<td>REFERENCE.md 中 "Important Resources" 部分</td>
+</tr>
+<tr>
+<td><strong>Batch 2</strong></td>
+<td>Blogs &amp; Websites</td>
+<td>REFERENCE.md 中 "Blogs &amp; Websites" 部分</td>
+</tr>
+<tr>
+<td><strong>Batch 3</strong></td>
+<td>KOL &amp; Influencers</td>
+<td>REFERENCE.md 中 "KOL &amp; Influencers" 部分</td>
+</tr>
+</tbody>
+</table>
+<h5>Step 3: 并发调度</h5>
+<h6>并发配置</h6>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_parallel</code></td>
+<td>5</td>
+<td>每轮最大并发数</td>
+</tr>
+<tr>
+<td><code>batch_interval</code></td>
+<td>3s</td>
+<td>批次间等待时间</td>
+</tr>
+<tr>
+<td><code>domain_rate_limit</code></td>
+<td>2 req/domain</td>
+<td>同域名限流</td>
+</tr>
+</tbody>
+</table>
+<h6>调度规则</h6>
+<p>对每个批次：</p>
+<ol>
+<li><strong>分轮执行</strong>：将批次内 URL 按 <code>max_parallel</code> 分轮（如 12 个 URL 分 3 轮：5 + 5 + 2）</li>
+<li><strong>轮内并发</strong>：同时启动该轮所有 <code>researcher</code> agent</li>
+<li><strong>等待完成</strong>：等待当前轮所有 researcher 返回结果</li>
+<li><strong>进入下一轮</strong>：当前轮全部完成后，等待 <code>batch_interval</code>，再启动下一轮</li>
+<li><strong>批次完成后</strong>：进入下一个批次</li>
+</ol>
+<p><strong>调用 researcher 的参数格式</strong>：</p>
+<pre><code>url: https://news.ycombinator.com/front?day=2026-03-22
+source_name: Hacker News
+week_id: Y26W12
+start_date: 2026-03-22
+end_date: 2026-03-28
+current_date: 2026-03-25
+timezone: UTC+0
+</code></pre>
+<p><strong>并发调用示例</strong>（伪代码）：</p>
+<pre><code>### Batch 1: Important Resources
+并行调用：
+  - researcher(url: &quot;https://news.ycombinator.com/front?day=2026-03-22&quot;, source_name: &quot;Hacker News&quot;)
+  - researcher(url: &quot;https://news.ycombinator.com/front?day=2026-03-23&quot;, source_name: &quot;Hacker News&quot;)
+  - researcher(url: &quot;https://drafts.miantiao.me/&quot;, source_name: &quot;Miantiao Drafts&quot;)
+  - researcher(url: &quot;https://www.solidot.org/search?tid=151&quot;, source_name: &quot;Solidot&quot;)
+  - ...
+
+等待 Batch 1 全部完成
+
+### Batch 2: Blogs &amp; Websites
+并行调用：
+  - researcher(url: &quot;https://www.anthropic.com/engineering&quot;, source_name: &quot;Anthropic Engineering&quot;)
+  - researcher(url: &quot;https://claude.com/blog&quot;, source_name: &quot;Claude Blog&quot;)
+  - ...
+
+等待 Batch 2 全部完成
+
+### Batch 3: KOL &amp; Influencers
+并行调用：
+  - researcher(url: &quot;https://baoyu.io/&quot;, source_name: &quot;Baoyu&quot;)
+  - ...
+
+等待 Batch 3 全部完成
+</code></pre>
+<h5>Step 4: 日志记录</h5>
+<p>所有日志统一写入 <code>logs/weekly-{week_id}.log</code>，<strong>仅用于人类审计</strong>，不作为恢复依据。</p>
+<p><strong>日志格式</strong>：</p>
+<pre><code>[2026-03-25T12:34:56Z] [PHASE1] [INFO] 开始抓取 Hacker News
+[2026-03-25T12:35:10Z] [PHASE1] [OK] Hacker News - 5 篇文章
+[2026-03-25T12:35:15Z] [PHASE1] [FAIL] daily.dev - 429 Too Many Requests (retried 2)
+</code></pre>
+<p><strong>日志级别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code></td>
+<td>阶段/任务开始</td>
+</tr>
+<tr>
+<td><code>OK</code></td>
+<td>任务成功（含文章数）</td>
+</tr>
+<tr>
+<td><code>FAIL</code></td>
+<td>任务失败（含错误原因和重试次数）</td>
+</tr>
+</tbody>
+</table>
+<h5>Step 5: 汇总报告</h5>
+<p>所有批次完成后，在日志末尾生成汇总：</p>
+<pre><code>[2026-03-25T12:45:00Z] [PHASE1] [SUMMARY] 总数据源: 30 | 成功: 27 (X篇) | 失败: 3
+</code></pre>
+<h4>约束与注意事项</h4>
+<ul>
+<li><strong>全量抓取</strong>：必须抓取所有数据源，不能跳过</li>
+<li><strong>批次顺序</strong>：必须按批次顺序执行，等待当前批次完成后再进入下一批</li>
+<li><strong>错误隔离</strong>：单个 researcher 失败不影响其他</li>
+<li><strong>重试由 researcher 处理</strong>：本技能不负责重试，由 researcher 自行处理</li>
+<li><strong>进入下一阶段前</strong>：必须完成所有批次的抓取</li>
+</ul>

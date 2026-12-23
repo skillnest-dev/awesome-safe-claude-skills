@@ -1,0 +1,126 @@
+<h3>Extract Design Language</h3>
+<p>Extract the complete design language from any website URL. Generates 8 output files covering colors, typography, spacing, shadows, components, breakpoints, animations, and accessibility.</p>
+<h4>Prerequisites</h4>
+<p>Ensure <code>designlang</code> is available. Install if needed:</p>
+<pre><code>npm install -g designlang
+</code></pre>
+<p>Or use npx (no install required):</p>
+<pre><code>npx designlang &lt;url&gt;
+</code></pre>
+<h4>Process</h4>
+<ol>
+<li><strong>Run the extraction</strong> on the provided URL:</li>
+</ol>
+<pre><code>npx designlang &lt;url&gt; --screenshots
+</code></pre>
+<p>For multi-page crawling: <code>npx designlang &lt;url&gt; --depth 3 --screenshots</code>
+For dark mode: <code>npx designlang &lt;url&gt; --dark --screenshots</code></p>
+<ol>
+<li><strong>Read the generated markdown file</strong> to understand the design:</li>
+</ol>
+<pre><code>cat design-extract-output/*-design-language.md
+</code></pre>
+<ol>
+<li>
+<p><strong>Present key findings</strong> to the user:
+   - Primary color palette with hex codes
+   - Font families in use
+   - Spacing system (base unit if detected)
+   - WCAG accessibility score
+   - Component patterns found
+   - Notable design decisions (shadows, radii, etc.)</p>
+</li>
+<li>
+<p><strong>Offer next steps:</strong>
+   - Copy <code>*-tailwind.config.js</code> into their project
+   - Import <code>*-variables.css</code> into their stylesheet
+   - Paste <code>*-shadcn-theme.css</code> into globals.css for shadcn/ui users
+   - Import <code>*-theme.js</code> for React/CSS-in-JS projects
+   - Import <code>*-figma-variables.json</code> into Figma for designer handoff
+   - Open <code>*-preview.html</code> in a browser for a visual overview
+   - Use the markdown file as context for AI-assisted development</p>
+</li>
+</ol>
+<h4>Output Files (8)</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*-design-language.md</code></td>
+<td>AI-optimized markdown — the full design system for LLMs</td>
+</tr>
+<tr>
+<td><code>*-preview.html</code></td>
+<td>Visual HTML report with swatches, type scale, shadows, a11y</td>
+</tr>
+<tr>
+<td><code>*-design-tokens.json</code></td>
+<td>W3C Design Tokens format</td>
+</tr>
+<tr>
+<td><code>*-tailwind.config.js</code></td>
+<td>Ready-to-use Tailwind CSS theme</td>
+</tr>
+<tr>
+<td><code>*-variables.css</code></td>
+<td>CSS custom properties</td>
+</tr>
+<tr>
+<td><code>*-figma-variables.json</code></td>
+<td>Figma Variables import format</td>
+</tr>
+<tr>
+<td><code>*-theme.js</code></td>
+<td>React/CSS-in-JS theme object</td>
+</tr>
+<tr>
+<td><code>*-shadcn-theme.css</code></td>
+<td>shadcn/ui theme CSS variables</td>
+</tr>
+</tbody>
+</table>
+<h4>Additional Commands</h4>
+<ul>
+<li><strong>Compare two sites:</strong> <code>npx designlang diff &lt;urlA&gt; &lt;urlB&gt;</code></li>
+<li><strong>View history:</strong> <code>npx designlang history &lt;url&gt;</code></li>
+</ul>
+<h4>Options</h4>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out &lt;dir&gt;</code></td>
+<td>Output directory (default: <code>./design-extract-output</code>)</td>
+</tr>
+<tr>
+<td><code>--dark</code></td>
+<td>Also extract dark mode color scheme</td>
+</tr>
+<tr>
+<td><code>--depth &lt;n&gt;</code></td>
+<td>Crawl N internal pages for site-wide extraction</td>
+</tr>
+<tr>
+<td><code>--screenshots</code></td>
+<td>Capture component screenshots (buttons, cards, nav)</td>
+</tr>
+<tr>
+<td><code>--wait &lt;ms&gt;</code></td>
+<td>Wait time after page load for SPAs</td>
+</tr>
+<tr>
+<td><code>--framework &lt;type&gt;</code></td>
+<td>Generate only specific theme (<code>react</code> or <code>shadcn</code>)</td>
+</tr>
+</tbody>
+</table>
