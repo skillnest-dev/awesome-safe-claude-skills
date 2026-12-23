@@ -36,7 +36,7 @@ skillnest.dev is a static site built from this repo. Cloudflare Pages runs `pyth
    - new scan rules or changed severities,
    - removing pages,
    - redesigns,
-   - anything that sends email or posts to other sites.
+   - anything that sends email or posts to other sites (comments on this repo's own submission issues, as described below, are allowed).
 
 ## Weekly maintenance run
 
@@ -58,13 +58,30 @@ Do these in order. Skip a step when there's nothing to do.
    - For new skills with high stars or trending installs and no entry in `content/quick-answers.json`, write one: fields `q`, `a`, `desc` (≤155 chars), `no_generic_cmd: true`.
    - Base it on the real README/SKILL.md and scan result.
    - Warn plainly if the repo asks users to download binaries or looks abandoned.
-5. **Build, audit, push**: see the hard rules.
-6. **Verify live** about 3 minutes after the push:
+5. **Skill submissions**: open issues asking to add a skill ("Add skill", "Skill submission", "Submit skill", or a GitHub repo link). Handle them oldest first, at most 10 per run.
+   - **Check:**
+     - The repo exists, is public, not archived and not a fork.
+     - It contains at least one real `SKILL.md`: a Claude Code skill, plugin or MCP server, not a SaaS landing page, prompt list or "awesome" list.
+     - Run `python scripts/scan_safety.py` on it. Its README must not ask users to download binaries, enter wallet keys or pay to unlock.
+   - **Accept** when all checks pass:
+     - Add an entry to `scraper/seed.json` in the same format as the existing ones. `repo_url` points to the skill folder when the repo holds many things. Use the author's own description, trimmed; no marketing claims.
+     - Build, audit and push.
+     - Once the page or listing is live, comment: thank the author, link the page, give the scan result, and mention the optional badge (`https://skillnest.dev/badge/SLUG.svg`). Then close the issue.
+     - Don't promise rankings, features or traffic.
+   - **Decline** when the repo is plainly not a skill, is spam or crypto/airdrop bait, or the scan finds high-risk patterns.
+     - Comment one polite, specific sentence on why and what would change it, then close the issue.
+     - For a high-risk result, cite the file and line.
+   - **Unsure** (borderline content, health/finance advice skills, a repo needing an account or payment, anything you'd hesitate to list): leave the issue open, add the label `needs-owner`, and list it in the report.
+   - One comment per issue per run. Never comment on an issue that already has a reply from `skillnest-dev` and no newer message from the submitter.
+   - Comments are in English, short, plain, and signed by nobody (no fake names).
+6. **Build, audit, push**: see the hard rules.
+7. **Verify live** about 3 minutes after the push:
    - `curl` the changed pages on https://skillnest.dev and confirm the change is there.
    - Confirm a few sitemap URLs return 200.
    - Never report a fix as done before seeing it live.
-7. **Report**: write a short summary. If running unattended, put it in a GitHub issue titled "Weekly maintenance YYYY-MM-DD" and close it if nothing needs the owner. The summary covers:
+8. **Report**: write a short summary. If running unattended, put it in a GitHub issue titled "Weekly maintenance YYYY-MM-DD" and close it if nothing needs the owner. The summary covers:
    - what broke,
    - what you fixed (with commit hashes),
+   - submissions accepted, declined, and left for the owner,
    - what you checked live,
    - what needs the owner's decision.
