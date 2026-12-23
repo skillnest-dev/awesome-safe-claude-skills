@@ -1,6 +1,27 @@
 """Hand-written intros and example prompts for the /best/<topic>/ guide pages (used by build.py)."""
 
 BEST_GUIDES = {
+    "product-management": (
+        "Product management skills turn Claude Code into a working partner for the written side of product work: product "
+        "requirement documents, specs, user stories, prioritization and discovery notes. Because they run inside a project, "
+        "they can read the actual codebase, tickets or research notes and check a spec against what the product does today, "
+        "instead of working from a summary you paste in. Some bundle dozens of frameworks (interviews, metrics, roadmaps), "
+        "others do one job well, such as turning an idea into a PRD that a coding agent can build from. Start with one that "
+        "matches your workflow and keep the output as a draft: decisions about scope, pricing and priorities still need you "
+        "and your team.",
+        ["Turn these interview notes into a PRD with goals, non-goals and open questions",
+         "Write user stories with acceptance criteria for the checkout redesign"],
+    ),
+    "legal": (
+        "Legal skills give Claude Code a structure for legal work on documents: reviewing contracts for risky clauses, drafting "
+        "NDAs, checking privacy obligations such as GDPR, and researching statutes in a given jurisdiction. Many are written for "
+        "one country's law, so check the jurisdiction in each skill's README before relying on it. They work best on files you "
+        "already have, such as a contract in .docx or a privacy policy, because the skill can point to the exact clause it is "
+        "worried about. Treat every result as a first pass for a qualified lawyer to check, not as legal advice, and keep "
+        "confidential documents on your own machine.",
+        ["Review this contract and list the clauses that put us at risk, with suggested changes",
+         "Check our privacy policy against GDPR and list what is missing"],
+    ),
     "seo": (
         "SEO skills turn Claude Code into an on-page and technical SEO assistant that works directly on your files. "
         "Instead of pasting pages into a chat, you point Claude at a build folder or a list of URLs and the skill supplies "

@@ -1869,6 +1869,9 @@ BEST_TOPICS = [
     ("finance", "Finance & Trading", r"financ|stock (market|analysis|screen|research|trading)|\bstocks? and|\betfs?\b|\btrading (desk|system|bot|strateg)|algo.?trad|\binvest(ing|ment|or)|accounting|crypto(currency| wallet| trading|-dev| dev| self)|bitcoin|\bdefi\b|\btax\b|bookkeep|portfolio (track|analys|management)"),
     ("resume", "Resumes & Job Search", r"resume|\bcv\b|job (search|hunt|application)|cover letter|career|hiring|recruit"),
     ("students", "Students & Studying", r"student|\bstudy|homework|flashcard|\bexams?\b|\btutor\b|lecture|course notes|thesis"),
+    # --- Added 2026-12-23: pages by job role, as competitors (skillsmp.com) organise by occupation ---
+    ("product-management", "Product Managers", r"product manag|\bprds?\b|product (spec|requirement|discovery|strateg)|user stor(y|ies)|\bpm skill"),
+    ("legal", "Legal Work", r"\bai-legal|\blegal (assistant|skills?|research|writing|review|translation|work|ai)|lawyer|attorney|contract (review|draft|analys|redlin|audit)|\bndas?\b|paralegal|law firm|\bgdpr\b|commercial legal"),
     ("token-usage", "Reducing Token Usage", r"token (usage|cost|budget|saving|efficien)|save tokens|fewer tokens|reduce tokens|tokens? (usage|waste)|context window|context (rot|bloat)|caveman|usage limit|token.?hunter|context.?mode"),
 ]
 
@@ -3060,7 +3063,9 @@ def main() -> int:
     # Best-of guides
     bests = best_pages(skills)
     best_pages_cache[:] = bests
-    _KEEP_BEST = {"git", "game-dev", "docker", "obsidian", "data", "react", "marketing", "seo", "automation", "security"}
+    _KEEP_BEST = {"git", "game-dev", "docker", "obsidian", "data", "react", "marketing", "seo", "automation", "security",
+                  # Dec 23 2026: role pages; Snyk, Composio and several blogs rank articles for these queries
+                  "product-management", "legal"}
     for slug, label, items in bests:
         _pg = render_best(slug, label, items)
         if slug not in _KEEP_BEST:  # Dec 17 2026: topic pages with no search demand stay live but noindex

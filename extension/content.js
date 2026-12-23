@@ -1,9 +1,13 @@
-// Shows the SkillNest safety scan result on GitHub repository pages.
+// Shows the SkillNest safety scan result on GitHub repository pages and skills.sh skill pages.
 (() => {
   const SITE = "https://skillnest.dev";
   const RESERVED = new Set(["settings", "orgs", "organizations", "marketplace", "topics", "explore", "notifications",
     "search", "sponsors", "features", "login", "logout", "signup", "new", "codespaces", "pulls", "issues", "trending",
     "collections", "about", "pricing", "enterprise", "apps", "users", "account", "dashboard", "stars", "watching", "readme"]);
+  const ON_SKILLS_SH = /(^|\.)skills\.sh$/.test(location.hostname);
+  // skills.sh pages that are not a skill (first path segment)
+  const SKILLS_SH_RESERVED = new Set(["audits", "topic", "topics", "docs", "agent", "agents", "p", "official", "trending",
+    "hot", "packs", "security", "about", "contact", "privacy", "terms", "search", "api", "_next"]);
   const LABEL = {
     low: ["Low risk", "#16a34a"],
     review: ["Review first", "#d97706"],
@@ -37,6 +41,13 @@
 
   function repoFromPath() {
     const p = location.pathname.split("/").filter(Boolean);
+    if (ON_SKILLS_SH) {
+      // skills.sh/<owner>/<repo>/<skill>. A source with a dot in it (e.g. something.surge.sh) is not on GitHub.
+      if (!p.length || SKILLS_SH_RESERVED.has(p[0].toLowerCase())) return null;
+      if (p[0].includes(".")) return { offGithub: true, source: p[0], skill: p[1] || "" };
+      if (p.length < 2) return null;
+      return { owner: p[0], repo: p[1], sub: "", skill: p[2] || "" };
+    }
     if (p.length < 2 || RESERVED.has(p[0].toLowerCase())) return null;
     let sub = "";
     if (p[2] === "tree" && p.length > 4) sub = p.slice(4).join("/");
@@ -107,7 +118,13 @@
     try { chrome.runtime.sendMessage({ type: "result", state }, () => void chrome.runtime.lastError); } catch (e) {}
   }
 
-  function pick(rows, sub) {
+  function pick(rows, sub, skill) {
+    // skills.sh names the skill, not its folder: match the listing slug or the folder's last part.
+    if (skill) {
+      const k = skill.toLowerCase();
+      const hit = rows.filter((r) => r[0] === k || (r[3] || "").split("/").pop().toLowerCase() === k);
+      if (hit.length) return hit;
+    }
     // Inside a skill's folder: that skill. At the repo root: the whole-repo entry if there is one.
     if (sub) {
       const hit = rows.filter((r) => r[3] && (sub === r[3] || sub.startsWith(r[3] + "/")));
@@ -128,17 +145,18 @@
 
   function render(info, rows) {
     // Inside a folder, scan that folder; otherwise the whole repository.
-    const target = info.sub ? location.origin + location.pathname : info.owner + "/" + info.repo;
+    const target = ON_SKILLS_SH ? location.origin + location.pathname
+      : info.sub ? location.origin + location.pathname : info.owner + "/" + info.repo;
     const checker = `${SITE}/tools/skill-safety-checker/?repo=${encodeURIComponent(target)}`;
     const repo = info.owner + "/" + info.repo;
     if (!rows || !rows.length) {
-      if (pageShowsSkillMd()) {
+      if (ON_SKILLS_SH || pageShowsSkillMd()) {
         publish({ verdict: "unlisted", repo, color: "#6b7280", title: "Claude skill, not in SkillNest yet",
                   why: "", detail: "Scan it in your browser before installing.", href: checker, link: "Check it →" });
       } else publish(null);
       return;
     }
-    rows = pick(rows, info.sub);
+    rows = pick(rows, info.sub, info.skill);
     const worst = rows.reduce((w, r) => (RANK[r[1]] > RANK[w[1]] ? r : w), rows[0]);
     if (worst[1] === "unscanned" || !LABEL[worst[1]]) {
       publish({ verdict: "unscanned", repo, color: "#6b7280", title: "Listed on SkillNest, not scanned yet", why: "",
@@ -161,6 +179,12 @@
     lastUrl = location.href;
     const info = repoFromPath();
     if (!info) { publish(null); return; }
+    if (info.offGithub) {
+      publish({ verdict: "unlisted", repo: info.source, color: "#d97706", title: "Not hosted on GitHub",
+                why: `This skill comes from ${info.source}, so SkillNest cannot scan it.`,
+                detail: "Read every file it installs before you run it.", href: `${SITE}/tools/skill-safety-checker/#skills-sh`, link: "Why? →" });
+      return;
+    }
     const url = location.href;
     try {
       chrome.runtime.sendMessage({ type: "lookup", key: (info.owner + "/" + info.repo).toLowerCase() }, (res) => {

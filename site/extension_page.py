@@ -8,8 +8,8 @@ def render(layout, esc) -> str:
            if STORE_URL else '<p><strong>Coming soon to the Chrome Web Store.</strong> The source code is open on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/extension" rel="noopener">GitHub</a>.</p>')
     body = f"""<div class="wrap" style="max-width:820px">
 <section class="hero" style="padding:48px 0 16px">
-<h1>SkillNest for Chrome: see if a Claude Code skill is safe, right on GitHub</h1>
-<p>Open any Claude Code skill's repository on GitHub and a small badge in the corner shows its SkillNest safety scan result: Low risk, Review first or High risk, with a link to the full findings.</p>
+<h1>SkillNest for Chrome: see if a Claude Code skill is safe, right on GitHub and skills.sh</h1>
+<p>Open any Claude Code skill's repository on GitHub, or its page on skills.sh, and a small badge in the corner shows its SkillNest safety scan result: Low risk, Review first or High risk, with a link to the full findings.</p>
 {cta}
 </section>
 <section style="padding-top:8px">
@@ -29,7 +29,7 @@ def render(layout, esc) -> str:
 <li>Permissions: <code>storage</code>, to keep that public file for 12 hours and your corner-badge setting; <code>activeTab</code>, so the menu can show the result for the tab you clicked it on. No analytics, no ads, no accounts.</li>
 </ul>
 <h2>Why a badge on GitHub?</h2>
-<p class="long">Most people find skills through a link to a GitHub repository, not through a directory. A skill is code that Claude runs with your permissions, so the moment you are about to copy the install command is the moment a second opinion helps. The scan is pattern-based: Low risk means no risky patterns were found, not that a person audited the code.</p>
+<p class="long">Most people find skills through a link to a GitHub repository or a leaderboard like skills.sh. On skills.sh the badge also warns when a skill is not hosted on GitHub, which is how thousands of the malicious skills in the December 2026 skills.sh campaign were served. A skill is code that Claude runs with your permissions, so the moment you are about to copy the install command is the moment a second opinion helps. The scan is pattern-based: Low risk means no risky patterns were found, not that a person audited the code.</p>
 </section>
 </div>"""
     return layout(title="SkillNest Chrome Extension: Claude Skill Safety on GitHub",

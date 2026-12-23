@@ -1,5 +1,5 @@
 """End-to-end test: real extension in Chromium, GitHub pages replaced by fixtures, real skillnest.dev data."""
-import asyncio, json, sys, tempfile, time, glob
+import asyncio, json, os, sys, tempfile, time, glob
 from playwright.async_api import async_playwright
 
 EXT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/repo/extension"
@@ -34,13 +34,19 @@ async def main():
     async with async_playwright() as p:
         ctx = await p.chromium.launch_persistent_context(tempfile.mkdtemp(), executable_path=CHROME, headless=True,
             args=["--headless=new", f"--disable-extensions-except={EXT}", f"--load-extension={EXT}",
-                  "--proxy-server=http://127.0.0.1:35545"])
+                  "--proxy-server=" + os.environ.get("HTTPS_PROXY", "http://127.0.0.1:35545")])
         errors = []
         async def gh(route):
             url = route.request.url
             path = url.split("github.com", 1)[1].split("?")[0] or "/"
             await route.fulfill(status=200, content_type="text/html", body=fixture(path))
         await ctx.route("https://github.com/**", gh)
+        async def ssh(route):
+            path = route.request.url.split("skills.sh", 1)[1].split("?")[0] or "/"
+            await route.fulfill(status=200, content_type="text/html",
+                                body=f"<!doctype html><html><head><title>{path} | skills.sh</title></head><body><h1>{path}</h1></body></html>")
+        await ctx.route("https://skills.sh/**", ssh)
+        await ctx.route("https://www.skills.sh/**", ssh)
         page = await ctx.new_page()
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -101,6 +107,29 @@ async def main():
         await page.goto("https://github.com/blader/humanizer")
         r = await pill(page)
         check("other repos still show", r and r["title"] == "Low risk", r)
+
+        # v1.2: skills.sh pages
+        await page.goto("https://www.skills.sh/blader/humanizer/humanizer")
+        r = await pill(page)
+        check("skills.sh: listed skill shows its result", r and r["title"] == "Low risk", r)
+        await page.goto("https://www.skills.sh/anthropics/skills/docx")
+        r = await pill(page)
+        check("skills.sh: skill name picks that skill in a collection", r and "not scanned" in r["title"] and "skills.sh" in r["href"], r)
+        await page.goto("https://www.skills.sh/obra/superpowers/brainstorming")
+        r = await pill(page)
+        check("skills.sh: unknown skill name falls back to the repo", r and r["title"] == "Review first", r)
+        await page.goto("https://www.skills.sh/vercel-react-kit.surge.sh/find-skills")
+        r = await pill(page)
+        check("skills.sh: non-GitHub source gets a warning", r and r["title"] == "Not hosted on GitHub", r)
+        await page.goto("https://www.skills.sh/someone-unknown/not-a-repo/x")
+        r = await pill(page)
+        check("skills.sh: unlisted skill offers a check of the skills.sh link", r and "not in SkillNest" in r["title"] and "skills.sh" in r["href"], r)
+        await page.goto("https://www.skills.sh/audits")
+        r = await pill(page, 3)
+        check("skills.sh: audits page shows nothing", r is None, r)
+        await page.goto("https://skills.sh/")
+        r = await pill(page, 3)
+        check("skills.sh: home page shows nothing", r is None, r)
 
         # Cache: the list is downloaded once
         c1 = await sw.evaluate("chrome.storage.local.get('repoCache').then(x => x.repoCache && x.repoCache.t)")
