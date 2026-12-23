@@ -851,6 +851,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 {best_links_html(s, all_skills)}
 {pack_note_html(s, all_skills)}
 {X.glance_html(s)}
+{SV.trust_line(s)}
 <div class="m-only" style="gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0"><a style="background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a><span style="color:var(--muted);font-size:14px">{format(s.get('stars') or 0, ',')} ★ · by {esc(s['author'])}</span>{SV.chip(s)}</div>
 {shared_note(s)}
 
@@ -941,6 +942,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
             '<button type="button" data-catsort="stars" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:rgba(167,139,250,.2);color:inherit;cursor:pointer">Stars</button>'
             '<button type="button" data-catsort="commit" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Last commit</button>'
             '<button type="button" id="catScriptsToggle" aria-pressed="false" style="margin-left:6px;padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Has scripts only</button>'
+            '<button type="button" id="catLowToggle" aria-pressed="false" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">&#10003; Low risk only</button>'
             '</div>'
         )
         rows_data = [
@@ -955,6 +957,7 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
                 "install": install_cmd(x),
                 "repo_url": x.get("repo_url") or "",
                 "has_scripts": bool((x.get("meta") or {}).get("has_scripts")),
+                "low": (x.get("safety") or {}).get("verdict") == "low",
                 "commit_date": str((x.get("meta") or {}).get("pushed_at") or x.get("updated_at") or ""),
                 # Same rule as the server-rendered cards: own page if built, otherwise the GitHub repo.
                 "href": f"/skills/{x['slug']}/" if not x.get("thin") else (x.get("repo_url") or ""),
@@ -969,14 +972,14 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
             'if(!bar||!grid||!el)return;'
             'var items=JSON.parse(el.textContent||"[]");'
             'var q=String.fromCharCode(34);'
-            'var curMode="stars",onlyScripts=false;'
-            'var tgl=document.getElementById("catScriptsToggle");'
+            'var curMode="stars",onlyScripts=false,onlyLow=false;'
+            'var tgl=document.getElementById("catScriptsToggle"),tlow=document.getElementById("catLowToggle");'
             'var btnSt="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer";'
             'function e(v){return String(v||"").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split(q).join("&quot;");}'
             'function f(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+"k":String(n);}'
             'function render(){'
             'if(arguments.length&&typeof arguments[0]==="string")curMode=arguments[0];'
-            'var arr=items.filter(function(s){return !onlyScripts||!!s.has_scripts;});'
+            'var arr=items.filter(function(s){return (!onlyScripts||!!s.has_scripts)&&(!onlyLow||!!s.low);});'
             'if(curMode==="commit"){arr.sort(function(a,b){var da=a.commit_date||"",db=b.commit_date||"";if(da===db)return (b.stars||0)-(a.stars||0);if(!da)return 1;if(!db)return -1;return db.localeCompare(da);});}'
             'else{arr.sort(function(a,b){return (b.stars||0)-(a.stars||0);});}'
             'grid.innerHTML=arr.map(function(s){'
@@ -986,10 +989,12 @@ def render_listing(title: str, description: str, skills: list[dict], canonical: 
             'var gh=s.repo_url?"<a href="+q+e(s.repo_url)+q+" rel="+q+"noopener"+q+" aria-label="+q+e(s.name+" on GitHub")+q+" style="+q+"margin-left:8px;font-size:12px;opacity:.85"+q+">GitHub &rarr;</a>":"";'
             'return "<article class="+q+"card"+q+"><h3>"+(s.href?"<a href="+q+e(s.href)+q+(s.href.charAt(0)==="/"?"":" rel="+q+"nofollow noopener"+q)+">"+e(s.name)+"</a>":e(s.name))+"</h3><p>"+e(s.short_description)+"</p><div class="+q+"meta"+q+"><span class="+q+"chip"+q+">"+e(s.category)+"</span><span>"+f(s.stars)+" &#9733;</span><span>by "+e(s.author)+"</span>"+feat+scr+d+"</div><div style="+q+"margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"+q+"><button type="+q+"button"+q+" data-cmd="+q+e(s.install)+q+" style="+q+btnSt+q+">Copy install command</button>"+gh+"</div></article>";'
             '}).join("");'
+            'if(!arr.length)grid.innerHTML="<p style="+q+"color:var(--muted)"+q+">No skills here match these filters.</p>";'
             'bar.querySelectorAll("button[data-catsort]").forEach(function(b){b.style.background=b.getAttribute("data-catsort")===curMode?"rgba(167,139,250,.2)":"transparent";});'
             'if(tgl){tgl.setAttribute("aria-pressed",onlyScripts?"true":"false");tgl.style.background=onlyScripts?"rgba(167,139,250,.2)":"transparent";}'
+            'if(tlow){tlow.setAttribute("aria-pressed",onlyLow?"true":"false");tlow.style.background=onlyLow?"rgba(52,211,153,.2)":"transparent";}'
             '}'
-            'bar.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button[data-catsort]");if(b){render(b.getAttribute("data-catsort"));return;}var t=ev.target.closest&&ev.target.closest("#catScriptsToggle");if(t){onlyScripts=!onlyScripts;render();}});'
+            'bar.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button[data-catsort]");if(b){render(b.getAttribute("data-catsort"));return;}var t=ev.target.closest&&ev.target.closest("#catScriptsToggle");if(t){onlyScripts=!onlyScripts;render();return;}var lw=ev.target.closest&&ev.target.closest("#catLowToggle");if(lw){onlyLow=!onlyLow;render();}});'
             '})();</script>'
         )
     body = f"""<div class="wrap">
@@ -1841,24 +1846,25 @@ def website_jsonld() -> str:
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
-SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills…" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button></div>
+SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills…" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button><button type="button" id="qLow" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid #1f5f45;background:var(--card);color:#34d399;font-size:13px;cursor:pointer;white-space:nowrap">&#10003; Low risk</button></div>
 <div id="results" class="grid" style="margin-top:16px"></div>
 <script>
 (function(){
-  var q=document.getElementById('q'),qs=document.getElementById('qScripts'),out=document.getElementById('results'),data=null,onlyScripts=false;
+  var q=document.getElementById('q'),qs=document.getElementById('qScripts'),ql=document.getElementById('qLow'),out=document.getElementById('results'),data=null,onlyScripts=false,onlyLow=false;
   function hasScr(s){return !!s.has_scripts;}
   if(window.innerWidth>700)q.placeholder='Search skills by name, tag or use case… (press /)';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtStars(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+'k':String(n);}
-  function card(s){var scr=hasScr(s)?'<span class="chip">has scripts</span>':'';var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
+  function card(s){var scr=(s.low?'<span class="chip" style="color:#34d399">&#10003; Low risk</span>':'')+(hasScr(s)?'<span class="chip">has scripts</span>':'');var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
   var sortMode='stars';
   function commitDate(s){return String(s.pushed_at||s.updated_at||'');}
   function run(){
     var v=q.value.trim().toLowerCase();
     if(qs){qs.setAttribute('aria-pressed',onlyScripts?'true':'false');qs.style.background=onlyScripts?'rgba(167,139,250,.2)':'var(--card)';}
+    if(ql){ql.setAttribute('aria-pressed',onlyLow?'true':'false');ql.style.background=onlyLow?'rgba(52,211,153,.18)':'var(--card)';}
     if(!v){out.innerHTML='';return;}
     var terms=v.split(/\\s+/);
-    var hits=data.filter(function(s){var t=[s.name,s.slug,s.short_description,(s.tags||[]).join(' '),s.category].join(' ').toLowerCase();return (!onlyScripts||hasScr(s))&&terms.every(function(w){return t.indexOf(w)>-1;});});
+    var hits=data.filter(function(s){var t=[s.name,s.slug,s.short_description,(s.tags||[]).join(' '),s.category].join(' ').toLowerCase();return (!onlyScripts||hasScr(s))&&(!onlyLow||!!s.low)&&terms.every(function(w){return t.indexOf(w)>-1;});});
     if(sortMode==='commit'){
       hits.sort(function(a,b){var da=commitDate(a),db=commitDate(b);if(da===db)return (b.stars||0)-(a.stars||0);if(!da)return 1;if(!db)return -1;return db.localeCompare(da);});
     }else{
@@ -1874,6 +1880,7 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
   function load(cb){if(data)return cb();fetch('/data/search.json').then(function(r){return r.json();}).then(function(d){data=d;cb();});}
   q.addEventListener('input',function(){load(run);});
   if(qs){qs.addEventListener('click',function(){onlyScripts=!onlyScripts;load(run);});}
+  if(ql){ql.addEventListener('click',function(){onlyLow=!onlyLow;load(run);});}
   var p=new URLSearchParams(location.search).get('q');
   if(p){q.value=p;load(run);}
 })();
@@ -3236,9 +3243,12 @@ def main() -> int:
     from api_page import render_api
     write_file("api/index.html", render_api(layout, len(skills), list(_parts["categories"])))
     urls.append("/api/")
+    _low_slugs: set[str] = set()
     for s in skills:
         s["page"] = not s.get("thin")
         s["has_scripts"] = bool((s.get("meta") or {}).get("has_scripts"))  # used by the home search "Has scripts" filter
+        if (s.get("safety") or {}).get("verdict") == "low":
+            _low_slugs.add(s["slug"])
         s.pop("meta", None)
         s.pop("safety", None)
         s.pop("repo_listings", None)
@@ -3251,6 +3261,8 @@ def main() -> int:
         row["page"] = bool(s.get("page"))
         if s.get("has_scripts"):
             row["has_scripts"] = True
+        if s["slug"] in _low_slugs:
+            row["low"] = True
         _search.append(row)
     write_file("data/search.json", json.dumps(_search, ensure_ascii=False, separators=(",", ":")))
 

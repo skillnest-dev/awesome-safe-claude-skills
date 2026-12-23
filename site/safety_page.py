@@ -57,6 +57,19 @@ def chip(s: dict) -> str:
             f'title="Automated safety scan: {_e(label)}"><i></i>{_e(label)}</a>')
 
 
+def trust_line(s: dict) -> str:
+    """'Low risk in every scan since <date>': the scan history as one line near the top of a skill page."""
+    r = s.get("safety") or {}
+    evs = s.get("safety_history") or []
+    if r.get("verdict") != "low" or not evs or any(e.get("verdict") != "low" for e in evs):
+        return ""
+    first = evs[0].get("date") or ""
+    if not first or first >= (r.get("scanned_at") or ""):
+        return ""  # only one scan so far: nothing to show yet
+    return (f'<p style="margin:8px 0 0;font-size:14px;color:#86efac">&#10003; No risky patterns in any weekly scan since '
+            f'{_e(first)} <a href="#safety" style="font-size:13px">(scan history)</a></p>')
+
+
 def _repo(url: str):
     m = re.match(r"https?://github\.com/([^/]+)/([^/#?]+)", url or "")
     return (m.group(1), m.group(2).removesuffix(".git")) if m else None

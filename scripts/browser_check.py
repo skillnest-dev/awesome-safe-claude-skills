@@ -59,6 +59,22 @@ def main() -> int:
         n2 = page.locator("#results article").count()
         check(n2 >= 1, f"Home search: with \"Has scripts\" on, \"pdf\" showed {n2} results (expected at least 1).")
 
+        page.click("#qScripts")  # off again
+        page.click("#qLow")
+        page.wait_for_timeout(500)
+        check(page.get_attribute("#qLow", "aria-pressed") == "true", "Home search: the \"Low risk\" button does not toggle.")
+        n_low = page.locator("#results article").count()
+        chips = page.locator("#results article .chip", has_text="Low risk").count()
+        check(n_low >= 1 and chips >= n_low, f"Home search: \"Low risk\" filter showed {n_low} results, {chips} marked Low risk.")
+
+        page.goto(SITE + "/category/development/", wait_until="load")
+        before = page.locator("section .grid article").count()
+        page.click("#catLowToggle")
+        page.wait_for_timeout(300)
+        after = page.locator("section .grid article").count()
+        check(page.get_attribute("#catLowToggle", "aria-pressed") == "true" and 0 < after <= before,
+              f"Category page: \"Low risk only\" went from {before} to {after} skills.")
+
         page.goto(SITE + "/?q=seo", wait_until="domcontentloaded")
         try:
             page.wait_for_selector("#results article", timeout=15000)
@@ -121,7 +137,7 @@ def main() -> int:
         print(f"\n## Browser check: {len(problems)} problem(s)\n")
         print("\n".join(f"- {x}" for x in problems))
         return 1
-    print("\nBrowser check: search, filters, nav menus and the safety checker work on desktop and phone.")
+    print("\nBrowser check: search, filters (scripts, low risk), nav menus and the safety checker work on desktop and phone.")
     return 0
 
 
