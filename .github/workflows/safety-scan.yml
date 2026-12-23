@@ -1,8 +1,10 @@
 name: Safety scan
 
 on:
-  schedule:
-    - cron: '0 4 * * 0'   # Sunday 04:00 UTC, after the weekly scrape
+  # Runs right after every scrape (Sun + Wed), so new skills get a result the same day.
+  workflow_run:
+    workflows: ["Weekly scrape + rebuild"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       force:
@@ -19,10 +21,13 @@ concurrency:
 
 jobs:
   scan:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # pick up the skills.json the scrape just committed
 
       - uses: actions/setup-python@v6
         with:
@@ -40,6 +45,6 @@ jobs:
             echo "No changes."
             exit 0
           fi
-          git commit -m "chore: weekly safety scan"
+          git commit -m "chore: safety scan"
           git pull --rebase --autostash
           git push
