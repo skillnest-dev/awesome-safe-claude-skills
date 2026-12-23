@@ -57,6 +57,22 @@ function inScope(rel,scope){
  return ROOT_DIRS.indexOf(parts[0])>=0&&parts.length<=6;
 }
 function kind(rel){var e=ext(rel.split("/").pop());if(e===".md")return "doc";if(CODE_EXT.indexOf(e)>=0||!e)return "code";return "config";}
+function unpinnedMcp(rel,text){
+ var data;try{data=JSON.parse(text);}catch(e){return [];}
+ var sv=data&&typeof data==="object"?data.mcpServers:null;if(!sv||typeof sv!=="object")return [];
+ var out=[],lines=text.split("\n");
+ Object.keys(sv).forEach(function(k){var c=sv[k];if(!c||typeof c!=="object")return;
+  var cmd=String(c.command||"").split("/").pop().toLowerCase(),args=(Array.isArray(c.args)?c.args:[]).map(String);
+  if((cmd==="pnpm"||cmd==="yarn")&&args[0]==="dlx"){cmd="npx";args=args.slice(1);}
+  if(cmd==="uv"&&args[0]==="tool"&&args[1]==="run"){cmd="uvx";args=args.slice(2);}
+  if(["npx","bunx","pnpx","uvx"].indexOf(cmd)<0)return;
+  var i=args.indexOf("--from"),pkg=cmd==="uvx"&&i>=0&&i+1<args.length?args[i+1]:(args.find(function(a){return a.charAt(0)!=="-";})||"");
+  if(!pkg||/^[.\/~$]/.test(pkg))return;
+  var pinned=cmd==="uvx"?/(==|@)\d/.test(pkg):/^(@[^\/@]+\/)?[^@]+@\d/.test(pkg);if(pinned)return;
+  var ln=0;for(var j=0;j<lines.length;j++){if(lines[j].indexOf(pkg)>=0){ln=j+1;break;}}
+  out.push({rule:"unpinned-mcp",severity:"medium",label:"Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",file:rel,line:ln,snippet:(cmd+" "+pkg).slice(0,160)});});
+ return out.slice(0,3);
+}
 function scan(files){
  var findings=[],hosts={},per={},hasCode=false,hooks=false,mcp=false;
  Object.keys(files).sort().forEach(function(rel){
@@ -68,7 +84,7 @@ function scan(files){
   if(low==="hooks/hooks.json"||low===".claude/settings.json"||low===".claude/settings.local.json"||/\/hooks\/hooks\.json$/.test(low)){
    if(/"hooks"\s*:\s*\{[\s\S]*?"command"/.test(text)||(/hooks\.json$/.test(low)&&text.indexOf('"command"')>=0))hooks=true;}
   if(/\.claude-plugin\/plugin\.json$/.test(low)&&/"hooks"\s*:/.test(text))hooks=true;
-  if(/\.mcp\.json$/.test(low)||/"mcpServers"\s*:/.test(text))mcp=true;
+  if(/\.mcp\.json$/.test(low)||/"mcpServers"\s*:/.test(text)){mcp=true;if(/\.json$/.test(low))findings=findings.concat(unpinnedMcp(rel,text));}
   text.split("\n").forEach(function(line,idx){
    var ln=idx+1;if(line.length>2000)line=line.slice(0,2000);
    if(k==="code"){var m;URL_RX.lastIndex=0;while((m=URL_RX.exec(line))){var h=m[1].toLowerCase().replace(/\.$/,"");if(h.indexOf(".")>=0&&!BENIGN.test(h)&&!/\.(local|internal)$/.test(h))hosts[h]=1;}}
@@ -193,6 +209,7 @@ RULE_ROWS = [
     ("High", "Hides instructions with invisible Unicode tag characters"),
     ("Review", "Downloads a remote script and pipes it into a shell (curl … | bash)"),
     ("Review", "Installs hooks that run commands automatically, or bundles an MCP server"),
+    ("Review", "Starts an MCP server with npx or uvx and no pinned version, so the next package release runs on startup"),
     ("Review", "Reads the macOS Keychain, touches SSH keys, posts to Discord/Telegram/Slack webhooks"),
     ("Review", "Sends telemetry or analytics, or hides text with zero-width characters"),
     ("Info", "Runs shell commands, uses sudo, reads environment variables, contacts other hosts"),

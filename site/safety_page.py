@@ -65,6 +65,7 @@ def _repo(url: str):
 RULE_TEXT = {
     "remote-pipe": "pipes a remote script into a shell",
     "mcp": "bundles an MCP server",
+    "unpinned-mcp": "starts an MCP server from an unpinned package",
     "hooks": "installs hooks that run automatically",
     "ssh-access": "touches SSH keys",
     "keychain": "reads macOS Keychain credentials",

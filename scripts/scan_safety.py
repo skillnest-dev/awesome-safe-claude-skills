@@ -250,6 +250,48 @@ def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], boo
     return sha, files, truncated
 
 
+UNPINNED_LABEL = "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill"
+_RUNNERS = {"npx", "bunx", "pnpx", "uvx"}
+
+
+def unpinned_mcp(rel: str, text: str) -> list[dict]:
+    """MCP servers in a JSON config that launch `npx pkg` / `uvx pkg` without an exact version."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    if not isinstance(servers, dict):
+        return []
+    out = []
+    for cfg in servers.values():
+        if not isinstance(cfg, dict):
+            continue
+        cmd = str(cfg.get("command") or "").rsplit("/", 1)[-1].lower()
+        args = [str(a) for a in (cfg.get("args") or []) if isinstance(a, (str, int, float))]
+        if cmd in ("pnpm", "yarn") and args[:1] == ["dlx"]:
+            cmd, args = "npx", args[1:]
+        if cmd == "uv" and args[:2] == ["tool", "run"]:
+            cmd, args = "uvx", args[2:]
+        if cmd not in _RUNNERS:
+            continue
+        pkg = ""
+        if cmd == "uvx" and "--from" in args and args.index("--from") + 1 < len(args):
+            pkg = args[args.index("--from") + 1]
+        else:
+            pkg = next((a for a in args if not a.startswith("-")), "")
+        if not pkg or pkg.startswith((".", "/", "~", "$")):
+            continue
+        pinned = (re.search(r"(==|@)\d", pkg) if cmd == "uvx"
+                  else re.match(r"^(@[^/@]+/)?[^@]+@\d", pkg))
+        if pinned:
+            continue
+        ln = next((i for i, l in enumerate(text.split("\n"), 1) if pkg in l), 0)
+        out.append({"rule": "unpinned-mcp", "severity": "medium", "label": UNPINNED_LABEL,
+                    "file": rel, "line": ln, "snippet": f"{cmd} {pkg}"[:160]})
+    return out[:3]
+
+
 def scan_files(files: dict[str, str]) -> dict:
     findings, hosts = [], set()
     per_rule: dict[str, int] = {}
@@ -269,6 +311,8 @@ def scan_files(files: dict[str, str]) -> dict:
             hooks = True
         if low.endswith(".mcp.json") or re.search(r'"mcpServers"\s*:', text):
             mcp = True
+            if low.endswith(".json"):
+                findings.extend(unpinned_mcp(rel, text))
         for ln, line in enumerate(text.split("\n"), 1):
             if len(line) > 2000:
                 line = line[:2000]
