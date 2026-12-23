@@ -1851,7 +1851,7 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
     out.innerHTML=bar+note+items;
     out.querySelectorAll('button[data-sort]').forEach(function(btn){btn.addEventListener('click',function(){sortMode=btn.getAttribute('data-sort');run();});});
   }
-  function load(cb){if(data)return cb();fetch('/data/skills.json').then(function(r){return r.json();}).then(function(d){data=d;cb();});}
+  function load(cb){if(data)return cb();fetch('/data/search.json').then(function(r){return r.json();}).then(function(d){data=d;cb();});}
   q.addEventListener('input',function(){load(run);});
   if(qs){qs.addEventListener('click',function(){onlyScripts=!onlyScripts;load(run);});}
   var p=new URLSearchParams(location.search).get('q');
@@ -3223,6 +3223,16 @@ def main() -> int:
         s.pop("safety", None)
         s.pop("repo_listings", None)
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
+    # Small index for the in-page search and the safety checker (~3 MB instead of ~18 MB).
+    _sk = ("slug", "name", "short_description", "tags", "category", "stars", "author", "repo_url", "install", "updated_at")
+    _search = []
+    for s in skills:
+        row = {k: s[k] for k in _sk if s.get(k) not in (None, "", [])}
+        row["page"] = bool(s.get("page"))
+        if s.get("has_scripts"):
+            row["has_scripts"] = True
+        _search.append(row)
+    write_file("data/search.json", json.dumps(_search, ensure_ascii=False, separators=(",", ":")))
 
     # Standalone how-to guides written as markdown
     _made = _guides.create_missing(OUT, _GUIDES, layout, esc)
