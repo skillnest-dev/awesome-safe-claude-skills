@@ -58,6 +58,10 @@ def trending() -> list[dict]:
     rx = re.compile(r'\\"source\\":\\"([^"\\]+)\\",\\"skillId\\":\\"([^"\\]+)\\",\\"name\\":\\"[^"\\]*\\",\\"installs\\":(\d+)')
     seen, out = set(), []
     for src, sid, n in rx.findall(html):
+        # Keep GitHub sources (owner/repo) only. In Dec 2026 the skills.sh trending list was flooded
+        # with malicious skills hosted on surge.sh (JFrog report), and those sources have no "/".
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", src):
+            continue
         if (src, sid) not in seen:
             seen.add((src, sid))
             out.append({"source": src.lower(), "skill": sid, "weekly": int(n)})

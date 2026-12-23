@@ -782,6 +782,11 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
                          f"<a href='{esc(s.get('repo_url') or '#')}' rel='noopener'>GitHub</a>.</p>"
                          "<p>General help: <a href='/blog/how-to-install-claude-skills/'>every install method</a> · "
                          "<a href='/blog/claude-code-skill-not-loading/'>skill not loading?</a></p>")
+        _cli = X.skills_cli_cmd(s)
+        if _cli:
+            install_block += X._inst("Other agents (Cursor, Codex, Gemini CLI…) — skills CLI", _cli,
+                                     "<p>Installs only the repository's SKILL.md skills into the agents you pick. "
+                                     "The author's steps above may set up more, such as scripts or an MCP server.</p>")
     faq, faq_jsonld = faq_block(s, cmd, all_skills)
 
     safety_html = SV.section(s)
@@ -2450,7 +2455,12 @@ def rising_skills(skills: list[dict], min_gain: int = 10, limit: int = 40) -> tu
     for s in skills:
         if s.get("thin") or s["slug"] not in base:
             continue
-        gain = (s.get("stars") or 0) - (base[s["slug"]] or 0)
+        before = base[s["slug"]] or 0
+        gain = (s.get("stars") or 0) - before
+        # A 0 in the snapshot means "not looked up", and a jump of more than 3x in a week is almost
+        # always a changed repo behind the slug, not real growth: leave both out.
+        if before <= 0 or gain > before * 3:
+            continue
         if gain >= min_gain:
             rows.append((s, gain, base[s["slug"]] or 0))
     rows.sort(key=lambda r: -r[1])

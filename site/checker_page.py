@@ -95,7 +95,11 @@ function scan(files){
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function parse(input){
  var s=input.trim().replace(/\.git$/,"").replace(/\/+$/,"");
- var m=s.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/\s]+)\/([^\/\s#?]+)(?:\/(?:tree|blob)\/([^\/\s]+)(?:\/(.*))?)?/i)||s.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+ var k=s.match(/^(?:https?:\/\/)?(?:www\.)?skills\.sh\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:\/([A-Za-z0-9_.:-]+))?\/?(?:[?#].*)?$/i);
+ if(k&&!/^(audits|topic|topics|docs|agent|agents|p|official|trending|hot|packs|security|about|contact|privacy|terms|search|api)$/i.test(k[1]))return {owner:k[1],repo:k[2],ref:"",path:"",skill:k[3]||"",from:"skills.sh"};
+ var n=s.match(/^(?:npx\s+)?skills\s+add\s+(?:https?:\/\/(?:www\.)?github\.com\/)?([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?(?:\s+(?:--skill|-s)\s+([A-Za-z0-9_.:-]+))?\s*$/i);
+ if(n)return {owner:n[1],repo:n[2],ref:"",path:"",skill:n[3]||"",from:"npx skills"};
+ var m=s.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/\s]+)\/([^\/\s#?]+)(?:\/(?:tree|blob)\/([^\/\s]+)(?:\/(.*))?)?/i)||s.match(/^([A-Za-z0-9_-]+)\/([A-Za-z0-9_.-]+)$/);
  if(!m)return null;
  var path=(m[4]||"").replace(/\/SKILL\.md$/i,"").replace(/^\/+|\/+$/g,"");
  return {owner:m[1],repo:m[2],ref:m[3]||"",path:path};
@@ -112,13 +116,19 @@ async function listing(owner,repo,path){
 }
 async function run(){
  var p=parse($("sc-url").value);
- if(!p){status("Enter a GitHub URL such as https://github.com/owner/repo or owner/repo.");return;}
+ if(!p){status("Enter a GitHub URL such as https://github.com/owner/repo, a skills.sh link, or an npx skills add command.");return;}
  $("sc-run").disabled=true;
  try{
   status("Reading the repository…");
   var ref=p.ref;
   if(!ref){var info=await gh("https://api.github.com/repos/"+p.owner+"/"+p.repo);ref=info.default_branch;}
   var tree=await gh("https://api.github.com/repos/"+p.owner+"/"+p.repo+"/git/trees/"+encodeURIComponent(ref)+"?recursive=1");
+  if(p.skill&&!p.path){
+   var want=p.skill.toLowerCase(),dirs=(tree.tree||[]).filter(function(t){return t.type==="blob"&&/(^|\/)SKILL\.md$/i.test(t.path);}).map(function(t){return t.path.replace(/\/?SKILL\.md$/i,"");});
+   var hit=dirs.find(function(d){return d.split("/").pop().toLowerCase()===want;});
+   if(hit!==undefined)p.path=hit;
+   else if(dirs.length>1){status("Found "+dirs.length+" skills in "+p.owner+"/"+p.repo+" but none in a folder named \u201c"+p.skill+"\u201d. Paste the GitHub link to the skill's folder instead.");return;}
+  }
   var blobs=(tree.tree||[]).filter(function(t){return t.type==="blob"&&t.size<=200*1024&&inScope(t.path,p.path);});
   var truncated=!!tree.truncated||blobs.length>120;blobs=blobs.slice(0,120);
   if(!blobs.length){status("No skill files found"+(p.path?" under "+p.path:"")+". Point the checker at the folder that contains SKILL.md.");return;}
@@ -141,7 +151,7 @@ function render(r,p,ref,truncated,listed){
  var list=listed?'<p style="margin-top:10px">This skill is listed on SkillNest: <a href="'+(listed.page===false?esc(listed.repo_url):'/skills/'+esc(listed.slug)+'/')+'">'+esc(listed.name||listed.slug)+'</a> (install command, alternatives, weekly re-scan'+(r.verdict==="low"?', README badge':'')+').</p>':'<p style="margin-top:10px">Not listed on SkillNest yet. <a href="/submit/">Submit it</a> to get a weekly scan and a page with install commands.</p>';
  $("sc-out").innerHTML='<div class="safety-box"><div class="head"><span class="sv" style="background:'+V[1]+';color:'+V[2]+'"><i></i>'+V[0]+'</span><span style="font-size:14px">'+esc(V[3])+'</span></div>'
   +'<ul>'+facts.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+(items?'<ul>'+items+'</ul>':'')
-  +'<p class="foot">Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code.</p></div>'+list+badge(r,p,listed);
+  +'<p class="foot">'+(p.from?'Resolved from the '+esc(p.from)+' link to its GitHub source. ':'')+'Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code.</p></div>'+list+badge(r,p,listed);
  if(location.hash==="#badge"&&$("sc-badge"))$("sc-badge").scrollIntoView({behavior:"smooth"});
 }
 function badge(r,p,listed){
@@ -191,6 +201,8 @@ FAQ = [
      "It means none of the scan's patterns matched. A pattern scan can miss well-hidden code and cannot judge what a skill's instructions ask Claude to do, so still skim the scripts of any skill that runs code."),
     ("Why did a legitimate skill get flagged?",
      "Many useful skills download installers, run shell commands or read API keys. A flag means 'look at this line', not 'this is malware'. Each finding shows the line so you can judge it."),
+    ("Can I check a skill from skills.sh?",
+     "Yes. Paste its skills.sh page or its npx skills add command. The checker reads the public GitHub repository behind it and scans the skill's folder. Skills that are not hosted on GitHub cannot be checked here."),
     ("Can I check a private repository?",
      "No, only public GitHub repositories. For private skills, run the same rules from the open-source scanner in the SkillNest repository."),
 ]
@@ -205,20 +217,23 @@ def render_checker(layout, stats: dict) -> str:
     body = f"""<div class="wrap">
 <section class="hero" style="padding:44px 0 20px">
 <h1>Claude Skill Safety Checker</h1>
-<p>Paste a GitHub link to any Claude Code skill and see what it does on your machine before you install it: scripts, shell commands, hooks, MCP servers, network hosts and credential access, each linked to the exact line. Free, runs in your browser.</p>
+<p>Paste a GitHub link, a skills.sh page or an <code>npx skills add</code> command for any Claude Code skill and see what it does on your machine before you install it: scripts, shell commands, hooks, MCP servers, network hosts and credential access, each linked to the exact line. Free, runs in your browser.</p>
 </section>
 <section class="detail" style="display:block;padding-top:0">
-<label for="sc-url" style="font-weight:600">GitHub URL of the skill</label>
+<label for="sc-url" style="font-weight:600">GitHub or skills.sh link to the skill</label>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
-<input id="sc-url" type="text" placeholder="https://github.com/owner/repo or owner/repo/tree/main/skills/name" style="flex:1;min-width:260px;padding:10px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.06);color:inherit;font-size:14px">
+<input id="sc-url" type="text" placeholder="github.com/owner/repo, a skills.sh link, or npx skills add owner/repo" style="flex:1;min-width:260px;padding:10px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.06);color:inherit;font-size:14px">
 <button id="sc-run" type="button" style="padding:10px 18px;border-radius:8px;border:0;background:#34d399;color:#0b0b0f;font-weight:700;cursor:pointer">Check skill</button>
 </div>
-<p style="font-size:13px;opacity:.75">Try: <a href="#" data-try="https://github.com/blader/humanizer">blader/humanizer</a> · <a href="#" data-try="https://github.com/anthropics/skills/tree/main/skills/pdf">anthropics/skills (pdf)</a> · <a href="#" data-try="https://github.com/skillnest-dev/skill-doctor">skillnest-dev/skill-doctor</a></p>
+<p style="font-size:13px;opacity:.75">Try: <a href="#" data-try="https://github.com/blader/humanizer">blader/humanizer</a> · <a href="#" data-try="https://github.com/anthropics/skills/tree/main/skills/pdf">anthropics/skills (pdf)</a> · <a href="#" data-try="https://github.com/skillnest-dev/skill-doctor">skillnest-dev/skill-doctor</a> · <a href="#" data-try="https://skills.sh/vercel-labs/skills/find-skills">skills.sh: find-skills</a></p>
 <div id="sc-out" aria-live="polite" style="margin-top:16px"></div>
 </section>
 <section class="detail" style="display:block;padding-top:10px">
 <h2>Why check a skill before installing it?</h2>
 <p>A Claude Code skill is a folder of instructions, and often scripts, that Claude can run on your machine with your permissions. Our weekly scan of {total:,} public skills found {review:,} that do something worth reviewing first, such as piping a remote script into a shell or installing hooks that run automatically{f", and {high} that matched high-risk patterns" if high else ""}. Most are legitimate, but you should know before you install. Read the <a href="/blog/claude-code-skills-security-report/">Claude Code skills security report</a>, see the <a href="/safety/">full scan results</a> and <a href="/safety/claude-skills-security-risks/">the security risks of Claude skills</a>.</p>
+<h2 id="skills-sh">Checking a skill you found on skills.sh</h2>
+<p>Paste the skill's skills.sh page (for example <code>skills.sh/owner/repo/skill-name</code>) or its <code>npx skills add</code> command. The checker finds the skill's folder in the GitHub repository behind it and scans the files that will land on your machine.</p>
+<p>skills.sh shows audit results from three outside services for each skill (Gen Agent Trust Hub, Socket and Snyk). They can disagree with each other, and a result marked "Pending" has nothing to show yet. In December 2026 JFrog <a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" rel="noopener">reported thousands of malicious skills</a> on the skills.sh leaderboard whose install steps ran a remote script. This checker does not replace those audits: it shows you the exact lines behind each finding, so you can see for yourself what a skill does before you install it.</p>
 <h2>What the checker looks for</h2>
 <div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px"><tr><th>Level</th><th style="text-align:left">Pattern</th></tr>{rows}</table></div>
 <p>It reads the files that belong to the skill (SKILL.md, its scripts, hooks, plugin and MCP config), skips tests, examples and vendored code, and reports at most a few matches per rule. The rules are the same ones SkillNest runs every week, and the scanner is <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">open source</a>.</p>
@@ -240,7 +255,7 @@ def render_checker(layout, stats: dict) -> str:
     extra = "".join('<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in ld)
     return layout(
         title="Claude Skill Safety Checker: Scan a Skill Before Installing",
-        description="Free safety checker for Claude Code skills. Paste a GitHub link to see scripts, hooks, MCP servers, network hosts and credential access, line by line. Runs in your browser.",
+        description="Free safety checker for Claude Code skills. Paste a GitHub or skills.sh link to see scripts, hooks, MCP servers, network hosts and credential access, line by line. Runs in your browser.",
         body=body + "<script>" + CHECK_JS + "</script>",
         canonical="/tools/skill-safety-checker/",
         extra_head=extra,
