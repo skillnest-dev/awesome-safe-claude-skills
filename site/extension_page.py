@@ -1,6 +1,6 @@
 """Landing page for the SkillNest browser extension (also its privacy statement for the Chrome Web Store)."""
 
-STORE_URL = ""  # set once the Chrome Web Store listing is live
+STORE_URL = "https://chromewebstore.google.com/detail/fbkoglodbbajpplofjdllhemakagndpk"
 
 
 def render(layout, esc) -> str:
