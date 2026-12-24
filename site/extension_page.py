@@ -25,7 +25,7 @@ def render(layout, esc) -> str:
 <ul class="long" style="margin:0 0 6px 18px">
 <li>The extension does not collect, store or send any data about you or the pages you visit.</li>
 <li>Twice a day it downloads one public file, <a href="/api/v1/repos.json">skillnest.dev/api/v1/repos.json</a>, the same list anyone can read. Looking up the repository you are viewing happens on your computer.</li>
-<li>It only runs on github.com, and only reads the page address and whether the file list shows a SKILL.md.</li>
+<li>It only runs on github.com and skills.sh. On GitHub it reads the page address and whether the file list shows a SKILL.md; on skills.sh it reads only the page address.</li>
 <li>Permissions: <code>storage</code>, to keep that public file for 12 hours and your corner-badge setting; <code>activeTab</code>, so the menu can show the result for the tab you clicked it on. No analytics, no ads, no accounts.</li>
 </ul>
 <h2>Why a badge on GitHub?</h2>
