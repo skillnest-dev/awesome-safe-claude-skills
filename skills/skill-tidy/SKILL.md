@@ -26,7 +26,8 @@ Add `--json` if you want to process the result yourself.
 3. Overlaps: for each pair, read both SKILL.md files and say whether they really do the same job. If they do, suggest keeping one and say which and why (clearer description, actively maintained, fewer permissions). If they don't, say so.
 4. Vague descriptions: offer to rewrite the description so it says what the skill does and when to use it. Only edit after the user says yes, and only for skills the user wrote or explicitly asks you to change.
 5. Large or long-unchanged skills: mention them briefly. Old does not mean broken; it often just means stable.
-6. End with a short list of suggested actions, in order of benefit.
+6. If the always-on total is high, say so and suggest adding `disable-model-invocation: true` to the frontmatter of skills the user only runs by hand: they stay available as slash commands but stop taking space in every session. Only edit after the user says yes.
+7. End with a short list of suggested actions, in order of benefit.
 
 Keep it short. Do not lecture about every skill that is fine.
 

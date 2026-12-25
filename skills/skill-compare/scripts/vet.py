@@ -170,7 +170,11 @@ class Capped(io.RawIOBase):
         return n
 
 
+SEEN_PATHS: set[str] = set()  # every file path seen while reading, including ones not read (for .sig / evals checks)
+
+
 def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], bool]:
+    SEEN_PATHS.clear()
     resp = fetch_tree(owner, repo)
     if resp is None:
         raise LookupError("not found")
@@ -182,6 +186,8 @@ def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], boo
                 top, _, rel = m.name.partition("/")
                 if not sha and "-" in top:
                     sha = top.rsplit("-", 1)[-1][:40]
+                if m.isfile() and rel:
+                    SEEN_PATHS.add(rel)
                 if not m.isfile() or not rel or m.size > MAX_FILE or not scope_fn(rel):
                     continue
                 if len(files) >= MAX_FILES:
@@ -297,10 +303,76 @@ def extra_checks(files: dict[str, str]) -> list[dict]:
     return out[:10]
 
 
+# ---------- Agent Skills format and cost (agentskills.io/specification) ----------
+NAME_OK = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+WHEN_RX = re.compile(r"\b(use (this |it )?(skill )?(when|whenever|for|to|if|after|before)|when (the )?(user|you)|whenever|trigger)", re.I)
+SIG_RX = re.compile(r"(^|/)(skill\.oms\.sig|[^/]+\.sigstore(\.json)?|[^/]+\.bundle\.json|SIGNATURE[^/]*|[^/]+\.sig)$", re.I)
+EVALS_RX = re.compile(r"(^|/)(evals?)/[^/]+\.(json|ya?ml|jsonl)$", re.I)
+
+
+def _frontmatter(text: str) -> dict:
+    m = re.match(r"^---\r?\n(.*?)\r?\n---", text or "", re.S)
+    if not m:
+        return {}
+    fm, key = {}, None
+    for line in m.group(1).split("\n"):
+        km = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
+        if km:
+            key, val = km.group(1), km.group(2).strip()
+            fm[key] = "" if val in ("|", ">", "|-", ">-") else val.strip("\"'")
+        elif key and line.startswith((" ", "\t")):
+            fm[key] = (fm[key] + " " + line.strip()).strip()
+    return fm
+
+
+def spec_report(files: dict[str, str]) -> dict:
+    """Checks every SKILL.md against the Agent Skills format rules, plus what it costs to keep installed."""
+    out = []
+    for rel in sorted(p for p in files if p.rsplit("/", 1)[-1] == "SKILL.md"):
+        text = files[rel]
+        fm = _frontmatter(text)
+        folder = rel.rsplit("/", 2)[-2] if "/" in rel else ""
+        name, desc = fm.get("name", ""), fm.get("description", "")
+        issues = []
+        if not fm:
+            issues.append("no frontmatter (--- name / description ---), so agents may not load it")
+        else:
+            if not name:
+                issues.append("no name field")
+            elif len(name) > 64 or not NAME_OK.match(name):
+                issues.append(f"name '{name}' must be 1-64 lowercase letters, digits and single hyphens")
+            elif folder and name != folder:
+                issues.append(f"name '{name}' does not match its folder '{folder}'")
+            if not desc:
+                issues.append("no description, so the agent cannot tell when to use it")
+            elif len(desc) > 1024:
+                issues.append(f"description is {len(desc)} characters (limit 1024)")
+            elif not WHEN_RX.search(desc):
+                issues.append("description never says when to use it (add a 'Use when ...' sentence)")
+            if len(fm.get("compatibility", "")) > 500:
+                issues.append("compatibility is over 500 characters")
+        body_lines = text.count("\n") + 1
+        if body_lines > 500:
+            issues.append(f"SKILL.md is {body_lines} lines; the spec suggests under 500 and moving detail to references/")
+        base = rel[: -len("SKILL.md")]
+        seen = SEEN_PATHS or set(files)
+        out.append({
+            "file": rel, "name": name, "issues": issues, "lines": body_lines,
+            # name + description are loaded in every session for every installed skill (~4 characters per token)
+            "always_on_tokens": round((len(name) + len(desc)) / 4) + 8,
+            "has_evals": any(EVALS_RX.search(p[len(base):]) for p in seen if p.startswith(base)),
+            "signed": any(SIG_RX.search(p[len(base):]) for p in seen if p.startswith(base) and p[len(base):].count("/") == 0),
+        })
+    return {"skills": out, "always_on_tokens": sum(x["always_on_tokens"] for x in out)}
+
+
 # ---------- collecting files ----------
 def collect_local(root: Path) -> dict[str, str]:
     files: dict[str, str] = {}
+    SEEN_PATHS.clear()
     for p in sorted(root.rglob("*")):
+        if p.is_file() and ".git" not in p.parts:
+            SEEN_PATHS.add(p.relative_to(root).as_posix())
         if len(files) >= MAX_FILES:
             break
         if ".git" in p.parts:
@@ -389,6 +461,7 @@ def installed_dirs() -> list[tuple[str, Path]]:
 
 def full_scan(files: dict[str, str]) -> dict:
     r = scan_files(files)
+    r["spec"] = spec_report(files)
     more = extra_checks(files)
     if more:
         r["findings"] = sorted(r["findings"] + more, key=lambda f: (-SEV_RANK[f["severity"]], f["rule"], f["file"], f["line"]))
@@ -414,6 +487,14 @@ def print_report(title: str, r: dict) -> None:
         print(f"  [{f['severity'].upper()}] {f['label']}{loc}")
         if f.get("snippet"):
             print(f"      {f['snippet']}")
+    sp = r.get("spec") or {}
+    if sp.get("skills"):
+        print(f"Format and cost: {len(sp['skills'])} SKILL.md, about {sp['always_on_tokens']:,} tokens loaded in every session once installed")
+        for s in sp["skills"]:
+            extra = [x for x, on in (("has evals", s["has_evals"]), ("signed", s["signed"])) if on]
+            print(f"  {s['file']}: {s['lines']} lines, ~{s['always_on_tokens']} tokens always on" + (f" ({', '.join(extra)})" if extra else ""))
+            for i in s["issues"]:
+                print(f"    - {i}")
 
 
 def main() -> int:

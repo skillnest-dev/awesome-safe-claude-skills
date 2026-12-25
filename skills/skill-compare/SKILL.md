@@ -33,4 +33,6 @@ Do not call either skill "safe". Stars and recent pushes show popularity and act
 
 - GitHub rows are blank when the API is unreachable or rate-limited (60 requests an hour without a token). Say so rather than guessing.
 - "Description says when to use it" matters because Claude decides when to load a skill from its description alone.
+- "Always-on context cost" is the name and description, which load in every session once the skill is installed. With many skills installed this adds up, so a smaller cost is a real advantage when the two skills do the same job.
+- "Agent Skills format issues" counts problems against the spec at https://agentskills.io/specification (name rules, description length, SKILL.md over 500 lines). "Ships evals" means the author included tests for the skill; "Signed" means a signature file is present. Neither is proof of quality, but both are good signs.
 - To check a single skill in depth, use vet-skill: https://skillnest.dev/skills/vet-skill/

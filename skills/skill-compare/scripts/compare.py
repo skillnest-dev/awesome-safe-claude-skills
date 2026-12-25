@@ -2,7 +2,7 @@
 """skill-compare: put two Claude Code skills side by side, using only facts that can be checked.
 
   python compare.py owner/repo-a owner/repo-b
-  python compare.py https://github.com/o/r/tree/main/skills/x --local ./my-skill
+  python compare.py https://github.com/o/r/tree/main/skills/x ./my-skill --local b
   python compare.py A B --json
 
 Each side can be a GitHub URL, OWNER/REPO, or (with --local) a folder on disk.
@@ -83,6 +83,7 @@ def load(target: str, local: bool) -> dict:
         "verdict": scan["verdict"], "findings": [f"[{f['severity']}] {f['label']}" + (f" ({f['file']}:{f['line']})" if f["file"] else "")
                                                  for f in scan["findings"]],
         "github": gh,
+        "spec": scan.get("spec") or {},
     }
 
 
@@ -105,6 +106,13 @@ def table(a: dict, b: dict) -> str:
         ("Description length", f"{a['description_chars']} chars", f"{b['description_chars']} chars", "SKILL.md"),
         ("Description says when to use it", yn(a["says_when_to_use"]), yn(b["says_when_to_use"]), "SKILL.md"),
         ("SKILL.md length", f"{a['skill_md_lines']} lines", f"{b['skill_md_lines']} lines", "SKILL.md"),
+        ("Always-on context cost", f"~{(a['spec'] or {}).get('always_on_tokens', 0)} tokens", f"~{(b['spec'] or {}).get('always_on_tokens', 0)} tokens", "name + description"),
+        ("Agent Skills format issues", str(sum(len(s['issues']) for s in (a['spec'] or {}).get('skills', []))),
+         str(sum(len(s['issues']) for s in (b['spec'] or {}).get('skills', []))), "agentskills.io spec"),
+        ("Ships evals (tests)", yn(any(s['has_evals'] for s in (a['spec'] or {}).get('skills', []))),
+         yn(any(s['has_evals'] for s in (b['spec'] or {}).get('skills', []))), "files"),
+        ("Signed", yn(any(s['signed'] for s in (a['spec'] or {}).get('skills', []))),
+         yn(any(s['signed'] for s in (b['spec'] or {}).get('skills', []))), "files"),
         ("GitHub stars", str(ga.get("stars", "-")), str(gb.get("stars", "-")), "GitHub API"),
         ("Last push", ga.get("pushed_at") or "-", gb.get("pushed_at") or "-", "GitHub API"),
         ("License", ga.get("license") or "-", gb.get("license") or "-", "GitHub API"),

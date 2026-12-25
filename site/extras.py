@@ -483,7 +483,7 @@ def llms_extra(site_url: str) -> list[str]:
             f"- [Is it safe? reviews]({site_url}/is-it-safe/): hand-checked security reviews of popular skills (find-skills, agent-browser, remotion-best-practices, improve-codebase-architecture, hyperframes-registry)"]
 
 
-def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
+def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False, all_skills: list | None = None) -> str:
     """Top-of-page card: safety verdict, key repo facts and the one-line install, so the answer to
     "is it safe and how do I install it" is above the fold (competitors show grade + install first)."""
     from safety_page import VERDICTS, chip  # local import: safety_page has no dependency on extras
@@ -515,6 +515,24 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
         facts.append("includes scripts" if m["has_scripts"] else "instructions only")
     if m.get("has_marketplace"):
         facts.append('<span class="sc-mk" title="Installs with /plugin install in Claude Code">&#9670; plugin marketplace</span>')
+    import quality as Q
+    _tok = Q.tokens(s)
+    if _tok:
+        facts.append(f'<span title="Name + description, loaded in every session once installed">~{_tok} tokens always on</span>')
+    _iss = Q.spec_issues(s)
+    if Q.facts(s)["has_md"]:
+        facts.append('<a href="#quality" class="sc-ok">&#10003; Agent Skills format</a>' if not _iss
+                     else f'<a href="#quality" class="sc-warn">{len(_iss)} format issue{"s" if len(_iss) != 1 else ""}</a>')
+    if r.get("signed"):
+        facts.append('<span class="sc-ok" title="A signature file ships next to SKILL.md">&#9998; signed</span>')
+    if r.get("has_evals"):
+        facts.append('<span class="sc-ok" title="The author ships evals (tests) for this skill">&#10003; has evals</span>')
+    look = ""
+    _lk = Q.lookalike(s, all_skills or [])
+    if _lk:
+        look = (f'<p class="sc-look">&#9888; Similar name to <a href="/skills/{esc(_lk["slug"])}/">{esc(_lk.get("name") or _lk["slug"])}</a> '
+                f'by {esc(_lk.get("author") or "")} ({format(_lk.get("stars") or 0, ",")} &#9733;), a different author. '
+                'Lookalike names are sometimes used to pass off fake skills, so check this is the one you meant. A similar name alone does not mean this one is fake.</p>')
     stale = ""
     if r.get("scanned_at") and m.get("pushed_at") and str(m["pushed_at"]) > str(r["scanned_at"]):
         stale = (f'<p class="sc-stale">&#9888; The repo was updated on {esc(m["pushed_at"])}, after this scan. '
@@ -545,9 +563,9 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
 .sc-meta{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-facts{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}}
 .sc-cmd{{display:flex;gap:8px;align-items:center;margin:12px 0 0;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:8px;padding:8px 10px}}
 .sc-cmd code{{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font-size:13px;background:none;padding:0}}
-.sc-note{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-stale{{font-size:13px;color:#fcd34d;margin:6px 0 0}}.sc-mk{{color:#c4b5fd}}@media(min-width:801px){{.m-only-inline{{display:none!important}}}}.sc-gh{{display:inline-block;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-top:12px}}</style>
+.sc-note{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-stale{{font-size:13px;color:#fcd34d;margin:6px 0 0}}.sc-mk{{color:#c4b5fd}}.sc-ok{{color:#86efac}}.sc-warn{{color:#fcd34d}}.sc-look{{font-size:13.5px;color:#fca5a5;background:#2a1414;border:1px solid #5b2323;border-radius:8px;padding:8px 10px;margin:0 0 10px}}@media(min-width:801px){{.m-only-inline{{display:none!important}}}}.sc-gh{{display:inline-block;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-top:12px}}</style>
 <div class="sc-card">
-<div class="sc-top">{head}<span class="sc-sum">{esc(summary)}</span></div>
+{look}<div class="sc-top">{head}<span class="sc-sum">{esc(summary)}</span></div>
 <p class="sc-meta">Automated scan{(" · " + " · ".join(scan_bits)) if scan_bits else ""} · <a href="#safety">see the scan</a>{recheck}</p>
 {stale.replace('href="#" class="sc-recheck"', 'href="/tools/skill-safety-checker/?repo=' + _u.quote(s.get("repo_url") or "", safe=":/") + '"')}
 <div class="sc-facts">{"<span>" + "</span><span>".join(facts) + "</span>"}</div>
@@ -589,3 +607,24 @@ ZIP_JS = r"""<script>
   });
 })();
 </script>"""
+
+
+def quality_section(s: dict) -> str:
+    """Format and best-practice checks with the reason for each, plus what the skill costs to keep installed."""
+    import quality as Q
+    if not Q.facts(s)["has_md"]:
+        return ""
+    rows = []
+    passed = total = 0
+    for label, ok, detail in Q.checks(s):
+        if ok is None:
+            continue
+        total += 1
+        passed += bool(ok)
+        mark = '<span style="color:#86efac">&#10003;</span>' if ok else '<span style="color:#fcd34d">&#10007;</span>'
+        rows.append(f'<li>{mark} {label}{(" <span class=\"muted\">— " + detail + "</span>") if detail else ""}</li>')
+    tok = Q.tokens(s)
+    return f"""<div class="section-h" id="quality">Format and best-practice checks</div>
+<div class="safety-box"><p style="margin:0 0 6px"><strong>{passed} of {total} checks passed.</strong> Once installed, its name and description take about <strong>{tok} tokens</strong> in every session, even when it is not used. That is small on its own, but it adds up: 100 skills like it would take about {tok * 100:,} tokens.</p>
+<ul style="list-style:none;margin:8px 0 0;padding:0">{"".join(rows)}</ul>
+<p class="foot">Checks follow the <a href="https://agentskills.io/specification" rel="noopener">Agent Skills specification</a> and common best practice. They say how well the skill is packaged, not whether it works or is safe; see the safety scan above for that.</p></div>"""

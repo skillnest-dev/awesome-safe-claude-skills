@@ -127,7 +127,7 @@ def render_pack(p: dict, packs: list[dict], layout, esc, site_name: str) -> str:
 <div style="overflow-x:auto"><table class="pk">
 <tr><th>Skill</th><th>What it does</th><th>Stars</th><th>On your machine</th></tr>
 {table}</table></div>
-<p class="muted" style="font-size:13px;margin-top:8px">Every skill here came back Low risk in our <a href="/safety/">safety scan</a>{f' (last scan {esc(scanned)})' if scanned else ''}. The second line under each name is the command to call it directly.</p>
+<p class="muted" style="font-size:13px;margin-top:8px">Once installed, the whole pack adds about <strong>{sum(__import__("quality").tokens(r["s"]) for r in rows):,} tokens</strong> of names and descriptions to every session. Every skill here came back Low risk in our <a href="/safety/">safety scan</a>{f' (last scan {esc(scanned)})' if scanned else ''}. The second line under each name is the command to call it directly.</p>
 <div class="section-h" id="install">Install all {n} in one go</div>
 <p>Paste this into a terminal (macOS, Linux, or Git Bash on Windows). It is short on purpose so you can read it before running it.</p>
 <div class="inst"><div class="inst-h"><strong>Install script</strong> {COPY_BTN.format(cmd=esc(sc), label="Copy script")}</div><pre><code>{esc(sc)}</code></pre></div>

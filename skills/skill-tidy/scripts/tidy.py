@@ -153,6 +153,11 @@ def analyse(skills: list[tuple[str, Path]]) -> dict:
                 problems.append(f"description is {len(desc)} characters (limit 1024); it may be cut or rejected")
         if where != "plugin" and name and name != d.name:
             problems.append(f"folder is '{d.name}' but the name field says '{name}'")
+        if fm is not None and len(fm.get("compatibility", "")) > 500:
+            problems.append("compatibility field is over 500 characters (Agent Skills limit)")
+        n_lines = text.count("\n") + 1
+        if n_lines > 500:
+            problems.append(f"SKILL.md is {n_lines} lines; the Agent Skills spec suggests under 500 and moving detail to references/")
         missing = sorted({r for r in REF_RX.findall(text) if not (d / r).exists()})
         if missing:
             problems.append("instructions mention files that are not there: " + ", ".join(missing[:5]))
@@ -204,6 +209,10 @@ def report(r: dict) -> None:
     loc = ", ".join(f"{k} {v}" for k, v in r["by_location"].items() if v)
     print(f"Installed skills: {r['count']} ({loc})")
     print(f"Always in context: about {r['context_tokens_est']:,} tokens of names and descriptions, loaded in every session")
+    if r["context_tokens_est"] > 2000:
+        print("  That is more than Claude Code's skill listing usually has room for (about 1% of the context window), so some"
+              " descriptions may be cut and those skills picked less often. For skills you only run by hand, add"
+              " `disable-model-invocation: true` to their frontmatter to take them out of the always-on list.")
     if r["longest"]:
         print("  Longest descriptions:")
         for it in r["longest"]:

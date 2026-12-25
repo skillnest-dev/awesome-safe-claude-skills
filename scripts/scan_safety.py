@@ -373,8 +373,13 @@ def scan_one(s: dict, meta: dict) -> tuple[str, dict]:
         return s["slug"], {"verdict": "unscanned", "reason": "not a GitHub repo", "scanned_at": today, "v": RULES_VERSION}
     owner, repo, _ = sp
     scope = skill_scope(s, meta)
+    seen: set[str] = set()  # every file path offered, read or not: used to spot signatures and evals
+
+    def _scope(rel: str) -> bool:
+        seen.add(rel)
+        return in_scope(rel, scope)
     try:
-        sha, files, truncated = read_repo(owner, repo, lambda rel: in_scope(rel, scope))
+        sha, files, truncated = read_repo(owner, repo, _scope)
     except LookupError:
         return s["slug"], {"verdict": "unscanned", "reason": "repository not found", "scanned_at": today, "v": RULES_VERSION}
     except Exception as e:  # noqa: BLE001
@@ -385,6 +390,11 @@ def scan_one(s: dict, meta: dict) -> tuple[str, dict]:
     r = scan_files(files)
     r.update({"scanned_at": today, "commit": sha, "scope": scope or "/", "truncated": truncated,
               "pushed_at": (meta.get(s["slug"]) or {}).get("pushed_at", ""), "v": RULES_VERSION})
+    base = (scope.strip("/") + "/") if scope and scope != "/" else ""
+    rels = [p[len(base):] for p in seen if p.startswith(base)]
+    # Quality signals, not safety: a detached signature next to SKILL.md, and evals the author ships as tests.
+    r["signed"] = any(re.fullmatch(r"(skill\.oms\.sig|[^/]+\.sigstore(\.json)?|[^/]+\.sig)", p, re.I) for p in rels)
+    r["has_evals"] = any(re.search(r"(^|/)evals?/[^/]+\.(json|jsonl|ya?ml)$", p, re.I) for p in rels)
     return s["slug"], r
 
 

@@ -417,6 +417,7 @@ def home_packs_html(skills: list[dict]) -> str:
 
 
 def leaderboard_html(skills: list[dict]) -> str:
+    import quality as _Q
     """Homepage leaderboard right under the hero, like skills.sh and Skills Directory: ranked lists in tabs
     (CSS only, no JS), each row with the safety verdict and a copy-install button. Only skills with a page."""
     live = [s for s in skills if not s.get("thin")]
@@ -438,6 +439,9 @@ def leaderboard_html(skills: list[dict]) -> str:
          lambda s: fmt_stars(s.get("stars")) + " \u2605"),
         ("lb-safe", "Top Low risk", one_per_repo(sorted([s for s in live if (s.get("safety") or {}).get("verdict") == "low"], key=lambda s: -(s.get("stars") or 0)))[:15],
          lambda s: fmt_stars(s.get("stars")) + " \u2605"),
+        ("lb-light", "Lightest", one_per_repo(sorted([s for s in live if (s.get("safety") or {}).get("verdict") == "low" and 0 < _Q.tokens(s) <= 70 and (s.get("stars") or 0) >= 50],
+                                                       key=lambda s: -(s.get("stars") or 0)))[:15],
+         lambda s: f"~{_Q.tokens(s)} tokens"),
     ]
     tabs = [x for x in tabs if len(x[2]) >= 5]
     if not tabs:
@@ -915,7 +919,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 </div>
 <h1>{esc(s['name'])} <span style="font-weight:400;opacity:.6">· Claude Code skill</span></h1>
 <p class="short">{esc(s.get('short_description', ''))}</p>
-{X.summary_card(s, cmd, bool((QUICK_ANSWERS.get(s["slug"]) or {}).get("no_generic_cmd")))}
+{X.summary_card(s, cmd, bool((QUICK_ANSWERS.get(s["slug"]) or {}).get("no_generic_cmd")), all_skills)}
 {answer_box_html(s)}
 {best_links_html(s, all_skills)}
 {pack_note_html(s, all_skills)}
@@ -941,6 +945,8 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 {X.skillmd_html(s)}
 
 {safety_html}
+
+{X.quality_section(s)}
 
 <div class="section-h">Tags</div>
 <div class="tag-cloud">
