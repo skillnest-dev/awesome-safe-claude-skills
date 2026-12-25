@@ -562,10 +562,14 @@ def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
         if extra or v != "low":  # the plain low-risk, no-scripts case is already in the chips and safety section
             parts.append(f"It {joined}. Our automated <a href=\"#safety\">safety scan</a> {sv}.")
     _tot, _wk = total_installs(s), weekly_installs(s)
-    if _tot or _wk:
-        parts.append(f"On skills.sh its skills have {_tot:,} installs in total"
-                     + (f", and {_wk:,} this week, which puts it among this week's <a href=\"/trending/\">trending skills</a>" if _wk else "")
-                     + ".")
+    _trend_txt = "which puts it among this week's <a href=\"/trending/\">trending skills</a>"
+    if _tot:
+        _part = installs_partial(s)
+        parts.append((f"On skills.sh, the {_part} of its skills we checked have {installs_text(s)} installs in total" if _part
+                      else f"On skills.sh its skills have {installs_text(s)} installs in total")
+                     + (f", and {_wk:,} this week, {_trend_txt}" if _wk else "") + ".")
+    elif _wk:
+        parts.append(f"On skills.sh it has {_wk:,} installs this week, {_trend_txt}.")
     topics = best_membership(all_skills).get(s["slug"]) or []
     if topics:
         parts.append("It ranks among the top picks for " + ", ".join(esc(l) for _t, l in topics[:3]) + ".")
@@ -1297,6 +1301,29 @@ def weekly_installs(s: dict) -> int:
 
 def total_installs(s: dict) -> int:
     return int(((INSTALLS.get("repos") or {}).get(_repo_key(s)) or {}).get("installs") or 0)
+
+
+def _short_n(n: int) -> str:
+    """476800 -> '476.8K', the way skills.sh shows counts (one decimal, no false precision)."""
+    for div, suf in ((1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")):
+        if n >= div:
+            return f"{n / div:.1f}".rstrip("0").rstrip(".") + suf
+    return str(n)
+
+
+def installs_text(s: dict) -> str:
+    """Total installs as text: exact for old API counts, 'about 476.8K' for counts read from skills.sh pages."""
+    r = (INSTALLS.get("repos") or {}).get(_repo_key(s)) or {}
+    n = int(r.get("installs") or 0)
+    if not n:
+        return ""
+    return f"about {_short_n(n)}" if r.get("approx") else f"{n:,}"
+
+
+def installs_partial(s: dict) -> int:
+    """Number of skills the count covers when only some of the repo's skills were read, else 0."""
+    r = (INSTALLS.get("repos") or {}).get(_repo_key(s)) or {}
+    return int(r.get("skills") or 0) if r.get("partial") else 0
 
 
 import guides as _guides
@@ -2494,7 +2521,7 @@ def render_trending(items: list[dict]) -> str:
     rows = "\n".join(
         f'<tr><td>{i}</td><td><a href="/skills/{s["slug"]}/">{esc(s.get("name") or s["slug"])}</a>'
         f'<div style="color:var(--muted);font-size:13px">{esc((s.get("short_description") or "")[:110])}</div></td>'
-        f'<td style="text-align:right">{weekly_installs(s):,}</td><td style="text-align:right">{(f"{total_installs(s):,}" if total_installs(s) else "—")}</td></tr>'
+        f'<td style="text-align:right">{weekly_installs(s):,}</td><td style="text-align:right">{(installs_text(s).replace("about ", "~") if total_installs(s) else "—")}</td></tr>'
         for i, s in enumerate(items, 1))
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 24px">

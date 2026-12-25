@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scraper/scrape.py
 
-      - name: Install counts + trending skills from skills.sh
+      - name: Trending skills from skills.sh
         timeout-minutes: 25
         continue-on-error: true
         env:
@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
         run: python scripts/subskills.py || echo "sub-skill sync failed, keeping last data"
 
-      - name: Other scanners' results from skills.sh (Gen, Socket, Snyk)
+      - name: Install counts + other scanners' results from skills.sh skill pages
         timeout-minutes: 15
         continue-on-error: true
         run: python scripts/audits.py || echo "audit sync failed, keeping last data"

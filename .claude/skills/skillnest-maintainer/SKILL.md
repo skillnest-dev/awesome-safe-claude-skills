@@ -10,7 +10,9 @@ skillnest.dev is a static site built from this repo. Cloudflare Pages runs `pyth
 ## Map of the repo
 
 - `scraper/scrape.py`: finds skills on GitHub and writes `data/skills.json`. It never drops a skill found before.
-- `scripts/installs.py`: install counts and trending skills from skills.sh; adds new trending repos.
+- `scripts/installs.py`: trending skills from skills.sh (/trending page); adds new trending repos.
+- `scripts/audits.py`: reads each skills.sh skill page for its install count (rounded, stored as approximate) and the Gen/Socket/Snyk audit results. skills.sh's robots.txt disallows `/api/`: never call it; both scripts check robots.txt first.
+- `scripts/subskills.py`: skills inside the 10 biggest collections, each folder scanned on its own (`data/subskills.json`).
 - `scripts/scan_safety.py`: the safety scanner. Writes `data/safety.json` and `data/safety_history.json`. `site/checker_page.py` (browser checker) and `extension/content.js` mirror its rules, so a rule change goes in all three.
 - `scripts/fetch_skill_md.py`: full SKILL.md for skill pages (`data/skill_md/`).
 - `site/build.py`: the site. Per-page copy lives in `content/quick-answers.json` (skill pages) and `content/listing-intros.json` (tag/category pages).
