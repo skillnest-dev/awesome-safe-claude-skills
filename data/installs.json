@@ -4242,3006 +4242,610 @@
    "skills": 1
   }
  },
- "trending": [
-  {
-   "source": "vercel-labs/skills",
-   "skill": "find-skills",
-   "weekly": 4910017
-  },
-  {
-   "source": "vercel-labs/agent-browser",
-   "skill": "agent-browser",
-   "weekly": 2223684
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-cli",
-   "weekly": 2022102
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes",
-   "weekly": 1998038
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "media-use",
-   "weekly": 1894949
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "grill-me",
-   "weekly": 1757543
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-registry",
-   "weekly": 1757479
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "grill-with-docs",
-   "weekly": 1488340
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "improve-codebase-architecture",
-   "weekly": 1410772
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "tdd",
-   "weekly": 1389228
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "grilling",
-   "weekly": 1323640
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "frontend-design",
-   "weekly": 1289203
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "setup-matt-pocock-skills",
-   "weekly": 1284157
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "handoff",
-   "weekly": 1279949
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "prototype",
-   "weekly": 1219920
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "triage",
-   "weekly": 1201286
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-best-practices",
-   "weekly": 1149229
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "domain-modeling",
-   "weekly": 1145575
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "codebase-design",
-   "weekly": 1103030
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "teach",
-   "weekly": 1079915
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "diagnosing-bugs",
-   "weekly": 1073282
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "code-review",
-   "weekly": 1040999
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "web-design-guidelines",
-   "weekly": 1014334
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-react-best-practices",
-   "weekly": 1013794
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-animation",
-   "weekly": 1006194
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "implement",
-   "weekly": 1000379
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "ask-matt",
-   "weekly": 972412
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "to-spec",
-   "weekly": 951048
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "microsoft-foundry",
-   "weekly": 949906
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "to-tickets",
-   "weekly": 944993
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "wayfinder",
-   "weekly": 940773
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-diagnostics",
-   "weekly": 940391
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-prepare",
-   "weekly": 939458
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "research",
-   "weekly": 939040
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-ai",
-   "weekly": 938853
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-deploy",
-   "weekly": 938404
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-validate",
-   "weekly": 938102
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-storage",
-   "weekly": 937225
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-compliance",
-   "weekly": 936837
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "appinsights-instrumentation",
-   "weekly": 936574
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-resource-lookup",
-   "weekly": 936540
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "entra-app-registration",
-   "weekly": 936511
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-resource-visualizer",
-   "weekly": 936488
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-kusto",
-   "weekly": 936170
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-aigateway",
-   "weekly": 935772
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-core",
-   "weekly": 931859
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "design-taste-frontend",
-   "weekly": 928537
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-messaging",
-   "weekly": 927428
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-creative",
-   "weekly": 917908
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-compute",
-   "weekly": 892262
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-cloud-migrate",
-   "weekly": 885024
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-quotas",
-   "weekly": 840808
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-upgrade",
-   "weekly": 833945
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-enterprise-infra-planner",
-   "weekly": 810606
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-kubernetes",
-   "weekly": 804978
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "remotion-to-hyperframes",
-   "weekly": 790698
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-keyframes",
-   "weekly": 755579
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "wizard",
-   "weekly": 750759
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "airunway-aks-setup",
-   "weekly": 730105
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "entra-agent-id",
-   "weekly": 706214
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "to-questionnaire",
-   "weekly": 699641
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "writing-for-agents",
-   "weekly": 695231
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman",
-   "weekly": 692677
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "slideshow",
-   "weekly": 693040
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-reliability",
-   "weekly": 669566
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-audio",
-   "weekly": 664620
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "general-video",
-   "weekly": 662542
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-adk-code",
-   "weekly": 656962
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-deploy",
-   "weekly": 655922
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-publish",
-   "weekly": 655755
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-workflow",
-   "weekly": 653759
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-eval",
-   "weekly": 653728
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-scaffold",
-   "weekly": 653578
-  },
-  {
-   "source": "google/agents-cli",
-   "skill": "google-agents-cli-observability",
-   "weekly": 653542
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "wait-what",
-   "weekly": 648562
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "git-guardrails-claude-code",
-   "weekly": 645437
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-render",
-   "weekly": 647571
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-create",
-   "weekly": 643781
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-captions",
-   "weekly": 643609
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-markup",
-   "weekly": 633925
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "writing-beats",
-   "weekly": 626480
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "writing-shape",
-   "weekly": 626260
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "writing-fragments",
-   "weekly": 625078
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "scaffold-exercises",
-   "weekly": 623495
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-interactivity",
-   "weekly": 623649
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-docs",
-   "weekly": 622648
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "setup-pre-commit",
-   "weekly": 618307
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "migrate-to-shoehorn",
-   "weekly": 619077
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-saas",
-   "weekly": 620000
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-upgrade",
-   "weekly": 612258
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-multimedia",
-   "weekly": 610575
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-maps",
-   "weekly": 605715
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-studio",
-   "weekly": 602714
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "figma",
-   "weekly": 600913
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "loop-me",
-   "weekly": 585349
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "claude-handoff",
-   "weekly": 566387
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "emil-design-eng",
-   "weekly": 557994
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "resolving-merge-conflicts",
-   "weekly": 551390
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "product-launch-video",
-   "weekly": 540098
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "ui-ux-pro-max",
-   "weekly": 529923
-  },
-  {
-   "source": "supabase/agent-skills",
-   "skill": "supabase-postgres-best-practices",
-   "weekly": 528983
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-doc",
-   "weekly": 528019
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-base",
-   "weekly": 524711
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-shared",
-   "weekly": 524411
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-app-onboard",
-   "weekly": 524337
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "faceless-explainer",
-   "weekly": 522844
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-app-onboard-prereq",
-   "weekly": 524126
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-drive",
-   "weekly": 521679
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-composition-patterns",
-   "weekly": 522146
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-im",
-   "weekly": 521440
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-sheets",
-   "weekly": 520729
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-wiki",
-   "weekly": 520409
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-whiteboard",
-   "weekly": 518352
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-task",
-   "weekly": 518206
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-calendar",
-   "weekly": 517163
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "motion-graphics",
-   "weekly": 515119
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-mail",
-   "weekly": 515479
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-event",
-   "weekly": 514833
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-contact",
-   "weekly": 514607
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "reverse-any-video",
-   "weekly": 517508
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-workflow-meeting-summary",
-   "weekly": 513699
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-workflow-standup-report",
-   "weekly": 512850
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-openapi-explorer",
-   "weekly": 512724
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-skill-maker",
-   "weekly": 512314
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "setup-ts-deep-modules",
-   "weekly": 510807
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "style-sampling",
-   "weekly": 511291
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "impeccable",
-   "weekly": 507160
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-client-api",
-   "weekly": 494969
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-database-setup",
-   "weekly": 491717
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-cli",
-   "weekly": 491335
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "python-appservice-deploy",
-   "weekly": 488261
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-approval",
-   "weekly": 488307
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "retro",
-   "weekly": 486553
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-postgres",
-   "weekly": 483101
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "implement-spec",
-   "weekly": 483392
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-minutes",
-   "weekly": 478895
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-vc",
-   "weekly": 478682
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-compress",
-   "weekly": 478089
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-postgres-setup",
-   "weekly": 478030
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-driver-adapter-implementation",
-   "weekly": 477858
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-upgrade-v7",
-   "weekly": 477659
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "brainstorming",
-   "weekly": 475787
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-commit",
-   "weekly": 474213
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-compute",
-   "weekly": 472716
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "skill-creator",
-   "weekly": 471671
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-mongodb-upgrade",
-   "weekly": 470782
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-review",
-   "weekly": 470164
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-slides",
-   "weekly": 468986
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-attendance",
-   "weekly": 465832
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-help",
-   "weekly": 459379
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "high-end-visual-design",
-   "weekly": 458989
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "redesign-existing-projects",
-   "weekly": 458882
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "embedded-captions",
-   "weekly": 454702
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-studio",
-   "weekly": 452386
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-okr",
-   "weekly": 452034
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "pr-to-video",
-   "weekly": 450015
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-markdown",
-   "weekly": 433767
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "minimalist-ui",
-   "weekly": 425251
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-stats",
-   "weekly": 420863
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "music-to-video",
-   "weekly": 420062
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "cavecrew",
-   "weekly": 414635
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "discover-azure-skills",
-   "weekly": 415528
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "talking-head-recut",
-   "weekly": 408716
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "full-output-enforcement",
-   "weekly": 401167
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "gpt-taste",
-   "weekly": 399628
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "review-animations",
-   "weekly": 399966
-  },
-  {
-   "source": "supabase/agent-skills",
-   "skill": "supabase",
-   "weekly": 397658
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "industrial-brutalist-ui",
-   "weekly": 397025
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-rbac",
-   "weekly": 396677
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "apple-design",
-   "weekly": 397595
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "stitch-design-taste",
-   "weekly": 394978
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "brandkit",
-   "weekly": 390877
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "systematic-debugging",
-   "weekly": 387216
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "image-to-code",
-   "weekly": 386051
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "imagegen-frontend-web",
-   "weekly": 380219
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-license",
-   "weekly": 379058
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "imagegen-frontend-mobile",
-   "weekly": 373870
-  },
-  {
-   "source": "stablyai/orca",
-   "skill": "orca-cli",
-   "weekly": 372144
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "pr",
-   "weekly": 370767
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "animation-vocabulary",
-   "weekly": 368361
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-vc-agent",
-   "weekly": 366987
-  },
-  {
-   "source": "stablyai/orca",
-   "skill": "orchestration",
-   "weekly": 365011
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-apps",
-   "weekly": 363989
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-cost",
-   "weekly": 362649
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "improve-animations",
-   "weekly": 360562
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-hosted-copilot-sdk",
-   "weekly": 355277
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "to-prd",
-   "weekly": 351611
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "writing-plans",
-   "weekly": 345992
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon-postgres",
-   "weekly": 341997
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "to-issues",
-   "weekly": 339127
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "find-animation-opportunities",
-   "weekly": 339099
-  },
-  {
-   "source": "leonxlnx/taste-skill",
-   "skill": "design-taste-frontend-v1",
-   "weekly": 330451
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "verification-before-completion",
-   "weekly": 325854
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "using-superpowers",
-   "weekly": 324424
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "test-driven-development",
-   "weekly": 322312
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "requesting-code-review",
-   "weekly": 320463
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-react-native-skills",
-   "weekly": 320770
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "animate",
-   "weekly": 315231
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "pick-ui-library",
-   "weekly": 310279
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-generate",
-   "weekly": 310642
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "writing-great-skills",
-   "weekly": 306780
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "executing-plans",
-   "weekly": 300549
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "copywriting",
-   "weekly": 297830
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "prototype",
-   "weekly": 297928
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon",
-   "weekly": 294476
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "seo-audit",
-   "weekly": 293743
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "subagent-driven-development",
-   "weekly": 293594
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-note",
-   "weekly": 290075
-  },
-  {
-   "source": "wind-alice/alicemarket",
-   "skill": "wind-mcp-skill",
-   "weekly": 287393
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-product-photoshoot",
-   "weekly": 286143
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "pptx",
-   "weekly": 284205
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-soul-id",
-   "weekly": 284748
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-marketplace-cards",
-   "weekly": 282036
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "receiving-code-review",
-   "weekly": 277087
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "dispatching-parallel-agents",
-   "weekly": 271985
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "writing-skills",
-   "weekly": 271457
-  },
-  {
-   "source": "shadcn/ui",
-   "skill": "shadcn",
-   "weekly": 271099
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "using-git-worktrees",
-   "weekly": 271080
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "finishing-a-development-branch",
-   "weekly": 268266
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "ask-sonner",
-   "weekly": 258563
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "animate-expo",
-   "weekly": 257611
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "pdf",
-   "weekly": 256693
-  },
-  {
-   "source": "microsoft/playwright-cli",
-   "skill": "playwright-cli",
-   "weekly": 250853
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "docx",
-   "weekly": 244209
-  },
-  {
-   "source": "stablyai/orca",
-   "skill": "computer-use",
-   "weekly": 241898
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "webapp-testing",
-   "weekly": 241012
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "deploy-to-vercel",
-   "weekly": 237477
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "write-swift",
-   "weekly": 235145
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-react-view-transitions",
-   "weekly": 235311
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "diagnose",
-   "weekly": 227604
-  },
-  {
-   "source": "sentry/dev",
-   "skill": "sentry-cli",
-   "weekly": 228264
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "xlsx",
-   "weekly": 223559
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-websites",
-   "weekly": 223964
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "write-a-skill",
-   "weekly": 219753
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "zoom-out",
-   "weekly": 219159
-  },
-  {
-   "source": "remotion-dev/skills",
-   "skill": "remotion-elements",
-   "weekly": 220725
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "caveman",
-   "weekly": 214575
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "mobile-native",
-   "weekly": 215055
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-video-explainer",
-   "weekly": 212653
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "design-an-interface",
-   "weekly": 209104
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "content-strategy",
-   "weekly": 209178
-  },
-  {
-   "source": "tt-a1i/archify",
-   "skill": "archify",
-   "weekly": 209042
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "marketing-psychology",
-   "weekly": 207669
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "chief-of-staff",
-   "weekly": 203430
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "request-refactor-plan",
-   "weekly": 202670
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-basics",
-   "weekly": 202657
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-auth-basics",
-   "weekly": 201551
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "qa",
-   "weekly": 198904
-  },
-  {
-   "source": "shadcn-ui/ui",
-   "skill": "shadcn",
-   "weekly": 198907
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "ubiquitous-language",
-   "weekly": 197426
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "ai-seo",
-   "weekly": 197195
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "cloudflare",
-   "weekly": 197016
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-hosting-basics",
-   "weekly": 196462
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "obsidian-vault",
-   "weekly": 195739
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-app-hosting-basics",
-   "weekly": 195551
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "break-ui",
-   "weekly": 195281
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-data-connect",
-   "weekly": 194518
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "edit-article",
-   "weekly": 192004
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-cli-with-tokens",
-   "weekly": 192210
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-youtube-thumbnail",
-   "weekly": 191774
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "copy-editing",
-   "weekly": 190381
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-brandkit",
-   "weekly": 190600
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "programmatic-seo",
-   "weekly": 186748
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "wrangler",
-   "weekly": 186817
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "workers-best-practices",
-   "weekly": 184226
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "marketing-ideas",
-   "weekly": 182220
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail",
-   "weekly": 180657
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "ad-creative",
-   "weekly": 175079
-  },
-  {
-   "source": "nutlope/hallmark",
-   "skill": "hallmark",
-   "weekly": 171130
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-orm-setup",
-   "weekly": 169957
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "vercel-optimize",
-   "weekly": 169760
-  },
-  {
-   "source": "liarjsdev/liarjs-skills",
-   "skill": "browser-fingerprint-audit",
-   "weekly": 168356
-  },
-  {
-   "source": "liarjsdev/liarjs-skills",
-   "skill": "playwright-stealth-verify",
-   "weekly": 168318
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "animation-performance",
-   "weekly": 168459
-  },
-  {
-   "source": "liarjsdev/liarjs-skills",
-   "skill": "fingerprint-ci-gate",
-   "weekly": 168228
-  },
-  {
-   "source": "liarjsdev/liarjs-skills",
-   "skill": "fingerprint-failure-triage",
-   "weekly": 168150
-  },
-  {
-   "source": "vercel-labs/agent-skills",
-   "skill": "writing-guidelines",
-   "weekly": 167486
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-security-rules-auditor",
-   "weekly": 165726
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "web-perf",
-   "weekly": 164980
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "durable-objects",
-   "weekly": 164542
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "cold-email",
-   "weekly": 164243
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-explore",
-   "weekly": 162759
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-firestore",
-   "weekly": 162220
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "mcp-builder",
-   "weekly": 161858
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-ai-logic-basics",
-   "weekly": 161573
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "safe-refactor",
-   "weekly": 161578
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-learn",
-   "weekly": 161324
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-optimize",
-   "weekly": 160399
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "investigate-first",
-   "weekly": 160354
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "verify-and-stop",
-   "weekly": 159685
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "surgical-patch",
-   "weekly": 159640
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "agents-sdk",
-   "weekly": 159549
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "canvas-design",
-   "weekly": 159155
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "site-architecture",
-   "weekly": 159134
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "lean-build",
-   "weekly": 159104
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-evidence-review",
-   "weekly": 158697
-  },
-  {
-   "source": "cloudflare/security-audit-skill",
-   "skill": "security-audit",
-   "weekly": 158565
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-discover",
-   "weekly": 158499
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-manage",
-   "weekly": 158274
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "migration",
-   "weekly": 158050
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-crashlytics",
-   "weekly": 157614
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "caveman-setup",
-   "weekly": 157482
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "xcode-project-setup",
-   "weekly": 156479
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-cost-optimization",
-   "weekly": 155407
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "sales-enablement",
-   "weekly": 153896
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "cloudflare-email-service",
-   "weekly": 153970
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "churn-prevention",
-   "weekly": 153363
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-create-component",
-   "weekly": 152238
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "customer-research",
-   "weekly": 152189
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "firebase-remote-config-basics",
-   "weekly": 147051
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "lead-magnets",
-   "weekly": 146732
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "revops",
-   "weekly": 145561
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "cloudflare-one",
-   "weekly": 145622
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-quickstart",
-   "weekly": 144286
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "turnstile-spin",
-   "weekly": 144671
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "hyperframes-media",
-   "weekly": 141734
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "cloudflare-one-migrations",
-   "weekly": 140532
-  },
-  {
-   "source": "better-auth/skills",
-   "skill": "better-auth-best-practices",
-   "weekly": 138466
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "web-artifacts-builder",
-   "weekly": 134562
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "cro",
-   "weekly": 134632
-  },
-  {
-   "source": "arvindrk/extract-design-system",
-   "skill": "extract-design-system",
-   "weekly": 133621
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "brand-guidelines",
-   "weekly": 133223
-  },
-  {
-   "source": "solana-foundation/solana-dev-skill",
-   "skill": "solana-dev",
-   "weekly": 131698
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "competitor-profiling",
-   "weekly": 130362
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex",
-   "weekly": 129635
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "social",
-   "weekly": 129532
-  },
-  {
-   "source": "mastra-ai/skills",
-   "skill": "mastra",
-   "weekly": 129205
-  },
-  {
-   "source": "intellectronica/agent-skills",
-   "skill": "notion-api",
-   "weekly": 126721
-  },
-  {
-   "source": "mcollina/skills",
-   "skill": "fastify-best-practices",
-   "weekly": 125385
-  },
-  {
-   "source": "spillwavesolutions/design-doc-mermaid",
-   "skill": "design-doc-mermaid",
-   "weekly": 124756
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "product-marketing",
-   "weekly": 124701
-  },
-  {
-   "source": "currents-dev/playwright-best-practices-skill",
-   "skill": "playwright-best-practices",
-   "weekly": 124295
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-core",
-   "weekly": 124288
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "community-marketing",
-   "weekly": 122492
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "video",
-   "weekly": 121762
-  },
-  {
-   "source": "googlechrome/modern-web-guidance",
-   "skill": "modern-web-guidance",
-   "weekly": 121812
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "image",
-   "weekly": 121046
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "analytics",
-   "weekly": 120732
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "ads",
-   "weekly": 119822
-  },
-  {
-   "source": "2dmurali/review-loop-skill",
-   "skill": "review-loop",
-   "weekly": 119053
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "sandbox-stable",
-   "weekly": 119368
-  },
-  {
-   "source": "nrwl/nx-ai-agents-config",
-   "skill": "nx-workspace",
-   "weekly": 118792
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "pricing",
-   "weekly": 118910
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-scrolltrigger",
-   "weekly": 118721
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "theme-factory",
-   "weekly": 118094
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "sandbox-next",
-   "weekly": 118445
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "sandbox-migrate-to-next",
-   "weekly": 118321
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "directory-submissions",
-   "weekly": 117845
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "schema",
-   "weekly": 116980
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "doc-coauthoring",
-   "weekly": 116757
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "remove-animations",
-   "weekly": 116106
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-timeline",
-   "weekly": 115349
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-performance",
-   "weekly": 114027
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "launch",
-   "weekly": 113725
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "emails",
-   "weekly": 113383
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "competitors",
-   "weekly": 112284
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "co-marketing",
-   "weekly": 112045
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "code-review-and-quality",
-   "weekly": 111545
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "ab-testing",
-   "weekly": 111285
-  },
-  {
-   "source": "wshobson/agents",
-   "skill": "typescript-advanced-types",
-   "weekly": 110707
-  },
-  {
-   "source": "stripe/ai",
-   "skill": "stripe-best-practices",
-   "weekly": 110442
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-appservice-deploy",
-   "weekly": 111557
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-plugins",
-   "weekly": 110117
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "algorithmic-art",
-   "weekly": 109589
-  },
-  {
-   "source": "browser-act/skills",
-   "skill": "browser-act",
-   "weekly": 108762
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "security-and-hardening",
-   "weekly": 108395
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "aso",
-   "weekly": 108372
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-react",
-   "weekly": 108575
-  },
-  {
-   "source": "obsidianmd/obsidian-skills",
-   "skill": "obsidian-markdown",
-   "weekly": 107527
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "onboarding",
-   "weekly": 106920
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl",
-   "weekly": 106525
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "free-tools",
-   "weekly": 105979
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-utils",
-   "weekly": 106034
-  },
-  {
-   "source": "typesafe-ai/skills",
-   "skill": "typesafe-ai",
-   "weekly": 105285
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "choreograph",
-   "weekly": 105690
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "referrals",
-   "weekly": 105065
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "signup",
-   "weekly": 104093
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "marketing-plan",
-   "weekly": 103875
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "paywalls",
-   "weekly": 103059
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "frontend-ui-engineering",
-   "weekly": 103053
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "popups",
-   "weekly": 102389
-  },
-  {
-   "source": "browser-use/browser-use",
-   "skill": "browser-use",
-   "weekly": 101907
-  },
-  {
-   "source": "greensock/gsap-skills",
-   "skill": "gsap-frameworks",
-   "weekly": 101592
-  },
-  {
-   "source": "larksuite/cli",
-   "skill": "lark-meeting",
-   "weekly": 101706
-  },
-  {
-   "source": "vercel/turborepo",
-   "skill": "turborepo",
-   "weekly": 100235
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "prospecting",
-   "weekly": 100295
-  },
-  {
-   "source": "herdrdev/herdr",
-   "skill": "herdr",
-   "weekly": 100091
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail-review",
-   "weekly": 99961
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "performance-optimization",
-   "weekly": 99446
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "spec-driven-development",
-   "weekly": 98340
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "internal-comms",
-   "weekly": 97766
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "website-to-video",
-   "weekly": 97357
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "documentation-and-adrs",
-   "weekly": 96849
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "api-and-interface-design",
-   "weekly": 96873
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "planning-and-task-breakdown",
-   "weekly": 96762
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "code-simplification",
-   "weekly": 96604
-  },
-  {
-   "source": "obsidianmd/obsidian-skills",
-   "skill": "obsidian-cli",
-   "weekly": 96043
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "sms",
-   "weekly": 95937
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "debugging-and-error-recovery",
-   "weekly": 95506
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "offers",
-   "weekly": 95468
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "test-driven-development",
-   "weekly": 93927
-  },
-  {
-   "source": "agentix-cloud/skills",
-   "skill": "agentix-ceo",
-   "weekly": 93590
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "context-engineering",
-   "weekly": 93773
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "gestures",
-   "weekly": 94232
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "nextjs-on-cloudflare",
-   "weekly": 93922
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "incremental-implementation",
-   "weekly": 93553
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "claude-api",
-   "weekly": 92234
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "gsap",
-   "weekly": 92071
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "slack-gif-creator",
-   "weekly": 91924
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-gmail",
-   "weekly": 91704
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "git-workflow-and-versioning",
-   "weekly": 91228
-  },
-  {
-   "source": "obsidianmd/obsidian-skills",
-   "skill": "obsidian-bases",
-   "weekly": 91035
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "review",
-   "weekly": 89890
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "idea-refine",
-   "weekly": 89947
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "browser-testing-with-devtools",
-   "weekly": 89753
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "website-to-hyperframes",
-   "weekly": 89315
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "using-agent-skills",
-   "weekly": 89481
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "source-driven-development",
-   "weekly": 89380
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "interview-me",
-   "weekly": 89325
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "ci-cd-and-automation",
-   "weekly": 89295
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "shipping-and-launch",
-   "weekly": 89165
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "doubt-driven-development",
-   "weekly": 87955
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "deprecation-and-migration",
-   "weekly": 87786
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "public-relations",
-   "weekly": 87135
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-search",
-   "weekly": 86543
-  },
-  {
-   "source": "microsoft/azure-skills",
-   "skill": "azure-observability",
-   "weekly": 86214
-  },
-  {
-   "source": "higgsfield-ai/skills",
-   "skill": "higgsfield-faceless-video",
-   "weekly": 87331
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "observability-and-instrumentation",
-   "weekly": 86213
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-scrape",
-   "weekly": 85579
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "add-analytics-instrumentation",
-   "weekly": 85418
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "diff-intake",
-   "weekly": 85337
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "discover-analytics-patterns",
-   "weekly": 85331
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "discover-event-surfaces",
-   "weekly": 85301
-  },
-  {
-   "source": "browser-act/skills",
-   "skill": "browser-act-skill-forge",
-   "weekly": 85294
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "instrument-events",
-   "weekly": 85255
-  },
-  {
-   "source": "anthropics/skills",
-   "skill": "template-skill",
-   "weekly": 85289
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "polish",
-   "weekly": 85174
-  },
-  {
-   "source": "amplitude/mcp-marketplace",
-   "skill": "taxonomy",
-   "weekly": 85170
-  },
-  {
-   "source": "obsidianmd/obsidian-skills",
-   "skill": "json-canvas",
-   "weekly": 85128
-  },
-  {
-   "source": "expo/skills",
-   "skill": "expo-dev-client",
-   "weekly": 84706
-  },
-  {
-   "source": "addyosmani/web-quality-skills",
-   "skill": "accessibility",
-   "weekly": 84573
-  },
-  {
-   "source": "mvanhorn/last30days-skill",
-   "skill": "last30days",
-   "weekly": 84519
-  },
-  {
-   "source": "obsidianmd/obsidian-skills",
-   "skill": "defuddle",
-   "weekly": 84326
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail-audit",
-   "weekly": 84020
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-agent",
-   "weekly": 83040
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-drive",
-   "weekly": 83115
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "learn-taste",
-   "weekly": 83653
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "ultracave",
-   "weekly": 83086
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "critique",
-   "weekly": 82640
-  },
-  {
-   "source": "squirrelscan/skills",
-   "skill": "audit-website",
-   "weekly": 82559
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-crawl",
-   "weekly": 82466
-  },
-  {
-   "source": "jakubkrehel/make-interfaces-feel-better",
-   "skill": "make-interfaces-feel-better",
-   "weekly": 82395
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-map",
-   "weekly": 81958
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "audit",
-   "weekly": 81861
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "extension-to-functions-codebase",
-   "weekly": 82025
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "animate",
-   "weekly": 81733
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "adapt",
-   "weekly": 81722
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-download",
-   "weekly": 81481
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "clarify",
-   "weekly": 81213
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "optimize",
-   "weekly": 81057
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-gmail-send",
-   "weekly": 81134
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "colorize",
-   "weekly": 80877
-  },
-  {
-   "source": "wshobson/agents",
-   "skill": "tailwind-design-system",
-   "weekly": 80726
-  },
-  {
-   "source": "juliusbrussee/caveman",
-   "skill": "megacave",
-   "weekly": 80437
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "bolder",
-   "weekly": 80009
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "delight",
-   "weekly": 79847
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "marketing-loops",
-   "weekly": 79969
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "distill",
-   "weekly": 79458
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail-debt",
-   "weekly": 79444
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail-help",
-   "weekly": 79187
-  },
-  {
-   "source": "nexscope-ai/amazon-skills",
-   "skill": "amazon-product-research",
-   "weekly": 78699
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "quieter",
-   "weekly": 78655
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "design-system",
-   "weekly": 78454
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "marketing-council",
-   "weekly": 78051
-  },
-  {
-   "source": "iannuttall/seo",
-   "skill": "seo",
-   "weekly": 76942
-  },
-  {
-   "source": "dietrichgebert/ponytail",
-   "skill": "ponytail-gain",
-   "weekly": 76794
-  },
-  {
-   "source": "stripe/ai",
-   "skill": "upgrade-stripe",
-   "weekly": 76493
-  },
-  {
-   "source": "stripe/ai",
-   "skill": "stripe-projects",
-   "weekly": 76465
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "design",
-   "weekly": 75382
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "ui-styling",
-   "weekly": 75197
-  },
-  {
-   "source": "google-labs-code/stitch-skills",
-   "skill": "design-md",
-   "weekly": 74757
-  },
-  {
-   "source": "degausai/wonda",
-   "skill": "wonda-cli",
-   "weekly": 74605
-  },
-  {
-   "source": "vercel/ai",
-   "skill": "ai-sdk",
-   "weekly": 74455
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-shared",
-   "weekly": 74045
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "banner-design",
-   "weekly": 73932
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "brand",
-   "weekly": 73545
-  },
-  {
-   "source": "prisma/skills",
-   "skill": "prisma-postgres-upgrade",
-   "weekly": 74045
-  },
-  {
-   "source": "emilkowalski/skills",
-   "skill": "ask-emil",
-   "weekly": 73442
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "css-animations",
-   "weekly": 72309
-  },
-  {
-   "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill": "slides",
-   "weekly": 72314
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "influencer-marketing",
-   "weekly": 70925
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "tailwind",
-   "weekly": 70554
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "attribution",
-   "weekly": 70635
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "k2",
-   "weekly": 70883
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "basin",
-   "weekly": 70793
-  },
-  {
-   "source": "insforge/insforge-skills",
-   "skill": "insforge",
-   "weekly": 70210
-  },
-  {
-   "source": "insforge/insforge-skills",
-   "skill": "insforge-cli",
-   "weekly": 70098
-  },
-  {
-   "source": "tencent/wechatreading",
-   "skill": "weread-skills",
-   "weekly": 70283
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "animejs",
-   "weekly": 70011
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "software-factory",
-   "weekly": 70368
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "three",
-   "weekly": 69325
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "lottie",
-   "weekly": 69052
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-calendar",
-   "weekly": 69155
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "waapi",
-   "weekly": 68693
-  },
-  {
-   "source": "momentic-ai/skills",
-   "skill": "momentic-test",
-   "weekly": 68595
-  },
-  {
-   "source": "momentic-ai/skills",
-   "skill": "momentic-result-classification",
-   "weekly": 68514
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon-object-storage",
-   "weekly": 68257
-  },
-  {
-   "source": "google-labs-code/stitch-skills",
-   "skill": "enhance-prompt",
-   "weekly": 67767
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon-functions",
-   "weekly": 67768
-  },
-  {
-   "source": "obra/superpowers",
-   "skill": "diagnosing-superpowers",
-   "weekly": 67319
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "social-content",
-   "weekly": 67017
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon-ai-gateway",
-   "weekly": 67333
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "motion-doctrine",
-   "weekly": 66802
-  },
-  {
-   "source": "firecrawl/cli",
-   "skill": "firecrawl-interact",
-   "weekly": 66767
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-sheets",
-   "weekly": 66836
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-docs",
-   "weekly": 66497
-  },
-  {
-   "source": "insforge/insforge-skills",
-   "skill": "insforge-debug",
-   "weekly": 66274
-  },
-  {
-   "source": "insforge/insforge-skills",
-   "skill": "insforge-integrations",
-   "weekly": 65529
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "captions-overlay",
-   "weekly": 65538
-  },
-  {
-   "source": "op7418/humanizer-zh",
-   "skill": "humanizer-zh",
-   "weekly": 65349
-  },
-  {
-   "source": "addyosmani/web-quality-skills",
-   "skill": "seo",
-   "weekly": 65060
-  },
-  {
-   "source": "msmps/opentui-skill",
-   "skill": "opentui",
-   "weekly": 64789
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "cut-the-curve",
-   "weekly": 64726
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "typeset",
-   "weekly": 64671
-  },
-  {
-   "source": "firecrawl/skills",
-   "skill": "firecrawl-build-scrape",
-   "weekly": 64667
-  },
-  {
-   "source": "firecrawl/skills",
-   "skill": "firecrawl-build-search",
-   "weekly": 64578
-  },
-  {
-   "source": "google-labs-code/stitch-skills",
-   "skill": "stitch-loop",
-   "weekly": 64617
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "seam-craft",
-   "weekly": 64358
-  },
-  {
-   "source": "firecrawl/skills",
-   "skill": "firecrawl-build-onboarding",
-   "weekly": 64304
-  },
-  {
-   "source": "firecrawl/skills",
-   "skill": "firecrawl-build-interact",
-   "weekly": 64261
-  },
-  {
-   "source": "anthropics/claude-code",
-   "skill": "frontend-design",
-   "weekly": 63898
-  },
-  {
-   "source": "addyosmani/agent-skills",
-   "skill": "constraint-driven-development",
-   "weekly": 63952
-  },
-  {
-   "source": "jakubkrehel/skills",
-   "skill": "better-ui",
-   "weekly": 63918
-  },
-  {
-   "source": "nexscope-ai/ecommerce-skills",
-   "skill": "cross-border-ecommerce",
-   "weekly": 63614
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "oversized-cursor",
-   "weekly": 63340
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-setup",
-   "weekly": 63177
-  },
-  {
-   "source": "heygen-com/hyperframes",
-   "skill": "changelog-video",
-   "weekly": 62999
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "cf-cli",
-   "weekly": 63472
-  },
-  {
-   "source": "pbakaus/impeccable",
-   "skill": "overdrive",
-   "weekly": 62766
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "workers-profiling",
-   "weekly": 63200
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "developing-genkit-js",
-   "weekly": 62497
-  },
-  {
-   "source": "resciencelab/opc-skills",
-   "skill": "seo-geo",
-   "weekly": 62454
-  },
-  {
-   "source": "genkit-ai/skills",
-   "skill": "developing-genkit-js",
-   "weekly": 62360
-  },
-  {
-   "source": "firebase/agent-skills",
-   "skill": "developing-genkit-dart",
-   "weekly": 62197
-  },
-  {
-   "source": "google-labs-code/stitch-skills",
-   "skill": "shadcn-ui",
-   "weekly": 61994
-  },
-  {
-   "source": "mattpocock/skills",
-   "skill": "batch-grill-me",
-   "weekly": 61601
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-custom-ui",
-   "weekly": 61516
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "product-marketing-context",
-   "weekly": 61198
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "pricing-strategy",
-   "weekly": 61168
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-backend-api",
-   "weekly": 60200
-  },
-  {
-   "source": "neondatabase/agent-skills",
-   "skill": "neon-auth",
-   "weekly": 60356
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-nextjs-patterns",
-   "weekly": 59271
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-webhooks",
-   "weekly": 59145
-  },
-  {
-   "source": "jakubkrehel/skills",
-   "skill": "better-typography",
-   "weekly": 59174
-  },
-  {
-   "source": "useosint/skills",
-   "skill": "is-this-photo-real",
-   "weekly": 58404
-  },
-  {
-   "source": "useosint/skills",
-   "skill": "investigate-without-getting-made",
-   "weekly": 58314
-  },
-  {
-   "source": "expo/skills",
-   "skill": "building-native-ui",
-   "weekly": 58102
-  },
-  {
-   "source": "useosint/skills",
-   "skill": "what-leaked-about-you",
-   "weekly": 57906
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "analytics-tracking",
-   "weekly": 57826
-  },
-  {
-   "source": "alchaincyf/huashu-design",
-   "skill": "huashu-design",
-   "weekly": 57802
-  },
-  {
-   "source": "cloudflare/skills",
-   "skill": "gateway-workers",
-   "weekly": 58291
-  },
-  {
-   "source": "binance/binance-skills-hub",
-   "skill": "binance-agentic-wallet",
-   "weekly": 57736
-  },
-  {
-   "source": "expo/skills",
-   "skill": "expo-module",
-   "weekly": 57629
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "page-cro",
-   "weekly": 57477
-  },
-  {
-   "source": "clerk/skills",
-   "skill": "clerk-orgs",
-   "weekly": 57430
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-expert",
-   "weekly": 57546
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-auth",
-   "weekly": 57525
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-authz",
-   "weekly": 57486
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-migrate",
-   "weekly": 57454
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-reviewer",
-   "weekly": 57446
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-docs",
-   "weekly": 57394
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-design",
-   "weekly": 57340
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-env",
-   "weekly": 57322
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-optimize",
-   "weekly": 57308
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-deploy-guard",
-   "weekly": 57306
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-crons",
-   "weekly": 57241
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-test",
-   "weekly": 57231
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-advisor",
-   "weekly": 57189
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-agent",
-   "weekly": 57143
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-cost",
-   "weekly": 57122
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-insights",
-   "weekly": 57116
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-migrate-rehearse",
-   "weekly": 57111
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-launch-readiness",
-   "weekly": 57109
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-verify",
-   "weekly": 57094
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-backup",
-   "weekly": 57093
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-explain-app",
-   "weekly": 57085
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-domains",
-   "weekly": 57054
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-monitor",
-   "weekly": 57053
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-billing",
-   "weekly": 57049
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-seed",
-   "weekly": 57043
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-suggest",
-   "weekly": 57011
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-self-heal",
-   "weekly": 57004
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-sheets-read",
-   "weekly": 56937
-  },
-  {
-   "source": "convex/agent-skills",
-   "skill": "convex-sentinel",
-   "weekly": 56951
-  },
-  {
-   "source": "useosint/skills",
-   "skill": "find-the-original-image",
-   "weekly": 56708
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-docs-write",
-   "weekly": 56815
-  },
-  {
-   "source": "nozomio-labs/nia-skill",
-   "skill": "nia",
-   "weekly": 56437
-  },
-  {
-   "source": "better-auth/skills",
-   "skill": "better-auth-security-best-practices",
-   "weekly": 56262
-  },
-  {
-   "source": "coreyhaines31/marketingskills",
-   "skill": "launch-strategy",
-   "weekly": 56049
-  },
-  {
-   "source": "googleworkspace/cli",
-   "skill": "gws-calendar-agenda",
-   "weekly": 56022
+ "trending": [],
+ "snapshot": {
+  "date": "2026-12-23",
+  "totals": {
+   "vercel-labs/skills|find-skills": 4910017,
+   "vercel-labs/agent-browser|agent-browser": 2223684,
+   "heygen-com/hyperframes|hyperframes-cli": 2022102,
+   "heygen-com/hyperframes|hyperframes": 1998038,
+   "heygen-com/hyperframes|media-use": 1894949,
+   "mattpocock/skills|grill-me": 1757543,
+   "heygen-com/hyperframes|hyperframes-registry": 1757479,
+   "mattpocock/skills|grill-with-docs": 1488340,
+   "mattpocock/skills|improve-codebase-architecture": 1410772,
+   "mattpocock/skills|tdd": 1389228,
+   "mattpocock/skills|grilling": 1323640,
+   "anthropics/skills|frontend-design": 1289203,
+   "mattpocock/skills|setup-matt-pocock-skills": 1284157,
+   "mattpocock/skills|handoff": 1279949,
+   "mattpocock/skills|prototype": 1219920,
+   "mattpocock/skills|triage": 1201286,
+   "remotion-dev/skills|remotion-best-practices": 1149229,
+   "mattpocock/skills|domain-modeling": 1145575,
+   "mattpocock/skills|codebase-design": 1103030,
+   "mattpocock/skills|teach": 1079915,
+   "mattpocock/skills|diagnosing-bugs": 1073282,
+   "mattpocock/skills|code-review": 1040999,
+   "vercel-labs/agent-skills|web-design-guidelines": 1014334,
+   "vercel-labs/agent-skills|vercel-react-best-practices": 1013794,
+   "heygen-com/hyperframes|hyperframes-animation": 1006194,
+   "mattpocock/skills|implement": 1000379,
+   "mattpocock/skills|ask-matt": 972412,
+   "mattpocock/skills|to-spec": 951048,
+   "microsoft/azure-skills|microsoft-foundry": 949906,
+   "mattpocock/skills|to-tickets": 944993,
+   "mattpocock/skills|wayfinder": 940773,
+   "microsoft/azure-skills|azure-diagnostics": 940391,
+   "microsoft/azure-skills|azure-prepare": 939458,
+   "mattpocock/skills|research": 939040,
+   "microsoft/azure-skills|azure-ai": 938853,
+   "microsoft/azure-skills|azure-deploy": 938404,
+   "microsoft/azure-skills|azure-validate": 938102,
+   "microsoft/azure-skills|azure-storage": 937225,
+   "microsoft/azure-skills|azure-compliance": 936837,
+   "microsoft/azure-skills|appinsights-instrumentation": 936574,
+   "microsoft/azure-skills|azure-resource-lookup": 936540,
+   "microsoft/azure-skills|entra-app-registration": 936511,
+   "microsoft/azure-skills|azure-resource-visualizer": 936488,
+   "microsoft/azure-skills|azure-kusto": 936170,
+   "microsoft/azure-skills|azure-aigateway": 935772,
+   "heygen-com/hyperframes|hyperframes-core": 931859,
+   "leonxlnx/taste-skill|design-taste-frontend": 928537,
+   "microsoft/azure-skills|azure-messaging": 927428,
+   "heygen-com/hyperframes|hyperframes-creative": 917908,
+   "microsoft/azure-skills|azure-compute": 892262,
+   "microsoft/azure-skills|azure-cloud-migrate": 885024,
+   "microsoft/azure-skills|azure-quotas": 840808,
+   "microsoft/azure-skills|azure-upgrade": 833945,
+   "microsoft/azure-skills|azure-enterprise-infra-planner": 810606,
+   "microsoft/azure-skills|azure-kubernetes": 804978,
+   "heygen-com/hyperframes|remotion-to-hyperframes": 790698,
+   "heygen-com/hyperframes|hyperframes-keyframes": 755579,
+   "mattpocock/skills|wizard": 750759,
+   "microsoft/azure-skills|airunway-aks-setup": 730105,
+   "microsoft/azure-skills|entra-agent-id": 706214,
+   "mattpocock/skills|to-questionnaire": 699641,
+   "mattpocock/skills|writing-for-agents": 695231,
+   "juliusbrussee/caveman|caveman": 692677,
+   "heygen-com/hyperframes|slideshow": 693040,
+   "microsoft/azure-skills|azure-reliability": 669566,
+   "heygen-com/hyperframes|hyperframes-audio": 664620,
+   "heygen-com/hyperframes|general-video": 662542,
+   "google/agents-cli|google-agents-cli-adk-code": 656962,
+   "google/agents-cli|google-agents-cli-deploy": 655922,
+   "google/agents-cli|google-agents-cli-publish": 655755,
+   "google/agents-cli|google-agents-cli-workflow": 653759,
+   "google/agents-cli|google-agents-cli-eval": 653728,
+   "google/agents-cli|google-agents-cli-scaffold": 653578,
+   "google/agents-cli|google-agents-cli-observability": 653542,
+   "mattpocock/skills|wait-what": 648562,
+   "mattpocock/skills|git-guardrails-claude-code": 645437,
+   "remotion-dev/skills|remotion-render": 647571,
+   "remotion-dev/skills|remotion-create": 643781,
+   "remotion-dev/skills|remotion-captions": 643609,
+   "remotion-dev/skills|remotion-markup": 633925,
+   "mattpocock/skills|writing-beats": 626480,
+   "mattpocock/skills|writing-shape": 626260,
+   "mattpocock/skills|writing-fragments": 625078,
+   "mattpocock/skills|scaffold-exercises": 623495,
+   "remotion-dev/skills|remotion-interactivity": 623649,
+   "remotion-dev/skills|remotion-docs": 622648,
+   "mattpocock/skills|setup-pre-commit": 618307,
+   "mattpocock/skills|migrate-to-shoehorn": 619077,
+   "remotion-dev/skills|remotion-saas": 620000,
+   "remotion-dev/skills|remotion-upgrade": 612258,
+   "remotion-dev/skills|remotion-multimedia": 610575,
+   "remotion-dev/skills|remotion-maps": 605715,
+   "remotion-dev/skills|remotion-studio": 602714,
+   "heygen-com/hyperframes|figma": 600913,
+   "mattpocock/skills|loop-me": 585349,
+   "mattpocock/skills|claude-handoff": 566387,
+   "emilkowalski/skills|emil-design-eng": 557994,
+   "mattpocock/skills|resolving-merge-conflicts": 551390,
+   "heygen-com/hyperframes|product-launch-video": 540098,
+   "nextlevelbuilder/ui-ux-pro-max-skill|ui-ux-pro-max": 529923,
+   "supabase/agent-skills|supabase-postgres-best-practices": 528983,
+   "larksuite/cli|lark-doc": 528019,
+   "larksuite/cli|lark-base": 524711,
+   "larksuite/cli|lark-shared": 524411,
+   "microsoft/azure-skills|azure-app-onboard": 524337,
+   "heygen-com/hyperframes|faceless-explainer": 522844,
+   "microsoft/azure-skills|azure-app-onboard-prereq": 524126,
+   "larksuite/cli|lark-drive": 521679,
+   "vercel-labs/agent-skills|vercel-composition-patterns": 522146,
+   "larksuite/cli|lark-im": 521440,
+   "larksuite/cli|lark-sheets": 520729,
+   "larksuite/cli|lark-wiki": 520409,
+   "larksuite/cli|lark-whiteboard": 518352,
+   "larksuite/cli|lark-task": 518206,
+   "larksuite/cli|lark-calendar": 517163,
+   "heygen-com/hyperframes|motion-graphics": 515119,
+   "larksuite/cli|lark-mail": 515479,
+   "larksuite/cli|lark-event": 514833,
+   "larksuite/cli|lark-contact": 514607,
+   "heygen-com/hyperframes|reverse-any-video": 517508,
+   "larksuite/cli|lark-workflow-meeting-summary": 513699,
+   "larksuite/cli|lark-workflow-standup-report": 512850,
+   "larksuite/cli|lark-openapi-explorer": 512724,
+   "larksuite/cli|lark-skill-maker": 512314,
+   "mattpocock/skills|setup-ts-deep-modules": 510807,
+   "heygen-com/hyperframes|style-sampling": 511291,
+   "pbakaus/impeccable|impeccable": 507160,
+   "prisma/skills|prisma-client-api": 494969,
+   "prisma/skills|prisma-database-setup": 491717,
+   "prisma/skills|prisma-cli": 491335,
+   "microsoft/azure-skills|python-appservice-deploy": 488261,
+   "larksuite/cli|lark-approval": 488307,
+   "mattpocock/skills|retro": 486553,
+   "prisma/skills|prisma-postgres": 483101,
+   "mattpocock/skills|implement-spec": 483392,
+   "larksuite/cli|lark-minutes": 478895,
+   "larksuite/cli|lark-vc": 478682,
+   "juliusbrussee/caveman|caveman-compress": 478089,
+   "prisma/skills|prisma-postgres-setup": 478030,
+   "prisma/skills|prisma-driver-adapter-implementation": 477858,
+   "prisma/skills|prisma-upgrade-v7": 477659,
+   "obra/superpowers|brainstorming": 475787,
+   "juliusbrussee/caveman|caveman-commit": 474213,
+   "prisma/skills|prisma-compute": 472716,
+   "anthropics/skills|skill-creator": 471671,
+   "prisma/skills|prisma-mongodb-upgrade": 470782,
+   "juliusbrussee/caveman|caveman-review": 470164,
+   "larksuite/cli|lark-slides": 468986,
+   "larksuite/cli|lark-attendance": 465832,
+   "juliusbrussee/caveman|caveman-help": 459379,
+   "leonxlnx/taste-skill|high-end-visual-design": 458989,
+   "leonxlnx/taste-skill|redesign-existing-projects": 458882,
+   "heygen-com/hyperframes|embedded-captions": 454702,
+   "heygen-com/hyperframes|hyperframes-studio": 452386,
+   "larksuite/cli|lark-okr": 452034,
+   "heygen-com/hyperframes|pr-to-video": 450015,
+   "larksuite/cli|lark-markdown": 433767,
+   "leonxlnx/taste-skill|minimalist-ui": 425251,
+   "juliusbrussee/caveman|caveman-stats": 420863,
+   "heygen-com/hyperframes|music-to-video": 420062,
+   "juliusbrussee/caveman|cavecrew": 414635,
+   "microsoft/azure-skills|discover-azure-skills": 415528,
+   "heygen-com/hyperframes|talking-head-recut": 408716,
+   "leonxlnx/taste-skill|full-output-enforcement": 401167,
+   "leonxlnx/taste-skill|gpt-taste": 399628,
+   "emilkowalski/skills|review-animations": 399966,
+   "supabase/agent-skills|supabase": 397658,
+   "leonxlnx/taste-skill|industrial-brutalist-ui": 397025,
+   "microsoft/azure-skills|azure-rbac": 396677,
+   "emilkowalski/skills|apple-design": 397595,
+   "leonxlnx/taste-skill|stitch-design-taste": 394978,
+   "leonxlnx/taste-skill|brandkit": 390877,
+   "obra/superpowers|systematic-debugging": 387216,
+   "leonxlnx/taste-skill|image-to-code": 386051,
+   "leonxlnx/taste-skill|imagegen-frontend-web": 380219,
+   "remotion-dev/skills|remotion-license": 379058,
+   "leonxlnx/taste-skill|imagegen-frontend-mobile": 373870,
+   "stablyai/orca|orca-cli": 372144,
+   "mattpocock/skills|pr": 370767,
+   "emilkowalski/skills|animation-vocabulary": 368361,
+   "larksuite/cli|lark-vc-agent": 366987,
+   "stablyai/orca|orchestration": 365011,
+   "larksuite/cli|lark-apps": 363989,
+   "microsoft/azure-skills|azure-cost": 362649,
+   "emilkowalski/skills|improve-animations": 360562,
+   "microsoft/azure-skills|azure-hosted-copilot-sdk": 355277,
+   "mattpocock/skills|to-prd": 351611,
+   "obra/superpowers|writing-plans": 345992,
+   "neondatabase/agent-skills|neon-postgres": 341997,
+   "mattpocock/skills|to-issues": 339127,
+   "emilkowalski/skills|find-animation-opportunities": 339099,
+   "leonxlnx/taste-skill|design-taste-frontend-v1": 330451,
+   "obra/superpowers|verification-before-completion": 325854,
+   "obra/superpowers|using-superpowers": 324424,
+   "obra/superpowers|test-driven-development": 322312,
+   "obra/superpowers|requesting-code-review": 320463,
+   "vercel-labs/agent-skills|vercel-react-native-skills": 320770,
+   "emilkowalski/skills|animate": 315231,
+   "emilkowalski/skills|pick-ui-library": 310279,
+   "higgsfield-ai/skills|higgsfield-generate": 310642,
+   "mattpocock/skills|writing-great-skills": 306780,
+   "obra/superpowers|executing-plans": 300549,
+   "coreyhaines31/marketingskills|copywriting": 297830,
+   "emilkowalski/skills|prototype": 297928,
+   "neondatabase/agent-skills|neon": 294476,
+   "coreyhaines31/marketingskills|seo-audit": 293743,
+   "obra/superpowers|subagent-driven-development": 293594,
+   "larksuite/cli|lark-note": 290075,
+   "wind-alice/alicemarket|wind-mcp-skill": 287393,
+   "higgsfield-ai/skills|higgsfield-product-photoshoot": 286143,
+   "anthropics/skills|pptx": 284205,
+   "higgsfield-ai/skills|higgsfield-soul-id": 284748,
+   "higgsfield-ai/skills|higgsfield-marketplace-cards": 282036,
+   "obra/superpowers|receiving-code-review": 277087,
+   "obra/superpowers|dispatching-parallel-agents": 271985,
+   "obra/superpowers|writing-skills": 271457,
+   "shadcn/ui|shadcn": 271099,
+   "obra/superpowers|using-git-worktrees": 271080,
+   "obra/superpowers|finishing-a-development-branch": 268266,
+   "emilkowalski/skills|ask-sonner": 258563,
+   "emilkowalski/skills|animate-expo": 257611,
+   "anthropics/skills|pdf": 256693,
+   "microsoft/playwright-cli|playwright-cli": 250853,
+   "anthropics/skills|docx": 244209,
+   "stablyai/orca|computer-use": 241898,
+   "anthropics/skills|webapp-testing": 241012,
+   "vercel-labs/agent-skills|deploy-to-vercel": 237477,
+   "emilkowalski/skills|write-swift": 235145,
+   "vercel-labs/agent-skills|vercel-react-view-transitions": 235311,
+   "mattpocock/skills|diagnose": 227604,
+   "sentry/dev|sentry-cli": 228264,
+   "anthropics/skills|xlsx": 223559,
+   "higgsfield-ai/skills|higgsfield-websites": 223964,
+   "mattpocock/skills|write-a-skill": 219753,
+   "mattpocock/skills|zoom-out": 219159,
+   "remotion-dev/skills|remotion-elements": 220725,
+   "mattpocock/skills|caveman": 214575,
+   "emilkowalski/skills|mobile-native": 215055,
+   "higgsfield-ai/skills|higgsfield-video-explainer": 212653,
+   "mattpocock/skills|design-an-interface": 209104,
+   "coreyhaines31/marketingskills|content-strategy": 209178,
+   "tt-a1i/archify|archify": 209042,
+   "coreyhaines31/marketingskills|marketing-psychology": 207669,
+   "mattpocock/skills|chief-of-staff": 203430,
+   "mattpocock/skills|request-refactor-plan": 202670,
+   "firebase/agent-skills|firebase-basics": 202657,
+   "firebase/agent-skills|firebase-auth-basics": 201551,
+   "mattpocock/skills|qa": 198904,
+   "shadcn-ui/ui|shadcn": 198907,
+   "mattpocock/skills|ubiquitous-language": 197426,
+   "coreyhaines31/marketingskills|ai-seo": 197195,
+   "cloudflare/skills|cloudflare": 197016,
+   "firebase/agent-skills|firebase-hosting-basics": 196462,
+   "mattpocock/skills|obsidian-vault": 195739,
+   "firebase/agent-skills|firebase-app-hosting-basics": 195551,
+   "emilkowalski/skills|break-ui": 195281,
+   "firebase/agent-skills|firebase-data-connect": 194518,
+   "mattpocock/skills|edit-article": 192004,
+   "vercel-labs/agent-skills|vercel-cli-with-tokens": 192210,
+   "higgsfield-ai/skills|higgsfield-youtube-thumbnail": 191774,
+   "coreyhaines31/marketingskills|copy-editing": 190381,
+   "higgsfield-ai/skills|higgsfield-brandkit": 190600,
+   "coreyhaines31/marketingskills|programmatic-seo": 186748,
+   "cloudflare/skills|wrangler": 186817,
+   "cloudflare/skills|workers-best-practices": 184226,
+   "coreyhaines31/marketingskills|marketing-ideas": 182220,
+   "dietrichgebert/ponytail|ponytail": 180657,
+   "coreyhaines31/marketingskills|ad-creative": 175079,
+   "nutlope/hallmark|hallmark": 171130,
+   "prisma/skills|prisma-orm-setup": 169957,
+   "vercel-labs/agent-skills|vercel-optimize": 169760,
+   "liarjsdev/liarjs-skills|browser-fingerprint-audit": 168356,
+   "liarjsdev/liarjs-skills|playwright-stealth-verify": 168318,
+   "emilkowalski/skills|animation-performance": 168459,
+   "liarjsdev/liarjs-skills|fingerprint-ci-gate": 168228,
+   "liarjsdev/liarjs-skills|fingerprint-failure-triage": 168150,
+   "vercel-labs/agent-skills|writing-guidelines": 167486,
+   "firebase/agent-skills|firebase-security-rules-auditor": 165726,
+   "cloudflare/skills|web-perf": 164980,
+   "cloudflare/skills|durable-objects": 164542,
+   "coreyhaines31/marketingskills|cold-email": 164243,
+   "juliusbrussee/caveman|caveman-explore": 162759,
+   "firebase/agent-skills|firebase-firestore": 162220,
+   "anthropics/skills|mcp-builder": 161858,
+   "firebase/agent-skills|firebase-ai-logic-basics": 161573,
+   "juliusbrussee/caveman|safe-refactor": 161578,
+   "juliusbrussee/caveman|caveman-learn": 161324,
+   "juliusbrussee/caveman|caveman-optimize": 160399,
+   "juliusbrussee/caveman|investigate-first": 160354,
+   "juliusbrussee/caveman|verify-and-stop": 159685,
+   "juliusbrussee/caveman|surgical-patch": 159640,
+   "cloudflare/skills|agents-sdk": 159549,
+   "anthropics/skills|canvas-design": 159155,
+   "coreyhaines31/marketingskills|site-architecture": 159134,
+   "juliusbrussee/caveman|lean-build": 159104,
+   "juliusbrussee/caveman|caveman-evidence-review": 158697,
+   "cloudflare/security-audit-skill|security-audit": 158565,
+   "juliusbrussee/caveman|caveman-discover": 158499,
+   "juliusbrussee/caveman|caveman-manage": 158274,
+   "juliusbrussee/caveman|migration": 158050,
+   "firebase/agent-skills|firebase-crashlytics": 157614,
+   "juliusbrussee/caveman|caveman-setup": 157482,
+   "firebase/agent-skills|xcode-project-setup": 156479,
+   "microsoft/azure-skills|azure-cost-optimization": 155407,
+   "coreyhaines31/marketingskills|sales-enablement": 153896,
+   "cloudflare/skills|cloudflare-email-service": 153970,
+   "coreyhaines31/marketingskills|churn-prevention": 153363,
+   "convex/agent-skills|convex-create-component": 152238,
+   "coreyhaines31/marketingskills|customer-research": 152189,
+   "firebase/agent-skills|firebase-remote-config-basics": 147051,
+   "coreyhaines31/marketingskills|lead-magnets": 146732,
+   "coreyhaines31/marketingskills|revops": 145561,
+   "cloudflare/skills|cloudflare-one": 145622,
+   "convex/agent-skills|convex-quickstart": 144286,
+   "cloudflare/skills|turnstile-spin": 144671,
+   "heygen-com/hyperframes|hyperframes-media": 141734,
+   "cloudflare/skills|cloudflare-one-migrations": 140532,
+   "better-auth/skills|better-auth-best-practices": 138466,
+   "anthropics/skills|web-artifacts-builder": 134562,
+   "coreyhaines31/marketingskills|cro": 134632,
+   "arvindrk/extract-design-system|extract-design-system": 133621,
+   "anthropics/skills|brand-guidelines": 133223,
+   "solana-foundation/solana-dev-skill|solana-dev": 131698,
+   "coreyhaines31/marketingskills|competitor-profiling": 130362,
+   "convex/agent-skills|convex": 129635,
+   "coreyhaines31/marketingskills|social": 129532,
+   "mastra-ai/skills|mastra": 129205,
+   "intellectronica/agent-skills|notion-api": 126721,
+   "mcollina/skills|fastify-best-practices": 125385,
+   "spillwavesolutions/design-doc-mermaid|design-doc-mermaid": 124756,
+   "coreyhaines31/marketingskills|product-marketing": 124701,
+   "currents-dev/playwright-best-practices-skill|playwright-best-practices": 124295,
+   "greensock/gsap-skills|gsap-core": 124288,
+   "coreyhaines31/marketingskills|community-marketing": 122492,
+   "coreyhaines31/marketingskills|video": 121762,
+   "googlechrome/modern-web-guidance|modern-web-guidance": 121812,
+   "coreyhaines31/marketingskills|image": 121046,
+   "coreyhaines31/marketingskills|analytics": 120732,
+   "coreyhaines31/marketingskills|ads": 119822,
+   "2dmurali/review-loop-skill|review-loop": 119053,
+   "cloudflare/skills|sandbox-stable": 119368,
+   "nrwl/nx-ai-agents-config|nx-workspace": 118792,
+   "coreyhaines31/marketingskills|pricing": 118910,
+   "greensock/gsap-skills|gsap-scrolltrigger": 118721,
+   "anthropics/skills|theme-factory": 118094,
+   "cloudflare/skills|sandbox-next": 118445,
+   "cloudflare/skills|sandbox-migrate-to-next": 118321,
+   "coreyhaines31/marketingskills|directory-submissions": 117845,
+   "coreyhaines31/marketingskills|schema": 116980,
+   "anthropics/skills|doc-coauthoring": 116757,
+   "emilkowalski/skills|remove-animations": 116106,
+   "greensock/gsap-skills|gsap-timeline": 115349,
+   "greensock/gsap-skills|gsap-performance": 114027,
+   "coreyhaines31/marketingskills|launch": 113725,
+   "coreyhaines31/marketingskills|emails": 113383,
+   "coreyhaines31/marketingskills|competitors": 112284,
+   "coreyhaines31/marketingskills|co-marketing": 112045,
+   "addyosmani/agent-skills|code-review-and-quality": 111545,
+   "coreyhaines31/marketingskills|ab-testing": 111285,
+   "wshobson/agents|typescript-advanced-types": 110707,
+   "stripe/ai|stripe-best-practices": 110442,
+   "microsoft/azure-skills|azure-appservice-deploy": 111557,
+   "greensock/gsap-skills|gsap-plugins": 110117,
+   "anthropics/skills|algorithmic-art": 109589,
+   "browser-act/skills|browser-act": 108762,
+   "addyosmani/agent-skills|security-and-hardening": 108395,
+   "coreyhaines31/marketingskills|aso": 108372,
+   "greensock/gsap-skills|gsap-react": 108575,
+   "obsidianmd/obsidian-skills|obsidian-markdown": 107527,
+   "coreyhaines31/marketingskills|onboarding": 106920,
+   "firecrawl/cli|firecrawl": 106525,
+   "coreyhaines31/marketingskills|free-tools": 105979,
+   "greensock/gsap-skills|gsap-utils": 106034,
+   "typesafe-ai/skills|typesafe-ai": 105285,
+   "emilkowalski/skills|choreograph": 105690,
+   "coreyhaines31/marketingskills|referrals": 105065,
+   "coreyhaines31/marketingskills|signup": 104093,
+   "coreyhaines31/marketingskills|marketing-plan": 103875,
+   "coreyhaines31/marketingskills|paywalls": 103059,
+   "addyosmani/agent-skills|frontend-ui-engineering": 103053,
+   "coreyhaines31/marketingskills|popups": 102389,
+   "browser-use/browser-use|browser-use": 101907,
+   "greensock/gsap-skills|gsap-frameworks": 101592,
+   "larksuite/cli|lark-meeting": 101706,
+   "vercel/turborepo|turborepo": 100235,
+   "coreyhaines31/marketingskills|prospecting": 100295,
+   "herdrdev/herdr|herdr": 100091,
+   "dietrichgebert/ponytail|ponytail-review": 99961,
+   "addyosmani/agent-skills|performance-optimization": 99446,
+   "addyosmani/agent-skills|spec-driven-development": 98340,
+   "anthropics/skills|internal-comms": 97766,
+   "heygen-com/hyperframes|website-to-video": 97357,
+   "addyosmani/agent-skills|documentation-and-adrs": 96849,
+   "addyosmani/agent-skills|api-and-interface-design": 96873,
+   "addyosmani/agent-skills|planning-and-task-breakdown": 96762,
+   "addyosmani/agent-skills|code-simplification": 96604,
+   "obsidianmd/obsidian-skills|obsidian-cli": 96043,
+   "coreyhaines31/marketingskills|sms": 95937,
+   "addyosmani/agent-skills|debugging-and-error-recovery": 95506,
+   "coreyhaines31/marketingskills|offers": 95468,
+   "addyosmani/agent-skills|test-driven-development": 93927,
+   "agentix-cloud/skills|agentix-ceo": 93590,
+   "addyosmani/agent-skills|context-engineering": 93773,
+   "emilkowalski/skills|gestures": 94232,
+   "cloudflare/skills|nextjs-on-cloudflare": 93922,
+   "addyosmani/agent-skills|incremental-implementation": 93553,
+   "anthropics/skills|claude-api": 92234,
+   "heygen-com/hyperframes|gsap": 92071,
+   "anthropics/skills|slack-gif-creator": 91924,
+   "googleworkspace/cli|gws-gmail": 91704,
+   "addyosmani/agent-skills|git-workflow-and-versioning": 91228,
+   "obsidianmd/obsidian-skills|obsidian-bases": 91035,
+   "mattpocock/skills|review": 89890,
+   "addyosmani/agent-skills|idea-refine": 89947,
+   "addyosmani/agent-skills|browser-testing-with-devtools": 89753,
+   "heygen-com/hyperframes|website-to-hyperframes": 89315,
+   "addyosmani/agent-skills|using-agent-skills": 89481,
+   "addyosmani/agent-skills|source-driven-development": 89380,
+   "addyosmani/agent-skills|interview-me": 89325,
+   "addyosmani/agent-skills|ci-cd-and-automation": 89295,
+   "addyosmani/agent-skills|shipping-and-launch": 89165,
+   "addyosmani/agent-skills|doubt-driven-development": 87955,
+   "addyosmani/agent-skills|deprecation-and-migration": 87786,
+   "coreyhaines31/marketingskills|public-relations": 87135,
+   "firecrawl/cli|firecrawl-search": 86543,
+   "microsoft/azure-skills|azure-observability": 86214,
+   "higgsfield-ai/skills|higgsfield-faceless-video": 87331,
+   "addyosmani/agent-skills|observability-and-instrumentation": 86213,
+   "firecrawl/cli|firecrawl-scrape": 85579,
+   "amplitude/mcp-marketplace|add-analytics-instrumentation": 85418,
+   "amplitude/mcp-marketplace|diff-intake": 85337,
+   "amplitude/mcp-marketplace|discover-analytics-patterns": 85331,
+   "amplitude/mcp-marketplace|discover-event-surfaces": 85301,
+   "browser-act/skills|browser-act-skill-forge": 85294,
+   "amplitude/mcp-marketplace|instrument-events": 85255,
+   "anthropics/skills|template-skill": 85289,
+   "pbakaus/impeccable|polish": 85174,
+   "amplitude/mcp-marketplace|taxonomy": 85170,
+   "obsidianmd/obsidian-skills|json-canvas": 85128,
+   "expo/skills|expo-dev-client": 84706,
+   "addyosmani/web-quality-skills|accessibility": 84573,
+   "mvanhorn/last30days-skill|last30days": 84519,
+   "obsidianmd/obsidian-skills|defuddle": 84326,
+   "dietrichgebert/ponytail|ponytail-audit": 84020,
+   "firecrawl/cli|firecrawl-agent": 83040,
+   "googleworkspace/cli|gws-drive": 83115,
+   "emilkowalski/skills|learn-taste": 83653,
+   "juliusbrussee/caveman|ultracave": 83086,
+   "pbakaus/impeccable|critique": 82640,
+   "squirrelscan/skills|audit-website": 82559,
+   "firecrawl/cli|firecrawl-crawl": 82466,
+   "jakubkrehel/make-interfaces-feel-better|make-interfaces-feel-better": 82395,
+   "firecrawl/cli|firecrawl-map": 81958,
+   "pbakaus/impeccable|audit": 81861,
+   "firebase/agent-skills|extension-to-functions-codebase": 82025,
+   "pbakaus/impeccable|animate": 81733,
+   "pbakaus/impeccable|adapt": 81722,
+   "firecrawl/cli|firecrawl-download": 81481,
+   "pbakaus/impeccable|clarify": 81213,
+   "pbakaus/impeccable|optimize": 81057,
+   "googleworkspace/cli|gws-gmail-send": 81134,
+   "pbakaus/impeccable|colorize": 80877,
+   "wshobson/agents|tailwind-design-system": 80726,
+   "juliusbrussee/caveman|megacave": 80437,
+   "pbakaus/impeccable|bolder": 80009,
+   "pbakaus/impeccable|delight": 79847,
+   "coreyhaines31/marketingskills|marketing-loops": 79969,
+   "pbakaus/impeccable|distill": 79458,
+   "dietrichgebert/ponytail|ponytail-debt": 79444,
+   "dietrichgebert/ponytail|ponytail-help": 79187,
+   "nexscope-ai/amazon-skills|amazon-product-research": 78699,
+   "pbakaus/impeccable|quieter": 78655,
+   "nextlevelbuilder/ui-ux-pro-max-skill|design-system": 78454,
+   "coreyhaines31/marketingskills|marketing-council": 78051,
+   "iannuttall/seo|seo": 76942,
+   "dietrichgebert/ponytail|ponytail-gain": 76794,
+   "stripe/ai|upgrade-stripe": 76493,
+   "stripe/ai|stripe-projects": 76465,
+   "nextlevelbuilder/ui-ux-pro-max-skill|design": 75382,
+   "nextlevelbuilder/ui-ux-pro-max-skill|ui-styling": 75197,
+   "google-labs-code/stitch-skills|design-md": 74757,
+   "degausai/wonda|wonda-cli": 74605,
+   "vercel/ai|ai-sdk": 74455,
+   "googleworkspace/cli|gws-shared": 74045,
+   "nextlevelbuilder/ui-ux-pro-max-skill|banner-design": 73932,
+   "nextlevelbuilder/ui-ux-pro-max-skill|brand": 73545,
+   "prisma/skills|prisma-postgres-upgrade": 74045,
+   "emilkowalski/skills|ask-emil": 73442,
+   "heygen-com/hyperframes|css-animations": 72309,
+   "nextlevelbuilder/ui-ux-pro-max-skill|slides": 72314,
+   "coreyhaines31/marketingskills|influencer-marketing": 70925,
+   "heygen-com/hyperframes|tailwind": 70554,
+   "coreyhaines31/marketingskills|attribution": 70635,
+   "cloudflare/skills|k2": 70883,
+   "cloudflare/skills|basin": 70793,
+   "insforge/insforge-skills|insforge": 70210,
+   "insforge/insforge-skills|insforge-cli": 70098,
+   "tencent/wechatreading|weread-skills": 70283,
+   "heygen-com/hyperframes|animejs": 70011,
+   "mattpocock/skills|software-factory": 70368,
+   "heygen-com/hyperframes|three": 69325,
+   "heygen-com/hyperframes|lottie": 69052,
+   "googleworkspace/cli|gws-calendar": 69155,
+   "heygen-com/hyperframes|waapi": 68693,
+   "momentic-ai/skills|momentic-test": 68595,
+   "momentic-ai/skills|momentic-result-classification": 68514,
+   "neondatabase/agent-skills|neon-object-storage": 68257,
+   "google-labs-code/stitch-skills|enhance-prompt": 67767,
+   "neondatabase/agent-skills|neon-functions": 67768,
+   "obra/superpowers|diagnosing-superpowers": 67319,
+   "coreyhaines31/marketingskills|social-content": 67017,
+   "neondatabase/agent-skills|neon-ai-gateway": 67333,
+   "heygen-com/hyperframes|motion-doctrine": 66802,
+   "firecrawl/cli|firecrawl-interact": 66767,
+   "googleworkspace/cli|gws-sheets": 66836,
+   "googleworkspace/cli|gws-docs": 66497,
+   "insforge/insforge-skills|insforge-debug": 66274,
+   "insforge/insforge-skills|insforge-integrations": 65529,
+   "heygen-com/hyperframes|captions-overlay": 65538,
+   "op7418/humanizer-zh|humanizer-zh": 65349,
+   "addyosmani/web-quality-skills|seo": 65060,
+   "msmps/opentui-skill|opentui": 64789,
+   "heygen-com/hyperframes|cut-the-curve": 64726,
+   "pbakaus/impeccable|typeset": 64671,
+   "firecrawl/skills|firecrawl-build-scrape": 64667,
+   "firecrawl/skills|firecrawl-build-search": 64578,
+   "google-labs-code/stitch-skills|stitch-loop": 64617,
+   "heygen-com/hyperframes|seam-craft": 64358,
+   "firecrawl/skills|firecrawl-build-onboarding": 64304,
+   "firecrawl/skills|firecrawl-build-interact": 64261,
+   "anthropics/claude-code|frontend-design": 63898,
+   "addyosmani/agent-skills|constraint-driven-development": 63952,
+   "jakubkrehel/skills|better-ui": 63918,
+   "nexscope-ai/ecommerce-skills|cross-border-ecommerce": 63614,
+   "heygen-com/hyperframes|oversized-cursor": 63340,
+   "clerk/skills|clerk-setup": 63177,
+   "heygen-com/hyperframes|changelog-video": 62999,
+   "cloudflare/skills|cf-cli": 63472,
+   "pbakaus/impeccable|overdrive": 62766,
+   "cloudflare/skills|workers-profiling": 63200,
+   "firebase/agent-skills|developing-genkit-js": 62497,
+   "resciencelab/opc-skills|seo-geo": 62454,
+   "genkit-ai/skills|developing-genkit-js": 62360,
+   "firebase/agent-skills|developing-genkit-dart": 62197,
+   "google-labs-code/stitch-skills|shadcn-ui": 61994,
+   "mattpocock/skills|batch-grill-me": 61601,
+   "clerk/skills|clerk-custom-ui": 61516,
+   "coreyhaines31/marketingskills|product-marketing-context": 61198,
+   "coreyhaines31/marketingskills|pricing-strategy": 61168,
+   "clerk/skills|clerk-backend-api": 60200,
+   "neondatabase/agent-skills|neon-auth": 60356,
+   "clerk/skills|clerk-nextjs-patterns": 59271,
+   "clerk/skills|clerk-webhooks": 59145,
+   "jakubkrehel/skills|better-typography": 59174,
+   "useosint/skills|is-this-photo-real": 58404,
+   "useosint/skills|investigate-without-getting-made": 58314,
+   "expo/skills|building-native-ui": 58102,
+   "useosint/skills|what-leaked-about-you": 57906,
+   "coreyhaines31/marketingskills|analytics-tracking": 57826,
+   "alchaincyf/huashu-design|huashu-design": 57802,
+   "cloudflare/skills|gateway-workers": 58291,
+   "binance/binance-skills-hub|binance-agentic-wallet": 57736,
+   "expo/skills|expo-module": 57629,
+   "coreyhaines31/marketingskills|page-cro": 57477,
+   "clerk/skills|clerk-orgs": 57430,
+   "convex/agent-skills|convex-expert": 57546,
+   "convex/agent-skills|convex-auth": 57525,
+   "convex/agent-skills|convex-authz": 57486,
+   "convex/agent-skills|convex-migrate": 57454,
+   "convex/agent-skills|convex-reviewer": 57446,
+   "convex/agent-skills|convex-docs": 57394,
+   "convex/agent-skills|convex-design": 57340,
+   "convex/agent-skills|convex-env": 57322,
+   "convex/agent-skills|convex-optimize": 57308,
+   "convex/agent-skills|convex-deploy-guard": 57306,
+   "convex/agent-skills|convex-crons": 57241,
+   "convex/agent-skills|convex-test": 57231,
+   "convex/agent-skills|convex-advisor": 57189,
+   "convex/agent-skills|convex-agent": 57143,
+   "convex/agent-skills|convex-cost": 57122,
+   "convex/agent-skills|convex-insights": 57116,
+   "convex/agent-skills|convex-migrate-rehearse": 57111,
+   "convex/agent-skills|convex-launch-readiness": 57109,
+   "convex/agent-skills|convex-verify": 57094,
+   "convex/agent-skills|convex-backup": 57093,
+   "convex/agent-skills|convex-explain-app": 57085,
+   "convex/agent-skills|convex-domains": 57054,
+   "convex/agent-skills|convex-monitor": 57053,
+   "convex/agent-skills|convex-billing": 57049,
+   "convex/agent-skills|convex-seed": 57043,
+   "convex/agent-skills|convex-suggest": 57011,
+   "convex/agent-skills|convex-self-heal": 57004,
+   "googleworkspace/cli|gws-sheets-read": 56937,
+   "convex/agent-skills|convex-sentinel": 56951,
+   "useosint/skills|find-the-original-image": 56708,
+   "googleworkspace/cli|gws-docs-write": 56815,
+   "nozomio-labs/nia-skill|nia": 56437,
+   "better-auth/skills|better-auth-security-best-practices": 56262,
+   "coreyhaines31/marketingskills|launch-strategy": 56049,
+   "googleworkspace/cli|gws-calendar-agenda": 56022
   }
- ]
+ }
 }

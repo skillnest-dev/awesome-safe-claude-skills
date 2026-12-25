@@ -1,9 +1,10 @@
-"""This week's trending skills from skills.sh.
+"""Install counts from skills.sh, and weekly installs worked out from week-over-week growth.
 
 Writes data/installs.json:
   {"updated": "YYYY-MM-DD",
    "repos": {"owner/repo": {"installs": N, "skills": k, ...}},     # all-time, kept as is here
-   "trending": [{"source": "owner/repo", "skill": id, "weekly": N}]}  # skills.sh /trending, this week
+   "trending": [{"source": "owner/repo", "skill": id, "weekly": N}],  # growth since last week's snapshot
+   "snapshot": {"date": "YYYY-MM-DD", "totals": {"owner/repo|skill": N}}}  # all-time counts at that date
 
 All-time install counts are no longer read here: skills.sh's robots.txt disallows /api/, which this
 script used to query. scripts/audits.py now reads them from the public skill pages (allowed), and
@@ -33,11 +34,15 @@ UA = {"User-Agent": "skillnest.dev install-count sync (+https://skillnest.dev)"}
 MAX_NEW = 40  # new trending skills added per run
 
 
+LAST_URL = {"url": ""}
+
+
 def get(url: str, headers: dict | None = None, tries: int = 3) -> bytes | None:
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={**UA, **(headers or {})})
             with urllib.request.urlopen(req, timeout=15) as r:
+                LAST_URL["url"] = r.geturl()
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503) and i < tries - 1:
@@ -55,6 +60,11 @@ def repo_of(url: str) -> str | None:
 
 
 def trending() -> list[dict]:
+    """Skills on skills.sh with their install counts as the page shows them.
+
+    Since Dec 2026 skills.sh/trending redirects to the home page, whose leaderboard is ALL-TIME installs.
+    So the counts read here are treated as all-time totals, and "weekly" is worked out in main() as the
+    change since the snapshot taken about a week earlier, never taken from the page as is."""
     html = (get("https://skills.sh/trending") or b"").decode("utf-8", "replace")
     rx = re.compile(r'\\"source\\":\\"([^"\\]+)\\",\\"skillId\\":\\"([^"\\]+)\\",\\"name\\":\\"[^"\\]*\\",\\"installs\\":(\d+)')
     seen, out = set(), []
@@ -65,7 +75,7 @@ def trending() -> list[dict]:
             continue
         if (src, sid) not in seen:
             seen.add((src, sid))
-            out.append({"source": src.lower(), "skill": sid, "weekly": int(n)})
+            out.append({"source": src.lower(), "skill": sid, "total": int(n)})
     return out
 
 
@@ -90,15 +100,36 @@ def main() -> int:
         print("[trending] robots.txt disallows /trending, keeping last data")
         return 0
     counts = dict(prev.get("repos") or {})  # all-time counts: filled by scripts/audits.py
-    trend = trending()
-    print(f"[trending] {len(trend)} skills this week")
+    listed = trending()
+    print(f"[trending] read {len(listed)} skills (all-time counts) from {LAST_URL['url'] or 'skills.sh'}")
+    # Weekly installs = growth of the all-time count since the last snapshot at least 6 days old.
+    today = date.today()
+    snap = prev.get("snapshot") or {}
+    snap_date = snap.get("date") or ""
+    snap_totals = snap.get("totals") or {}
+    cur_totals = {f'{x["source"]}|{x["skill"]}': x["total"] for x in listed}
+    age = (today - date.fromisoformat(snap_date)).days if snap_date else -1
+    if snap_totals and age >= 6:
+        trend = sorted(({"source": k.split("|")[0], "skill": k.split("|")[1], "weekly": v - snap_totals[k]}
+                        for k, v in cur_totals.items() if k in snap_totals and v - snap_totals[k] > 0),
+                       key=lambda x: -x["weekly"])
+        new_snap = {"date": today.isoformat(), "totals": cur_totals}
+        print(f"[trending] {len(trend)} skills grew in the {age} days since {snap_date}")
+    else:
+        trend = prev.get("trending") if snap_totals else []  # keep last week's result until a week has passed
+        trend = [x for x in (trend or []) if "weekly" in x and x.get("from_delta")] or []
+        new_snap = snap if snap_totals else {"date": today.isoformat(), "totals": cur_totals}
+        print(f"[trending] no 6-day-old snapshot yet (age {age}); weekly installs kept from last run: {len(trend)}")
+    for x in trend:
+        x["from_delta"] = True
+    weekly_source = listed  # new-skill discovery below ranks repos by all-time installs
 
     # Add trending repos SkillNest does not list yet
     have_repos = {repo_of(s.get("repo_url")) for s in skills}
     have_slugs = {s["slug"] for s in skills}
     weekly_by_repo: dict[str, int] = {}
-    for t in trend:
-        weekly_by_repo[t["source"]] = weekly_by_repo.get(t["source"], 0) + t["weekly"]
+    for t in weekly_source:
+        weekly_by_repo[t["source"]] = weekly_by_repo.get(t["source"], 0) + t["total"]
     added = 0
     for repo, _w in sorted(weekly_by_repo.items(), key=lambda kv: -kv[1]):
         if added >= MAX_NEW or repo in have_repos:
@@ -131,7 +162,8 @@ def main() -> int:
     print(f"[trending] added {added} new skills")
 
     SKILLS.write_text(json.dumps(skills, indent=2, ensure_ascii=False), encoding="utf-8")
-    OUT.write_text(json.dumps({"updated": date.today().isoformat(), "repos": counts, "trending": trend},
+    OUT.write_text(json.dumps({"updated": date.today().isoformat(), "repos": counts, "trending": trend,
+                               "snapshot": new_snap},
                               indent=1, ensure_ascii=False), encoding="utf-8")
     return 0
 

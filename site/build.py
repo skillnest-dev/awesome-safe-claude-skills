@@ -3421,6 +3421,9 @@ def main() -> int:
             _rr.append(f"/skills/{_d}/ /skills/{_k}/ 301")
     if not (OUT / "compare").exists():
         _rr.append("/compare/* /best/ 301")
+    if not (OUT / "trending" / "index.html").exists():
+        # No weekly install data this week (see scripts/installs.py): send /trending/ to the rising page
+        _rr.append("/trending/ " + ("/rising/" if (OUT / "rising" / "index.html").exists() else "/") + " 302")
     write_file("_redirects", "\n".join(_rr) + "\n")
     write_file("404.html", NOT_FOUND)
     if (ROOT / "og.png").exists():
