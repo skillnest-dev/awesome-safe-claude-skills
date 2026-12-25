@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from safety_page import VERDICTS
+from safety_page import VERDICTS, others_html
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES_PER_COLLECTION = 12   # own pages only for the most substantial sub-skills
@@ -152,6 +152,7 @@ def render_page(s: dict, x: dict, col: dict, layout, mp_cmd: str) -> tuple[str, 
 <p style="font-size:14px">{int(sc.get('files_scanned') or 0)} files scanned in <a href="{_e(tree)}" rel="nofollow noopener">{_e(x['path'])}</a> at commit <code>{_e(str(commit)[:7])}</code>.{' Ships code that runs on your machine.' if sc.get('has_code') else ' Instructions only, no scripts in its folder.'}{(' Its code contacts: ' + ', '.join('<code>' + _e(h) + '</code>' for h in (sc.get('hosts') or [])[:8]) + '.') if sc.get('hosts') else ''}</p>
 {'<ul>' + findings + '</ul>' if findings else '<p style="font-size:14px">No flagged lines in its own files.</p>'}
 {'<p style="font-size:14px;margin-top:8px">From the plugin as a whole (applies when you install the full collection):</p><ul>' + wide_html + '</ul>' if wide_html else ''}
+{others_html(f"{repo}/{x['id']}", sc)}
 <p class="foot">Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. <a href="/safety/">How the scan works</a> · <a href="/skills/{_e(s['slug'])}/#safety">Scan of the whole collection</a></p>
 </div>
 <div class="section-h">Other skills in {_e(coll)}</div>

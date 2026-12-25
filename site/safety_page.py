@@ -179,9 +179,59 @@ def section(s: dict) -> str:
 {"<ul>" + facts_html + "</ul>" if facts_html else ""}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
 {history_html(s.get("safety_history") or [], s["slug"])}
+{others_html(s.get("audit_key") or "", r, s.get("audit_label") or "")}
 <p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="/tools/skill-safety-checker/">Check another skill</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
 </div>"""
 
+
+
+def _load_audits() -> dict:
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parent.parent / "data" / "audits.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("skills") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+AUDITS = _load_audits()
+_OTHER_COLORS = {"Pass": "#86efac", "Fail": "#fca5a5", "Warn": "#fcd34d"}
+
+
+def others_html(key: str, our: dict, label: str = "") -> str:
+    """'What other scanners say': verdicts from Gen, Socket and Snyk as shown on skills.sh (data/audits.json).
+
+    key = 'owner/repo/skill'. Only facts read from skills.sh are shown, each linked to its report,
+    plus a plain note when they disagree with our verdict, naming what our scan flagged.
+    """
+    a = AUDITS.get((key or "").lower())
+    if not a or not a.get("providers"):
+        return ""
+    parts = []
+    for p in a["providers"].values():
+        extra = ", ".join(x for x in ((f"risk level {p['risk'].lower()}" if p.get("risk") else ""),
+                                      (f"audited {p['date']}" if p.get("date") else "")) if x)
+        parts.append(f'{_e(p["name"])}: <a href="{_e(p["url"])}" rel="nofollow noopener" '
+                     f'style="color:{_OTHER_COLORS.get(p["verdict"], "inherit")};font-weight:600">{_e(p["verdict"])}</a>'
+                     + (f" ({_e(extra)})" if extra else ""))
+    verdicts = {p["verdict"] for p in a["providers"].values()}
+    ours = (our or {}).get("verdict")
+    flags = sorted({f["label"] for f in (our or {}).get("findings") or [] if f.get("severity") in ("high", "medium")})
+    note = ""
+    if ours == "low" and verdicts - {"Pass"}:
+        note = ("Our pattern scan found no risky pattern in the files it reads, while at least one other scanner did not pass it. "
+                "Scanners use different rules: open the report above to see what it flagged before you install.")
+    elif ours in ("review", "high") and verdicts == {"Pass"}:
+        note = ("The other scanners passed it, while our scan flagged: " + _e("; ".join(flags) or "the findings listed above")
+                + ". Scanners use different rules; the flagged lines are listed above so you can judge them yourself.")
+    elif ours in ("review", "high") and verdicts - {"Pass"}:
+        note = "Our scan flagged: " + _e("; ".join(flags) or "the findings listed above") + ". Open each report to compare what was found."
+    who = f" for <code>{_e(label)}</code>" if label else ""
+    return (f'<p style="font-size:14px;margin-top:12px"><b>What other scanners say</b>{who}, as shown on '
+            f'<a href="{_e(a.get("url"))}" rel="nofollow noopener">skills.sh</a> (checked {_e(a.get("checked"))}): '
+            + " · ".join(parts) + ".</p>"
+            + (f'<p style="font-size:13px;color:var(--muted);margin:4px 0 0">{note}</p>' if note else ""))
 
 def render_index(layout, skills: list[dict], site_name: str) -> str:
     counts = {k: 0 for k in VERDICTS}

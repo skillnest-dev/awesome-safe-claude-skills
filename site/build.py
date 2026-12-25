@@ -2812,6 +2812,13 @@ def main() -> int:
             s["_smd_raw"] = _raw.read_text(encoding="utf-8") if _raw.exists() else ""
         s["meta"] = _meta.get(s["slug"]) or {}
         m = s["meta"]
+        # Other scanners' results on skills.sh (scripts/audits.py) for the skill this page's scan covers
+        _am = _re.match(r"https://github\.com/([^/]+/[^/#?]+)", s.get("repo_url") or "")
+        _aid = (((s.get("meta") or {}).get("skill_md") or {}).get("name") or "").strip().lower()
+        if _am and _aid:
+            s["audit_key"] = f"{_am.group(1).removesuffix('.git').lower()}/{_aid}"
+            if int((s.get("meta") or {}).get("skill_count") or 0) > 1:
+                s["audit_label"] = _aid
         if not s.get("stars") and m.get("repo_stars"):
             s["stars"] = m["repo_stars"]
         trig = ((m.get("skill_md") or {}).get("description") or "").strip()
