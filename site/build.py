@@ -3002,6 +3002,10 @@ def main() -> int:
     BLOG_POSTS.insert(0, _report(PROJECT, skills))
     from pipe_post import build_post as _pipe
     BLOG_POSTS.insert(0, _pipe(PROJECT, skills))
+    from disagree_post import build_post as _disagree
+    _dp = _disagree(PROJECT, skills)
+    if _dp:  # only once audits.json has enough overlap with our scan
+        BLOG_POSTS.insert(0, _dp)
 
     # Annual data report (standalone page + downloadable JSON)
     import state_report as _state
