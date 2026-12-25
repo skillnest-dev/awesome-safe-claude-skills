@@ -520,7 +520,21 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
         inst = (f'<div class="sc-cmd"><code>{esc(cmd)}</code>{COPY_BTN.format(cmd=esc(cmd))}</div>'
                 '<p class="sc-note"><a href="#install">More install options</a> · '
                 '<a href="/blog/claude-code-skill-not-loading/">not loading?</a></p>')
-    return f"""<style>.sc-card{{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0 6px}}
+    owner, repo, sub = repo_parts(s)
+    folder = (m.get("skill_md_path") or sub or "").strip("/")
+    commit = str(r.get("commit") or "")
+    ref = commit if re.fullmatch(r"[0-9a-f]{40}", commit) else "HEAD"
+    zip_btn = zip_note = ""
+    if owner and repo:
+        zname = re.sub(r"[^a-z0-9-]+", "-", (((m.get("skill_md") or {}).get("name")) or folder.rsplit("/", 1)[-1] or s["slug"]).lower()).strip("-") or s["slug"]
+        zip_btn = (f'<button type="button" class="sc-zip" data-o="{esc(owner)}" data-r="{esc(repo)}" data-ref="{esc(ref)}" '
+                   f'data-p="{esc(folder)}" data-n="{esc(zname)}">Download .zip for Claude.ai</button>')
+        zip_note = ('<p class="sc-note sc-zipnote">Upload it in Claude.ai or the Claude desktop app, in the Skills settings. '
+                    + ('Built in your browser from the exact commit we scanned.' if ref != "HEAD" else 'Built in your browser from the latest files on GitHub.')
+                    + '</p>')
+    return f"""<style>.sc-acts{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}}.sc-acts .sc-gh{{margin-top:0}}
+.sc-zip{{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.55);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}}.sc-zip[disabled]{{opacity:.6;cursor:wait}}
+.sc-card{{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0 6px}}
 .sc-top{{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}}.sc-top .sc-sum{{font-size:14px;color:{fg}}}
 .sc-meta{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-facts{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}}
 .sc-cmd{{display:flex;gap:8px;align-items:center;margin:12px 0 0;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:8px;padding:8px 10px}}
@@ -531,5 +545,40 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
 <p class="sc-meta">Automated scan{(" · " + " · ".join(scan_bits)) if scan_bits else ""} · <a href="#safety">see the scan</a>{recheck}</p>
 <div class="sc-facts">{"<span>" + "</span><span>".join(facts) + "</span>"}</div>
 {inst}
-<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a>
-</div>"""
+<div class="sc-acts">{zip_btn}<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a></div>
+{zip_note}
+</div>{ZIP_JS if zip_btn else ""}"""
+
+
+ZIP_JS = r"""<script>
+(function(){
+  var b=document.querySelector('.sc-zip');if(!b)return;
+  function lib(){return window.JSZip?Promise.resolve(window.JSZip):new Promise(function(ok,no){var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=function(){ok(window.JSZip)};s.onerror=no;document.head.appendChild(s);});}
+  function say(t){b.textContent=t;}
+  b.addEventListener('click',async function(){
+    var o=b.dataset.o,r=b.dataset.r,ref=b.dataset.ref,p=b.dataset.p,n=b.dataset.n,label=b.textContent;
+    b.disabled=true;say('Preparing…');
+    try{
+      var Z=await lib();
+      var tr=await fetch('https://api.github.com/repos/'+o+'/'+r+'/git/trees/'+encodeURIComponent(ref)+'?recursive=1');
+      if(tr.status===403||tr.status===429)throw new Error('GitHub rate limit reached, try again in a few minutes');
+      if(!tr.ok)throw new Error('GitHub returned '+tr.status);
+      var tree=(await tr.json()).tree||[];var pre=p?p+'/':'';
+      var files=tree.filter(function(x){return x.type==='blob'&&(!p||x.path.indexOf(pre)===0)&&!/(^|\/)(\.git|node_modules)\//.test(x.path);});
+      if(!files.some(function(x){return x.path===pre+'SKILL.md';}))throw new Error('No SKILL.md found in that folder');
+      var total=files.reduce(function(a,x){return a+(x.size||0)},0);
+      if(files.length>300||total>15e6)throw new Error('This skill is too big to zip in the browser; download it from GitHub');
+      var z=new Z(),root=z.folder(n),i=0;
+      async function one(){while(i<files.length){var f=files[i++];
+        var res=await fetch('https://raw.githubusercontent.com/'+o+'/'+r+'/'+encodeURIComponent(ref)+'/'+f.path.split('/').map(encodeURIComponent).join('/'));
+        if(!res.ok)throw new Error('Could not fetch '+f.path);root.file(f.path.slice(pre.length),await res.arrayBuffer());
+        say('Downloading '+i+'/'+files.length+'…');}}
+      await Promise.all([one(),one(),one(),one()]);
+      var blob=await z.generateAsync({type:'blob'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n+'.zip';
+      document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);say('Downloaded ✓');
+      setTimeout(function(){say(label);b.disabled=false;},3000);
+    }catch(e){say(label);b.disabled=false;alert('Could not build the zip: '+e.message);}
+  });
+})();
+</script>"""
