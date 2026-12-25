@@ -857,6 +857,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 <div class="section-h">When it triggers</div>
 {X.triggers_html(s, triggers_html)}
+{SUB.section(s, SUBS.get(s["slug"]))}
 
 <div class="section-h">Quick facts</div>
 {quick_facts_html(s, all_skills)}
@@ -1521,6 +1522,8 @@ document.getElementById('nf-skill').innerHTML='<p style="color:#e8eaed">'+e(s.de
 import re as _re
 import extras as X
 import safety_page as SV
+import subskills_view as SUB
+SUBS = SUB.load()
 from editorial import take_html as _take_html
 CSS += SV.CSS.replace('<style>', '').replace('</style>', '')
 try:
@@ -2956,6 +2959,13 @@ def main() -> int:
             continue
         write_file(f"skills/{s['slug']}/index.html", render_skill(s, skills))
         urls.append(f"/skills/{s['slug']}/")
+        _col = SUBS.get(s["slug"])
+        if _col:  # own pages for the most substantial skills inside the biggest collections
+            for _x in _col.get("skills") or []:
+                if _x["id"] in SUB.page_ids(_col):
+                    _u, _h = SUB.render_page(s, _x, _col, layout, X.marketplace_cmd(s))
+                    write_file(_u.lstrip("/") + "index.html", _h)
+                    urls.append(_u)
     print(f"[gen] noindex pages kept for badge outreach: {_outreach_pages}")
 
     # Category pages
