@@ -851,12 +851,12 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 </div>
 <h1>{esc(s['name'])} <span style="font-weight:400;opacity:.6">· Claude Code skill</span></h1>
 <p class="short">{esc(s.get('short_description', ''))}</p>
+{X.summary_card(s, cmd, bool((QUICK_ANSWERS.get(s["slug"]) or {}).get("no_generic_cmd")))}
 {answer_box_html(s)}
 {best_links_html(s, all_skills)}
 {pack_note_html(s, all_skills)}
 {X.glance_html(s)}
 {SV.trust_line(s)}
-<div class="m-only" style="gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0"><a style="background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a><span style="color:var(--muted);font-size:14px">{format(s.get('stars') or 0, ',')} ★ · by {esc(s['author'])}</span>{SV.chip(s)}</div>
 {shared_note(s)}
 
 <div class="section-h">When it triggers</div>

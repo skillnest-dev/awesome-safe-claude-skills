@@ -481,3 +481,55 @@ def llms_extra(site_url: str) -> list[str]:
             f"- [Author badge]({site_url}/badge/): README badge for listed skills",
             f"- [Skill Scan GitHub Action]({site_url}/tools/skill-scan-action/): free action that scans every SKILL.md folder in a repo on each pull request",
             f"- [Is it safe? reviews]({site_url}/is-it-safe/): hand-checked security reviews of popular skills (find-skills, agent-browser, remotion-best-practices, improve-codebase-architecture, hyperframes-registry)"]
+
+
+def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
+    """Top-of-page card: safety verdict, key repo facts and the one-line install, so the answer to
+    "is it safe and how do I install it" is above the fold (competitors show grade + install first)."""
+    from safety_page import VERDICTS, chip  # local import: safety_page has no dependency on extras
+    import urllib.parse as _u
+    r = s.get("safety") or {}
+    m = s.get("meta") or {}
+    v = r.get("verdict")
+    label, _bg, fg, summary = VERDICTS.get(v or "unscanned", VERDICTS["unscanned"])
+    scan_bits = []
+    if r.get("scanned_at"):
+        scan_bits.append(f"scanned {esc(r['scanned_at'])}")
+    if r.get("files_scanned"):
+        _n = int(r['files_scanned'])
+        scan_bits.append(f"{_n:,} file{'s' if _n != 1 else ''}")
+    nf = len([x for x in (r.get("findings") or []) if x.get("severity") in ("high", "medium")])
+    if v in ("review", "high") and nf:
+        scan_bits.append(f"{nf} flagged line{'s' if nf != 1 else ''}")
+    head = chip(s) or f'<span class="sv" style="background:#1e1e2a;color:#9aa0a6"><i></i>{esc(label)}</span>'
+    recheck = ""
+    if s.get("repo_url"):
+        recheck = (f' · <a href="/tools/skill-safety-checker/?repo={_u.quote(s["repo_url"], safe=":/")}">re-check live</a>')
+    facts = [f"&#9733; {format(s.get('stars') or 0, ',')}",
+             f'by <a href="{esc(s.get("author_url") or "#")}" rel="noopener">{esc(s.get("author") or "")}</a>']
+    if m.get("license"):
+        facts.append(esc(m["license"]))
+    if m.get("pushed_at"):
+        facts.append(f"updated {esc(m['pushed_at'])}")
+    if "has_scripts" in m:
+        facts.append("includes scripts" if m["has_scripts"] else "instructions only")
+    cmd = "" if no_generic_cmd else (skills_cli_cmd(s) or marketplace_cmd(s) or git_cmd)
+    if no_generic_cmd:
+        inst = ('<p class="sc-note">Installs with the author\'s own steps: see the <a href="#answer">answer below</a>.</p>')
+    else:
+        inst = (f'<div class="sc-cmd"><code>{esc(cmd)}</code>{COPY_BTN.format(cmd=esc(cmd))}</div>'
+                '<p class="sc-note"><a href="#install">More install options</a> · '
+                '<a href="/blog/claude-code-skill-not-loading/">not loading?</a></p>')
+    return f"""<style>.sc-card{{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0 6px}}
+.sc-top{{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}}.sc-top .sc-sum{{font-size:14px;color:{fg}}}
+.sc-meta{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-facts{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}}
+.sc-cmd{{display:flex;gap:8px;align-items:center;margin:12px 0 0;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:8px;padding:8px 10px}}
+.sc-cmd code{{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font-size:13px;background:none;padding:0}}
+.sc-note{{font-size:13px;color:var(--muted);margin:6px 0 0}}@media(min-width:801px){{.m-only-inline{{display:none!important}}}}.sc-gh{{display:inline-block;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-top:12px}}</style>
+<div class="sc-card">
+<div class="sc-top">{head}<span class="sc-sum">{esc(summary)}</span></div>
+<p class="sc-meta">Automated scan{(" · " + " · ".join(scan_bits)) if scan_bits else ""} · <a href="#safety">see the scan</a>{recheck}</p>
+<div class="sc-facts">{"<span>" + "</span><span>".join(facts) + "</span>"}</div>
+{inst}
+<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a>
+</div>"""
