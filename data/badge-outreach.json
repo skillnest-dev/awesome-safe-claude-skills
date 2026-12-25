@@ -67,7 +67,11 @@
   "elithril/blender-kiln": "2026-12-24",
   "gmickel/flow-next": "2026-12-24",
   "data-goblin/claude-code-filetree": "2026-12-24",
-  "ReflexioAI/claude-smart": "2026-12-24"
+  "ReflexioAI/claude-smart": "2026-12-24",
+  "yctimlin/mcp_excalidraw": "2026-12-25",
+  "kklimuk/docx-cli": "2026-12-25",
+  "Adancurusul/embedded-debugger-mcp": "2026-12-25",
+  "openqodex/openqodex": "2026-12-25"
  },
  "skipped": {
   "amElnagdy/delegate-skills": "live scan says review first, 2026-12-21",
