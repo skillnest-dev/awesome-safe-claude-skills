@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the full SKILL.md of every skill that has a page and pre-render it as safe HTML.
 
-Writes data/skill_md/<slug>.md (the file as published) and data/skill_md/<slug>.html (sanitized HTML for
+Writes data/skill_md/<slug>.txt (the file as published; .txt so skill directories do not index these copies as our own skills) and data/skill_md/<slug>.html (sanitized HTML for
 the skill page). Rendering happens here, in the weekly GitHub Action where the `markdown` package is
 installed, so the site build itself needs no extra dependency.
 
@@ -249,7 +249,7 @@ def main() -> int:
         md = data[:MAX_BYTES].decode("utf-8", "replace")
         if truncated:
             md = md.rsplit("\n", 1)[0] + "\n\n*(SKILL.md is longer; the rest is on GitHub.)*\n"
-        (OUT / f"{slug}.md").write_text(md, encoding="utf-8")
+        (OUT / f"{slug}.txt").write_text(md, encoding="utf-8")
         (OUT / f"{slug}.html").write_text(render(md, ru[1]), encoding="utf-8")
         return slug, "ok"
 

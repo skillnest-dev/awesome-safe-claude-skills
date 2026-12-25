@@ -2835,7 +2835,7 @@ def main() -> int:
         _smd = PROJECT / "data" / "skill_md" / f"{s['slug']}.html"
         if _smd.exists():
             s["_smd_html"] = _smd.read_text(encoding="utf-8")
-            _raw = PROJECT / "data" / "skill_md" / f"{s['slug']}.md"
+            _raw = PROJECT / "data" / "skill_md" / f"{s['slug']}.txt"
             s["_smd_raw"] = _raw.read_text(encoding="utf-8") if _raw.exists() else ""
         s["meta"] = _meta.get(s["slug"]) or {}
         m = s["meta"]
