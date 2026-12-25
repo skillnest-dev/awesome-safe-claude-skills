@@ -2936,6 +2936,8 @@ def main() -> int:
     # Home
     from report_post import build_post as _report
     BLOG_POSTS.insert(0, _report(PROJECT, skills))
+    from pipe_post import build_post as _pipe
+    BLOG_POSTS.insert(0, _pipe(PROJECT, skills))
 
     # Annual data report (standalone page + downloadable JSON)
     import state_report as _state
