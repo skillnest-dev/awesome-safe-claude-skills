@@ -314,6 +314,9 @@ def skill_card(s: dict) -> str:
     featured = '<span class="chip featured">★ Featured</span>' if s.get("featured") else ""
     has_scripts = bool((s.get("meta") or {}).get("has_scripts"))
     scripts_chip = '<span class="chip" title="Includes scripts — inspect source before installing">has scripts</span>' if has_scripts else ""
+    if (s.get("meta") or {}).get("has_marketplace"):
+        scripts_chip += '<span class="chip" title="Installs with /plugin install in Claude Code" style="color:#c4b5fd">&#9670; plugin</span>'
+
     repo_url = s.get("repo_url") or ""
     gh_link = f'<a href="{esc(repo_url)}" rel="noopener" aria-label="{esc(s["name"])} on GitHub" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>' if repo_url else ""
     return f"""<article class="card">

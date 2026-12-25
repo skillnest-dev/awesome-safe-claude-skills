@@ -1,0 +1,45 @@
+name: Daily rescan of updated skills
+
+# Every day: refresh the last-push date of the most-starred repos, then rescan only the skills whose
+# repo changed since their last scan. A skill that was clean last week can ship a bad update today.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: safety-scan
+  cancel-in-progress: false
+
+jobs:
+  rescan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Refresh last-push dates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/refresh_pushed.py --max 800
+      - name: Rescan changed skills
+        run: python scripts/scan_safety.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/skill_meta.json data/safety.json data/safety_history.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "chore: daily rescan of updated skills"
+          git pull --rebase --autostash
+          git push

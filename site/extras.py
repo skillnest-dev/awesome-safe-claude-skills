@@ -513,6 +513,12 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
         facts.append(f"updated {esc(m['pushed_at'])}")
     if "has_scripts" in m:
         facts.append("includes scripts" if m["has_scripts"] else "instructions only")
+    if m.get("has_marketplace"):
+        facts.append('<span class="sc-mk" title="Installs with /plugin install in Claude Code">&#9670; plugin marketplace</span>')
+    stale = ""
+    if r.get("scanned_at") and m.get("pushed_at") and str(m["pushed_at"]) > str(r["scanned_at"]):
+        stale = (f'<p class="sc-stale">&#9888; The repo was updated on {esc(m["pushed_at"])}, after this scan. '
+                 f'Our next automatic rescan will pick it up; to check the new code now, use <a href="#" class="sc-recheck">re-check live</a>.</p>')
     cmd = "" if no_generic_cmd else (skills_cli_cmd(s) or marketplace_cmd(s) or git_cmd)
     if no_generic_cmd:
         inst = ('<p class="sc-note">Installs with the author\'s own steps: see the <a href="#answer">answer below</a>.</p>')
@@ -539,10 +545,11 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False) -> str:
 .sc-meta{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-facts{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}}
 .sc-cmd{{display:flex;gap:8px;align-items:center;margin:12px 0 0;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:8px;padding:8px 10px}}
 .sc-cmd code{{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font-size:13px;background:none;padding:0}}
-.sc-note{{font-size:13px;color:var(--muted);margin:6px 0 0}}@media(min-width:801px){{.m-only-inline{{display:none!important}}}}.sc-gh{{display:inline-block;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-top:12px}}</style>
+.sc-note{{font-size:13px;color:var(--muted);margin:6px 0 0}}.sc-stale{{font-size:13px;color:#fcd34d;margin:6px 0 0}}.sc-mk{{color:#c4b5fd}}@media(min-width:801px){{.m-only-inline{{display:none!important}}}}.sc-gh{{display:inline-block;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-top:12px}}</style>
 <div class="sc-card">
 <div class="sc-top">{head}<span class="sc-sum">{esc(summary)}</span></div>
 <p class="sc-meta">Automated scan{(" · " + " · ".join(scan_bits)) if scan_bits else ""} · <a href="#safety">see the scan</a>{recheck}</p>
+{stale.replace('href="#" class="sc-recheck"', 'href="/tools/skill-safety-checker/?repo=' + _u.quote(s.get("repo_url") or "", safe=":/") + '"')}
 <div class="sc-facts">{"<span>" + "</span><span>".join(facts) + "</span>"}</div>
 {inst}
 <div class="sc-acts">{zip_btn}<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a></div>
