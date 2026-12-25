@@ -34,6 +34,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/installs.py || echo "skills.sh sync failed, keeping last data"
 
+      - name: Skills inside the biggest collections (own scan per skill folder)
+        timeout-minutes: 30
+        continue-on-error: true
+        run: python scripts/subskills.py || echo "sub-skill sync failed, keeping last data"
+
+      - name: Other scanners' results from skills.sh (Gen, Socket, Snyk)
+        timeout-minutes: 15
+        continue-on-error: true
+        run: python scripts/audits.py || echo "audit sync failed, keeping last data"
+
       - name: MCP servers from the official MCP Registry
         timeout-minutes: 25
         continue-on-error: true
@@ -79,6 +89,8 @@ jobs:
           [ -d data/skill_md ] && git add -A data/skill_md
           [ -f data/badge-holders.json ] && git add data/badge-holders.json
           [ -f data/stars-history.json ] && git add data/stars-history.json
+          [ -f data/subskills.json ] && git add data/subskills.json
+          [ -f data/audits.json ] && git add data/audits.json
           if git diff --cached --quiet; then
             echo "No changes to skills.json — nothing to commit."
             exit 0
