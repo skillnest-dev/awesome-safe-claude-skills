@@ -48450,12 +48450,12 @@
   "has_scripts": true
  },
  "docx": {
-  "license": "MIT",
-  "pushed_at": "2026-12-23",
+  "license": "",
+  "pushed_at": "2026-12-22",
   "archived": false,
-  "repo_stars": 4,
+  "repo_stars": 211070,
   "has_marketplace": true,
-  "skill_path": "docx"
+  "skill_path": "skills/docx"
  },
  "docx-cli": {
   "license": "MIT",
@@ -101789,12 +101789,12 @@
   "has_scripts": false
  },
  "pdf": {
-  "license": "MIT",
-  "pushed_at": "2026-12-23",
+  "license": "",
+  "pushed_at": "2026-12-22",
   "archived": false,
-  "repo_stars": 4,
+  "repo_stars": 211070,
   "has_marketplace": true,
-  "skill_path": "pdf"
+  "skill_path": "skills/pdf"
  },
  "pdf-it": {
   "license": "MIT",
@@ -105699,12 +105699,12 @@
   "has_scripts": true
  },
  "pptx": {
-  "license": "MIT",
-  "pushed_at": "2026-12-23",
+  "license": "",
+  "pushed_at": "2026-12-22",
   "archived": false,
-  "repo_stars": 4,
+  "repo_stars": 211070,
   "has_marketplace": true,
-  "skill_path": "pptx"
+  "skill_path": "skills/pptx"
  },
  "pqblocks-skills": {
   "license": "Apache-2.0",
@@ -120998,12 +120998,12 @@
   "has_scripts": false
  },
  "skill-creator": {
-  "license": "MIT",
-  "pushed_at": "2026-12-23",
+  "license": "",
+  "pushed_at": "2026-12-22",
   "archived": false,
-  "repo_stars": 4,
+  "repo_stars": 211070,
   "has_marketplace": true,
-  "skill_path": "skill-creator"
+  "skill_path": "skills/skill-creator"
  },
  "skill-distill": {
   "license": "MIT",
@@ -144416,12 +144416,12 @@
   "skill_path": ""
  },
  "xlsx": {
-  "license": "MIT",
-  "pushed_at": "2026-12-23",
+  "license": "",
+  "pushed_at": "2026-12-22",
   "archived": false,
-  "repo_stars": 4,
+  "repo_stars": 211070,
   "has_marketplace": true,
-  "skill_path": "xlsx"
+  "skill_path": "skills/xlsx"
  },
  "xlsx-trip-planner": {
   "license": "MIT",

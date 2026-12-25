@@ -52771,10 +52771,30 @@
   "v": 3
  },
  "docx": {
-  "verdict": "unscanned",
-  "reason": "no skill files found",
-  "scanned_at": "2026-12-23",
-  "commit": "1847bf7c01cec3b9e758fc7393d979da7d7722e9",
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "openoffice.org",
+   "schemas.openxmlformats.org"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/docx/scripts/office/soffice.py",
+    "line": 33,
+    "snippet": "env = os.environ.copy()"
+   }
+  ],
+  "files_scanned": 16,
+  "scanned_at": "2026-12-25",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "scope": "skills/docx",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
   "v": 3
  },
  "docx-cli": {
@@ -107076,10 +107096,18 @@
   "v": 3
  },
  "pdf": {
-  "verdict": "unscanned",
-  "reason": "no skill files found",
-  "scanned_at": "2026-12-23",
-  "commit": "1847bf7c01cec3b9e758fc7393d979da7d7722e9",
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 11,
+  "scanned_at": "2026-12-25",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "scope": "skills/pdf",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
   "v": 3
  },
  "pdf-it": {
@@ -111425,10 +111453,29 @@
   "v": 3
  },
  "pptx": {
-  "verdict": "unscanned",
-  "reason": "no skill files found",
-  "scanned_at": "2026-12-23",
-  "commit": "1847bf7c01cec3b9e758fc7393d979da7d7722e9",
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "schemas.openxmlformats.org"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/pptx/scripts/office/soffice.py",
+    "line": 33,
+    "snippet": "env = os.environ.copy()"
+   }
+  ],
+  "files_scanned": 18,
+  "scanned_at": "2026-12-25",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "scope": "skills/pptx",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
   "v": 3
  },
  "pqblocks-skills": {
@@ -126842,10 +126889,29 @@
   "v": 3
  },
  "skill-creator": {
-  "verdict": "unscanned",
-  "reason": "no skill files found",
-  "scanned_at": "2026-12-23",
-  "commit": "1847bf7c01cec3b9e758fc7393d979da7d7722e9",
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "fonts.gstatic.com"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/skill-creator/scripts/improve_description.py",
+    "line": 33,
+    "snippet": "env = {k: v for k, v in os.environ.items() if k != \"CLAUDECODE\"}"
+   }
+  ],
+  "files_scanned": 15,
+  "scanned_at": "2026-12-25",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "scope": "skills/skill-creator",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
   "v": 3
  },
  "skill-distill": {
@@ -150961,10 +151027,30 @@
   "v": 3
  },
  "xlsx": {
-  "verdict": "unscanned",
-  "reason": "no skill files found",
-  "scanned_at": "2026-12-23",
-  "commit": "1847bf7c01cec3b9e758fc7393d979da7d7722e9",
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "openoffice.org",
+   "schemas.openxmlformats.org"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/xlsx/scripts/office/soffice.py",
+    "line": 33,
+    "snippet": "env = os.environ.copy()"
+   }
+  ],
+  "files_scanned": 13,
+  "scanned_at": "2026-12-25",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "scope": "skills/xlsx",
+  "truncated": false,
+  "pushed_at": "2026-12-22",
   "v": 3
  },
  "xlsx-trip-planner": {

@@ -176,8 +176,8 @@
     "slug": "skill-creator",
     "name": "Skill Creator",
     "author": "Anthropic",
-    "author_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir",
-    "repo_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/skill-creator",
+    "author_url": "https://github.com/anthropics",
+    "repo_url": "https://github.com/anthropics/skills/tree/main/skills/skill-creator",
     "category": "meta",
     "tags": [
       "skills",
@@ -194,7 +194,7 @@
       "skill eval"
     ],
     "price": "free",
-    "stars": 0,
+    "stars": 211065,
     "updated_at": "2026-11-01",
     "difficulty": "advanced",
     "featured": true,
@@ -59716,8 +59716,8 @@
     "slug": "docx",
     "name": "DOCX",
     "author": "Anthropic",
-    "author_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir",
-    "repo_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/docx",
+    "author_url": "https://github.com/anthropics",
+    "repo_url": "https://github.com/anthropics/skills/tree/main/skills/docx",
     "category": "document-processing",
     "tags": [
       "word",
@@ -59735,7 +59735,7 @@
       "microsoft doc"
     ],
     "price": "free",
-    "stars": 0,
+    "stars": 211065,
     "updated_at": "2026-11-01",
     "difficulty": "beginner",
     "featured": false,
@@ -64976,8 +64976,8 @@
     "slug": "pdf",
     "name": "PDF",
     "author": "Anthropic",
-    "author_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir",
-    "repo_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/pdf",
+    "author_url": "https://github.com/anthropics",
+    "repo_url": "https://github.com/anthropics/skills/tree/main/skills/pdf",
     "category": "document-processing",
     "tags": [
       "pdf",
@@ -64996,7 +64996,7 @@
       "scanned document"
     ],
     "price": "free",
-    "stars": 0,
+    "stars": 211065,
     "updated_at": "2026-11-01",
     "difficulty": "beginner",
     "featured": false,
@@ -65533,8 +65533,8 @@
     "slug": "pptx",
     "name": "PPTX",
     "author": "Anthropic",
-    "author_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir",
-    "repo_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/pptx",
+    "author_url": "https://github.com/anthropics",
+    "repo_url": "https://github.com/anthropics/skills/tree/main/skills/pptx",
     "category": "document-processing",
     "tags": [
       "powerpoint",
@@ -65552,7 +65552,7 @@
       "slides"
     ],
     "price": "free",
-    "stars": 0,
+    "stars": 211065,
     "updated_at": "2026-11-01",
     "difficulty": "beginner",
     "featured": false,
@@ -69920,8 +69920,8 @@
     "slug": "xlsx",
     "name": "XLSX",
     "author": "Anthropic",
-    "author_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir",
-    "repo_url": "https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/xlsx",
+    "author_url": "https://github.com/anthropics",
+    "repo_url": "https://github.com/anthropics/skills/tree/main/skills/xlsx",
     "category": "document-processing",
     "tags": [
       "excel",
@@ -69941,7 +69941,7 @@
       "tabular data"
     ],
     "price": "free",
-    "stars": 0,
+    "stars": 211065,
     "updated_at": "2026-11-01",
     "difficulty": "beginner",
     "featured": false,
