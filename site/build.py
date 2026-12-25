@@ -413,6 +413,65 @@ def home_packs_html(skills: list[dict]) -> str:
             f'<div class="topics">{links}<a href="/packs/">All packs →</a></div></section>')
 
 
+def leaderboard_html(skills: list[dict]) -> str:
+    """Homepage leaderboard right under the hero, like skills.sh and Skills Directory: ranked lists in tabs
+    (CSS only, no JS), each row with the safety verdict and a copy-install button. Only skills with a page."""
+    live = [s for s in skills if not s.get("thin")]
+
+    def one_per_repo(rows):
+        out, seen = [], set()
+        for s in rows:
+            k = _repo_key(s)
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(s)
+        return out
+
+    tabs = [
+        ("lb-inst", "Most installed", one_per_repo(sorted([s for s in live if total_installs(s)], key=lambda s: -total_installs(s)))[:15],
+         lambda s: _short_n(total_installs(s)) + " installs"),
+        ("lb-stars", "Top starred", one_per_repo(sorted(live, key=lambda s: -(s.get("stars") or 0)))[:15],
+         lambda s: fmt_stars(s.get("stars")) + " \u2605"),
+        ("lb-safe", "Top Low risk", one_per_repo(sorted([s for s in live if (s.get("safety") or {}).get("verdict") == "low"], key=lambda s: -(s.get("stars") or 0)))[:15],
+         lambda s: fmt_stars(s.get("stars")) + " \u2605"),
+    ]
+    tabs = [x for x in tabs if len(x[2]) >= 5]
+    if not tabs:
+        return ""
+    radios = "".join(f'<input type="radio" name="lb" id="{tid}"{" checked" if i == 0 else ""}>' for i, (tid, *_r) in enumerate(tabs))
+    labels = "".join(f'<label for="{tid}">{esc(lbl)}</label>' for tid, lbl, *_r in tabs)
+    panels = []
+    for tid, _lbl, rows, metric in tabs:
+        lis = []
+        for i, s in enumerate(rows, 1):
+            cmd = install_cmd(s)
+            lis.append(
+                f'<li><span class="lb-n">{i}</span><span class="lb-main"><a href="/skills/{esc(s["slug"])}/">{esc(s.get("name") or s["slug"])}</a>'
+                f'<span class="lb-sub">{esc(s.get("author") or "")}</span></span>'
+                f'<span class="lb-risk">{SV.chip(s)}</span><span class="lb-m">{esc(metric(s))}</span>'
+                f'<button type="button" class="lb-copy" data-cmd="{esc(cmd)}" aria-label="Copy install command for {esc(s.get("name") or s["slug"])}">Copy install</button></li>')
+        panels.append(f'<ol class="lb-p" data-for="{tid}">{"".join(lis)}</ol>')
+    css_show = ",".join(f'#{tid}:checked~.lb-panels [data-for="{tid}"]' for tid, *_r in tabs)
+    css_on = ",".join(f'#{tid}:checked~.lb-tabs label[for="{tid}"]' for tid, *_r in tabs)
+    return f"""<style>
+.lb{{margin:8px 0 0}}.lb>input{{position:absolute;opacity:0;pointer-events:none}}
+.lb-tabs{{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}}.lb-tabs label{{padding:7px 14px;border-radius:999px;border:1px solid var(--border);font-size:14px;cursor:pointer;color:var(--muted)}}
+{css_on}{{background:#fff;color:#000;border-color:#fff}}
+.lb-p{{display:none;list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}}{css_show}{{display:block}}
+.lb-p li{{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--border);font-size:15px}}.lb-p li:first-child{{border-top:0}}
+.lb-n{{width:22px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;flex:none}}
+.lb-main{{flex:1;min-width:0;display:flex;flex-direction:column}}.lb-main a{{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.lb-sub{{font-size:12.5px;color:var(--muted)}}.lb-m{{color:var(--muted);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}}
+.lb-copy{{font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}}
+@media(max-width:640px){{.lb-risk,.lb-copy{{display:none}}.lb-p li{{padding:10px 12px;gap:10px}}}}
+</style>
+<section style="padding-top:8px"><h2>Skills leaderboard <span style="font-size:15px;color:var(--muted);font-weight:400">one skill per repo · safety-scanned · <a href="/rising/">rising skills</a></span></h2>
+<div class="lb">{radios}<div class="lb-tabs" role="tablist">{labels}</div><div class="lb-panels">{"".join(panels)}</div></div>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">Installs are counts from skills.sh, rounded; stars are for the whole repository.</p>
+</section>"""
+
+
 def render_home(skills: list[dict]) -> str:
     featured = [s for s in skills if s.get("featured")][:6]
     featured_slugs = {s["slug"] for s in featured}
@@ -454,6 +513,8 @@ def render_home(skills: list[dict]) -> str:
 </div>
 <p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. Skill author? Get the free <a href="/badge/">safety badge</a>.</p>
 </section>
+
+{leaderboard_html(skills)}
 
 <section>
 <h2>Free skills from SkillNest <span style="font-size:15px;color:var(--muted);font-weight:400">read-only, MIT licensed, no tracking</span></h2>
