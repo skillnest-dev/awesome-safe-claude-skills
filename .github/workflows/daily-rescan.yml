@@ -4,7 +4,7 @@ name: Daily rescan of updated skills
 # repo changed since their last scan. A skill that was clean last week can ship a bad update today.
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 6 * * *'   # after the Sun/Wed 02:00 scrape and its safety scan have finished
   workflow_dispatch:
 
 permissions:

@@ -1595,7 +1595,7 @@ NOT_FOUND = """<!doctype html>
 <p id="nf-msg">This skill may have been removed, renamed, or never existed.</p>
 <div id="nf-skill" style="text-align:left"></div>
 <a href="/">← Browse all skills</a></div>
-<script>(function(){var m=location.pathname.match(/^\/skills\/([a-z0-9._-]+)\/?$/i);if(!m)return;
+<script>(function(){var m=location.pathname.match(/^\\/skills\\/([a-z0-9._-]+)\\/?$/i);if(!m)return;
 fetch('/api/v1/skills/'+m[1].toLowerCase()+'.json').then(function(r){return r.ok?r.json():null}).then(function(s){if(!s)return;
 var e=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var v={low:'Low risk',review:'Review first',high:'High risk'}[(s.safety||{}).verdict]||'Not scanned';
