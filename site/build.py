@@ -76,7 +76,7 @@ a:hover{text-decoration:underline}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 nav{background:#0a0a0f;border-bottom:1px solid var(--border);padding:16px 0;position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
 nav .wrap{display:flex;gap:22px;align-items:center}
-nav .brand{font-weight:800;color:#fff;font-size:17px}
+nav .brand{font-weight:800;color:#fff;font-size:17px;display:inline-flex;align-items:center;flex:none}nav .brand img{display:block;height:30px;width:auto}
 nav a{color:var(--muted);font-weight:500}
 nav a:hover{color:#fff;text-decoration:none}
 nav a.navhl{color:#34d399;font-weight:600;white-space:nowrap}nav a.navhl:hover{color:#6ee7b7}
@@ -88,6 +88,7 @@ nav .ddp a{display:block;padding:8px 10px;border-radius:8px;color:#e5e7eb;font-w
 nav .ddp .h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 10px 4px}
 nav .mcheck,nav .mm{display:none}
 @media(max-width:1200px){nav .wrap,nav .navl{gap:15px}}
+@media(max-width:360px){nav .brand img{height:19px!important}nav .mcheck{padding:0 9px!important;font-size:13px!important}}
 @media(max-width:1060px){nav .navl,nav a.nsub,nav a.ghstar{display:none!important}
 nav .mcheck{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #1f5f45;background:#0f2a1f;color:#34d399;font-weight:600;font-size:14px}
 nav .mm{display:block}nav .mm>summary{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:18px}
@@ -127,7 +128,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 @media(max-width:800px){.detail{grid-template-columns:1fr}}
 @media(max-width:800px){.m-only{display:flex}}
 
-@media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:10px 0;position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{gap:10px}nav .brand{font-size:16px}.hero h1{font-size:30px}.search button{font-size:12px!important;padding:0 10px!important}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+@media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:10px 0;position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{gap:10px}nav .brand{font-size:16px}nav .brand img{height:24px}.hero h1{font-size:30px}.search button{font-size:12px!important;padding:0 10px!important}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
 .detail h1{font-size:40px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
 .detail .short{font-size:18px;color:var(--muted);margin-bottom:28px}
 .detail .long{font-size:16px;color:var(--fg);line-height:1.7;margin-bottom:28px}
@@ -260,7 +261,9 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <meta property="og:image:alt" content="SkillNest.dev, a directory of open-source Claude Code skills">
 <meta name="twitter:image" content="{SITE_URL}/og.png">
 <meta name="theme-color" content="#0a0a0f">
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23a78bfa"/><text x="32" y="44" font-family="sans-serif" font-size="32" font-weight="800" fill="white" text-anchor="middle">C</text></svg>'>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="New Claude Code skills" href="/new/feed.xml">
 <style>{CSS}</style>
 {extra_head}
@@ -269,7 +272,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 </head>
 <body>
 <nav><div class="wrap">
-<a class="brand" href="/">⬢ {SITE_NAME}</a>
+<a class="brand" href="/"><img src="/logo-nav.svg" alt="{SITE_NAME}" width="145" height="30"></a>
 <div class="navl">
 <a href="/category/development/">Categories</a>
 <a class="navhl" href="/tools/skill-safety-checker/">✓ Safety checker</a>
@@ -1954,7 +1957,7 @@ def breadcrumb_jsonld(s: dict) -> str:
 
 def website_jsonld() -> str:
     org = {"@type": "Organization", "@id": f"{SITE_URL}/#org", "name": SITE_NAME, "alternateName": ["SkillNest", "skillnest.dev"],
-           "url": f"{SITE_URL}/",
+           "url": f"{SITE_URL}/", "logo": f"{SITE_URL}/logo-512.png",
            "description": "Directory of Claude Code skills, safety-scanned every week.",
            "email": "hi@skillnest.dev",
            "sameAs": ["https://github.com/skillnest-dev",
@@ -3555,6 +3558,8 @@ def main() -> int:
     write_file("404.html", NOT_FOUND)
     if (ROOT / "og.png").exists():
         shutil.copy(ROOT / "og.png", OUT / "og.png")
+    for _b in (ROOT / "brand").glob("*"):
+        shutil.copy(_b, OUT / _b.name)
 
     # Links to skills without a page point to their GitHub repo
     # Any skill whose page was not built (thin, or no search demand) links to GitHub instead of a 404.
