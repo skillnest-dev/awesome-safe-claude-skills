@@ -556,6 +556,14 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False, all_skills
         zip_note = ('<p class="sc-note sc-zipnote">Upload it in Claude.ai or the Claude desktop app, in the Skills settings. '
                     + ('Built in your browser from the exact commit we scanned.' if ref != "HEAD" else 'Built in your browser from the latest files on GitHub.')
                     + '</p>')
+    prompt_btn = ""
+    if owner and repo:
+        _src = f"https://github.com/{owner}/{repo}" + (f"/tree/HEAD/{folder}" if folder else "")
+        _prompt = (f"Install the Claude Code skill \"{zname}\" from {_src} as a global skill in ~/.claude/skills/{zname}/. "
+                   "Before you copy anything, read its SKILL.md and any scripts and tell me what they do and whether they run commands, "
+                   "use the network or touch files outside the skill folder. Then install it, and check it shows up in /skills.")
+        prompt_btn = (f'<button type="button" class="sc-zip sc-prompt" data-cmd="{esc(_prompt)}" '
+                      'title="Copies a prompt you can paste into Claude Code, which then installs the skill for you">Copy install prompt</button>')
     return f"""<style>.sc-acts{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}}.sc-acts .sc-gh{{margin-top:0}}
 .sc-zip{{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.55);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}}.sc-zip[disabled]{{opacity:.6;cursor:wait}}
 .sc-card{{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0 6px}}
@@ -570,8 +578,8 @@ def summary_card(s: dict, git_cmd: str, no_generic_cmd: bool = False, all_skills
 {stale.replace('href="#" class="sc-recheck"', 'href="/tools/skill-safety-checker/?repo=' + _u.quote(s.get("repo_url") or "", safe=":/") + '"')}
 <div class="sc-facts">{"<span>" + "</span><span>".join(facts) + "</span>"}</div>
 {inst}
-<div class="sc-acts">{zip_btn}<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a></div>
-{zip_note}
+<div class="sc-acts">{zip_btn}{prompt_btn}<a class="sc-gh m-only-inline" href="{esc(s.get('repo_url') or '#')}" rel="noopener">View on GitHub &rarr;</a></div>
+{zip_note}{'<p class="sc-note">Or paste the install prompt into Claude Code: it reads the skill first, then installs it.</p>' if prompt_btn else ''}
 </div>{ZIP_JS if zip_btn else ""}"""
 
 
