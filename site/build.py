@@ -2056,11 +2056,11 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
       hits.sort(function(a,b){return b._sc-a._sc;});
     }
     var tp=TOPICS.filter(function(t){return t[2].test(v);}).slice(0,3);
-    var guide=tp.length?'<p style="margin:0 0 12px;font-size:14px">Best picks: '+tp.map(function(t){return '<a href="/best/'+esc(t[0])+'/" style="font-weight:600">Best '+esc(t[1])+' skills &rarr;</a>';}).join(' &middot; ')+'</p>':'';
-    if(!hits.length){out.innerHTML=guide+'<p style="color:var(--muted)">No skills match \u201c'+esc(v)+'\u201d. Try a broader word, browse the <a href="/best/">best skills by topic</a>, or <a href="/submit/">suggest a skill</a>.</p>';return;}
+    var guide=tp.length?'<p style="grid-column:1/-1;margin:0;font-size:14px">Best picks: '+tp.map(function(t){return '<a href="/best/'+esc(t[0])+'/" style="font-weight:600">Best '+esc(t[1])+' skills &rarr;</a>';}).join(' &middot; ')+'</p>':'';
+    if(!hits.length){out.innerHTML=guide+'<p style="grid-column:1/-1;color:var(--muted)">No skills match \u201c'+esc(v)+'\u201d. Try a broader word, browse the <a href="/best/">best skills by topic</a>, or <a href="/submit/">suggest a skill</a>.</p>';return;}
     function sb(m,l){return '<button type="button" data-sort="'+m+'" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:'+(sortMode===m?'rgba(167,139,250,.2)':'transparent')+';color:inherit;cursor:pointer">'+l+'</button>';}
-    var bar='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)"><span>Sort:</span>'+sb('best','Best match')+sb('stars','Stars')+sb('commit','Last commit')+'</div>';
-    var note=hits.length>24?'<p style="color:var(--muted)">Showing the top 24 of '+hits.length+' matches. Add another word to narrow it down.</p>':'';
+    var bar='<div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)"><span>Sort:</span>'+sb('best','Best match')+sb('stars','Stars')+sb('commit','Last commit')+'</div>';
+    var note=hits.length>24?'<p style="grid-column:1/-1;margin:0;color:var(--muted)">Showing the top 24 of '+hits.length+' matches. Add another word to narrow it down.</p>':'';
     var items=hits.slice(0,24).map(function(s){var h=card(s);var d=commitDate(s).slice(0,10);return sortMode==='commit'&&d?h.replace('</div><button','<span>'+esc(d)+'</span></div><button'):h;}).join('');
     out.innerHTML=guide+bar+note+items;
     out.querySelectorAll('button[data-sort]').forEach(function(btn){btn.addEventListener('click',function(){sortMode=btn.getAttribute('data-sort');run();});});
