@@ -74,7 +74,9 @@ def main() -> int:
             continue
         if must.lower() not in html.lower():
             problems.append(f"`{page}` loaded but is missing “{must}”, so it may be broken.")
-        internal |= {SITE + h for h in re.findall(r'href="(/[^"#?]*)"', html)}
+        # Links built inside <script> code (e.g. the search page's "Best picks") are not real links.
+        page = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S | re.I)
+        internal |= {SITE + h for h in re.findall(r'href="(/[^"#?]*)"', page)}
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     readme_links = {u.rstrip(".,") for u in re.findall(r"\((https://skillnest\.dev/[^)\s]*)\)", readme)}
