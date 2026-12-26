@@ -509,7 +509,7 @@ def render_home(skills: list[dict]) -> str:
     body = f"""<div class="wrap">
 <section class="hero">
 <h1>Every Claude Code skill,<br><span>one search away.</span></h1>
-{SEARCH_HTML}
+{search_html()}
 <div class="checkcta"><b>Found a skill on GitHub or skills.sh?</b><span>Paste its link and see what it runs on your machine before you install it.</span><a href="/tools/skill-safety-checker/">Check if it's safe →</a></div>
 <div class="topics" aria-label="Best skills by topic">{"".join(f'<a href="/best/{t}/">{lbl}</a>' for t, lbl in HOME_TOPICS)}<a href="/best/">All topics →</a></div>
 <p>{esc(HOME_INTRO)}</p>
@@ -1958,6 +1958,62 @@ def website_jsonld() -> str:
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
+_SEARCH_STOP = set("""a an and are as at be by can for from has have how i in into is it its of on or that the this to use used uses using when with you your will what which who why also any all more most other than then them they these those via about after before over under only just like such each every some many much very not no yes do does did get gets make makes made help helps let lets need needs want wants skill skills claude code agent agents tool tools based new own one two way ways work works file files""".split())
+
+
+def _stem(w: str) -> str:
+    for suf in ("ing", "ies", "es", "ed", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)] + ("y" if suf == "ies" else "")
+    return w
+
+
+def _search_keywords(s: dict, limit: int = 10) -> str:
+    """Words from the long description and triggers that the short fields do not already cover."""
+    base = " ".join([s.get("name") or "", s.get("slug") or "", s.get("short_description") or "",
+                     " ".join(s.get("tags") or []), s.get("category") or ""]).lower()
+    have = {_stem(w) for w in _re.findall(r"[a-z0-9]+", base)}
+    src = " ".join([" ".join(s.get("triggers") or []), s.get("long_description") or ""]).lower()
+    out: list[str] = []
+    for w in _re.findall(r"[a-z][a-z0-9]{3,}", src):
+        st = _stem(w)
+        if w in _SEARCH_STOP or st in have or len(w) > 18:
+            continue
+        have.add(st)
+        out.append(st)
+        if len(out) >= limit:
+            break
+    return " ".join(out)
+
+
+def _derived_install(s: dict) -> str:
+    """Same rule the search script uses in the browser (cases 1 and 3 of install_cmd)."""
+    slug = s["slug"]
+    repo = (s.get("repo_url") or "").rstrip("/")
+    base, _, sub = repo.partition("/tree/")
+    if sub and "/" in sub:
+        path = sub.split("/", 1)[1]
+        return f"git clone --depth 1 {base}.git /tmp/{slug}-src\ncp -r /tmp/{slug}-src/{path} ~/.claude/skills/{slug}"
+    return f"git clone --depth 1 {repo}.git ~/.claude/skills/{slug}"
+
+
+_GENERIC_TAGS = {"claude-code", "agent-skills", "claude-skills", "ai-agents", "claude-code-plugin", "claude-code-skills",
+                 "claude", "skills", "skill", "agent-skill", "claude-skill", "claude-code-skill", "anthropic", "ai",
+                 "claude-ai", "agent", "agents", "ai-agent", "claude-plugin", "claude-code-plugins"}
+
+
+def _collection_parent(s: dict):
+    """For a collection repo whose install copies parent/* : return parent if that is the exact install line."""
+    slug, repo = s["slug"], (s.get("repo_url") or "").rstrip("/")
+    m = _re.fullmatch(rf"git clone --depth 1 {_re.escape(repo)}\.git /tmp/{_re.escape(slug)}-src\ncp -r /tmp/{_re.escape(slug)}-src/(.+)/\* ~/\.claude/skills/", s.get("install") or "")
+    return m.group(1) if m else None
+
+
+def search_html() -> str:
+    topics = [[slug, label, rx] for slug, label, rx in BEST_TOPICS]
+    return SEARCH_HTML.replace("__TOPICS__", json.dumps(topics).replace("</", "<\\/"))
+
+
 SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Search skills…" aria-label="Search skills" autocomplete="off"><button type="button" id="qScripts" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;white-space:nowrap">Has scripts</button><button type="button" id="qLow" aria-pressed="false" style="padding:0 14px;border-radius:10px;border:1px solid #1f5f45;background:var(--card);color:#34d399;font-size:13px;cursor:pointer;white-space:nowrap">&#10003; Low risk</button></div>
 <div id="results" class="grid" style="margin-top:16px"></div>
 <script>
@@ -1967,29 +2023,52 @@ SEARCH_HTML = """<div class="search"><input id="q" type="search" placeholder="Se
   if(window.innerWidth>700)q.placeholder='Search skills by name, tag or use case… (press /)';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtStars(n){n=n||0;return n>=1000?(Math.round(n/100)/10)+'k':String(n);}
-  function card(s){var scr=(s.low?'<span class="chip" style="color:#34d399">&#10003; Low risk</span>':'')+(hasScr(s)?'<span class="chip">has scripts</span>':'');var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author)+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(s.install||'')+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
-  var sortMode='stars';
+  function card(s){var scr=(s.low?'<span class="chip" style="color:#34d399">&#10003; Low risk</span>':'')+(hasScr(s)?'<span class="chip">has scripts</span>':'');var gh=s.repo_url?'<a href="'+esc(s.repo_url)+'" rel="noopener" aria-label="'+esc(s.name+' on GitHub')+'" style="margin-left:8px;font-size:12px;opacity:.85">GitHub &rarr;</a>':'';return '<article class="card"><h3><a href="'+(s.page===false?esc(s.repo_url):'/skills/'+esc(s.slug)+'/')+'">'+esc(s.name)+'</a></h3><p>'+esc(s.short_description)+'</p><div class="meta"><span class="chip">'+esc(s.category)+'</span><span>'+fmtStars(s.stars)+' \u2605</span><span>by '+esc(s.author||String(s.repo_url||'').split('/')[3]||'')+'</span>'+scr+'</div><div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button type="button" data-cmd="'+esc(inst(s))+'" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>'+gh+'</div></article>';}
+  var sortMode='best';
+  var TOPICS=__TOPICS__.map(function(t){try{return [t[0],t[1],new RegExp(t[2],'i')];}catch(e){return null;}}).filter(Boolean);
+  var STOP={};'a an and are as at be by can for from how i in into is it of on or that the this to use with my me want need help skill skills claude code tool'.split(' ').forEach(function(w){STOP[w]=1;});
+  var SOFT={};'remove delete find create build generate make add get manage convert run check do turn set show list update'.split(' ').forEach(function(w){SOFT[w]=1;});
+  var SYN={dedupe:'duplicat',dedup:'duplicat',duplicate:'duplicat',duplicates:'duplicat',spreadsheet:'excel csv',excel:'spreadsheet xlsx',csv:'spreadsheet',clean:'cleanup',cleaning:'clean',row:'spreadsheet csv excel table',rows:'spreadsheet csv excel table',table:'spreadsheet csv',tables:'spreadsheet csv',pdf:'document',doc:'document docx',docs:'documentation document',slides:'presentation pptx',ppt:'presentation pptx',deck:'presentation slides',js:'javascript',ts:'typescript',py:'python',k8s:'kubernetes',db:'database sql',test:'testing',tests:'testing',bug:'debug',bugs:'debug',ui:'design frontend',ux:'design',seo:'search',email:'mail',mail:'email',scrape:'scraping crawl',image:'images',video:'videos',chart:'charts visualization',graph:'chart'};
+  function stem(w){var x=[['ing',3],['ies',3],['es',2],['ed',2],['s',1]];for(var i=0;i<x.length;i++){if(w.length>x[i][1]+3&&w.slice(-x[i][1])===x[i][0])return w.slice(0,-x[i][1])+(x[i][0]==='ies'?'y':'');}return w;}
+  function inst(s){if(s.install)return s.install;var r=String(s.repo_url||'').replace(/\\/+$/,'');if(s.ip!=null)return 'git clone --depth 1 '+r+'.git /tmp/'+s.slug+'-src\\ncp -r /tmp/'+s.slug+'-src/'+s.ip+'/* ~/.claude/skills/';var i=r.indexOf('/tree/');if(i>-1){var sub=r.slice(i+6),j=sub.indexOf('/');if(j>-1)return 'git clone --depth 1 '+r.slice(0,i)+'.git /tmp/'+s.slug+'-src\\ncp -r /tmp/'+s.slug+'-src/'+sub.slice(j+1)+' ~/.claude/skills/'+s.slug;}return 'git clone --depth 1 '+r+'.git ~/.claude/skills/'+s.slug;}
+  function fields(s){if(!s._f){s._f=[String(s.name+' '+s.slug).toLowerCase().replace(/[-_]/g,' '),(s.tags||[]).join(' ').toLowerCase().replace(/[-_]/g,' '),String(s.short_description||'').toLowerCase(),String((s.kw||'')+' '+(s.category||'')).toLowerCase()];}return s._f;}
+  var W=[8,5,3,1.5];
+  function rx(w){return new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&'));}
+  function termScore(s,alts){var f=fields(s),best=0;for(var k=0;k<4;k++){for(var a=0;a<alts.length;a++){if(alts[a].test(f[k])){var w=W[k]*(a===0?1:.7);if(w>best)best=w;}}}return best;}
   function commitDate(s){return String(s.pushed_at||s.updated_at||'');}
   function run(){
     var v=q.value.trim().toLowerCase();
     if(qs){qs.setAttribute('aria-pressed',onlyScripts?'true':'false');qs.style.background=onlyScripts?'rgba(167,139,250,.2)':'var(--card)';}
     if(ql){ql.setAttribute('aria-pressed',onlyLow?'true':'false');ql.style.background=onlyLow?'rgba(52,211,153,.18)':'var(--card)';}
     if(!v){out.innerHTML='';return;}
-    var terms=v.split(/\\s+/);
-    var hits=data.filter(function(s){var t=[s.name,s.slug,s.short_description,(s.tags||[]).join(' '),s.category].join(' ').toLowerCase();return (!onlyScripts||hasScr(s))&&(!onlyLow||!!s.low)&&terms.every(function(w){return t.indexOf(w)>-1;});});
+    var raw=v.split(/[^a-z0-9.+#]+/).filter(Boolean),words=raw.filter(function(w){return !STOP[w];});if(!words.length)words=raw;
+    var terms=words.map(function(w){var alts=[w.length>4?stem(w):w];(SYN[w]||'').split(' ').forEach(function(x){if(x)alts.push(x);});var r=alts.map(rx);r.soft=!!SOFT[w];return r;});var hard=terms.filter(function(t){return !t.soft;}).length||terms.length;
+    var need=hard<=2?hard:Math.ceil(hard*0.6);
+    var phrase=words.join(' ');
+    var hits=[];
+    function collect(min){var h=[];data.forEach(function(s){if((onlyScripts&&!s.has_scripts)||(onlyLow&&!s.low))return;var sc=0,n=0;for(var i=0;i<terms.length;i++){var t=termScore(s,terms[i]);if(t){if(terms[i].soft&&hard<terms.length){sc+=t*0.3;}else{sc+=t;n++;}}}if(n<min)return;if(words.length>1&&(fields(s)[0]+' '+fields(s)[2]).indexOf(phrase)>-1)sc+=6;sc+=n*6+Math.log(1+(s.stars||0))*0.35+(s.low?0.5:0);s._sc=sc;h.push(s);});return h;}
+    hits=collect(need);if(hits.length<6&&need>1)hits=collect(1);
     if(sortMode==='commit'){
       hits.sort(function(a,b){var da=commitDate(a),db=commitDate(b);if(da===db)return (b.stars||0)-(a.stars||0);if(!da)return 1;if(!db)return -1;return db.localeCompare(da);});
-    }else{
+    }else if(sortMode==='stars'){
       hits.sort(function(a,b){return (b.stars||0)-(a.stars||0);});
+    }else{
+      hits.sort(function(a,b){return b._sc-a._sc;});
     }
-    if(!hits.length){out.innerHTML='<p style="color:var(--muted)">No skills match \u201c'+esc(v)+'\u201d. Try a broader word, browse the <a href="/best/">best skills by topic</a>, or <a href="/submit/">suggest a skill</a>.</p>';return;}
-    var bar='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)"><span>Sort:</span><button type="button" data-sort="stars" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:'+(sortMode==='stars'?'rgba(167,139,250,.2)':'transparent')+';color:inherit;cursor:pointer">Stars</button><button type="button" data-sort="commit" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:'+(sortMode==='commit'?'rgba(167,139,250,.2)':'transparent')+';color:inherit;cursor:pointer">Last commit</button></div>';
+    var tp=TOPICS.filter(function(t){return t[2].test(v);}).slice(0,3);
+    var guide=tp.length?'<p style="margin:0 0 12px;font-size:14px">Best picks: '+tp.map(function(t){return '<a href="/best/'+esc(t[0])+'/" style="font-weight:600">Best '+esc(t[1])+' skills &rarr;</a>';}).join(' &middot; ')+'</p>':'';
+    if(!hits.length){out.innerHTML=guide+'<p style="color:var(--muted)">No skills match \u201c'+esc(v)+'\u201d. Try a broader word, browse the <a href="/best/">best skills by topic</a>, or <a href="/submit/">suggest a skill</a>.</p>';return;}
+    function sb(m,l){return '<button type="button" data-sort="'+m+'" style="padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:'+(sortMode===m?'rgba(167,139,250,.2)':'transparent')+';color:inherit;cursor:pointer">'+l+'</button>';}
+    var bar='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)"><span>Sort:</span>'+sb('best','Best match')+sb('stars','Stars')+sb('commit','Last commit')+'</div>';
     var note=hits.length>24?'<p style="color:var(--muted)">Showing the top 24 of '+hits.length+' matches. Add another word to narrow it down.</p>':'';
     var items=hits.slice(0,24).map(function(s){var h=card(s);var d=commitDate(s).slice(0,10);return sortMode==='commit'&&d?h.replace('</div><button','<span>'+esc(d)+'</span></div><button'):h;}).join('');
-    out.innerHTML=bar+note+items;
+    out.innerHTML=guide+bar+note+items;
     out.querySelectorAll('button[data-sort]').forEach(function(btn){btn.addEventListener('click',function(){sortMode=btn.getAttribute('data-sort');run();});});
   }
-  function load(cb){if(data)return cb();fetch('/data/search.json').then(function(r){return r.json();}).then(function(d){data=d;cb();});}
+  var pending=[],loading=false;
+  function load(cb){if(data)return cb&&cb();if(cb)pending.push(cb);if(loading)return;loading=true;fetch('/data/search.json').then(function(r){return r.json();}).then(function(d){data=d;var p=pending;pending=[];p.forEach(function(f){f();});}).catch(function(){loading=false;});}
+  q.addEventListener('focus',function(){load();});
+  q.addEventListener('pointerdown',function(){load();});
   q.addEventListener('input',function(){load(run);});
   if(qs){qs.addEventListener('click',function(){onlyScripts=!onlyScripts;load(run);});}
   if(ql){ql.addEventListener('click',function(){onlyLow=!onlyLow;load(run);});}
@@ -3386,11 +3465,34 @@ def main() -> int:
         s.pop("repo_listings", None)
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
     # Small index for the in-page search and the safety checker (~3 MB instead of ~18 MB).
-    _sk = ("slug", "name", "short_description", "tags", "category", "stars", "author", "repo_url", "install", "updated_at")
+    # install is rebuilt in the browser from repo_url + slug (see SEARCH_HTML); only odd ones are shipped.
+    _sk = ("slug", "name", "short_description", "tags", "category", "stars", "author", "repo_url", "updated_at")
     _search = []
     for s in skills:
         row = {k: s[k] for k in _sk if s.get(k) not in (None, "", [])}
         row["page"] = bool(s.get("page"))
+        # Trim what the browser does not need: words already in the name/description, generic tags,
+        # an author that is just the repo owner, and very long descriptions (the card shows ~3 lines).
+        _have = {_stem(w) for w in _re.findall(r"[a-z0-9]+", " ".join([row.get("name", ""), row["slug"], row.get("short_description", "")]).lower())}
+        if row.get("tags"):
+            row["tags"] = [t for t in row["tags"] if t not in _GENERIC_TAGS
+                           and not all(_stem(x) in _have for x in _re.findall(r"[a-z0-9]+", t))]
+            if not row["tags"]:
+                row.pop("tags")
+        if row.get("author") and (row.get("repo_url") or "").split("/")[3:4] == [row["author"]]:
+            row.pop("author")
+        _d = row.get("short_description") or ""
+        if len(_d) > 180:
+            row["short_description"] = _d[:180].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+        if s.get("install") and s["install"] != _derived_install(s):
+            ip = _collection_parent(s)
+            if ip is not None:
+                row["ip"] = ip
+            else:
+                row["install"] = s["install"]
+        kw = _search_keywords(s)
+        if kw:
+            row["kw"] = kw
         if s.get("has_scripts"):
             row["has_scripts"] = True
         if s["slug"] in _low_slugs:
