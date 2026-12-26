@@ -1,0 +1,32 @@
+<h2>What it does</h2>
+<p>Kubai Icons (kubai087/kubai-icons) is an agent skill that draws animated icons in one consistent style, plus more than 5,400 open-source icons drawn with it for React, Vue, Svelte, Solid, SwiftUI, Go and plain JavaScript. Give Claude Code or Codex a product and it draws the icons that product needs, with the rules, engine and self-check that keep every icon in one hand.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>One consistent hand:</strong> the skill carries the drawing rules and a self-check that compares its own screenshots over several rounds.</li>
+<li><strong>5,400+ ready icons</strong> in packages for the main frameworks, browsable on icons.kubai.design.</li>
+<li><strong>Style engine:</strong> reshape the line set from round to sharp with <code>npx kubai-icons-style@latest sharp</code>.</li>
+<li><strong>Model advice:</strong> the author recommends a capable model that can read images; it was developed and blind-tested with Claude Opus 5.5.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/kubai087/kubai-icons.git ~/.claude/skills/kubai-icons
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>Draw the icons my habit tracker app needs in Kubai style</code></li>
+<li><code>Add a loading animation to these five icons</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you want animated icons that match each other, or a free icon set with framework packages.</li>
+<li><strong>Skip it when</strong> you need icons drawn in your own brand style from your tokens: <a href="/skills/generate-icons/">generate-icons</a> is built for that.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Is Kubai Icons free?</strong><br />
+The icons and icon packages are MIT. The style engine has its own licence: free in any product, but not in another icon library or icon tool.</p>
+<p><strong>How do I install the Kubai Icons skill?</strong><br />
+Clone it into your skills folder as kubai-icons (~/.claude/skills for Claude Code, ~/.agents/skills for Codex) and restart the agent.</p>
+<p><strong>Which frameworks are supported?</strong><br />
+React, Vue, Svelte, Solid, SwiftUI, Go and plain JavaScript.</p>
+<h2>Related</h2>
+<p><a href="/skills/generate-icons/">generate-icons</a> · <a href="/best/design/">Best UI design skills</a> · <a href="/skills/animation-styles/">animation-styles</a></p>

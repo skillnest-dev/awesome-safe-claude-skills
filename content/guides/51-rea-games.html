@@ -1,0 +1,33 @@
+<h2>What it does</h2>
+<p>rea-games (erkamyaman/rea-games, MIT) reverse-engineers a game's behavior and rebuilds it in any engine: web, Rust (Bevy), Godot or Unity. It records the original with a fake clock and seeded random numbers, writes the rules into a GAME.md spec, has your agent build a port, then verifies that every recorded state matches exactly. It is part of the rea family with rea, rea-video and rust-anything.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Record:</strong> the original runs unmodified while its clock and random numbers are controlled from outside, so every run can be repeated.</li>
+<li><strong>Spec:</strong> GAME.md lists the rules, the order of operations in a frame, the constants and even the original's bugs.</li>
+<li><strong>Verify:</strong> the port must reproduce every recorded state and use exactly the recorded random numbers; the first difference is printed.</li>
+<li><strong>Proof in the repo:</strong> rebuilds of 2048, Chrome's Dino, Canvas Bird, falling blocks, brick breaking and paddles, playable in the browser.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">claude plugin marketplace add erkamyaman/rea-games
+claude plugin install rea-games@rea-games
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>rea this game: &lt;link to an open-source game&gt;, rebuild it in Godot</code></li>
+<li><code>Port my web game to Rust with Bevy and verify it with rea-games</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you want to move an open-source game to another engine and be sure it still plays the same.</li>
+<li><strong>Skip it when</strong> you want to copy a commercial game: the README describes clean-room behavior rebuilds and says to check a game's licence and avoid trademarked names.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>What engines does rea-games support?</strong><br />
+Web (JavaScript), Rust with Bevy, Godot 4.4 and Unity (C#). Any program that reads a case and prints the trace can be a port.</p>
+<p><strong>Does it copy the original art?</strong><br />
+No. Rebuilds match behavior and draw their own art; they use no art, sound, names or code from the originals.</p>
+<p><strong>What does it need?</strong><br />
+Node 22; browser games also need Playwright with Chromium, and each engine needs its own toolchain.</p>
+<h2>Related</h2>
+<p><a href="/best/game-dev/">Best game development skills</a> · <a href="/skills/rea/">rea</a> · <a href="/skills/gamedev-craft/">GameDev Craft</a></p>

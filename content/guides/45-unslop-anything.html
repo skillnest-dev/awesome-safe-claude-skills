@@ -1,0 +1,33 @@
+<h2>What it does</h2>
+<p>unslop-anything (erkamyaman/unslop-anything, MIT) is a skill for your coding agent that finds what makes an app look generated and fixes it, starting with what users actually complain about. It works in Claude Code, Codex, Cursor, OpenCode, Gemini CLI and GitHub Copilot, on mobile apps, web apps and websites, and ships as an npm CLI with a detector you can run in CI.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Review and fix:</strong> tell your agent <code>/unslop-anything review my app</code> and it scores the screens and changes what looks generated.</li>
+<li><strong>A detector for CI:</strong> <code>npx unslop-anything detect src/</code> lists findings, with <code>--json</code> for agents and <code>--sarif</code> for GitHub code scanning.</li>
+<li><strong>Real example:</strong> on the open-source QuizHub app it raised the score from 10 to 18 out of 24 and cut detector findings on one screen from 39 to 0, and it found a silent failure when topics failed to load.</li>
+<li><strong>Platform aware:</strong> on a phone it checks you did not build a website; on the web it checks you did not break one.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">npx unslop-anything
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>/unslop-anything review my app</code></li>
+<li><code>Run unslop-anything detect on src/ and fix the top findings</code></li>
+<li><code>Why does my landing page look AI-generated?</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> your app or site has the gradient-and-emoji look of a generated UI and you want it to look designed.</li>
+<li><strong>Skip it when</strong> you only need an accessibility audit: unslop-anything also catches broken states, but it is a design-quality tool first.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>How do I install unslop-anything?</strong><br />
+Run <code>npx unslop-anything</code>, then tell your agent <code>/unslop-anything review my app</code>. The README lists install options for each agent.</p>
+<p><strong>Does unslop-anything have a crypto token?</strong><br />
+No. The author states the project has no coin or token and any token using its name is not theirs.</p>
+<p><strong>Can I run it in CI?</strong><br />
+Yes. <code>npx unslop-anything detect --sarif out.sarif src/</code> writes results for GitHub code scanning.</p>
+<h2>Related</h2>
+<p><a href="/best/design/">Best UI design skills</a> · <a href="/skills/impeccable/">Impeccable</a> · <a href="/skills/generate-icons/">generate-icons</a></p>

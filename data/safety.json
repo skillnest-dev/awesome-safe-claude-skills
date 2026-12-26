@@ -15465,6 +15465,32 @@
   "pushed_at": "2026-12-23",
   "v": 3
  },
+ "anyone3d": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "scripts/meshy.py",
+    "line": 23,
+    "snippet": "key = os.environ.get(\"MESHY_API_KEY\", \"\").strip()"
+   }
+  ],
+  "files_scanned": 23,
+  "scanned_at": "2026-12-26",
+  "commit": "d018c7d8dbb6cc97aa5fa71e345fc4a360fb877c",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
+ },
  "anypush-mcp": {
   "verdict": "low",
   "has_code": false,
@@ -18136,6 +18162,32 @@
   "truncated": false,
   "pushed_at": "2026-12-18",
   "v": 3
+ },
+ "astra-animation": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "scripts/check_film.py",
+    "line": 11,
+    "snippet": "ff = os.getenv(\"FFMPEG\", \"ffmpeg\")"
+   }
+  ],
+  "files_scanned": 15,
+  "scanned_at": "2026-12-26",
+  "commit": "a98742e1ba8f0e2a7da9d93cea3e846b8619a0f3",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "astra-cli": {
   "verdict": "low",
@@ -30943,6 +30995,23 @@
   "truncated": false,
   "pushed_at": "2026-12-22",
   "v": 3
+ },
+ "cinematic-city-blender": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 6,
+  "scanned_at": "2026-12-26",
+  "commit": "e507bb439a4e7f8b549265dad5738ed6b8b5b3d0",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "cinematic-deck-skill": {
   "verdict": "low",
@@ -53684,6 +53753,32 @@
   "pushed_at": "2026-12-23",
   "v": 3
  },
+ "dotta-experiments": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "skills/dotta-experiments/scripts/finish.mjs",
+    "line": 3,
+    "snippet": "import { execFileSync } from 'node:child_process';"
+   }
+  ],
+  "files_scanned": 14,
+  "scanned_at": "2026-12-26",
+  "commit": "723a16424dc9f146b3f53aeacc255a2e074b400f",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
+ },
  "douyin-collect-public-data-guaikei": {
   "verdict": "low",
   "has_code": false,
@@ -64468,6 +64563,23 @@
   "pushed_at": "2026-12-22",
   "v": 3
  },
+ "gamedev-craft": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 24,
+  "scanned_at": "2026-12-26",
+  "commit": "7a85bc13fb0fb1f7b204b708a34e40b99a67e4a5",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
+ },
  "gamedev-skills": {
   "verdict": "low",
   "has_code": false,
@@ -67867,6 +67979,23 @@
   "truncated": false,
   "pushed_at": "2026-12-22",
   "v": 3
+ },
+ "gpt-code-video-skills": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 20,
+  "scanned_at": "2026-12-26",
+  "commit": "7a6898e4fff7301ea1aa74794956874fba1ff68a",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "gpt-image2-ppt-skills": {
   "verdict": "low",
@@ -77608,6 +77737,26 @@
   "truncated": false,
   "pushed_at": "2026-12-15",
   "v": 3
+ },
+ "iris": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "doi.org",
+   "purl.org"
+  ],
+  "findings": [],
+  "files_scanned": 120,
+  "scanned_at": "2026-12-26",
+  "commit": "06a7b6da31a7da40974871f6b6a1f0f5c1f01048",
+  "scope": "/",
+  "truncated": true,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "is-it-really-real": {
   "verdict": "review",
@@ -97050,6 +97199,42 @@
   "pushed_at": "2026-12-12",
   "v": 3
  },
+ "nb3-pixel-scene-craft": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "toapis.com"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "scripts/toapis_nb3.py",
+    "line": 21,
+    "snippet": "if os.environ.get(\"TOAPIS_API_KEY\"):"
+   },
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "scripts/domino_pixel_pipeline.mjs",
+    "line": 19,
+    "snippet": "import { execSync } from 'child_process';"
+   }
+  ],
+  "files_scanned": 17,
+  "scanned_at": "2026-12-26",
+  "commit": "c5da87229702036492d5e3a6bd94b1c096e97d93",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
+ },
  "nca-conversion": {
   "verdict": "low",
   "has_code": false,
@@ -107792,6 +107977,32 @@
   "truncated": false,
   "pushed_at": "2026-12-21",
   "v": 3
+ },
+ "paywall-expert": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "scripts/pw.py",
+    "line": 273,
+    "snippet": "LOG = os.environ.get(\"PAYWALL_LOG\") or os.path.expanduser(\"~/.paywall-expert/decisions.jsonl\")"
+   }
+  ],
+  "files_scanned": 10,
+  "scanned_at": "2026-12-26",
+  "commit": "403a53cadb6864f423a3c2ad2cb1c5abd11c5bf7",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "pc-control": {
   "verdict": "low",
@@ -147794,6 +148005,36 @@
   "truncated": false,
   "pushed_at": "2026-12-12",
   "v": 3
+ },
+ "virality-skills": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "apis.roblox.com",
+   "naagstudio.com",
+   "www.roblox.com"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/intelfy-vfx/scripts/upload_image.py",
+    "line": 8,
+    "snippet": "key=os.environ.get('ROBLOX_OPEN_CLOUD_API_KEY','').strip()"
+   }
+  ],
+  "files_scanned": 37,
+  "scanned_at": "2026-12-26",
+  "commit": "a2e3446402e5f560391f13b6a61b31111b208b74",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 3,
+  "signed": false,
+  "has_evals": false
  },
  "virasta": {
   "verdict": "low",

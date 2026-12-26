@@ -1,0 +1,35 @@
+<h2>What it does</h2>
+<p>claude-shorts (AgriciDaniel/claude-shorts, MIT) turns long videos into vertical clips with Claude Code as the editor. It transcribes the video with word-level timestamps, has Claude score 8 to 12 candidate segments, lets you approve them, cuts on word and sentence boundaries, reframes to 1080x1920 and renders premium animated captions with Remotion, then exports for YouTube Shorts, TikTok or Instagram Reels.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>10-step pipeline:</strong> preflight, transcribe (faster-whisper), detect content type, analyze, present, approve, snap boundaries, prepare, render, export.</li>
+<li><strong>Claude scores segments</strong> on hook strength, coherence, emotion, value density and payoff, and shows the hook and rationale for each.</li>
+<li><strong>You stay in control:</strong> pick segments, adjust timecodes, and choose caption style and platform before anything renders.</li>
+<li><strong>Local tools:</strong> FFmpeg, Python and Node; on Windows it runs inside WSL 2.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/AgriciDaniel/claude-shorts.git
+cd claude-shorts
+bash setup.sh
+bash install.sh
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>/shorts</code></li>
+<li><code>Find the three best 45-second clips in this podcast for TikTok</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you have podcasts, talks or screen recordings and want vertical clips with captions without a paid clipping tool.</li>
+<li><strong>Skip it when</strong> you are on Windows without WSL 2: it needs Unix tools such as bash and FFmpeg.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Does claude-shorts work on Windows?</strong><br />
+Through WSL 2. It needs bash and FFmpeg.</p>
+<p><strong>Which platforms can it export for?</strong><br />
+YouTube Shorts, TikTok and Instagram Reels, in 1080x1920.</p>
+<p><strong>Is it free?</strong><br />
+Yes, MIT licensed. Caption fonts are bundled under the SIL Open Font License.</p>
+<h2>Related</h2>
+<p><a href="/best/video/">Best video skills</a> · <a href="/skills/hyperframes/">Hyperframes</a> · <a href="/skills/animation-styles/">animation-styles</a></p>

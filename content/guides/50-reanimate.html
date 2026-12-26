@@ -1,0 +1,32 @@
+<h2>What it does</h2>
+<p>reanimate (NiazMorshed2007/reanimate, MIT) is a Claude Code skill that reverse-engineers animations you like so you can build your own on top. It works from a live site, a screen recording, an MP4, a GIF or a Lottie file. It records the original, rebuilds it in your code, records the copy the same way and compares the two, round after round, until the numbers match.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Measures, does not guess:</strong> a one-shot rebuild from a screenshot misses motion; reanimate films both versions and shows what is still off.</li>
+<li><strong>Many sources:</strong> a URL, a time range of a screen recording, an MP4, a GIF or a Lottie file.</li>
+<li><strong>Into your component:</strong> you say where the result should go, for example <code>components/Hero.tsx</code>.</li>
+<li><strong>Examples:</strong> the repo recreates animations from sites such as stripe.com and vercel.com as a study of the technique.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">npx skills add NiazMorshed2007/reanimate -g
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>/reanimate the hero entrance on https://example.com, into components/Hero.tsx</code></li>
+<li><code>/reanimate this loader, 0:03 to 0:05 of ~/Downloads/loader.mov</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you saw an animation you like and want a close, editable starting point in your own code.</li>
+<li><strong>Skip it when</strong> you plan to ship someone else's design as-is: use it to learn the technique and make your own.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>How do I install reanimate?</strong><br />
+<code>npx skills add NiazMorshed2007/reanimate -g</code>, and add <code>-a claude-code</code> to skip the agent question.</p>
+<p><strong>What can reanimate copy from?</strong><br />
+A live site, a screen recording, an MP4, a GIF or a Lottie file.</p>
+<p><strong>Is reanimate affiliated with the sites in its examples?</strong><br />
+No. The README says the examples are a study of the technique and are not affiliated with or endorsed by those companies.</p>
+<h2>Related</h2>
+<p><a href="/skills/animation-styles/">animation-styles</a> · <a href="/best/web-design/">Best web design skills</a> · <a href="/best/video/">Best video skills</a></p>

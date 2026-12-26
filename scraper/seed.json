@@ -533,5 +533,285 @@
     "difficulty": "beginner",
     "featured": true,
     "added_at": "2026-12-22"
+  },
+  {
+    "slug": "paywall-expert",
+    "name": "Paywall Expert",
+    "author": "adaptyteam",
+    "author_url": "https://github.com/adaptyteam",
+    "repo_url": "https://github.com/adaptyteam/paywall-expert",
+    "category": "other",
+    "tags": [
+      "paywall",
+      "pricing",
+      "subscriptions",
+      "ab-testing",
+      "mobile-apps"
+    ],
+    "short_description": "Claude Code skill for paywall and pricing decisions in subscription apps: ship, hold or roll back a price test, with the money behind it.",
+    "long_description": "Adapty's Paywall Expert reads a paywall screenshot or the numbers from a price test and gives a verdict: ship it, hold it, or roll it back. A bundled Python calculator (no packages) removes the store fee and compares net revenue per user, not just conversion, and says how many more users a test needs before it can be called. Commands cover paywall audits, A/B test verdicts and price-rise estimates. MIT licensed.",
+    "triggers": [
+      "should I ship this price test",
+      "audit my paywall",
+      "is my A/B test significant",
+      "how many users do I need"
+    ],
+    "price": "free",
+    "stars": 1210,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "virality-skills",
+    "name": "Virality Skills (Roblox)",
+    "author": "Intelfy-Co",
+    "author_url": "https://github.com/Intelfy-Co",
+    "repo_url": "https://github.com/Intelfy-Co/virality-skills",
+    "category": "design",
+    "tags": [
+      "roblox",
+      "game-dev",
+      "thumbnails",
+      "vfx",
+      "game-ui"
+    ],
+    "short_description": "Four agent skills for Roblox games: thumbnails based on top games in your niche, UI packs, gameplay tuning from a video, and 6,100 VFX.",
+    "long_description": "Intelfy's Virality Skills are four skills for Roblox creators built on the free NAAG Studio game data API. roblox-thumbnails studies the thumbnails of the most-played games in a niche and generates upload-ready images; roblox-ui-packs builds editable UI layers in Figma; roblox-gameplay extracts a progression CSV from an MP4 and tunes a Roblox project; intelfy-vfx searches 6,100 effects and adds them to Roblox Studio or a Rojo project. Code is MIT licensed.",
+    "triggers": [
+      "make thumbnails for my Roblox game",
+      "add VFX to Roblox Studio",
+      "tune my Roblox game progression"
+    ],
+    "price": "free",
+    "stars": 681,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "gpt-code-video-skills",
+    "name": "Video Code Studio (GPT Code Video Skills)",
+    "author": "zhenbai123",
+    "author_url": "https://github.com/zhenbai123",
+    "repo_url": "https://github.com/zhenbai123/GPT-code-video-skills",
+    "category": "content-creation",
+    "tags": [
+      "video",
+      "animation",
+      "video-breakdown",
+      "prompts",
+      "chinese"
+    ],
+    "short_description": "Skill pack for making videos with code: break a reference video down shot by shot, reverse its prompts and rebuild it as a code animation.",
+    "long_description": "A Chinese-language skill pack (with English, Japanese, Spanish and Russian READMEs) for coding agents that make video with code. It breaks a reference video down shot by shot into a four-layer VIDEO.md package and an HTML or PDF report, reverse-engineers prompts, and directs pure-code animation to rebuild the clip. Works in Claude Code, Codex, Gemini CLI and other agents. MIT licensed.",
+    "triggers": [
+      "break down this video shot by shot",
+      "recreate this video with code",
+      "reverse the prompt of this video"
+    ],
+    "price": "free",
+    "stars": 1575,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "cinematic-city-blender",
+    "name": "Cinematic City (Blender)",
+    "author": "Prithvi-Web",
+    "author_url": "https://github.com/Prithvi-Web",
+    "repo_url": "https://github.com/Prithvi-Web/cinematic-city-blender",
+    "category": "design",
+    "tags": [
+      "blender",
+      "3d",
+      "procedural",
+      "film",
+      "python"
+    ],
+    "short_description": "An 8K film of Manhattan built entirely with code in Blender, plus a Claude Code skill and a 15-chapter guide to build your own shot.",
+    "long_description": "Cinematic City is a ten-second 8K flight over Manhattan where every building, person, vehicle and sign was written as code by Claude and rendered in Blender, with no downloaded models or textures. The repository includes the film, the Blender scene, all source, a Claude Code skill that builds a procedural shot of your own, and a 15-chapter guide including what went wrong. Code is MIT licensed.",
+    "triggers": [
+      "build a procedural city in Blender",
+      "make a cinematic Blender shot with code"
+    ],
+    "price": "free",
+    "stars": 572,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "anyone3d",
+    "name": "Anyone3D",
+    "author": "CharlieDreemur",
+    "author_url": "https://github.com/CharlieDreemur",
+    "repo_url": "https://github.com/CharlieDreemur/Anyone3D",
+    "category": "design",
+    "tags": [
+      "blender",
+      "3d",
+      "face-rig",
+      "shape-keys",
+      "character"
+    ],
+    "short_description": "Agent skill that turns one portrait into an editable 3D head in Blender, with real geometry and shape keys for facial expressions.",
+    "long_description": "Anyone3D is a pipeline for coding agents that turns a single portrait into a 3D head with an editable facial rig in Blender: real geometry, shape keys for expressions such as smile, open, blink, frown and sad, and continuous expression control. It generates an expression sheet with an image model, then builds and checks the head in Blender. Needs Blender and Python.",
+    "triggers": [
+      "turn this portrait into a 3D head",
+      "make a face rig in Blender"
+    ],
+    "price": "free",
+    "stars": 434,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "gamedev-craft",
+    "name": "GameDev Craft",
+    "author": "ndragun92",
+    "author_url": "https://github.com/ndragun92",
+    "repo_url": "https://github.com/ndragun92/gamedev-craft",
+    "category": "development",
+    "tags": [
+      "game-dev",
+      "playtesting",
+      "game-design",
+      "godot",
+      "audit"
+    ],
+    "short_description": "20 agent skills that help Codex and Claude Code find why a game feels off: demo planning, build audits, movement, combat readability, stutters.",
+    "long_description": "GameDev Craft is a set of 20 standalone agent skills, plus 60 playtest questions, drawn from building the games Lullwood and Kringle. They help plan a playable demo, audit a build with blockers first, tighten movement, make combat readable, track down stutters and coordinate a team of agents, each with a test for the proposed fix. Skills are copied per folder into a game project; an optional Python installer is included. MIT licensed.",
+    "triggers": [
+      "why does my game feel off",
+      "audit my game build",
+      "my jump feels floaty",
+      "find the stutter in my game"
+    ],
+    "price": "free",
+    "stars": 420,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "nb3-pixel-scene-craft",
+    "name": "NB3 Pixel Scene Craft",
+    "author": "cayden970207",
+    "author_url": "https://github.com/cayden970207",
+    "repo_url": "https://github.com/cayden970207/nb3-pixel-scene-craft",
+    "category": "design",
+    "tags": [
+      "pixel-art",
+      "isometric",
+      "game-dev",
+      "nano-banana",
+      "2-5d"
+    ],
+    "short_description": "Agent skill that turns a 3D greybox or 2D layout into crisp isometric pixel-art game scenes with walkable grids, seats and 2.5D occlusion.",
+    "long_description": "NB3 Pixel Scene Craft gives a coding agent an end-to-end pipeline for isometric pixel-art game worlds: from a 3D greybox or 2D layout to crisp, seam-free scenes where 1:1 characters can walk, sit and pass behind furniture. It works around blurry full-map generation, broken scale and unplayable flat images, and can run with the free web Gemini instead of an API key. Part of the Pixel Barista collection. MIT for scripts and docs, CC0 for samples.",
+    "triggers": [
+      "make an isometric pixel art scene",
+      "turn my greybox into a pixel map"
+    ],
+    "price": "free",
+    "stars": 344,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "dotta-experiments",
+    "name": "Dotta Experiments (hi-bit pixel art)",
+    "author": "aimrdy",
+    "author_url": "https://github.com/aimrdy",
+    "repo_url": "https://github.com/aimrdy/dotta-experiments",
+    "category": "design",
+    "tags": [
+      "pixel-art",
+      "3d",
+      "three-js",
+      "webgpu",
+      "game-dev"
+    ],
+    "short_description": "Claude Code skill for hi-bit style: real 3D objects drawn as crisp pixel art in the browser, with a katana, pistol and F-35 to start from.",
+    "long_description": "Dotta Experiments is a Claude Code skill for the hi-bit look: Claude builds what you ask for as a real 3D model, checks it from every side and renders it as sharp pixel art that stays crisp while it moves and zooms. It ships three finished examples (a katana, a pistol that comes apart into 80 pieces and an F-35 scene) and runs in the browser with WebGPU and Three.js. Needs Node 20.19+ and Chrome or Edge with WebGPU. MIT licensed.",
+    "triggers": [
+      "make a pixel art 3D object",
+      "hi-bit pixel art sword",
+      "pixel art helicopter in the browser"
+    ],
+    "price": "free",
+    "stars": 333,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "iris",
+    "name": "Iris (scientific visualization)",
+    "author": "JLSteenwyk",
+    "author_url": "https://github.com/JLSteenwyk",
+    "repo_url": "https://github.com/JLSteenwyk/iris",
+    "category": "research",
+    "tags": [
+      "scientific-figures",
+      "data-visualization",
+      "research",
+      "plotting",
+      "accessibility"
+    ],
+    "short_description": "17 open-source scientific visualization skills for Claude Code, Codex and OpenCode: publication figures, anatomy drawings, graphical abstracts.",
+    "long_description": "Iris is a collection of 17 scientific visualization skills by Jacob L. Steenwyk. They turn a data table into a scientific figure, draw the anatomy behind a measurement or build a graphical abstract, and each worked example comes with a prompt, source files and a repeatable check. It includes redraws of published Cell, Nature and Science panels with numerical checks, and a colorblind-friendly skill.",
+    "triggers": [
+      "make a publication-ready figure",
+      "draw a graphical abstract",
+      "replot this paper's figure",
+      "colorblind-safe plot"
+    ],
+    "price": "free",
+    "stars": 287,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
+  },
+  {
+    "slug": "astra-animation",
+    "name": "Astra Animation",
+    "author": "systoai-design",
+    "author_url": "https://github.com/systoai-design",
+    "repo_url": "https://github.com/systoai-design/astra-animation",
+    "category": "content-creation",
+    "tags": [
+      "3d",
+      "animation",
+      "product-film",
+      "motion-design",
+      "video"
+    ],
+    "short_description": "Free agent skill for cinematic 3D product films: one camera journey, characters across cuts, motion locked to music, frame-by-frame checks.",
+    "long_description": "Astra Animation teaches a coding agent to direct a 3D launch film like a motion studio: one continuous camera journey, characters that carry the story across cuts, motion locked to the music, and a render checked frame by frame. It includes motion helpers, a motion check and a film checker script. Made by the team behind Pragma, who used it for their 97.5-second brand film. Skill and scripts are MIT; the film media is not for reuse.",
+    "triggers": [
+      "make a 3D product launch film",
+      "cinematic product animation",
+      "camera journey animation"
+    ],
+    "price": "free",
+    "stars": 286,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-26"
   }
 ]

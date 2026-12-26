@@ -1,0 +1,26 @@
+<h2>What it does</h2>
+<p>Anyone3D is a pipeline for coding agents that turns a single portrait into a 3D head with an editable facial rig in Blender: real geometry, shape keys for expressions such as smile, open, blink, frown and sad, and continuous expression control. It generates an expression sheet with an image model, then builds and checks the head in Blender. Needs Blender and Python.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Real geometry,</strong> not a flat image: a head you can pose and render inside Blender.</li>
+<li><strong>Editable shape keys:</strong> smile, open, blink, frown and sad, with continuous expressions.</li>
+<li><strong>How it works:</strong> the agent generates an expression sheet with an image model, then builds and checks the head in Blender.</li>
+<li><strong>Demo scenes:</strong> the Sam showcase opens in Blender 4.5 LTS or 5.2 LTS without installing the skill.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/CharlieDreemur/Anyone3D.git &quot;$HOME/.codex/skills/anyone3d&quot;
+python -m pip install -r requirements.txt
+</code></pre>
+<p>Commands are copied from the project's README (CharlieDreemur/Anyone3D); check it before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>Turn this portrait into a rigged 3D head in Blender</code></li>
+<li><code>Add a blink and a smile to the head</code></li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>What does Anyone3D need?</strong><br />
+Blender on your PATH (or the BLENDER variable), Python and the packages in requirements.txt.</p>
+<p><strong>Which agents can use it?</strong><br />
+Coding agents that read SKILL.md skills; the README's example installs it into the Codex skills folder.</p>
+<h2>Related</h2>
+<p><a href="/skills/cinematic-city-blender/">Cinematic City</a> · <a href="/skills/blender-skills/">Blender skills</a></p>

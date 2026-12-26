@@ -1,0 +1,33 @@
+<h2>What it does</h2>
+<p>Codixel (mankidev/codixel, MIT) is a Claude Code skill for making pixel art with AI: game sprites, characters, animations and effects such as fire, smoke and beams. Its main lesson is that Claude Code is not a painter: it writes code. So instead of asking it to draw from scratch, Codixel has it start from a real reference image, turn it into pixels in code, add bones so the parts move, and check every frame.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Reference first.</strong> Start from your own image or one whose license allows it; the dragon example shows the difference between drawing from scratch and drawing from a reference.</li>
+<li><strong>Bones and spines.</strong> Codixel is good at animal spines: it builds the body, legs and tail on the spine and moves them the way the real animal walks.</li>
+<li><strong>Pixel rules.</strong> Build characters from only a few pixels and use dither only where two colours meet.</li>
+<li><strong>Check every step.</strong> Look at animation frames one by one and test the sprite in the scene next to everything else. Find sound effects online instead of letting the AI make them.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>Use Codixel to turn this dragon photo into an animated pixel sprite</code></li>
+<li><code>Add a walk cycle to this pixel leopard using its spine</code></li>
+<li><code>Make a pixel fire effect that fits my 32x32 tiles</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you are making sprites, characters or effects for a pixel-art game and want Claude to work from references instead of guessing.</li>
+<li><strong>Skip it when</strong> you need hand-painted illustration: Codixel builds pixel art with code, so it shines on sprites and effects, not painterly art.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Can Claude Code draw pixel art?</strong><br />
+Not from scratch like a painter. It writes code, so Codixel has it convert a reference image into pixels and animate it in code, which gives far better results.</p>
+<p><strong>Is Codixel free?</strong><br />
+Yes. It is open source under the MIT license.</p>
+<p><strong>What does Codixel make?</strong><br />
+Game sprites, characters, animated sprites with bones, and effects such as fire, smoke and beams.</p>
+<h2>Related</h2>
+<p><a href="/best/game-dev/">Best game development skills</a> · <a href="/skills/dotta-experiments/">Dotta Experiments</a> for 3D hi-bit pixel art · <a href="/skills/nb3-pixel-scene-craft/">NB3 Pixel Scene Craft</a> for isometric pixel scenes</p>

@@ -1,0 +1,25 @@
+<h2>What it does</h2>
+<p>Adapty's Paywall Expert reads a paywall screenshot or the numbers from a price test and gives a verdict: ship it, hold it, or roll it back. A bundled Python calculator (no packages) removes the store fee and compares net revenue per user, not just conversion, and says how many more users a test needs before it can be called. Commands cover paywall audits, A/B test verdicts and price-rise estimates. MIT licensed.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>A worked example from the README:</strong> a weekly price raised from $6.99 to $8.99 dropped conversion from 8.0% to 7.1% but raised net revenue per user from $0.48 to $0.54. Verdict: hold, and keep both prices running until each group has about 12,000 users.</li>
+<li><strong>Commands:</strong> <code>/paywall-expert audit</code> scores a paywall screenshot and rewrites its copy; <code>/paywall-expert test</code> judges a test or says how many users you still need; <code>/paywall-expert price</code> estimates what a price rise does to buyers.</li>
+<li><strong>Calculator:</strong> figures come from a bundled Python 3.8+ calculator with the store fee removed; no packages needed.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">/plugin marketplace add adaptyteam/paywall-expert
+/plugin install paywall-expert@paywall-expert
+</code></pre>
+<p>Commands are copied from the project's README (adaptyteam/paywall-expert); check it before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>/paywall-expert test old: 4,000 users, 320 buyers at $6.99 new: 4,100 users, 290 buyers at $8.99</code></li>
+<li><code>/paywall-expert audit (with a screenshot of your paywall)</code></li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Is Paywall Expert free?</strong><br />
+Yes, MIT licensed. Adapty's benchmark data keeps its own MIT notice.</p>
+<p><strong>Does it work outside Claude Code?</strong><br />
+Yes: <code>npx skills add adaptyteam/paywall-expert</code> installs it for Codex, Cursor and other agents.</p>
+<h2>Related</h2>
+<p><a href="/best/marketing/">Best marketing skills</a> · <a href="/skills/marketingskills/">Marketingskills</a></p>

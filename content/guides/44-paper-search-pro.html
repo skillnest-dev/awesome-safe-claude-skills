@@ -1,0 +1,35 @@
+<h2>What it does</h2>
+<p>Paper Search Pro (O0000-code/paper-search-pro, Apache-2.0) runs a real multi-source literature search from your coding agent. It queries OpenAlex, Semantic Scholar, CrossRef, PubMed and arXiv, adds Chinese sources (NSSD and yiigle) for Chinese queries and OpenReview acceptances for AI topics, sorts papers into relevance tiers with parallel sub-agents, and writes a self-contained HTML report. It needs no extra LLM keys: your agent is the LLM.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Five open sources plus extras:</strong> OpenAlex, Semantic Scholar, CrossRef, PubMed and arXiv; NSSD and yiigle for Chinese; OpenReview for ICLR, NeurIPS and ICML.</li>
+<li><strong>Four relevance tiers</strong> and journal partitions, so the strongest papers come first.</li>
+<li><strong>Search strings for closed databases:</strong> for Web of Science, Scopus, Embase and CNKI it writes paste-ready search strategies you run yourself.</li>
+<li><strong>One HTML report</strong> you can open in any browser; there is a live demo report on the project page.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/O0000-code/paper-search-pro.git ~/.claude/skills/paper-search-pro
+export PSP_HOME=&quot;$HOME/.claude/skills/paper-search-pro&quot;
+python3 -m pip install -r &quot;$PSP_HOME/scripts/requirements.txt&quot;
+</code></pre>
+<p>Commands are copied from the project's README; check it for updates before you run them, and read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li><code>Find recent papers on CRISPR off-target detection and rank them</code></li>
+<li><code>Give me a Web of Science search string for long COVID cognitive outcomes</code></li>
+<li><code>Search arXiv and OpenReview for diffusion model distillation</code></li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you are starting a literature review or need a quick, sourced overview of a research topic.</li>
+<li><strong>Skip it when</strong> you need a systematic review that must follow PRISMA by hand: use its search strings as a starting point, not as the review itself.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Does Paper Search Pro need API keys?</strong><br />
+No LLM keys: the coding agent does the reading. CrossRef only asks for an email address.</p>
+<p><strong>Can it search Web of Science or Scopus?</strong><br />
+Not directly. It writes paste-ready search strategies for those databases so you can run them yourself.</p>
+<p><strong>What license is it under?</strong><br />
+Apache License 2.0.</p>
+<h2>Related</h2>
+<p><a href="/best/research/">Best research skills</a> · <a href="/skills/academic-humanizer/">Academic Humanizer</a> · <a href="/skills/iris/">Iris</a> for scientific figures</p>
