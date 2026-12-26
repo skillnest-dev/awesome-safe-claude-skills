@@ -1,4 +1,4 @@
-// Downloads SkillNest's public list of scanned repos (one static JSON file) and keeps it for 12 hours.
+// Downloads SkillNest.dev's public list of scanned repos (one static JSON file) and keeps it for 12 hours.
 // Nothing about the pages you visit is sent anywhere: the lookup happens locally.
 const URL_REPOS = "https://skillnest.dev/api/v1/repos.json";
 const MAX_AGE = 12 * 60 * 60 * 1000;

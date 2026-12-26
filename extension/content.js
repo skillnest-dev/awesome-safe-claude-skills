@@ -1,4 +1,4 @@
-// Shows the SkillNest safety scan result on GitHub repository pages and skills.sh skill pages.
+// Shows the SkillNest.dev safety scan result on GitHub repository pages and skills.sh skill pages.
 (() => {
   const SITE = "https://skillnest.dev";
   const RESERVED = new Set(["settings", "orgs", "organizations", "marketplace", "topics", "explore", "notifications",
@@ -102,7 +102,7 @@
     if (s.why) { txt.append(el("br")); txt.append(el("span", { class: "w" }, s.why)); }
     if (s.detail) { txt.append(el("br")); txt.append(el("span", { class: "d" }, s.detail)); }
     const a = el("a", { href: s.href, target: "_blank", rel: "noopener" }, s.link);
-    const x = el("button", { type: "button", "aria-label": "Hide SkillNest for this repository", title: "Hide for this repository" }, "×");
+    const x = el("button", { type: "button", "aria-label": "Hide SkillNest.dev for this repository", title: "Hide for this repository" }, "×");
     x.addEventListener("click", () => {
       try { sessionStorage.setItem("skillnest-dismissed:" + repoKey(), "1"); } catch (e) {}
       remove();
@@ -152,7 +152,7 @@
     const repo = info.owner + "/" + info.repo;
     if (!rows || !rows.length) {
       if (ON_SKILLS_SH || pageShowsSkillMd()) {
-        publish({ verdict: "unlisted", repo, color: "#6b7280", title: "Claude skill, not in SkillNest yet",
+        publish({ verdict: "unlisted", repo, color: "#6b7280", title: "Claude skill, not in SkillNest.dev yet",
                   why: "", detail: "Scan it in your browser before installing.", href: checker, link: "Check it →" });
       } else publish(null);
       return;
@@ -160,7 +160,7 @@
     rows = pick(rows, info.sub, info.skill);
     const worst = rows.reduce((w, r) => (RANK[r[1]] > RANK[w[1]] ? r : w), rows[0]);
     if (worst[1] === "unscanned" || !LABEL[worst[1]]) {
-      publish({ verdict: "unscanned", repo, color: "#6b7280", title: "Listed on SkillNest, not scanned yet", why: "",
+      publish({ verdict: "unscanned", repo, color: "#6b7280", title: "Listed on SkillNest.dev, not scanned yet", why: "",
                 detail: "Scan it in your browser before installing.", href: checker, link: "Check it →" });
       return;
     }
@@ -169,7 +169,7 @@
     const when = worst[4] ? `scanned ${worst[4]}` : "";
     const detail = rows.length > 1
       ? `Riskiest of ${rows.length} skills in this repo${when ? " · " + when : ""}`
-      : `SkillNest safety scan${when ? " · " + when : ""}`;
+      : `SkillNest.dev safety scan${when ? " · " + when : ""}`;
     publish({ verdict: worst[1], repo, color, title: label, why: why(worst), detail,
               href: one ? `${SITE}/skills/${rows[0][0]}/` : checker, link: one ? "Details →" : "Full scan →" });
   }
@@ -182,7 +182,7 @@
     if (!info) { publish(null); return; }
     if (info.offGithub) {
       publish({ verdict: "unlisted", repo: info.source, color: "#d97706", title: "Not hosted on GitHub",
-                why: `This skill comes from ${info.source}, so SkillNest cannot scan it.`,
+                why: `This skill comes from ${info.source}, so SkillNest.dev cannot scan it.`,
                 detail: "Read every file it installs before you run it.", href: `${SITE}/tools/skill-safety-checker/#skills-sh`, link: "Why? →" });
       return;
     }
