@@ -1,12 +1,24 @@
 ---
 url: https://skillnest.dev/skills/t3code/
-title: "How to Install Global Skills in T3 Code (pingdotgg/t3code)"
-description: "Control Claude Code, Codex, and local coding agents from desktop, web, or mobile with T3 Code (pingdotgg/t3code). Install command, safety notes, and FAQ."
-h1: "T3 Code (t3code) — Desktop, Web & Mobile UI for Claude Code"
+title: "T3 Code Skills: Install Global Skills in ~/.claude/skills"
+description: "T3 Code uses Claude Code and Codex skills. Put a skill in ~/.claude/skills or ~/.agents/skills, then type $ in a thread to see it. App install and safety notes."
+h1: "T3 Code: Install Global Skills, Plus the App Itself"
 repo: "pingdotgg/t3code"
 ---
 
-# T3 Code (t3code) — Desktop, Web & Mobile UI for Claude Code
+# T3 Code: Install Global Skills, Plus the App Itself
+
+## How to install global skills in T3 Code
+T3 Code has no skill format of its own. It uses the skills of the agent behind each thread, so a global skill goes in that agent's global folder:
+
+* **Claude threads:** `~/.claude/skills/<skill-name>/SKILL.md`
+* **Codex threads:** `~/.agents/skills/<skill-name>/SKILL.md` (older Codex versions: `~/.codex/skills/`)
+
+```bash
+git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/skill-name
+```
+
+Then open a thread and type `$` in the composer. The picker lists the skills T3 Code found. If the new one is missing, start a new thread or restart the app, since T3 Code caches the skill list. Project skills in `.claude/skills/` still run by name, but packaged desktop builds have had a bug where they don't show in the `$` picker. The full steps, the Codex copy command and a symlink workaround are in [how to install global skills in T3 Code](/blog/install-global-skills-t3-code/).
 
 ## What T3 Code Does
 T3 Code (`pingdotgg/t3code`) is an open-source desktop, web, and mobile frontend built for developers who run Claude Code, Codex, or other local coding agents and want a structured visual workspace instead of juggling raw terminal panes. Rather than replacing your underlying CLI agent, T3 Code wraps local sessions in a dedicated interface where you can inspect file diffs, switch between active repository threads, monitor long test runs, and approve tool calls from your laptop, browser, or phone.

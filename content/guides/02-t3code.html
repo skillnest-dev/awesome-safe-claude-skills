@@ -1,3 +1,12 @@
+<h2>How to install global skills in T3 Code</h2>
+<p>T3 Code has no skill format of its own. It uses the skills of the agent behind each thread, so a global skill goes in that agent's global folder:</p>
+<ul>
+<li><strong>Claude threads:</strong> <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code></li>
+<li><strong>Codex threads:</strong> <code>~/.agents/skills/&lt;skill-name&gt;/SKILL.md</code> (older Codex versions: <code>~/.codex/skills/</code>)</li>
+</ul>
+<pre><code class="language-bash">git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/skill-name
+</code></pre>
+<p>Then open a thread and type <code>$</code> in the composer. The picker lists the skills T3 Code found. If the new one is missing, start a new thread or restart the app, since T3 Code caches the skill list. Project skills in <code>.claude/skills/</code> still run by name, but packaged desktop builds have had a bug where they don't show in the <code>$</code> picker. The full steps, the Codex copy command and a symlink workaround are in <a href="/blog/install-global-skills-t3-code/">how to install global skills in T3 Code</a>.</p>
 <h2>What T3 Code Does</h2>
 <p>T3 Code (<code>pingdotgg/t3code</code>) is an open-source desktop, web, and mobile frontend built for developers who run Claude Code, Codex, or other local coding agents and want a structured visual workspace instead of juggling raw terminal panes. Rather than replacing your underlying CLI agent, T3 Code wraps local sessions in a dedicated interface where you can inspect file diffs, switch between active repository threads, monitor long test runs, and approve tool calls from your laptop, browser, or phone.</p>
 <p>Network access is something you turn on: enable <strong>Network access</strong> in the desktop app (or run <code>t3 up --lan</code>) to accept connections from your local network and tailnet, pair each device with a one-time link from <code>t3 pair</code>, or use T3 Connect to reach your machine from other devices without router setup (up to 3 linked machines per account).</p>
