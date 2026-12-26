@@ -48,11 +48,6 @@
   "deenukhan/animation-styles": "#2 2026-12-22"
  },
  "proposed": {
-  "zemul/wifi-optimizer": "2026-12-20",
-  "Mingo07-dev/Clean_your_phone": "2026-12-20",
-  "jnMetaCode/ai-shortfilm-prompts": "2026-12-20",
-  "deusyu/translate-book": "2026-12-20",
-  "JimmySadek/video-fetcher-to-markdown": "2026-12-20",
   "aldegad/sprite-gen": "2026-12-21",
   "doorlessai/explainer-video": "2026-12-21",
   "mankidev/antialgorithm": "2026-12-21",
@@ -71,7 +66,12 @@
   "yctimlin/mcp_excalidraw": "2026-12-25",
   "kklimuk/docx-cli": "2026-12-25",
   "Adancurusul/embedded-debugger-mcp": "2026-12-25",
-  "openqodex/openqodex": "2026-12-25"
+  "openqodex/openqodex": "2026-12-25",
+  "zilliztech/memsearch": "2026-12-26",
+  "tzachbon/smart-ralph": "2026-12-26",
+  "O0000-code/paper-search-pro": "2026-12-26",
+  "pattern-ai-labs/agentcall": "2026-12-26",
+  "EGSECDA/vocaloid-style-mv-pipeline": "2026-12-26"
  },
  "skipped": {
   "amElnagdy/delegate-skills": "live scan says review first, 2026-12-21",
