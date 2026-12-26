@@ -78,7 +78,7 @@ def build_post(project: Path, skills: list[dict]) -> dict:
         f"<td style='text-align:left;white-space:normal'>{HOST_NOTE.get(h, '')}</td></tr>"
         for h, c in s["hosts"].most_common(16) if h in HOST_NOTE)
     html = f"""
-<p>A lot of Claude Code skills tell you, or tell Claude, to install something with a one-liner like <code>curl -fsSL https://… | bash</code>. That line downloads a script and runs it immediately, with your permissions, without you ever seeing it. We looked at these lines in the <strong>{n:,} public skills</strong> SkillNest scans to see where those scripts come from and whether they can change after you read them.</p>
+<p>A lot of Claude Code skills tell you, or tell Claude, to install something with a one-liner like <code>curl -fsSL https://… | bash</code>. That line downloads a script and runs it immediately, with your permissions, without you ever seeing it. We looked at these lines in the <strong>{n:,} public skills</strong> SkillNest.dev scans to see where those scripts come from and whether they can change after you read them.</p>
 
 <h2>Key findings</h2>
 <ul>

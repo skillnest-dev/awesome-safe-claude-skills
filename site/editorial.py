@@ -1,7 +1,7 @@
-"""Hand-written 'SkillNest take' notes for the skill pages kept in Google's index.
+"""Hand-written 'SkillNest.dev take' notes for the skill pages kept in Google's index.
 
 Each entry: (use_when, skip_if, pair_with_slugs). Written from the skill's own description,
-its category and the alternatives listed on SkillNest; no claims of hands-on testing.
+its category and the alternatives listed on SkillNest.dev; no claims of hands-on testing.
 """
 
 TAKES = {
@@ -26,7 +26,7 @@ TAKES = {
  "huashu-design": ("you want a design skill with its own system for polished interfaces (README in Chinese).", "you need English documentation; taste-skill or impeccable are easier to start with.", ["taste-skill", "impeccable"]),
  "pm-skills": ("you do product management and want skills for discovery, strategy, launch and growth.", "you only need one PM task; installing 100+ skills is heavy.", ["court-skill", "agents"]),
  "planning-with-files": ("long tasks get lost between sessions and you want plans kept as markdown files Claude can resume.", "your tasks finish in one sitting.", ["context-mode"]),
- "skillspector": ("you want to scan skills for malicious patterns, prompt injection or data exfiltration before installing them.", "you want a quick verdict; SkillNest's own scan result is already on every skill page.", ["vbsec", "cyber-neo"]),
+ "skillspector": ("you want to scan skills for malicious patterns, prompt injection or data exfiltration before installing them.", "you want a quick verdict; SkillNest.dev's own scan result is already on every skill page.", ["vbsec", "cyber-neo"]),
  "brag": ("you just shipped a project and want a short launch video made from it.", "you need launch posts rather than video; humblebrag writes those.", ["humblebrag", "stickman-video-director"]),
  "khazix-skills": ("you read Chinese and want this author's collection of Claude Code skills.", "you need English documentation.", ["agents"]),
  "claude-obsidian": ("you keep notes in Obsidian and want Claude to read, link and file sources into a second brain.", "you only want Claude to remember project context; obsidian-second-brain focuses on memory.", ["obsidian-second-brain"]),
@@ -79,6 +79,6 @@ def take_html(s: dict, by_slug: dict, esc) -> str:
     name = esc(s.get("name") or s["slug"])
     links = [f'<a href="/skills/{p}/">{esc((by_slug[p].get("name") or p))}</a>' for p in pairs if p in by_slug]
     pair = f"<li><strong>Look at next:</strong> {', '.join(links)}.</li>" if links else ""
-    return (f'<div class="section-h">SkillNest take</div><ul class="take">'
+    return (f'<div class="section-h">SkillNest.dev take</div><ul class="take">'
             f"<li><strong>Use {name} when</strong> {esc(use)}</li>"
             f"<li><strong>Skip it if</strong> {esc(skip)}</li>{pair}</ul>")

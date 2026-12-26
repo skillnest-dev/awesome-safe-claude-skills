@@ -65,7 +65,7 @@ HTML = """<div class="wrap" style="max-width:820px">
 <ul style="margin-left:20px">
 <li>We read the skill and add it to the directory with install commands for Claude Code, Codex and the skills CLI.</li>
 <li>Every listed skill gets an automated <a href="/safety/">safety scan</a>, re-run weekly. Its result shows on your page.</li>
-<li>Once it's live, add the <a href="/badge/">SkillNest badge</a> to your README.</li>
+<li>Once it's live, add the <a href="/badge/">SkillNest.dev badge</a> to your README.</li>
 </ul>
 <h2 style="margin-top:28px">Before you submit</h2>
 <p><strong>Check it locally.</strong> <a href="/skills/skill-doctor/">skill-doctor</a> finds the silent problems that stop a skill from loading or triggering, or paste a single file into the <a href="/tools/skill-md-validator/">SKILL.md Validator</a>.</p>
@@ -155,13 +155,13 @@ def render(layout, site_name: str) -> str:
     cats = "".join(f'<option value="{c}">{c.replace("-", " ").title()}</option>' for c in CATEGORIES)
     body = (CSS + HTML.replace("__CATS__", cats).replace("__REPO__", REPO)
             + "<script>" + VALIDATE_JS + "</script><script>" + UI_JS.replace("__REPO__", REPO) + "</script>")
-    howto = {"@context": "https://schema.org", "@type": "HowTo", "name": "Submit a Claude Code skill to SkillNest",
+    howto = {"@context": "https://schema.org", "@type": "HowTo", "name": "Submit a Claude Code skill to SkillNest.dev",
              "step": [{"@type": "HowToStep", "text": "Paste the GitHub URL of your skill repo or folder."},
                       {"@type": "HowToStep", "text": "Review the automatic check of your SKILL.md, license and scripts."},
                       {"@type": "HowToStep", "text": "Pick a category and submit the pre-filled GitHub issue."}]}
     return layout(
         title=f"Submit a Claude Code Skill (Free Listing + Instant Check) — {site_name}",
-        description="Get your Claude Code skill listed on SkillNest for free. Paste your GitHub link for an instant SKILL.md check, then submit in one click.",
+        description="Get your Claude Code skill listed on SkillNest.dev for free. Paste your GitHub link for an instant SKILL.md check, then submit in one click.",
         body=body,
         canonical="/submit/",
         extra_head=f'<script type="application/ld+json">{json.dumps(howto)}</script>',

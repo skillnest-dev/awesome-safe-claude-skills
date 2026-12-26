@@ -370,7 +370,7 @@ def _page(layout, *, title, description, url, html, info, js, faq, name, libs_he
 def render_json_yaml(layout):
     url = "/tools/json-to-yaml/"
     return _page(layout, url=url, name="JSON to YAML Converter",
-                 title="JSON to YAML Converter (and YAML to JSON) | SkillNest",
+                 title="JSON to YAML Converter (and YAML to JSON) | SkillNest.dev",
                  description="Free JSON to YAML and YAML to JSON converter. Paste or open a file, see the result as you type, and copy or download it. Nothing is uploaded.",
                  html=JY_HTML, info=JY_INFO, js=JY_JS, faq=JY_FAQ,
                  libs_head=f'<script defer src="{_vtag(url, "json-yaml", "js-yaml.min.js")}"></script>')
@@ -379,7 +379,7 @@ def render_json_yaml(layout):
 def render_csv_json(layout):
     url = "/tools/csv-to-json/"
     return _page(layout, url=url, name="CSV to JSON Converter",
-                 title="CSV to JSON Converter (and JSON to CSV) | SkillNest",
+                 title="CSV to JSON Converter (and JSON to CSV) | SkillNest.dev",
                  description="Free CSV to JSON and JSON to CSV converter. Handles quoted fields and any delimiter, with headers and number types. Runs in your browser.",
                  html=CJ_HTML, info=CJ_INFO, js=CJ_JS, faq=CJ_FAQ,
                  libs_head=f'<script defer src="{_vtag(url, "csv-json", "papaparse.min.js")}"></script>')
@@ -389,7 +389,7 @@ def render_token_counter(layout):
     url = "/tools/token-counter/"
     srcs = {k: _vtag(url, "token-counter", f"{k}.js") for k in ("o200k_base", "cl100k_base")}
     return _page(layout, url=url, name="Token Counter",
-                 title="Token Counter for GPT and Claude Prompts | SkillNest",
+                 title="Token Counter for GPT and Claude Prompts | SkillNest.dev",
                  description="Count tokens in any text with OpenAI's o200k and cl100k tokenizers, see how the text splits, and get Claude's exact count via the API. Free.",
                  html=TC_HTML, info=TC_INFO, js=TC_JS, faq=TC_FAQ,
                  libs_head=f'<script defer src="{srcs["o200k_base"]}"></script>',

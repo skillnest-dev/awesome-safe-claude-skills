@@ -12,7 +12,7 @@ repo: "juliusbrussee/caveman"
 Caveman (`JuliusBrussee/caveman`) is a skill plus a local proxy for coding agents. It makes the agent answer in a terse "caveman" style and shrinks large tool output before the model reads it, while keeping the originals recoverable. Code, commands and error messages stay exact, so nothing you copy from a reply is shortened.
 
 ## What the project measured
-These are the README's own numbers, not SkillNest tests:
+These are the README's own numbers, not SkillNest.dev tests:
 * **33.2% fewer input tokens** per session across six tasks with large tool output (HTML pages saved less, 9.9%).
 * **Shorter answers:** on 10 developer questions, output fell from 6,983 tokens with no instruction to 4,119 with `/caveman` and 2,693 with `/ultracave`. A plain "Answer concisely." gave 4,334.
 * **Web pages:** one 200-row table read as 121 tokens instead of 15,704.

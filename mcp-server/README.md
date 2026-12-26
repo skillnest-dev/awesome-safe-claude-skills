@@ -1,6 +1,6 @@
-# SkillNest MCP server
+# SkillNest.dev MCP server
 
-Ask your coding agent to find Claude Code skills that passed a safety scan, see what a skill does on your machine, and get its install command. Data comes from [SkillNest](https://skillnest.dev/), which scans every listed skill and rechecks it weekly.
+Ask your coding agent to find Claude Code skills that passed a safety scan, see what a skill does on your machine, and get its install command. Data comes from [SkillNest.dev](https://skillnest.dev/), which scans every listed skill and rechecks it weekly.
 
 ## Tools
 
@@ -34,7 +34,7 @@ Needs Node.js 18 or newer.
 
 ## Privacy and safety
 
-- Read-only. It downloads SkillNest's public JSON files from `skillnest.dev/api/v1/` and nothing else.
+- Read-only. It downloads SkillNest.dev's public JSON files from `skillnest.dev/api/v1/` and nothing else.
 - It never runs commands, installs anything or writes files. Install commands are shown to you, not executed.
 - No accounts, no tracking. Your queries are not sent anywhere except as a download of the public index, which is searched on your machine.
 

@@ -49,7 +49,7 @@ INSTALL_POSTS = [
 <pre><code>git clone --depth 1 https://github.com/OWNER/REPO.git /tmp/repo
 cp -r /tmp/repo/skills/skill-name ~/.claude/skills/</code></pre>
 <p><strong>A collection of many skills.</strong> Copy just the ones you want with the command above, or use the skills CLI (Method 3), which lets you pick from a list.</p>
-<p>For a project install, replace <code>~/.claude/skills/</code> with <code>.claude/skills/</code> and run the command from the root of your repository. Every skill page on SkillNest shows the exact command for that skill, with the right sub-folder already filled in.</p>
+<p>For a project install, replace <code>~/.claude/skills/</code> with <code>.claude/skills/</code> and run the command from the root of your repository. Every skill page on SkillNest.dev shows the exact command for that skill, with the right sub-folder already filled in.</p>
 
 <h2>Method 2: install from a plugin marketplace</h2>
 <p>Some repositories ship a <code>.claude-plugin/marketplace.json</code>. That makes them a plugin marketplace: a bundle you install and update as a unit. Inside Claude Code:</p>
@@ -58,7 +58,7 @@ cp -r /tmp/repo/skills/skill-name ~/.claude/skills/</code></pre>
 <p>Or from your shell:</p>
 <pre><code>claude plugin marketplace add OWNER/REPO
 claude plugin install plugin-name@marketplace-name</code></pre>
-<p>Running <code>/plugin</code> on its own opens a panel where you can browse what the marketplace offers. Plugin skills are namespaced: they run as <code>/plugin-name:skill-name</code>. SkillNest marks repositories that ship a marketplace with a "Plugin marketplace" label.</p>
+<p>Running <code>/plugin</code> on its own opens a panel where you can browse what the marketplace offers. Plugin skills are namespaced: they run as <code>/plugin-name:skill-name</code>. SkillNest.dev marks repositories that ship a marketplace with a "Plugin marketplace" label.</p>
 
 <h2>Method 3: the skills CLI (one skill, several agents)</h2>
 <p>The open-source <code>skills</code> command-line tool installs from a GitHub repository into the agents you pick, including Claude Code, Codex, Cursor and Gemini CLI. It needs Node.js.</p>
@@ -80,7 +80,7 @@ npx skills add OWNER/REPO --skill skill-name -g -a claude-code    # globally, Cl
 <p>Not listed? Work through <a href="/blog/claude-code-skill-not-loading/">10 reasons a skill doesn't load</a>, or paste the file into the <a href="/tools/skill-md-validator/">SKILL.md validator</a>. Listed but never used? See <a href="/blog/claude-code-skill-not-triggering/">why a skill doesn't trigger</a>.</p>
 
 <h2>Before you install: read what you're installing</h2>
-<p>A skill is instructions plus, often, scripts that run with your permissions. Open its folder on GitHub and read <code>SKILL.md</code> and anything in <code>scripts/</code> or <code>hooks/</code> first. Every skill on SkillNest has an automated <a href="/safety/">safety scan</a> that flags remote scripts piped into a shell, auto-running hooks, credential access and similar patterns.</p>
+<p>A skill is instructions plus, often, scripts that run with your permissions. Open its folder on GitHub and read <code>SKILL.md</code> and anything in <code>scripts/</code> or <code>hooks/</code> first. Every skill on SkillNest.dev has an automated <a href="/safety/">safety scan</a> that flags remote scripts piped into a shell, auto-running hooks, credential access and similar patterns.</p>
 """,
         "faq": [
             ("How do I install a Claude skill from GitHub?",
@@ -324,7 +324,7 @@ gemini skills disable skill-name</code></pre>
 <p>Inside a session, <code>/skills</code> lists what's available. Gemini CLI puts each skill's name and description in its prompt; when a task matches, it asks your permission before activating the skill and loading its full instructions. If <code>/skills</code> or <code>gemini skills</code> isn't available, update Gemini CLI: <code>npm install -g @google/gemini-cli@latest</code>.</p>
 
 <h2>Using Claude skills in Gemini CLI</h2>
-<p>Skills that are pure instructions usually work unchanged. Check two things in skills written for Claude Code: Claude-specific frontmatter fields (such as <code>allowed-tools</code>) may not be honoured, so don't rely on them for safety, and instructions that name Claude Code commands like <code>/plugin</code> won't apply. Skills with scripts work as long as the script's runtime (Python, Node) is installed. Every skill on SkillNest shows a <a href="/safety/">safety scan</a> and whether it ships scripts.</p>
+<p>Skills that are pure instructions usually work unchanged. Check two things in skills written for Claude Code: Claude-specific frontmatter fields (such as <code>allowed-tools</code>) may not be honoured, so don't rely on them for safety, and instructions that name Claude Code commands like <code>/plugin</code> won't apply. Skills with scripts work as long as the script's runtime (Python, Node) is installed. Every skill on SkillNest.dev shows a <a href="/safety/">safety scan</a> and whether it ships scripts.</p>
 <p>Installing the same skill in Claude Code too? The <a href="/blog/install-agent-skills-cursor-codex-claude-code/">skills CLI</a> can set it up for both from one command, or see <a href="/blog/how-to-install-claude-skills/">all install methods</a>.</p>
 """,
         "faq": [
@@ -353,7 +353,7 @@ git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/skill-nam
 <p>If the skill is a sub-folder of a bigger repository:</p>
 <pre><code>git clone --depth 1 https://github.com/OWNER/REPO.git /tmp/repo
 cp -r /tmp/repo/skills/skill-name ~/.claude/skills/</code></pre>
-<p>No <code>git</code>? The first time you run it, macOS offers to install the Command Line Tools. Accept, then run the command again. Every skill page on SkillNest shows the exact command with the right path.</p>
+<p>No <code>git</code>? The first time you run it, macOS offers to install the Command Line Tools. Accept, then run the command again. Every skill page on SkillNest.dev shows the exact command with the right path.</p>
 
 <h2>Option 2: Finder (no Terminal)</h2>
 <ol>

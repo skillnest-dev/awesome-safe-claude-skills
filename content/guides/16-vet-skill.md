@@ -70,7 +70,7 @@ A real, popular repo usually comes back as LOW RISK or REVIEW FIRST. For REVIEW 
 **Skip it** for skills you wrote yourself, or official Anthropic skills you install from the official source.
 
 ## Limits
-This is a pattern scan, not a security audit. Code written to avoid detection can get past it, and it can flag legitimate code. It never calls anything "safe"; it reports what it found and what it did not. The rules are the same ones SkillNest runs every week on more than 5,000 public skills, documented on the [safety scan page](/safety/).
+This is a pattern scan, not a security audit. Code written to avoid detection can get past it, and it can flag legitimate code. It never calls anything "safe"; it reports what it found and what it did not. The rules are the same ones SkillNest.dev runs every week on more than 5,000 public skills, documented on the [safety scan page](/safety/).
 
 ## Pairs Well With
 [skill-tidy](/skills/skill-tidy/) checks whether the skills you already have work well together: context cost, overlaps, broken frontmatter and vague descriptions.

@@ -50,7 +50,7 @@ Claudian embeds Claude Code (or Codex, OpenCode and others) in an Obsidian sideb
 4. Once a week, run a health check for broken links and orphan notes.
 
 ## Keep your vault safe
-These tools write to your vault. Put the vault under Git or keep a backup before the first run, and start with one test folder. Read each skill's safety scan on its SkillNest page before installing.
+These tools write to your vault. Put the vault under Git or keep a backup before the first run, and start with one test folder. Read each skill's safety scan on its SkillNest.dev page before installing.
 
 ## FAQ
 **Do I need Claude Code, or does Claude.ai work?**

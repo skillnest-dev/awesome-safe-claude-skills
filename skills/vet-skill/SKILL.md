@@ -53,7 +53,7 @@ Info: ships code, runs shell commands, uses sudo, reads environment variables, p
 
 Format and cost (not safety): each SKILL.md is checked against the Agent Skills spec (https://agentskills.io/specification): name 1-64 lowercase letters, digits and single hyphens, matching its folder; description present, under 1024 characters and saying when to use it; SKILL.md under 500 lines. It also estimates the always-on context cost (name + description, loaded in every session) and notes evals (`evals/*.json`) and signature files (such as `skill.oms.sig`).
 
-These are the same rules SkillNest runs every week on more than 5,000 public skills (https://skillnest.dev/safety/). To check a repo in the browser without installing anything, use https://skillnest.dev/tools/skill-safety-checker/.
+These are the same rules SkillNest.dev runs every week on more than 5,000 public skills (https://skillnest.dev/safety/). To check a repo in the browser without installing anything, use https://skillnest.dev/tools/skill-safety-checker/.
 
 ## Notes
 

@@ -252,7 +252,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 20px">
 <h1>Are Claude Code skills safe?</h1>
-<p>A skill can run scripts on your machine with your permissions. SkillNest scans every listed skill's files for risky patterns and shows the result on its page, with the exact file and line. Summary of the findings: <a href="/blog/claude-code-skills-security-report/">Claude Code skills security report</a>. Check any skill yourself with the <a href="/tools/skill-safety-checker/">safety checker</a>.</p>
+<p>A skill can run scripts on your machine with your permissions. SkillNest.dev scans every listed skill's files for risky patterns and shows the result on its page, with the exact file and line. Summary of the findings: <a href="/blog/claude-code-skills-security-report/">Claude Code skills security report</a>. Check any skill yourself with the <a href="/tools/skill-safety-checker/">safety checker</a>.</p>
 <p>Skills change after you install them: see <a href="/safety/changes/">which results changed this week</a> or <a href="/safety/changes.xml">follow changes by RSS</a>.</p>
 </section>
 <section style="padding-top:0">
@@ -292,7 +292,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 </div>"""
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": "Are Claude Code skills safe to install?",
-         "acceptedAnswer": {"@type": "Answer", "text": f"Most are. In SkillNest's latest scan of {scanned} skills, {counts['low']} showed no risky patterns, {counts['review']} do something worth reviewing (such as hooks, MCP servers or piping a remote script into a shell) and {counts['high']} matched high-risk patterns. Skills can run scripts with your permissions, so read the scripts before installing."}},
+         "acceptedAnswer": {"@type": "Answer", "text": f"Most are. In SkillNest.dev's latest scan of {scanned} skills, {counts['low']} showed no risky patterns, {counts['review']} do something worth reviewing (such as hooks, MCP servers or piping a remote script into a shell) and {counts['high']} matched high-risk patterns. Skills can run scripts with your permissions, so read the scripts before installing."}},
         {"@type": "Question", "name": "How do I check if a Claude skill is malicious?",
          "acceptedAnswer": {"@type": "Answer", "text": "Read SKILL.md and every file in scripts/, hooks/ and bin/. Look for base64-decoded code being executed, reads of ~/.ssh or browser data, webhook URLs, curl piped into bash, and hooks.json or .mcp.json files that run automatically."}},
     ]}
@@ -359,7 +359,7 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
                         + (f'<p style="color:var(--muted);font-size:14px">Examples: {ex}</p>' if ex else ""))
     faq = [
         ("Are Claude skills safe?",
-         f"Most are. In SkillNest's scan of {n} Claude skills, {pct(low)}% showed none of the risky patterns it looks for, "
+         f"Most are. In SkillNest.dev's scan of {n} Claude skills, {pct(low)}% showed none of the risky patterns it looks for, "
          f"{pct(review)}% do something worth reviewing first (such as hooks, MCP servers or piping a remote script into a shell) "
          f"and {high} matched high-risk patterns. Skills can run scripts with your permissions, so read them before installing."),
         ("What are the security risks of Claude skills?",
@@ -369,7 +369,7 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
         ("How do I check if a Claude skill is safe?",
          "Read SKILL.md and every file in scripts/, hooks/ and bin/. Search for curl, base64, eval, .ssh, .env and URLs. Look for "
          "hooks.json or .mcp.json, which run without you asking. Prefer skills with an active maintainer, and check the "
-         "SkillNest safety scan on the skill's page."),
+         "SkillNest.dev safety scan on the skill's page."),
         ("Can a Claude skill steal my API keys?",
          "A skill that ships scripts can read anything your user account can read, including .env files and shell environment "
          f"variables. In the latest scan, {pct(env)}% of skills read environment variables, usually their own API keys. That is "
@@ -379,7 +379,7 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
     body = f"""<div class="wrap"><div class="detail" style="display:block;max-width:780px">
 <div class="breadcrumb"><a href="/">Home</a> › <a href="/safety/">Safety</a> › Security risks</div>
 <h1>Claude skills security risks: what {n:,} skills actually do</h1>
-<p class="short">We scanned the files of every skill on SkillNest. Here is how many run code on your machine, install hooks, bundle MCP servers or pipe remote scripts into a shell, and how to check a skill before you install it.</p>
+<p class="short">We scanned the files of every skill on SkillNest.dev. Here is how many run code on your machine, install hooks, bundle MCP servers or pipe remote scripts into a shell, and how to check a skill before you install it.</p>
 <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Data from the automated scan of {date or "this week"}. Updated every week.</p>
 <article class="long">
 <h2>The short answer</h2>
@@ -417,7 +417,7 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
 <li>Open every file in <code>scripts/</code>, <code>hooks/</code> and <code>bin/</code>. Search for <code>curl</code>, <code>wget</code>, <code>base64</code>, <code>eval</code>, <code>.ssh</code>, <code>.env</code> and URLs.</li>
 <li>Look for <code>hooks/hooks.json</code>, <code>.claude/settings.json</code> and <code>.mcp.json</code>. These run without you asking.</li>
 <li>Check the repository: an author with history, recent commits, an issue tracker people use.</li>
-<li>Check the <a href="/safety/">SkillNest safety scan</a> on the skill's page. It links every finding to the exact line.</li>
+<li>Check the <a href="/safety/">SkillNest.dev safety scan</a> on the skill's page. It links every finding to the exact line.</li>
 </ol>
 <p>Installing next? Follow <a href="/blog/how-to-install-claude-skills/">how to install Claude skills</a>, and install project-specific skills into the project rather than globally, so they only run where you need them.</p>
 

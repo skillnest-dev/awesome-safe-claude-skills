@@ -4,7 +4,9 @@
 
 **The best Claude Code skills, with the risky ones left out.**
 
-A skill can run shell commands on your machine, add hooks that fire on every tool call, or pipe a download straight into your shell. Most skill lists rank by stars, and stars only say a skill is popular. Every week this list is rebuilt from a scan of 5,000+ skills on [SkillNest](https://skillnest.dev). It keeps the best per topic and leaves out anything high-risk, unscanned, abandoned, or not really a skill.
+**→ Search and safety-check all 5,000+ skills at [SkillNest.dev](https://skillnest.dev)**: every skill page shows its scan, install command and token cost.
+
+A skill can run shell commands on your machine, add hooks that fire on every tool call, or pipe a download straight into your shell. Most skill lists rank by stars, and stars only say a skill is popular. Every week this list is rebuilt from a scan of 5,000+ skills on [SkillNest.dev](https://skillnest.dev). It keeps the best per topic and leaves out anything high-risk, unscanned, abandoned, or not really a skill.
 
 | | This list | Typical awesome list |
 |---|---|---|
@@ -18,7 +20,7 @@ A skill can run shell commands on your machine, add hooks that fire on every too
 - **Two skills that do the same job?** [skill-compare](skills/skill-compare) puts them side by side on checkable facts (safety scan, hooks, permissions, stars, last update): `npx skills add skillnest-dev/awesome-safe-claude-skills --skill skill-compare`
 - **Install as Claude Code plugins:** `/plugin marketplace add skillnest-dev/awesome-safe-claude-skills`, then `/plugin install vet-skill@skillnest`, `skill-tidy@skillnest` or `skill-compare@skillnest`
 - **Check one skill yourself:** the [Skill Safety Checker](https://skillnest.dev/tools/skill-safety-checker/) scans any public GitHub skill in your browser.
-- **Skill author?** Get a free [safety badge](https://skillnest.dev/badge/) for your README. Skills that show it get their own page on SkillNest.
+- **Skill author?** Get a free [safety badge](https://skillnest.dev/badge/) for your README. Skills that show it get their own page on SkillNest.dev.
 - **Use the data:** free JSON API with every skill and its scan result at [skillnest.dev/api](https://skillnest.dev/api/).
 
 If this list stops you installing something sketchy, a ⭐ helps other people find it.
@@ -224,7 +226,7 @@ A skill is a folder containing a `SKILL.md` file. Claude Code loads skills from 
 git clone https://github.com/<author>/<repo> ~/.claude/skills/<skill-name>
 ```
 
-To check it loaded, type `/` in Claude Code: the skill appears in the slash-command menu under its folder name. Every skill page on SkillNest shows the exact install command for that skill.
+To check it loaded, type `/` in Claude Code: the skill appears in the slash-command menu under its folder name. Every skill page on SkillNest.dev shows the exact install command for that skill.
 
 ## Contributing
 
@@ -255,4 +257,4 @@ Set `SITE_URL` to change the canonical URL (default: `https://skillnest.dev`). H
 
 The code in this repository (scraper, site generator, workflows) is [MIT-licensed](LICENSE).
 
-SkillNest is an index, not a mirror: it does not copy or redistribute any skill's files. For each listed skill, `data/skills.json` stores only metadata — name, author (with a link to their profile), a short description, trigger phrases, category, tags and star count — plus the URL of the upstream repository. Every skill page credits the author and links back to that repository. Each skill stays under its own upstream license and belongs to its authors. If you maintain a listed skill and want it changed or removed, open an issue or email hi@skillnest.dev.
+SkillNest.dev is an index, not a mirror: it does not copy or redistribute any skill's files. For each listed skill, `data/skills.json` stores only metadata — name, author (with a link to their profile), a short description, trigger phrases, category, tags and star count — plus the URL of the upstream repository. Every skill page credits the author and links back to that repository. Each skill stays under its own upstream license and belongs to its authors. If you maintain a listed skill and want it changed or removed, open an issue or email hi@skillnest.dev.

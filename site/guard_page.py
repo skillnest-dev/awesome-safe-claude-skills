@@ -1,4 +1,4 @@
-"""/tools/skill-scan-action/: landing page for the free SkillNest Skill Scan GitHub Action."""
+"""/tools/skill-scan-action/: landing page for the free SkillNest.dev Skill Scan GitHub Action."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,7 @@ jobs:
 
 FAQ = [
     ("Does the action upload my code?",
-     "No. It runs on your GitHub runner with standard-library Python and reads the files in your checkout. Nothing is sent to SkillNest."),
+     "No. It runs on your GitHub runner with standard-library Python and reads the files in your checkout. Nothing is sent to SkillNest.dev."),
     ("Which files does it scan?",
      "Every folder that contains a SKILL.md, plus repo-level .mcp.json, .claude/settings.json and plugin hook files, since those affect every skill."),
     ("Is it free?",
@@ -34,10 +34,10 @@ def render(layout) -> str:
     body = f"""{CSS}<style>.isafe pre{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.5}}
 .isafe .copy{{background:var(--chip);border:1px solid var(--border);color:var(--fg);border-radius:8px;padding:7px 12px;font-size:14px;margin:4px 0 0;cursor:pointer}}</style>
 <main class="isafe">
-<p class="crumb"><a href="/">SkillNest</a> › Tools › Skill scan action</p>
+<p class="crumb"><a href="/">SkillNest.dev</a> › Tools › Skill scan action</p>
 <h1>Scan agent skills in every pull request</h1>
 <p class="lede">A free GitHub Action that checks every <code>SKILL.md</code> folder in your repo for remote shell pipes, credential reads, auto-running hooks and bundled MCP servers, and fails the check before a risky skill is merged.</p>
-<div class="verdict ok"><b class="v">✅ Free · runs offline · 2-minute setup</b><p>Same rules as the weekly SkillNest scan of 5,000+ public skills. Nothing leaves your runner.</p></div>
+<div class="verdict ok"><b class="v">✅ Free · runs offline · 2-minute setup</b><p>Same rules as the weekly SkillNest.dev scan of 5,000+ public skills. Nothing leaves your runner.</p></div>
 <h2>Add it to your repo</h2>
 <p>Save this as <code>.github/workflows/skill-scan.yml</code>:</p>
 <pre id="y">{code}</pre>

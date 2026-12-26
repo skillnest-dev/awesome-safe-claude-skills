@@ -140,7 +140,7 @@ def render_markdown_viewer(layout) -> str:
              + "".join(tag(n) for n in ("marked.js", "purify.js", "highlight.js", "app.js"))
              + "".join('<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in JSONLD))
     return layout(
-        title="Markdown Viewer Online: Preview & Save as PDF | SkillNest",
+        title="Markdown Viewer Online: Preview & Save as PDF | SkillNest.dev",
         description="Free online Markdown viewer. Paste Markdown or open a .md file, see a live GitHub-style preview and save it as PDF or HTML. Nothing is uploaded.",
         body=body,
         canonical=BASE,

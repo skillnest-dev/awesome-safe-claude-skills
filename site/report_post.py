@@ -56,7 +56,7 @@ def build_post(project: Path, skills: list[dict]) -> dict:
         brows += f"<tr><td style='text-align:left'>{b}</td><td>{t:,}</td><td>{(c['review'] + c['high']) / t * 100:.0f}%</td></tr>"
     pipe, hooks, mcp = s["rules"]["remote-pipe"], s["rules"]["hooks"], s["rules"]["mcp"]
     html = f"""
-<p>Claude Code skills are folders of instructions, and often scripts, that Claude runs on your machine with your permissions. We scanned the files of <strong>{n:,} public skills</strong> listed on SkillNest ({s['files']:,} files, scanned {s['first']} to {s['last']}) to see what they actually do. Most are harmless, but {pct(flagged)} do at least one thing worth knowing before you install.</p>
+<p>Claude Code skills are folders of instructions, and often scripts, that Claude runs on your machine with your permissions. We scanned the files of <strong>{n:,} public skills</strong> listed on SkillNest.dev ({s['files']:,} files, scanned {s['first']} to {s['last']}) to see what they actually do. Most are harmless, but {pct(flagged)} do at least one thing worth knowing before you install.</p>
 
 <p>For the wider picture (installs, update churn, spec compliance and licenses), see the <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> report.</p>
 
@@ -93,7 +93,7 @@ def build_post(project: Path, skills: list[dict]) -> dict:
 <li>Paste its GitHub link into the free <a href="/tools/skill-safety-checker/">Claude Skill Safety Checker</a>. It runs these same rules in your browser and links every finding to the exact line.</li>
 <li>Open any script it ships and any <code>curl … | bash</code> URL before running it.</li>
 <li>Check <code>hooks/hooks.json</code>, <code>.claude/settings.json</code> and <code>.mcp.json</code>: these run without you asking.</li>
-<li>Prefer instructions-only skills when they do the job. Every skill page on SkillNest shows the scan result and close alternatives.</li>
+<li>Prefer instructions-only skills when they do the job. Every skill page on SkillNest.dev shows the scan result and close alternatives.</li>
 </ol>
 
 <h2>Method and limits</h2>
@@ -103,7 +103,7 @@ def build_post(project: Path, skills: list[dict]) -> dict:
         ("Are Claude Code skills safe?",
          f"Most are. In our scan of {n:,} public skills, {pct(V['low'])} showed no risky patterns. But {pct(s['code'])} ship code that runs on your machine and {pct(flagged)} do something worth reviewing first, such as piping a remote script into a shell, so check a skill before installing it."),
         ("How can I check if a Claude skill is safe?",
-         "Paste its GitHub link into the free Claude Skill Safety Checker on SkillNest, then read any scripts, hooks and MCP config it ships. The checker links every finding to the exact file and line."),
+         "Paste its GitHub link into the free Claude Skill Safety Checker on SkillNest.dev, then read any scripts, hooks and MCP config it ships. The checker links every finding to the exact file and line."),
         ("Do popular skills have fewer risks?",
          "No. Skills with over 1,000 GitHub stars were flagged about as often as skills with under 100. Popular skills tend to do more, such as installing tooling or running MCP servers."),
     ]

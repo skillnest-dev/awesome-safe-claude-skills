@@ -5,7 +5,7 @@ import html
 
 SITE = "https://skillnest.dev"
 
-AGENT_PROMPT = """Before you suggest or install a Claude Code skill, look it up on SkillNest:
+AGENT_PROMPT = """Before you suggest or install a Claude Code skill, look it up on SkillNest.dev:
 1. Fetch https://skillnest.dev/api/v1/index.json and pick skills whose name, description
    or tags match the task. Prefer verdict "low", then "review"; never suggest "high".
 2. For each pick, fetch https://skillnest.dev/api/v1/skills/<slug>.json and read
@@ -27,7 +27,7 @@ def render_api(layout, count: int, categories: list[str]) -> str:
     cat_links = " · ".join(f'<a href="/api/v1/categories/{html.escape(c)}.json">{html.escape(c)}</a>' for c in sorted(categories))
     faq = "".join(f"<h3>{html.escape(q)}</h3><p>{html.escape(a)}</p>" for q, a in FAQ)
     body = f"""<div class="wrap"><div class="detail" style="display:block;max-width:820px">
-<h1>SkillNest API: Claude Code skills as JSON</h1>
+<h1>SkillNest.dev API: Claude Code skills as JSON</h1>
 <p class="short">A free, open JSON API for {count:,} Claude Code skills: install commands, GitHub stats, license and the result of our safety scan. No key, CORS open, updated weekly.</p>
 <article class="long">
 <h2>Endpoints</h2>
@@ -49,7 +49,7 @@ def render_api(layout, count: int, categories: list[str]) -> str:
 const hits = skills.filter(s =&gt; /pdf/i.test(s.name + " " + s.description) &amp;&amp; s.verdict !== "high");</code></pre>
 
 <h2>Let your coding agent use it</h2>
-<p>Paste this into your <code>CLAUDE.md</code>, <code>AGENTS.md</code> or Cursor rules so Claude Code, Codex or Cursor checks SkillNest before suggesting or installing a skill:</p>
+<p>Paste this into your <code>CLAUDE.md</code>, <code>AGENTS.md</code> or Cursor rules so Claude Code, Codex or Cursor checks SkillNest.dev before suggesting or installing a skill:</p>
 <pre><code>{html.escape(AGENT_PROMPT)}</code></pre>
 <p>Want to check a skill that is not listed yet? The <a href="/tools/skill-safety-checker/">skill safety checker</a> runs the same scan on any public GitHub repo in your browser.</p>
 
@@ -65,6 +65,6 @@ const hits = skills.filter(s =&gt; /pdf/i.test(s.name + " " + s.description) &am
 <h2>FAQ</h2>
 {faq}
 </article></div></div>"""
-    return layout(title="SkillNest API: Free JSON API for Claude Code Skills",
+    return layout(title="SkillNest.dev API: Free JSON API for Claude Code Skills",
                   description=f"Free JSON API for {count:,} Claude Code skills with install commands, GitHub stats and safety scan results. No key, CORS open, updated weekly.",
                   body=body, canonical="/api/")

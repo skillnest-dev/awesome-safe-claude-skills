@@ -10,7 +10,7 @@ h1: "Best Claude Code Skills for Game Dev & Pixel Art (2026)"
 ## Why Game Developers Use Claude Code Skills
 Indie game development requires switching rapidly across incompatible disciplines—gameplay loops, shader or VFX math, sprite-sheet exports, UI polish, and build automation. Without structured skills, coding agents produce floaty combat effects, broken coordinate transforms, or generic boilerplate that fails playtesting. Specialized `SKILL.md` workflows give Claude Code domain-tested primitives, engine export conventions (Godot, Unity, HTML5 Canvas), and visual verification checklists.
 
-This curated guide highlights the strongest open-source game-dev skills indexed on SkillNest, covering procedural VFX, SVG character motion, game-team subagents, and token-efficient build testing.
+This curated guide highlights the strongest open-source game-dev skills indexed on SkillNest.dev, covering procedural VFX, SVG character motion, game-team subagents, and token-efficient build testing.
 
 ## Top Game Dev Skills Compared
 | Skill | Specialty | Best For |
@@ -33,7 +33,7 @@ This curated guide highlights the strongest open-source game-dev skills indexed 
 * **Keep binary assets out of prompt context:** Point Claude Code at procedural generator scripts and JSON manifests rather than raw PNG or audio binaries.
 
 ## Related Skills & Guides
-Browse [Open-Source Skills for Codex & Claude Code](/tag/codex/), [T3 Code (t3code)](/skills/t3code/) for managing parallel game builds, and the full [SkillNest Directory](/).
+Browse [Open-Source Skills for Codex & Claude Code](/tag/codex/), [T3 Code (t3code)](/skills/t3code/) for managing parallel game builds, and the full [SkillNest.dev Directory](/).
 
 ## FAQ
 **Can Claude Code generate Godot-ready sprite sheets with these skills?**

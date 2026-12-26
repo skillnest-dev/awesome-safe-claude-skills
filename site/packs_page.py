@@ -63,7 +63,7 @@ def resolve(packs: list[dict], by_slug: dict) -> list[dict]:
 
 
 def script(p: dict) -> str:
-    lines = [f"# SkillNest {p['title']}: installs the exact commits our safety scan checked", HELPER]
+    lines = [f"# SkillNest.dev {p['title']}: installs the exact commits our safety scan checked", HELPER]
     for r in p["rows"]:
         lines.append(f"get {r['name']} {r['repo']} {r['commit']} {r['path']}")
     return "\n".join(lines)

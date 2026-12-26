@@ -1,4 +1,4 @@
-"""Format, cost and best-practice signals for skill pages, from data SkillNest already has.
+"""Format, cost and best-practice signals for skill pages, from data SkillNest.dev already has.
 
 - always-on cost: name + description load in every session once a skill is installed (~4 chars/token)
 - Agent Skills format checks: agentskills.io/specification (name rules, description, SKILL.md length)

@@ -1,7 +1,7 @@
 """'Is <skill> safe?' review pages: /is-it-safe/<slug>/ plus the /is-it-safe/ hub.
 
 Hand-checked reviews of the most-installed agent skills. Every fact comes from the skill's own files
-at the commit named on the page, from SkillNest's scanner, or from the skills.sh audit list as it read
+at the commit named on the page, from SkillNest.dev's scanner, or from the skills.sh audit list as it read
 on the date shown. Mobile-first: one column, verdict first, nothing wider than the screen.
 """
 from __future__ import annotations
@@ -75,7 +75,7 @@ SKILLS = [
                 "The find-skills file doesn't do anything harmful itself, which is why Gen and Socket pass it and our scan rates it Low risk."),
         "steps": [
             "Keep its confirmation step. Never tell the agent to \"just install whatever fits\".",
-            "Before you say yes to a suggested skill, paste its GitHub URL into the <a href=\"/tools/skill-safety-checker/\">SkillNest safety checker</a> or read its SKILL.md.",
+            "Before you say yes to a suggested skill, paste its GitHub URL into the <a href=\"/tools/skill-safety-checker/\">SkillNest.dev safety checker</a> or read its SKILL.md.",
             "Prefer project scope. Only use <code>-g</code> (global) for skills you have read.",
             "Be most careful with suggested skills that ship <code>.sh</code>, <code>.py</code> or <code>.js</code> files, or that add hooks.",
         ],
@@ -573,7 +573,7 @@ def _strip(s: str) -> str:
 
 def render_page(layout, d: dict) -> str:
     gh = f"https://github.com/{d['repo']}/tree/{d['commit']}/{d['path']}"
-    scores = (f'<div><small>SkillNest scan</small><b class="g">Low risk</b></div>'
+    scores = (f'<div><small>SkillNest.dev scan</small><b class="g">Low risk</b></div>'
               + "".join(f'<div><small>{_e(k)}</small>'
                         f'<b class="{_cls(v)}">{_e(v)}</b></div>' for k, v in d["audits"].items()))
     does = "".join(f"<li><span>{i}</span><div>{t}</div></li>" for i, t in d["does"])
@@ -581,7 +581,7 @@ def render_page(layout, d: dict) -> str:
     faq = "".join(f"<details><summary>{_e(q)}</summary><p>{a}</p></details>" for q, a in d["faq"])
     others = " ".join(f'<a href="/is-it-safe/{o["slug"]}/">{_e(o["name"])}</a>' for o in SKILLS if o["slug"] != d["slug"])
     body = f"""{CSS}<main class="isafe">
-<p class="crumb"><a href="/">SkillNest</a> › <a href="/is-it-safe/">Is it safe?</a> › {_e(d['name'])}</p>
+<p class="crumb"><a href="/">SkillNest.dev</a> › <a href="/is-it-safe/">Is it safe?</a> › {_e(d['name'])}</p>
 <h1>Is {_e(d['name'])} safe?</h1>
 <p class="lede">{d['short']}</p>
 <div class="verdict {d['tone']}"><b class="v">{"✅" if d['tone']=="ok" else "⚠️"} {_e(d['verdict'])}</b>
@@ -605,7 +605,7 @@ def render_page(layout, d: dict) -> str:
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in d["faq"]]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "SkillNest", "item": "https://skillnest.dev/"},
+            {"@type": "ListItem", "position": 1, "name": "SkillNest.dev", "item": "https://skillnest.dev/"},
             {"@type": "ListItem", "position": 2, "name": "Is it safe?", "item": "https://skillnest.dev/is-it-safe/"},
             {"@type": "ListItem", "position": 3, "name": d["name"], "item": f"https://skillnest.dev/is-it-safe/{d['slug']}/"}]},
     ]
@@ -624,14 +624,14 @@ def render_hub(layout) -> str:
         f'<a class="item" href="/is-it-safe/{d["slug"]}/"><b>{"✅" if d["tone"]=="ok" else "⚠️"} {_e(d["name"])}</b>'
         f'<small>{_e(d["verdict"])} · Snyk: {_e(d["audits"]["Snyk"])} · {_e(d["repo"])}</small></a>' for d in SKILLS)
     body = f"""{CSS}<main class="isafe">
-<p class="crumb"><a href="/">SkillNest</a> › Is it safe?</p>
+<p class="crumb"><a href="/">SkillNest.dev</a> › Is it safe?</p>
 <h1>Are popular agent skills safe?</h1>
 <p class="lede">Hand-checked reviews of the most-installed skills on skills.sh. For each one we read the files, run our scanner, compare it with the Gen, Socket and Snyk results, and explain what the skill actually does on your machine.</p>
 <div class="list">{items}</div>
 <p class="note">Why the ratings differ: Gen and Socket judge the files, so plain-Markdown skills usually pass. Snyk often rates skills Critical when they tell the agent to run npx, install code or open files. Each review explains which applies.</p>
 <a class="cta" href="/tools/skill-safety-checker/">Check any skill by its GitHub URL →</a>
 </main>"""
-    return layout(title="Is it safe? Security reviews of popular agent skills | SkillNest",
+    return layout(title="Is it safe? Security reviews of popular skills | SkillNest.dev",
                   description="Hand-checked security reviews of the most-installed agent skills on skills.sh: find-skills, agent-browser, remotion-best-practices and more, with what each one does on your machine.",
                   body=body, canonical="/is-it-safe/")
 

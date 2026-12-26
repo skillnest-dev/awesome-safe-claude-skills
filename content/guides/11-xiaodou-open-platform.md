@@ -35,7 +35,7 @@ The repository has no plugin installer. Point Claude Code at `skill/SKILL.md` an
 Payment integrations handle real money and cryptographic secrets. Never expose your RSA2 private key, `appId`, or `kid` in browser JavaScript or commit them to Git. Configure server egress IP whitelists, verify raw webhook bytes before updating order records, and test live flows with a ¥0.01 transaction before opening checkout to customers.
 
 ## Related Skills & Guides
-Pair this skill with [Best Claude Code Skills for Git & GitHub](/best/git/) to review payment diffs cleanly, [Claude Code code review guide](/how-to/claude-code-code-review/), and [SkillNest Directory](/).
+Pair this skill with [Best Claude Code Skills for Git & GitHub](/best/git/) to review payment diffs cleanly, [Claude Code code review guide](/how-to/claude-code-code-review/), and [SkillNest.dev Directory](/).
 
 ## FAQ
 **Does Xiaodou Open Platform require a Chinese business license?**

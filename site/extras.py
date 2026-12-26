@@ -223,13 +223,13 @@ def sidebar_rows(s: dict) -> str:
 
 # ---------- badge ----------
 
-BADGE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="142" height="20" role="img" aria-label="SkillNest: listed">
-<title>SkillNest: listed</title>
+BADGE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="142" height="20" role="img" aria-label="SkillNest.dev: listed">
+<title>SkillNest.dev: listed</title>
 <linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
 <clipPath id="r"><rect width="142" height="20" rx="3" fill="#fff"/></clipPath>
 <g clip-path="url(#r)"><rect width="83" height="20" fill="#1e1e2a"/><rect x="83" width="59" height="20" fill="#7c5cff"/><rect width="142" height="20" fill="url(#s)"/></g>
 <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
-<text x="42.5" y="14">⬢ SkillNest</text><text x="111.5" y="14">listed</text></g>
+<text x="42.5" y="14">⬢ SkillNest.dev</text><text x="111.5" y="14">listed</text></g>
 </svg>
 """
 
@@ -249,13 +249,13 @@ def _tw(text: str) -> int:
 
 
 def safety_badge_svg(verdict: str, right: str = "", color: str = "") -> str:
-    """Shields-style per-skill badge: 'SkillNest scan | low risk'."""
+    """Shields-style per-skill badge: 'SkillNest.dev scan | low risk'."""
     if not right:
         right, color = SAFETY_BADGE.get(verdict or "unscanned", SAFETY_BADGE["unscanned"])
-    left = "SkillNest scan"
+    left = "SkillNest.dev scan"
     lw, rw = _tw(left) + 12, _tw(right) + 12
     w = lw + rw
-    label = f"SkillNest safety scan: {right}"
+    label = f"SkillNest.dev safety scan: {right}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="{label}">'
             f'<title>{label}</title>'
             '<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>'
@@ -267,11 +267,11 @@ def safety_badge_svg(verdict: str, right: str = "", color: str = "") -> str:
 
 
 def safety_badge_md(site_url: str, slug: str) -> str:
-    return f"[![SkillNest safety scan]({site_url}/badge/{slug}.svg)]({site_url}/skills/{slug}/#safety)"
+    return f"[![SkillNest.dev safety scan]({site_url}/badge/{slug}.svg)]({site_url}/skills/{slug}/#safety)"
 
 
 def badge_md(site_url: str, slug: str) -> str:
-    return f"[![Listed on SkillNest]({site_url}/badge.svg)]({site_url}/skills/{slug}/)"
+    return f"[![Listed on SkillNest.dev]({site_url}/badge.svg)]({site_url}/skills/{slug}/)"
 
 
 def badge_box(s: dict, site_url: str) -> str:
@@ -285,10 +285,10 @@ def badge_box(s: dict, site_url: str) -> str:
         return safety_badge_box(s, site_url)
     skill_url = f"{site_url}/skills/{slug}/"
     badge_src = f"{site_url}/badge.svg"
-    md = f"[![Listed on SkillNest]({badge_src})]({skill_url})"
+    md = f"[![Listed on SkillNest.dev]({badge_src})]({skill_url})"
     html_snip = (
         f'<a href="{skill_url}">'
-        f'<img src="{badge_src}" alt="Listed on SkillNest" width="142" height="20">'
+        f'<img src="{badge_src}" alt="Listed on SkillNest.dev" width="142" height="20">'
         '</a>'
     )
     md_disp = md.replace("<", "&lt;").replace(">", "&gt;")
@@ -312,13 +312,13 @@ def safety_badge_box(s: dict, site_url: str) -> str:
     src = f"{site_url}/badge/{slug}.svg"
     target = f"{site_url}/skills/{slug}/#safety"
     md = safety_badge_md(site_url, slug)
-    htm = f'<a href="{target}"><img src="{src}" alt="SkillNest safety scan: low risk" height="20"></a>'
+    htm = f'<a href="{target}"><img src="{src}" alt="SkillNest.dev safety scan: low risk" height="20"></a>'
     d = lambda x: x.replace("<", "&lt;").replace(">", "&gt;")
     return (
         '<div class="section-h">Maintain this skill?</div>\n'
         '<div class="badge-box">\n'
         f'  <p>{esc(s["name"])} passed the weekly scan with a low-risk result. This README badge updates after every scan and links to <a href="{target}">the scan</a>:</p>\n'
-        f'  <p><img src="/badge/{esc(slug)}.svg" alt="SkillNest safety scan: low risk" height="20" style="vertical-align:middle"></p>\n'
+        f'  <p><img src="/badge/{esc(slug)}.svg" alt="SkillNest.dev safety scan: low risk" height="20" style="vertical-align:middle"></p>\n'
         '  <div class="snippet"><label>Markdown</label>\n'
         f'    <pre><code>{d(md)}</code></pre>\n'
         '    <button type="button" class="copy-btn">Copy</button>\n'
@@ -330,7 +330,7 @@ def safety_badge_box(s: dict, site_url: str) -> str:
 
 
 def scanned_badge_svg() -> str:
-    """Generic badge for repos not (yet) on SkillNest: links to a live re-scan."""
+    """Generic badge for repos not (yet) on SkillNest.dev: links to a live re-scan."""
     return safety_badge_svg("", "checked", "#7c5cff")
 
 
@@ -355,7 +355,7 @@ def render_badge_page(layout, site_url: str, site_name: str, holders: list | Non
 <button type="submit" class="copy-btn" style="padding:11px 18px;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer">Scan and get my badge</button>
 </form>
 <p style="font-size:13px;color:var(--muted)">Runs in your browser against the public repo. Nothing is uploaded.</p>
-<p style="margin-top:18px"><img src="/badge/example-low.svg" alt="SkillNest scan: low risk" height="20"> <img src="/badge/example-review.svg" alt="SkillNest scan: review first" height="20"> <img src="/badge/scanned.svg" alt="SkillNest scan: checked" height="20"></p>
+<p style="margin-top:18px"><img src="/badge/example-low.svg" alt="SkillNest.dev scan: low risk" height="20"> <img src="/badge/example-review.svg" alt="SkillNest.dev scan: review first" height="20"> <img src="/badge/scanned.svg" alt="SkillNest.dev scan: checked" height="20"></p>
 
 <h2 style="margin-top:30px">How it works</h2>
 <ol>
@@ -380,7 +380,7 @@ def render_badge_page(layout, site_url: str, site_name: str, holders: list | Non
 <p style="font-size:14px;color:var(--muted)">The scan looks for patterns such as remote scripts piped into a shell, auto-running hooks and credential access. It is an automated check, not an audit. Think a result is wrong? <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues">Open an issue</a>.</p>
 </div>{BADGE_FORM_JS}"""
     return layout(title=f"Free Safety Badge for Claude Code Skills — {site_name}",
-                  description="Scan your Claude Code skill for free, add a safety badge to your README and get a SkillNest page with your install command and full scan result.",
+                  description="Scan your Claude Code skill for free, add a safety badge to your README and get a SkillNest.dev page with your install command and full scan result.",
                   body=body, canonical="/badge/")
 
 

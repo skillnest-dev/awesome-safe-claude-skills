@@ -37,7 +37,7 @@ Manual option: `git clone https://github.com/danyuchn/asd-ste100-skill ~/.claude
 This skill operates primarily as a text-rewriting rule set (`SKILL.md` plus reference files). Before enabling any bundled helper scripts inside a repository, inspect the `scripts/` folder to confirm they only perform local Markdown or text linting and make no external network calls.
 
 ## Related Skills & Guides
-Compare technical precision against conversational editing in [Humanize AI Text in Claude Code](/how-to/humanize-ai-text-claude/), or explore document workflows in [Claude Code Word DOCX](/how-to/claude-code-word-docx/) and the full [SkillNest directory](/).
+Compare technical precision against conversational editing in [Humanize AI Text in Claude Code](/how-to/humanize-ai-text-claude/), or explore document workflows in [Claude Code Word DOCX](/how-to/claude-code-word-docx/) and the full [SkillNest.dev directory](/).
 
 ## FAQ
 **What is ASD-STE100 and why use it with Claude Code?**

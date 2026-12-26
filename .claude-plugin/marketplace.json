@@ -1,11 +1,11 @@
 {
   "name": "skillnest",
   "owner": {
-    "name": "SkillNest",
+    "name": "SkillNest.dev",
     "url": "https://skillnest.dev"
   },
   "metadata": {
-    "description": "Free safety and housekeeping skills for Claude Code from SkillNest: check a skill before you install it, and tidy the ones you have.",
+    "description": "Free safety and housekeeping skills for Claude Code from SkillNest.dev: check a skill before you install it, and tidy the ones you have.",
     "version": "1.0.0"
   },
   "plugins": [
@@ -16,7 +16,7 @@
       "strict": false,
       "version": "1.0.0",
       "author": {
-        "name": "SkillNest",
+        "name": "SkillNest.dev",
         "url": "https://skillnest.dev"
       },
       "homepage": "https://skillnest.dev/skills/vet-skill/",
@@ -40,7 +40,7 @@
       "strict": false,
       "version": "1.0.0",
       "author": {
-        "name": "SkillNest",
+        "name": "SkillNest.dev",
         "url": "https://skillnest.dev"
       },
       "homepage": "https://skillnest.dev/skills/skill-tidy/",
@@ -63,7 +63,7 @@
       "strict": false,
       "version": "1.0.0",
       "author": {
-        "name": "SkillNest",
+        "name": "SkillNest.dev",
         "url": "https://skillnest.dev"
       },
       "homepage": "https://skillnest.dev/skills/skill-compare/",

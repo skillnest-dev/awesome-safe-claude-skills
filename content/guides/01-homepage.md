@@ -7,13 +7,13 @@ h1: "Every Claude Code skill, one search away."
 
 # Every Claude Code skill, one search away.
 
-## What SkillNest Indexes
-SkillNest is a weekly-updated directory of 5,000+ open-source Claude Code skills, plugins, and `SKILL.md` workflows indexed directly from public GitHub repositories. Instead of digging through scattered Reddit threads, outdated Awesome lists, or unmaintained gists, you can search and filter verified entries in seconds. Each listing surfaces what the skill does, what prompts or hooks trigger it, repository star count, software license, last commit date, and a clean one-line install command.
+## What SkillNest.dev Indexes
+SkillNest.dev is a weekly-updated directory of 5,000+ open-source Claude Code skills, plugins, and `SKILL.md` workflows indexed directly from public GitHub repositories. Instead of digging through scattered Reddit threads, outdated Awesome lists, or unmaintained gists, you can search and filter verified entries in seconds. Each listing surfaces what the skill does, what prompts or hooks trigger it, repository star count, software license, last commit date, and a clean one-line install command.
 
 Most modern skills follow the open `SKILL.md` convention, which means a large share of the directory also works across Codex, Cursor, and other Markdown-driven coding agents with minimal or zero edits.
 
 ## Built-In Safety Scanning Before You Install
-Installing community agent skills carries real local risk because skills can bundle shell scripts, MCP server declarations, or lifecycle hooks that execute automatically. Every entry on SkillNest passes through an automated static safety scan that flags four high-risk surfaces before you run anything:
+Installing community agent skills carries real local risk because skills can bundle shell scripts, MCP server declarations, or lifecycle hooks that execute automatically. Every entry on SkillNest.dev passes through an automated static safety scan that flags four high-risk surfaces before you run anything:
 
 * **Bundled install scripts:** Alerts you when a repository includes `.sh`, `.py`, or `.js` scripts outside plain Markdown instructions.
 * **Remote shell pipes:** Flags patterns such as `curl | bash` or unpinned package downloads so you can inspect source code first.
@@ -38,8 +38,8 @@ You can also paste any public GitHub URL into the browser-based Skill Safety Che
 **What is a Claude Code skill?**
 A Claude Code skill is a structured `SKILL.md` file—optionally paired with reference docs or helper scripts—that teaches Claude Code a repeatable workflow, coding standard, or CLI tool integration without retyping long prompts every session.
 
-**Are skills listed on SkillNest free to use?**
-SkillNest indexes public open-source repositories, primarily under MIT and Apache-2.0 licenses. Always check the license badge on each skill page before deploying a skill inside commercial client work.
+**Are skills listed on SkillNest.dev free to use?**
+SkillNest.dev indexes public open-source repositories, primarily under MIT and Apache-2.0 licenses. Always check the license badge on each skill page before deploying a skill inside commercial client work.
 
 **How do I check if a Claude Code skill is safe to install?**
 Read the Safety Scan summary on the skill page, verify whether scripts or hooks are bundled, and inspect the exact repository files on GitHub before cloning into your local skills directory.

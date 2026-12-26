@@ -35,7 +35,7 @@ BADGE_HOLDERS: dict = {}  # filled in main() from data/badge-holders.json
 OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief", "skill-scout", "vet-skill", "skill-tidy", "skill-compare"}  # our own skills: always indexable, even with 0 stars
 _ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
-SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
+SITE_NAME = os.environ.get("SITE_NAME", "SkillNest.dev")
 SITE_URL = os.environ.get("SITE_URL", "https://skillnest.dev").rstrip("/")
 SITE_TAGLINE = "The directory for Claude Code skills, plugins, and agents"
 
@@ -55,13 +55,13 @@ def gumroad_url(placement: str) -> str:
     """Append UTM params for attribution."""
     sep = "&" if "?" in GUMROAD_URL else "?"
     return f"{GUMROAD_URL}{sep}utm_source=skillnest&utm_medium=directory&utm_campaign={placement}"
-NEWSLETTER_URL = "https://zc.vg/SfJSh"  # Zoho Campaigns hosted signup form (list: SkillNest Weekly)
+NEWSLETTER_URL = "https://zc.vg/SfJSh"  # Zoho Campaigns hosted signup form (list: SkillNest.dev Weekly)
 SITE_DESC = (
     "Browse 5,000+ open-source Claude Code skills, plugins and agents by category, "
     "with GitHub stars and a one-line install command for each."
 )
 HOME_INTRO = (
-    "SkillNest indexes open-source Claude Code skills from GitHub every day. Each skill page shows what the skill does, "
+    "SkillNest.dev indexes open-source Claude Code skills from GitHub every day. Each skill page shows what the skill does, "
     "what triggers it, how many stars its repository has and the exact command to install it. Repositories that look "
     "unsafe, such as fake installers or cookie stealers, are filtered out before they are listed."
 )
@@ -191,7 +191,7 @@ def esc(s: str | None) -> str:
 ISSUES_URL = "https://github.com/skillnest-dev/awesome-safe-claude-skills/issues/new"
 FEEDBACK_URL = ISSUES_URL + "?" + urllib.parse.urlencode({
     "title": "Feedback: ",
-    "body": "What happened, or what would you like to see on SkillNest?\n\n\nPage (if any): \n"})
+    "body": "What happened, or what would you like to see on SkillNest.dev?\n\n\nPage (if any): \n"})
 
 
 def report_url(s: dict) -> str:
@@ -256,7 +256,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <meta property="og:image" content="{SITE_URL}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SkillNest, a directory of open-source Claude Code skills">
+<meta property="og:image:alt" content="SkillNest.dev, a directory of open-source Claude Code skills">
 <meta name="twitter:image" content="{SITE_URL}/og.png">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23a78bfa"/><text x="32" y="44" font-family="sans-serif" font-size="32" font-weight="800" fill="white" text-anchor="middle">C</text></svg>'>
@@ -285,7 +285,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 </div></nav>
 <script>document.addEventListener("click",function(e){{document.querySelectorAll("nav details[open]").forEach(function(d){{if(!d.contains(e.target))d.removeAttribute("open");}});}});document.addEventListener("keydown",function(e){{if(e.key==="Escape")document.querySelectorAll("nav details[open]").forEach(function(d){{d.removeAttribute("open");}});}});</script>
 {body}
-<aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
+<aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest.dev Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
 <div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
@@ -524,7 +524,7 @@ def render_home(skills: list[dict]) -> str:
 {leaderboard_html(skills)}
 
 <section>
-<h2>Free skills from SkillNest <span style="font-size:15px;color:var(--muted);font-weight:400">read-only, MIT licensed, no tracking</span></h2>
+<h2>Free skills from SkillNest.dev <span style="font-size:15px;color:var(--muted);font-weight:400">read-only, MIT licensed, no tracking</span></h2>
 <div class="grid">
 <article class="card"><h3><a href="/skills/vet-skill/">vet-skill</a></h3><p>Ask Claude "is this skill safe?" before you install it. Every finding comes with its file and line.</p></article>
 <article class="card"><h3><a href="/skills/skill-tidy/">skill-tidy</a></h3><p>Finds overlapping, broken or vague skills you already have, and what they cost in context.</p></article>
@@ -595,7 +595,7 @@ def best_membership(all_skills: list[dict]) -> dict[str, list[tuple[str, str]]]:
 
 
 def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
-    """A short, data-driven summary unique to SkillNest: activity, what ships, safety scan result."""
+    """A short, data-driven summary unique to SkillNest.dev: activity, what ships, safety scan result."""
     m = s.get("meta") or {}
     r = s.get("safety") or {}
     name, author = esc(s.get("name") or s["slug"]), esc(s.get("author") or "")
@@ -966,7 +966,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <div class="row"><span>Difficulty</span><span>{esc(s.get('difficulty', 'beginner'))}</span></div>
 <div class="row"><span>Price</span><span>{esc(s.get('price', 'free'))}</span></div>
 <div class="row"><span>Stars</span><span>{format(s.get('stars') or 0, ',')}</span></div>
-<div class="row"><span>Checked by SkillNest</span><span>{esc(s.get('updated_at', ''))}</span></div>
+<div class="row"><span>Checked by SkillNest.dev</span><span>{esc(s.get('updated_at', ''))}</span></div>
 {X.sidebar_rows(s)}
 <a class="cta" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a>
 <p style="margin-top:8px;font-size:12px;color:var(--muted)"><a href="{esc(s.get('repo_url', '#'))}" rel="noopener">Inspect directory &amp; files</a> before installing.</p>
@@ -1285,8 +1285,8 @@ PAGE_OVERRIDES = {
         "Fix thin comparison pages, unpruned tags, feed/form URLs in sitemaps, and boilerplate bloat that keep programmatic directories unindexed.",
         "Programmatic directories stall in \"Crawled – currently not indexed\" when sitemaps list feeds or form pages, auto-generated tag and comparison pages thin out the site, or every page shares most of its text. Noindex the weak routes, enrich the core pages and resubmit a clean sitemap."),
     "blog/index.html": (
-        "SkillNest Blog: Claude Code Skills, Fixes & Guides",
-        "Practical guides on installing, debugging, securing and choosing Claude Code and AI agent skills, written from the SkillNest directory data.",
+        "SkillNest.dev Blog: Claude Code Skills, Fixes & Guides",
+        "Practical guides on installing, debugging, securing and choosing Claude Code and AI agent skills, written from the SkillNest.dev directory data.",
         None),
     "tools/skill-md-validator/index.html": (
         "SKILL.md Validator: Check Frontmatter & Trigger Quality",
@@ -1535,17 +1535,17 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <h1>Privacy policy</h1>
 <p class="short">Last updated: December 22, 2026</p>
 <article class="long">
-<p>SkillNest (skillnest.dev) is a free directory of open-source Claude Code skills. This page explains what data is collected when you visit the site and how it is used.</p>
+<p>SkillNest.dev (skillnest.dev) is a free directory of open-source Claude Code skills. This page explains what data is collected when you visit the site and how it is used.</p>
 <h2>What we collect</h2>
 <ul>
-<li><strong>No accounts.</strong> SkillNest has no sign-up or login, and we don't ask for your name, email or other personal details to browse the site.</li>
-<li><strong>Weekly email (optional).</strong> If you sign up for SkillNest Weekly, your email address (and name, if you give it) is stored by our email provider, Zoho Campaigns, and used only to send that newsletter. Every email has a one-click unsubscribe link, and we never sell or share the list.</li>
+<li><strong>No accounts.</strong> SkillNest.dev has no sign-up or login, and we don't ask for your name, email or other personal details to browse the site.</li>
+<li><strong>Weekly email (optional).</strong> If you sign up for SkillNest.dev Weekly, your email address (and name, if you give it) is stored by our email provider, Zoho Campaigns, and used only to send that newsletter. Every email has a one-click unsubscribe link, and we never sell or share the list.</li>
 <li><strong>Analytics.</strong> We use Google Analytics (via Google Tag Manager) and Cloudflare Web Analytics to count visits and see which pages are useful. These tools record things like the pages you view, your approximate location (country/city), browser and device type, and how you arrived at the site. Cloudflare Web Analytics does not use cookies.</li>
 <li><strong>Server logs.</strong> Our host, Cloudflare, processes IP addresses and request data to serve the site and protect it from abuse.</li>
 <li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you contact us, we use your details only to reply.</li>
 </ul>
 <h2>Advertising and cookies</h2>
-<p>SkillNest shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
+<p>SkillNest.dev shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
 <p>You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. To learn more, see <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
 <p>Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads or non-essential cookies are used, through a consent message provided by Google.</p>
 <h2>How we use the data</h2>
@@ -1557,7 +1557,7 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <li>Use a browser extension or setting that blocks analytics.</li>
 </ul>
 <h2>Children</h2>
-<p>SkillNest is a site for software developers and is not directed at children under 13.</p>
+<p>SkillNest.dev is a site for software developers and is not directed at children under 13.</p>
 <h2>Changes</h2>
 <p>If this policy changes, we'll update this page and the date at the top.</p>
 <h2>Contact</h2>
@@ -1565,11 +1565,11 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 </article></div></div>"""
 
 ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
-<h1>About SkillNest</h1>
+<h1>About SkillNest.dev</h1>
 <p class="short">A free, independent directory of open-source skills for Claude Code and other AI coding agents.</p>
 <article class="long">
-<h2>What SkillNest does</h2>
-<p>Claude skills are scattered across thousands of GitHub repositories. SkillNest collects them in one place, sorts them into categories and use-case guides, and shows for each skill what it does, when Claude uses it, how to install it, and whether its files contain anything you should check first.</p>
+<h2>What SkillNest.dev does</h2>
+<p>Claude skills are scattered across thousands of GitHub repositories. SkillNest.dev collects them in one place, sorts them into categories and use-case guides, and shows for each skill what it does, when Claude uses it, how to install it, and whether its files contain anything you should check first.</p>
 <ul>
 <li><strong>Every skill page</strong> has copy-paste install commands for Claude Code, Codex and the skills CLI, plus a link to the source.</li>
 <li><strong>An automated <a href="/safety/">safety scan</a></strong> reads each skill's files every week and flags things like remote scripts piped into a shell, auto-running hooks and credential access.</li>
@@ -1580,9 +1580,9 @@ ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-w
 <h2>How skills get listed</h2>
 <p>Skills are found by scanning public GitHub repositories, and authors can <a href="/submit/">submit their own</a>. Listings are free. Rankings use relevance and GitHub stars; nobody can pay to change a skill's safety result.</p>
 <h2>Independence</h2>
-<p>SkillNest is a community project. It is not affiliated with, endorsed by or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Skills listed here are made by their own authors and licensed under their own terms.</p>
+<p>SkillNest.dev is a community project. It is not affiliated with, endorsed by or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Skills listed here are made by their own authors and licensed under their own terms.</p>
 <h2>How the site is funded</h2>
-<p>SkillNest is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
+<p>SkillNest.dev is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
 <h2>Contact</h2>
 <p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
 </article></div></div>"""
@@ -1607,7 +1607,7 @@ var e=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){ret
 var v={low:'Low risk',review:'Review first',high:'High risk'}[(s.safety||{}).verdict]||'Not scanned';
 var repo=(s.repo_url||'').replace('https://github.com/','');
 document.querySelector('h2').textContent=s.name;
-document.getElementById('nf-msg').textContent='SkillNest lists this skill but has no full page for it yet.';
+document.getElementById('nf-msg').textContent='SkillNest.dev lists this skill but has no full page for it yet.';
 document.getElementById('nf-skill').innerHTML='<p style="color:#e8eaed">'+e(s.description)+'</p><p style="color:#9aa0a6;margin:0 0 8px">Safety scan: <b style="color:#fff">'+e(v)+'</b> · '+e(s.stars)+' GitHub stars</p>'+
 '<pre style="background:#14141c;border:1px solid #2a2a38;border-radius:8px;padding:10px;overflow-x:auto;font-size:13px;color:#e8eaed;margin:0 0 16px">'+e((s.install||{}).claude_code||'')+'</pre>'+
 '<p style="margin:0 0 16px"><a style="margin:0 8px 8px 0" href="'+e(s.repo_url)+'" rel="nofollow noopener">GitHub →</a><a style="margin:0 0 8px" href="/tools/skill-safety-checker/?repo='+encodeURIComponent(repo)+'">Full scan →</a></p>';
@@ -1952,9 +1952,20 @@ def breadcrumb_jsonld(s: dict) -> str:
 
 
 def website_jsonld() -> str:
-    data = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": f"{SITE_URL}/",
+    org = {"@type": "Organization", "@id": f"{SITE_URL}/#org", "name": SITE_NAME, "alternateName": ["SkillNest", "skillnest.dev"],
+           "url": f"{SITE_URL}/",
+           "description": "Directory of Claude Code skills, safety-scanned every week.",
+           "email": "hi@skillnest.dev",
+           "sameAs": ["https://github.com/skillnest-dev",
+                      "https://github.com/skillnest-dev/awesome-safe-claude-skills",
+                      "https://www.npmjs.com/package/skillnest-mcp",
+                      "https://chromewebstore.google.com/detail/fbkoglodbbajpplofjdllhemakagndpk",
+                      "https://dev.to/donaltay99"]}
+    site = {"@type": "WebSite", "@id": f"{SITE_URL}/#website", "name": SITE_NAME, "alternateName": ["SkillNest", "skillnest.dev"],
+            "url": f"{SITE_URL}/", "publisher": {"@id": f"{SITE_URL}/#org"},
             "potentialAction": {"@type": "SearchAction", "target": f"{SITE_URL}/?q={{search_term_string}}",
                                 "query-input": "required name=search_term_string"}}
+    data = {"@context": "https://schema.org", "@graph": [org, site]}
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
@@ -2317,7 +2328,7 @@ BLOG_POSTS = [
         "description": "A redirect rule that could 404 a whole site, 529 thin tag pages, self-comparison pages and more: what an AI audit of a static pSEO directory found, and the rule for each.",
         "date": "2026-11-21",
         "html": """
-<p>SkillNest is a programmatic-SEO directory: a Python script turns a JSON file of ~600 GitHub repositories into ~1,100 static pages on Cloudflare Pages. Programmatic SEO is great until it isn't &mdash; one wrong template rule is multiplied across every page.</p>
+<p>SkillNest.dev is a programmatic-SEO directory: a Python script turns a JSON file of ~600 GitHub repositories into ~1,100 static pages on Cloudflare Pages. Programmatic SEO is great until it isn't &mdash; one wrong template rule is multiplied across every page.</p>
 <p>Before submitting the sitemap, I asked Claude Code to audit the generated build folder the way a technical SEO would. Here is what it found, and the rule each fix turned into.</p>
 
 <h2>1. A redirect rule that could 404 the whole site</h2>
@@ -2441,7 +2452,7 @@ def render_blog_index() -> str:
 </section>
 <section><div class="grid">{cards}</div></section>
 </div>"""
-    return layout(title=f"Blog — {SITE_NAME}", description="Notes on Claude Code skills, programmatic SEO and building SkillNest.",
+    return layout(title=f"Blog — {SITE_NAME}", description="Notes on Claude Code skills, programmatic SEO and building SkillNest.dev.",
                   body=body, canonical="/blog/")
 
 
@@ -2465,7 +2476,7 @@ BLOG_POSTS += [
 <p>Open PowerShell and run:</p>
 <pre><code>New-Item -ItemType Directory -Force "$HOME\\.claude\\skills" | Out-Null
 git clone --depth 1 https://github.com/OWNER/REPO.git "$HOME\\.claude\\skills\\my-skill"</code></pre>
-<p>Replace <code>OWNER/REPO</code> and <code>my-skill</code>. Every skill page on SkillNest shows the exact command for that skill.</p>
+<p>Replace <code>OWNER/REPO</code> and <code>my-skill</code>. Every skill page on SkillNest.dev shows the exact command for that skill.</p>
 
 <h3>When the skill is inside a bigger repository</h3>
 <p>Many repositories hold several skills in sub-folders. Clone the repository somewhere temporary and copy only the folder you need:</p>
@@ -2590,7 +2601,7 @@ description: Write a CHANGELOG entry for the current changes. Use when the user 
 </ul>
 
 <h2>Where to find good skills</h2>
-<p>SkillNest lists hundreds of open-source skills with install commands, organised by category and in topic guides such as <a href="/best/python/">Python</a>, <a href="/best/testing/">testing</a> and <a href="/best/seo/">SEO</a>. Curious how skills relate to MCP servers? Read <a href="/blog/claude-code-skills-vs-mcp-servers/">skills vs MCP servers</a>.</p>
+<p>SkillNest.dev lists hundreds of open-source skills with install commands, organised by category and in topic guides such as <a href="/best/python/">Python</a>, <a href="/best/testing/">testing</a> and <a href="/best/seo/">SEO</a>. Curious how skills relate to MCP servers? Read <a href="/blog/claude-code-skills-vs-mcp-servers/">skills vs MCP servers</a>.</p>
 """,
     },
 ]
@@ -2622,7 +2633,7 @@ def subscribe_box() -> str:
         '<div style="margin:28px 0;padding:18px 20px;border:1px solid rgba(127,127,127,.35);border-radius:12px">'
         "<strong>Get new Claude Code skills by email</strong>"
         '<p style="margin:6px 0 12px">The index is rescanned from GitHub every week. Subscribe to hear about '
-        "notable new skills and new SkillNest packs. Free, unsubscribe anytime.</p>"
+        "notable new skills and new SkillNest.dev packs. Free, unsubscribe anytime.</p>"
         f'<a href="{SUBSCRIBE_URL}" rel="noopener" style="font-weight:600">Subscribe &rarr;</a>'
         ' &nbsp;·&nbsp; <a href="/new/feed.xml">RSS feed of new skills</a> &nbsp;·&nbsp; <a href="/new/">New this week</a></div>'
     )
@@ -2676,12 +2687,12 @@ def render_trending(items: list[dict]) -> str:
 <section class="hero" style="padding:50px 0 24px">
 <h1>Trending Claude Code skills this week</h1>
 <p>The Claude Code skills gaining the most installs this week, from skills.sh install data (updated {esc(upd)}).
-Every skill links to its SkillNest page with the install command and our safety scan result.</p>
+Every skill links to its SkillNest.dev page with the install command and our safety scan result.</p>
 </section>
 <section><table style="width:100%;border-collapse:collapse;font-size:15px">
 <thead><tr><th style="text-align:left">#</th><th style="text-align:left">Skill</th><th style="text-align:right">Installs this week</th><th style="text-align:right">All-time installs</th></tr></thead>
 <tbody>{rows}</tbody></table>
-<p style="color:var(--muted);font-size:13px;margin-top:12px">Install counts come from skills.sh and count installs made with the skills CLI; installs by git clone or plugin marketplaces are not included. New skills that start trending are added to SkillNest every week.</p>
+<p style="color:var(--muted);font-size:13px;margin-top:12px">Install counts come from skills.sh and count installs made with the skills CLI; installs by git clone or plugin marketplaces are not included. New skills that start trending are added to SkillNest.dev every week.</p>
 </section>
 {subscribe_box()}
 </div>"""
@@ -3062,7 +3073,7 @@ def main() -> int:
     # Dec 22 2026: Search Console showed the Dec 17 redirects handed ~40% of impressions to GitHub.
     # Every skill page Google actually showed in the last 90 days is built and indexable again.
     _allow |= set(_keep_cfg.get("gsc_90d", [])) & {s["slug"] for s in skills}
-    # Badge program: skills whose README shows a SkillNest badge or link always get a page
+    # Badge program: skills whose README shows a SkillNest.dev badge or link always get a page
     # (scripts/find_badges.py, weekly). The badge links to that page, so it must exist.
     _bh_path = PROJECT / "data" / "badge-holders.json"
     BADGE_HOLDERS.update(json.loads(_bh_path.read_text()) if _bh_path.exists() else {})
@@ -3243,8 +3254,8 @@ def main() -> int:
         write_file("tools/pagesnap/index.html", render_pagesnap(layout))
         urls.append("/tools/pagesnap/")
     write_file("ads.txt", ADS_TXT)
-    write_file("privacy/index.html", layout(title=f"Privacy Policy — {SITE_NAME}", description="How SkillNest handles analytics, cookies and Google AdSense advertising, and how to opt out.", body=PRIVACY_HTML, canonical="/privacy/"))
-    write_file("about/index.html", layout(title=f"About {SITE_NAME}: Claude Code Skills Directory", description="SkillNest is a free, independent directory of open-source Claude Code skills, with install commands, use-case guides and a weekly safety scan.", body=ABOUT_HTML, canonical="/about/"))
+    write_file("privacy/index.html", layout(title=f"Privacy Policy — {SITE_NAME}", description="How SkillNest.dev handles analytics, cookies and Google AdSense advertising, and how to opt out.", body=PRIVACY_HTML, canonical="/privacy/"))
+    write_file("about/index.html", layout(title=f"About {SITE_NAME}: Claude Code Skills Directory", description="SkillNest.dev is a free, independent directory of open-source Claude Code skills, with install commands, use-case guides and a weekly safety scan.", body=ABOUT_HTML, canonical="/about/"))
     urls += ["/about/", "/privacy/"]
     write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
     # Safety changes: site-wide page + feed, and one feed per skill page
@@ -3399,7 +3410,7 @@ def main() -> int:
         write_file(f"api/v1/skills/{_slug}.json", _doc)
     for _cat, _doc in _parts["categories"].items():
         write_file(f"api/v1/categories/{_cat}.json", _doc)
-    # Repo lookup for the SkillNest browser extension: one small file, keyed by lower-case owner/repo.
+    # Repo lookup for the SkillNest.dev browser extension: one small file, keyed by lower-case owner/repo.
     _repos: dict[str, list] = {}
     for _s in skills:
         _m = _re.search(r"github\.com/([^/]+)/([^/#?]+)(?:/tree/[^/]+/(.+))?", _s.get("repo_url") or "")

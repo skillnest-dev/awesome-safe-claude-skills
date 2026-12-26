@@ -15,7 +15,7 @@ TROUBLESHOOT_POSTS = [
 <pre><code>~/.claude/skills/my-skill/SKILL.md            correct
 ~/.claude/skills/SKILL.md                     wrong: no skill folder
 ~/.claude/skills/my-skill/my-skill/SKILL.md   wrong: nested once too often (common after unzipping)</code></pre>
-<p>When you clone a repository that holds several skills, copy the individual skill folder, not the whole repository. Every skill page on SkillNest shows a command that does this for you.</p>
+<p>When you clone a repository that holds several skills, copy the individual skill folder, not the whole repository. Every skill page on SkillNest.dev shows a command that does this for you.</p>
 
 <h2>2. The file is not called SKILL.md</h2>
 <p>The file name is <code>SKILL.md</code>. Watch for <code>skill.md</code>, <code>Skill.md</code>, <code>SKILL.md.txt</code> (Windows hides known extensions by default) or a README that was never renamed.</p>
@@ -98,7 +98,7 @@ description: Write and fix pytest unit tests for Python code. Use when the user
         "description": "Skills follow the open Agent Skills format, so one SKILL.md folder can serve several coding agents. Copy the folder, use the skills CLI, or add a plugin marketplace.",
         "date": "2026-11-24",
         "html": """
-<p>Claude Code skills follow the open Agent Skills format: a folder with a <code>SKILL.md</code> file. Because the format is shared, the same skill can serve several coding agents. There are three ways to install one, and every skill page on SkillNest shows the commands that apply to it.</p>
+<p>Claude Code skills follow the open Agent Skills format: a folder with a <code>SKILL.md</code> file. Because the format is shared, the same skill can serve several coding agents. There are three ways to install one, and every skill page on SkillNest.dev shows the commands that apply to it.</p>
 
 <h2>1. Copy the folder (works everywhere)</h2>
 <p>Clone the repository and copy the skill folder to the agent's skills directory:</p>
@@ -115,7 +115,7 @@ npx skills add OWNER/REPO --skill skill-name # just one</code></pre>
 <h2>3. A Claude Code plugin marketplace</h2>
 <p>Some repositories ship a <code>.claude-plugin/</code> folder. That makes them a plugin marketplace you can add from inside Claude Code:</p>
 <pre><code>/plugin marketplace add OWNER/REPO</code></pre>
-<p>Then run <code>/plugin</code> to choose what to install. Plugin skills are namespaced, so they show as <code>/plugin-name:skill-name</code>. SkillNest marks repos that ship a marketplace with a "Plugin marketplace" label.</p>
+<p>Then run <code>/plugin</code> to choose what to install. Plugin skills are namespaced, so they show as <code>/plugin-name:skill-name</code>. SkillNest.dev marks repos that ship a marketplace with a "Plugin marketplace" label.</p>
 
 <h2>Which one should you use?</h2>
 <ul>
@@ -151,12 +151,12 @@ ln -s ~/.claude/skills/my-skill ~/.agents/skills/my-skill</code></pre>
 <li><strong>skills CLI:</strong> run the same <code>npx skills add</code> command again to fetch the latest version.</li>
 <li><strong>Plugin marketplace:</strong> run <code>/plugin</code> in Claude Code and update the marketplace from there.</li>
 </ul>
-<p>Before you update, skim what changed on GitHub, the same way you would before a first install. The <a href="/safety/">safety scan</a> on each SkillNest skill page is re-run every week.</p>
+<p>Before you update, skim what changed on GitHub, the same way you would before a first install. The <a href="/safety/">safety scan</a> on each SkillNest.dev skill page is re-run every week.</p>
 """,
         "faq": [
             ("Does Cursor support Claude Code skills?", "Yes. Cursor uses the same SKILL.md format and also loads skills from ~/.claude/skills/ and .claude/skills/, so most Claude Code skills work in Cursor without changes."),
             ("Do I have to install a skill separately for Codex?", "Yes, unless you use the skills CLI or a symlink. Codex reads ~/.agents/skills/ (older versions ~/.codex/skills/), not the Claude Code folder."),
-            ("Is the skills CLI safe to use?", "It is an open-source Node.js tool that copies or links skill folders. The risk is in the skill itself, so read the skill's files or its SkillNest safety result before installing."),
+            ("Is the skills CLI safe to use?", "It is an open-source Node.js tool that copies or links skill folders. The risk is in the skill itself, so read the skill's files or its SkillNest.dev safety result before installing."),
             ("Why doesn't the skill show up after installing?", "The folder must contain SKILL.md directly, and the name field in its frontmatter should match the folder name. Restart the agent, then see 10 reasons a skill doesn't load."),
         ],
     },
@@ -183,7 +183,7 @@ ln -s ~/.claude/skills/my-skill ~/.agents/skills/my-skill</code></pre>
 <p>The folder name should match the <code>name</code> field in the skill's frontmatter. When the skill sits in a sub-folder of a larger repository, clone to a temporary folder and copy only that sub-folder:</p>
 <pre><code>git clone --depth 1 https://github.com/OWNER/REPO.git /tmp/repo
 cp -r /tmp/repo/skills/skill-name ~/.claude/skills/</code></pre>
-<p>Every skill page on SkillNest shows the exact command, for example <a href="/skills/academic-humanizer/">academic-humanizer</a> or <a href="/skills/humanizer/">humanizer</a>.</p>
+<p>Every skill page on SkillNest.dev shows the exact command, for example <a href="/skills/academic-humanizer/">academic-humanizer</a> or <a href="/skills/humanizer/">humanizer</a>.</p>
 <p>Want the same skill in Codex threads too? Copy it across, or use the open-source skills CLI, which installs into several agents at once:</p>
 <pre><code>cp -r ~/.claude/skills/skill-name ~/.agents/skills/
 # or
@@ -202,7 +202,7 @@ npx skills add OWNER/REPO -g</code></pre>
 <pre><code>ln -s "$PWD/.claude/skills/my-skill" ~/.claude/skills/my-skill</code></pre>
 
 <h2>Where to find skills</h2>
-<p>Browse <a href="/">SkillNest</a> by category or start with a topic guide such as <a href="/best/marketing/">marketing</a> or <a href="/best/seo/">SEO</a>. Always read a skill's files before installing it, especially when it includes scripts: a skill is instructions and code you give your agent.</p>
+<p>Browse <a href="/">SkillNest.dev</a> by category or start with a topic guide such as <a href="/best/marketing/">marketing</a> or <a href="/best/seo/">SEO</a>. Always read a skill's files before installing it, especially when it includes scripts: a skill is instructions and code you give your agent.</p>
 """,
     },
 ]

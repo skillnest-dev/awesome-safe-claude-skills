@@ -8,7 +8,7 @@ h1: "Best Claude Code Skills for Git & GitHub (2026)"
 # Best Claude Code Skills for Git & GitHub (2026)
 
 ## How We Ranked These Git & GitHub Skills
-This curated directory compares the top 20 open-source Claude Code skills for Git and GitHub workflows, ranked by practical developer relevance first and GitHub stars second. Every listed skill follows the open `SKILL.md` format—meaning most work seamlessly in Claude Code, Codex, and Cursor—and includes a one-line install command alongside automated SkillNest Safety Scan flags.
+This curated directory compares the top 20 open-source Claude Code skills for Git and GitHub workflows, ranked by practical developer relevance first and GitHub stars second. Every listed skill follows the open `SKILL.md` format—meaning most work seamlessly in Claude Code, Codex, and Cursor—and includes a one-line install command alongside automated SkillNest.dev Safety Scan flags.
 
 Git is the highest-leverage place to add Claude Code skills because small daily friction (writing clean commit messages, catching regressions in diffs, managing parallel branches, and triaging GitHub PR comments) compounds across every project you touch.
 
@@ -34,7 +34,7 @@ Rather than installing ten overlapping Git plugins that fight over prompts, most
 * **GitHub CLI (`gh`) scopes:** When a skill automates PR comments or issue creation via `gh`, confirm your token uses the minimum required repository permissions.
 
 ## Related Skills & Guides
-Explore the full [SkillNest directory](/), read our [Claude Code code review guide](/how-to/claude-code-code-review/), and pair PR checks with [Claude Code write tests](/how-to/claude-code-write-tests/).
+Explore the full [SkillNest.dev directory](/), read our [Claude Code code review guide](/how-to/claude-code-code-review/), and pair PR checks with [Claude Code write tests](/how-to/claude-code-write-tests/).
 
 ## FAQ
 **Which Git skill should I install first for Claude Code?**

@@ -10,7 +10,7 @@ h1: "Open-Source Agent Skills for Codex & Claude Code"
 ## Why `SKILL.md` Skills Work Across Codex and Claude Code
 OpenAI Codex CLI and Claude Code both read the open `SKILL.md` convention—a plain Markdown file with YAML frontmatter describing when an agent should trigger a workflow, what rules to follow, and which local scripts or references to load. That shared standard means developers no longer have to maintain separate prompt libraries for each CLI agent. A single curated skill installed in your project or home directory can drive consistent UI design, prose editing, Git automation, and persistent memory across both tools.
 
-This tag collects the highest-utility cross-agent skills indexed on SkillNest, verified for open licensing, active maintenance, and transparent local safety surfaces.
+This tag collects the highest-utility cross-agent skills indexed on SkillNest.dev, verified for open licensing, active maintenance, and transparent local safety surfaces.
 
 ## Top Cross-Agent Skills Supporting Codex
 | Skill | Primary Use Case | Cross-Agent Highlights |
@@ -38,10 +38,10 @@ If you alternate between Codex and Claude Code on the same project, avoid duplic
 3. Use [Obsidian Second Brain](/skills/obsidian-second-brain/) or [T3 Code (t3code)](/skills/t3code/) to keep session handoffs visible when switching agents mid-feature.
 
 ## Safety & Permissions Note
-Before installing any cross-agent skill into Codex or Claude Code, review its SkillNest Safety Scan flags. Pay special attention to lifecycle hooks (such as Codex `/hooks` definitions), bundled shell scripts, and MCP server entries so background automation only runs with your explicit approval.
+Before installing any cross-agent skill into Codex or Claude Code, review its SkillNest.dev Safety Scan flags. Pay special attention to lifecycle hooks (such as Codex `/hooks` definitions), bundled shell scripts, and MCP server entries so background automation only runs with your explicit approval.
 
 ## Related Categories & Guides
-Explore [Best Claude Code Skills for Git & GitHub](/best/git/), [Antigravity for Claude Code](/skills/antigravity/), [Best Game Dev Skills](/best/game-dev/), and the full [SkillNest Directory](/).
+Explore [Best Claude Code Skills for Git & GitHub](/best/git/), [Antigravity for Claude Code](/skills/antigravity/), [Best Game Dev Skills](/best/game-dev/), and the full [SkillNest.dev Directory](/).
 
 ## FAQ
 **Do all Claude Code skills automatically work in Codex CLI?**

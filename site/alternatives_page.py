@@ -1,4 +1,4 @@
-"""Honest comparison pages: SkillNest vs other Claude Code skill directories.
+"""Honest comparison pages: SkillNest.dev vs other Claude Code skill directories.
 
 Facts about other sites were read from their own pages in December 2026; each page says so and links to the
 source. Keep these factual and fair: say what the other site does better, and when to use it instead.
@@ -12,7 +12,7 @@ CSS = """<style>.alt .section-h{font-size:14px;color:var(--muted);text-transform
 .alt table{width:100%;border-collapse:collapse;font-size:14px}.alt th,.alt td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #22222d;line-height:1.5}
 .alt th{color:var(--muted);font-weight:600;font-size:12px}.alt td:first-child{color:var(--muted);min-width:140px}</style>"""
 
-# One row per aspect: (aspect, SkillNest, skills.sh, Skills Directory, SkillsMP, skills-hub.ai)
+# One row per aspect: (aspect, SkillNest.dev, skills.sh, Skills Directory, SkillsMP, skills-hub.ai)
 ROWS = [
     ("Main focus", "Safety-checked directory of Claude Code skills", "Leaderboard of agent skills ranked by installs",
      "Large directory with A–F security grades", "Large catalog by category, task and occupation", "Catalog plus CLI, bundles and publishing"),
@@ -36,11 +36,11 @@ ROWS = [
 SITES = {
     "skills-sh": {
         "name": "skills.sh", "url": "https://skills.sh/", "col": 2,
-        "title": "skills.sh Alternative: SkillNest vs skills.sh Compared (2026)",
-        "desc": "SkillNest vs skills.sh for Claude Code skills: install counts and partner audits vs a free file-and-line safety scan, change alerts and pinned packs.",
-        "intro": "skills.sh, built by Vercel, is the biggest leaderboard of agent skills: it ranks skills by how many times they were installed with its <code>npx skills</code> CLI. SkillNest is a smaller directory built around one question: is this skill safe to install, and did that change since?",
+        "title": "skills.sh Alternative: SkillNest.dev vs skills.sh Compared (2026)",
+        "desc": "SkillNest.dev vs skills.sh for Claude Code skills: install counts and partner audits vs a free file-and-line safety scan, change alerts and pinned packs.",
+        "intro": "skills.sh, built by Vercel, is the biggest leaderboard of agent skills: it ranks skills by how many times they were installed with its <code>npx skills</code> CLI. SkillNest.dev is a smaller directory built around one question: is this skill safe to install, and did that change since?",
         "better_them": [
-            "Install counts: all-time, trending and hot rankings based on real installs through its CLI. SkillNest shows those weekly install numbers too, but skills.sh is the source.",
+            "Install counts: all-time, trending and hot rankings based on real installs through its CLI. SkillNest.dev shows those weekly install numbers too, but skills.sh is the source.",
             "Three security partners per skill (Gen Agent Trust Hub, Socket and Snyk) instead of one pattern scanner.",
             "One CLI that installs a skill into many agents at once.",
         ],
@@ -55,9 +55,9 @@ SITES = {
     },
     "skills-directory": {
         "name": "Skills Directory", "url": "https://www.skillsdirectory.com/", "col": 3,
-        "title": "Skills Directory Alternative: SkillNest vs skillsdirectory.com",
-        "desc": "SkillNest vs Skills Directory (skillsdirectory.com): A–F grades and Pro packs vs a free scan with file and line, free change alerts and commit-pinned packs.",
-        "intro": "Skills Directory (skillsdirectory.com) lists a very large number of skills and gives each an A–F security grade. SkillNest lists fewer skills and spends the effort on showing exactly what each one does and telling you when that changes, for free.",
+        "title": "Skills Directory Alternative: SkillNest.dev vs skillsdirectory",
+        "desc": "SkillNest.dev vs Skills Directory (skillsdirectory.com): A–F grades and Pro packs vs a free scan with file and line, free change alerts and commit-pinned packs.",
+        "intro": "Skills Directory (skillsdirectory.com) lists a very large number of skills and gives each an A–F security grade. SkillNest.dev lists fewer skills and spends the effort on showing exactly what each one does and telling you when that changes, for free.",
         "better_them": [
             "Size: far more skills and pages, including pages by profession and by agent.",
             "A single A–F grade that is quick to read.",
@@ -98,16 +98,16 @@ def render_site(key: str, layout, esc) -> str:
     li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)  # noqa: E731
     body = f"""{CSS}<div class="wrap alt" style="max-width:900px">
 <div class="breadcrumb" style="margin-top:24px"><a href="/">Home</a> › <a href="/alternatives/">Directories compared</a> › {esc(s['name'])}</div>
-<section class="hero" style="padding:24px 0 8px"><h1>{esc(s['name'])} alternative: SkillNest vs {esc(s['name'])}</h1>
+<section class="hero" style="padding:24px 0 8px"><h1>{esc(s['name'])} alternative: SkillNest.dev vs {esc(s['name'])}</h1>
 <p>{s['intro']}</p></section>
 <div class="section-h">Side by side</div>
-{_table([1, s['col']], ["SkillNest", s['name']], esc)}
+{_table([1, s['col']], ["SkillNest.dev", s['name']], esc)}
 <div class="section-h">What {esc(s['name'])} does better</div><ul>{li(s['better_them'])}</ul>
-<div class="section-h">What SkillNest does differently</div><ul>{li(s['better_us'])}</ul>
+<div class="section-h">What SkillNest.dev does differently</div><ul>{li(s['better_us'])}</ul>
 <div class="section-h">Which one to use</div>
-<p>Use <a href="{esc(s['url'])}" rel="nofollow noopener">{esc(s['name'])}</a> when {esc(s['use_them'])} Use SkillNest when {esc(s['use_us'])} Many people use both: find a skill on {esc(s['name'])}, then check it on SkillNest or with the <a href="/tools/skill-safety-checker/">safety checker</a> before installing.</p>
+<p>Use <a href="{esc(s['url'])}" rel="nofollow noopener">{esc(s['name'])}</a> when {esc(s['use_them'])} Use SkillNest.dev when {esc(s['use_us'])} Many people use both: find a skill on {esc(s['name'])}, then check it on SkillNest.dev or with the <a href="/tools/skill-safety-checker/">safety checker</a> before installing.</p>
 <p>A note on any safety scan, ours included: it looks for risky patterns and can miss things or flag harmless code. Low risk means no risky patterns were found, not that a person audited the code.</p>
-<p>See also: <a href="/alternatives/">all directories compared</a> · <a href="/safety/">how the SkillNest scan works</a> · <a href="/packs/">skill packs</a> · <a href="/safety/changes/">this week's safety changes</a></p>
+<p>See also: <a href="/alternatives/">all directories compared</a> · <a href="/safety/">how the SkillNest.dev scan works</a> · <a href="/packs/">skill packs</a> · <a href="/safety/changes/">this week's safety changes</a></p>
 {_sources(esc)}
 </div>"""
     return layout(title=s["title"], description=s["desc"], body=body, canonical=f"/alternatives/{key}/")
@@ -117,17 +117,17 @@ def render_index(layout, esc) -> str:
     body = f"""{CSS}<div class="wrap alt" style="max-width:1100px">
 <section class="hero" style="padding:44px 0 8px"><h1>Claude Code skill directories compared</h1>
 <p>Five places to find Claude Code skills, and what each is best at. Checked {CHECKED}.</p></section>
-{_table([1, 2, 3, 4, 5], ["SkillNest", "skills.sh", "Skills Directory", "SkillsMP", "skills-hub.ai"], esc)}
+{_table([1, 2, 3, 4, 5], ["SkillNest.dev", "skills.sh", "Skills Directory", "SkillsMP", "skills-hub.ai"], esc)}
 <div class="section-h">Short version</div>
 <ul>
-<li><strong>skills.sh</strong> for what most people install (<a href="/alternatives/skills-sh/">SkillNest vs skills.sh</a>).</li>
-<li><strong>Skills Directory</strong> for the biggest catalog with A–F grades (<a href="/alternatives/skills-directory/">SkillNest vs Skills Directory</a>).</li>
+<li><strong>skills.sh</strong> for what most people install (<a href="/alternatives/skills-sh/">SkillNest.dev vs skills.sh</a>).</li>
+<li><strong>Skills Directory</strong> for the biggest catalog with A–F grades (<a href="/alternatives/skills-directory/">SkillNest.dev vs Skills Directory</a>).</li>
 <li><strong>SkillsMP</strong> to browse by task or occupation, in nine languages.</li>
 <li><strong>skills-hub.ai</strong> to install and publish with a CLI or MCP server.</li>
-<li><strong>SkillNest</strong> to see what a skill does on your machine, file by file, and to hear when that changes.</li>
+<li><strong>SkillNest.dev</strong> to see what a skill does on your machine, file by file, and to hear when that changes.</li>
 </ul>
 {_sources(esc)}
 </div>"""
     return layout(title="Claude Skill Directories Compared: skills.sh, SkillsMP & More",
-                  description="skills.sh, Skills Directory, SkillsMP, skills-hub.ai and SkillNest compared: safety checks, change alerts, install, popularity data, API and price.",
+                  description="skills.sh, Skills Directory, SkillsMP, skills-hub.ai and SkillNest.dev compared: safety checks, change alerts, install, popularity data, API and price.",
                   body=body, canonical="/alternatives/")

@@ -1,4 +1,4 @@
-"""Skill safety checker (/tools/skill-safety-checker/): runs the SkillNest scan rules in the browser
+"""Skill safety checker (/tools/skill-safety-checker/): runs the SkillNest.dev scan rules in the browser
 against any public GitHub repo. Mirrors scripts/scan_safety.py (rules v3)."""
 import html
 import json
@@ -165,7 +165,7 @@ function render(r,p,ref,truncated,listed){
   return '<li><span class="sev '+f.severity+'">'+f.severity+'</span>'+esc(f.label)+where+(f.snippet?'<code class="snip">'+esc(f.snippet)+'</code>':'')+'</li>';}).join("");
  var facts=[r.hasCode?"Ships code that runs on your machine":"Instructions only, no scripts"];
  if(r.hosts.length)facts.push("Contacts: "+r.hosts.slice(0,8).map(function(h){return "<code>"+esc(h)+"</code>";}).join(", "));
- var list=listed?'<p style="margin-top:10px">This skill is listed on SkillNest: <a href="'+(listed.page===false?esc(listed.repo_url):'/skills/'+esc(listed.slug)+'/')+'">'+esc(listed.name||listed.slug)+'</a> (install command, alternatives, weekly re-scan'+(r.verdict==="low"?', README badge':'')+').</p>':'<p style="margin-top:10px">Not listed on SkillNest yet. <a href="/submit/">Submit it</a> to get a weekly scan and a page with install commands.</p>';
+ var list=listed?'<p style="margin-top:10px">This skill is listed on SkillNest.dev: <a href="'+(listed.page===false?esc(listed.repo_url):'/skills/'+esc(listed.slug)+'/')+'">'+esc(listed.name||listed.slug)+'</a> (install command, alternatives, weekly re-scan'+(r.verdict==="low"?', README badge':'')+').</p>':'<p style="margin-top:10px">Not listed on SkillNest.dev yet. <a href="/submit/">Submit it</a> to get a weekly scan and a page with install commands.</p>';
  $("sc-out").innerHTML='<div class="safety-box"><div class="head"><span class="sv" style="background:'+V[1]+';color:'+V[2]+'"><i></i>'+V[0]+'</span><span style="font-size:14px">'+esc(V[3])+'</span></div>'
   +'<ul>'+facts.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+(items?'<ul>'+items+'</ul>':'')
   +'<p class="foot">'+(p.from?'Resolved from the '+esc(p.from)+' link to its GitHub source. ':'')+'Scanned '+r.files+' files in '+esc(p.owner+"/"+p.repo)+(p.path?"/"+esc(p.path):"")+' at '+esc(ref)+(truncated?" (large repo: first 120 files only)":"")+'. Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. <a href="'+esc(wrongUrl(r,p,ref))+'" target="_blank" rel="noopener nofollow">Wrong result? Tell us</a>.</p></div>'+list+badge(r,p,listed);
@@ -180,12 +180,12 @@ function badge(r,p,listed){
  if(r.verdict==="high")return '<div class="badge-box" id="sc-badge"><p><strong>Your skill?</strong> Fix or explain the high-risk lines above, then run the check again to get a README badge.</p></div>';
  var site="https://skillnest.dev",md,note;
  if(listed&&listed.page!==false){
-  md="[![SkillNest safety scan]("+site+"/badge/"+listed.slug+".svg)]("+site+"/skills/"+listed.slug+"/#safety)";
-  note="This badge shows your skill's latest weekly scan result and links to its SkillNest page.";
+  md="[![SkillNest.dev safety scan]("+site+"/badge/"+listed.slug+".svg)]("+site+"/skills/"+listed.slug+"/#safety)";
+  note="This badge shows your skill's latest weekly scan result and links to its SkillNest.dev page.";
  }else{
   var target=p.owner+"/"+p.repo+(p.path?"/tree/"+(p.ref||"HEAD")+"/"+p.path:"");
-  md="[![SkillNest safety scan]("+site+"/badge/scanned.svg)]("+site+"/tools/skill-safety-checker/?repo="+encodeURI(target)+")";
-  note="The badge links to a live re-scan of your repo, so readers always see the current result. Once it is in your README, your skill gets its own page on SkillNest at the next weekly update (if it has a SKILL.md and is in the index; <a href=\"/submit/\">submit it</a> if not).";
+  md="[![SkillNest.dev safety scan]("+site+"/badge/scanned.svg)]("+site+"/tools/skill-safety-checker/?repo="+encodeURI(target)+")";
+  note="The badge links to a live re-scan of your repo, so readers always see the current result. Once it is in your README, your skill gets its own page on SkillNest.dev at the next weekly update (if it has a SKILL.md and is in the index; <a href=\"/submit/\">submit it</a> if not).";
  }
  return '<div class="badge-box" id="sc-badge"><p><strong>Your skill?</strong> Add the free safety badge to your README:</p>'
   +'<div class="snippet"><label>Markdown</label><pre><code>'+esc(md)+'</code></pre><button type="button" class="copy-btn" id="sc-copy">Copy</button></div>'
@@ -219,7 +219,7 @@ FAQ = [
     ("How do I know if a Claude Code skill is safe?",
      "Read its files before installing, especially scripts, hooks and any MCP server. This checker does a first pass for you: it scans the skill's files for patterns such as remote scripts piped into a shell, credential access and auto-running hooks, and links each finding to the exact file and line."),
     ("Is my data or code uploaded?",
-     "No. The checker runs in your browser. It reads public files directly from GitHub and nothing is sent to SkillNest."),
+     "No. The checker runs in your browser. It reads public files directly from GitHub and nothing is sent to SkillNest.dev."),
     ("Does a low-risk result mean the skill is safe?",
      "It means none of the scan's patterns matched. A pattern scan can miss well-hidden code and cannot judge what a skill's instructions ask Claude to do, so still skim the scripts of any skill that runs code."),
     ("Why did a legitimate skill get flagged?",
@@ -227,7 +227,7 @@ FAQ = [
     ("Can I check a skill from skills.sh?",
      "Yes. Paste its skills.sh page or its npx skills add command. The checker reads the public GitHub repository behind it and scans the skill's folder. Skills that are not hosted on GitHub cannot be checked here."),
     ("Can I check a private repository?",
-     "No, only public GitHub repositories. For private skills, run the same rules from the open-source scanner in the SkillNest repository."),
+     "No, only public GitHub repositories. For private skills, run the same rules from the open-source scanner in the SkillNest.dev repository."),
 ]
 
 
@@ -259,9 +259,9 @@ def render_checker(layout, stats: dict) -> str:
 <p>skills.sh shows audit results from three outside services for each skill (Gen Agent Trust Hub, Socket and Snyk). They can disagree with each other, and a result marked "Pending" has nothing to show yet. In December 2026 JFrog <a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" rel="noopener">reported thousands of malicious skills</a> on the skills.sh leaderboard whose install steps ran a remote script. This checker does not replace those audits: it shows you the exact lines behind each finding, so you can see for yourself what a skill does before you install it.</p>
 <h2>What the checker looks for</h2>
 <div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px"><tr><th>Level</th><th style="text-align:left">Pattern</th></tr>{rows}</table></div>
-<p>It reads the files that belong to the skill (SKILL.md, its scripts, hooks, plugin and MCP config), skips tests, examples and vendored code, and reports at most a few matches per rule. The rules are the same ones SkillNest runs every week, and the scanner is <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">open source</a>.</p>
+<p>It reads the files that belong to the skill (SKILL.md, its scripts, hooks, plugin and MCP config), skips tests, examples and vendored code, and reports at most a few matches per rule. The rules are the same ones SkillNest.dev runs every week, and the scanner is <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">open source</a>.</p>
 <h2>Skill authors: show your result</h2>
-<p>If your skill is listed and scans clean, add the live <a href="/badge/">SkillNest safety badge</a> to your README. Not listed yet? <a href="/submit/">Submit it</a>. To check that your SKILL.md loads and triggers, use the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p>
+<p>If your skill is listed and scans clean, add the live <a href="/badge/">SkillNest.dev safety badge</a> to your README. Not listed yet? <a href="/submit/">Submit it</a>. To check that your SKILL.md loads and triggers, use the <a href="/tools/skill-md-validator/">SKILL.md validator</a>.</p>
 <h2>FAQ</h2>
 {faq}
 </section>

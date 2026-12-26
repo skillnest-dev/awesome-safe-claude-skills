@@ -331,7 +331,7 @@ def render_guide(g: dict, by_slug: dict, layout, install_cmd) -> str:
             f'<td><span style="color:{color};font-weight:600">{label}</span></td></tr>'
             f'<tr><td colspan="3" style="white-space:normal"><details><summary>Install {_e(s.get("name") or slug)}</summary>'
             f'<pre><code>{_e(cmd)}</code></pre></details></td></tr>')
-    table = ("<h2>Which skill to use</h2><p>Stars, scan results and install commands below come from the SkillNest directory and update every week. <em>Review first</em> means the skill runs commands, adds hooks or talks to remote hosts: read it before installing. <a href=\"/safety/\">How the scan works</a>.</p>"
+    table = ("<h2>Which skill to use</h2><p>Stars, scan results and install commands below come from the SkillNest.dev directory and update every week. <em>Review first</em> means the skill runs commands, adds hooks or talks to remote hosts: read it before installing. <a href=\"/safety/\">How the scan works</a>.</p>"
              f'<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">Skill</th><th style="text-align:left">Best for</th><th style="text-align:left">Safety scan</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>') if rows else ""
     steps = "".join(f"<li>{st}</li>" for st in g["steps"])
     pitfalls = "".join(f"<li><strong>{_e(a)}.</strong> {b}</li>" for a, b in g["pitfalls"])
@@ -371,9 +371,9 @@ def render_index(layout) -> str:
         for g in GUIDES)
     body = f"""<div class="wrap"><div class="detail" style="display:block;max-width:820px">
 <h1>Claude Code How-To Guides</h1>
-<p class="short">Step-by-step guides for getting real work done with Claude Code: which skill to install for each job, what to type, and how to fix the usual problems. Every guide compares skills using live data from the SkillNest directory, including their safety scan results.</p>
+<p class="short">Step-by-step guides for getting real work done with Claude Code: which skill to install for each job, what to type, and how to fix the usual problems. Every guide compares skills using live data from the SkillNest.dev directory, including their safety scan results.</p>
 <article class="long"><ul style="list-style:none;padding:0;display:grid;gap:1em">{cards}</ul></article></div></div>"""
-    return layout(title="Claude Code How-To Guides: Skills for Every Job | SkillNest",
+    return layout(title="Claude Code How-To Guides: Skills for Every Job | SkillNest.dev",
                   description="Step-by-step Claude Code guides: make PowerPoint, PDF, Excel and Word files, run SEO audits, review code, improve UI design, humanize text and edit video.",
                   body=body, canonical="/how-to/")
 

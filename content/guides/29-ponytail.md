@@ -33,7 +33,7 @@ Run these as two separate prompts in Claude Code:
 For other agents, copy the repo's `AGENTS.md` into your project or install `skills/ponytail/SKILL.md` as a skill.
 
 ## What the project claims
-The README reports its own benchmark for Ponytail 5: 53% less code, 41% less time, 26% lower cost and 45% fewer tokens. These are the author's figures, not SkillNest tests.
+The README reports its own benchmark for Ponytail 5: 53% less code, 41% less time, 26% lower cost and 45% fewer tokens. These are the author's figures, not SkillNest.dev tests.
 
 ## When to use it, and when to skip it
 * **Use Ponytail** when Claude over-engineers: new helpers for things the codebase already has, extra abstraction layers, long files for small features.

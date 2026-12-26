@@ -1,4 +1,4 @@
-"""State of Agent Skills 2027: an annual data report built from SkillNest's own data
+"""State of Agent Skills 2027: an annual data report built from SkillNest.dev's own data
 (skills.json, skill_meta.json, safety.json) plus public install counts from skills.sh (installs.json).
 Every number is computed at build time, so the page and the downloadable JSON stay in sync
 with the weekly rescans."""
@@ -37,7 +37,7 @@ def compute(project: Path, listed: list[dict] | None = None) -> dict:
     meta = json.loads((data / "skill_meta.json").read_text(encoding="utf-8"))
     safety = json.loads((data / "safety.json").read_text(encoding="utf-8"))
     installs = json.loads((data / "installs.json").read_text(encoding="utf-8"))
-    if listed is not None:  # same skill set the site lists, so counts match the rest of SkillNest
+    if listed is not None:  # same skill set the site lists, so counts match the rest of SkillNest.dev
         keep = {x["slug"] for x in listed}
         skills = [x for x in skills if x["slug"] in keep]
         meta = {k: v for k, v in meta.items() if k in keep}
@@ -164,7 +164,7 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
     lede = (f"An independent look at {n_skills:,} public Agent Skills going into 2027: who gets installed, "
             f"how fast skills change, what they run on your machine and how well they follow the spec.")
     body = f"""
-<p><strong>Agent Skills</strong> (folders with a <code>SKILL.md</code> file that Claude Code, Codex, Cursor and other agents load on demand) went from a new format to thousands of public repositories in about a year. This report looks at that ecosystem with data: {n_skills:,} skills from {d['authors']:,} authors indexed by SkillNest, a file-level scan of {sc['skills']:,} of them ({sc['files']:,} files), and public install counts from skills.sh for the {ins['repos']:,} listed repositories we could match there. All numbers are recomputed with every weekly rescan; the <a href="/data/{SLUG}.json">full dataset is free to download</a>.</p>
+<p><strong>Agent Skills</strong> (folders with a <code>SKILL.md</code> file that Claude Code, Codex, Cursor and other agents load on demand) went from a new format to thousands of public repositories in about a year. This report looks at that ecosystem with data: {n_skills:,} skills from {d['authors']:,} authors indexed by SkillNest.dev, a file-level scan of {sc['skills']:,} of them ({sc['files']:,} files), and public install counts from skills.sh for the {ins['repos']:,} listed repositories we could match there. All numbers are recomputed with every weekly rescan; the <a href="/data/{SLUG}.json">full dataset is free to download</a>.</p>
 
 <h2 id="findings">Key findings</h2>
 <ol>
@@ -180,12 +180,12 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 <h2 id="installs">1. Installs: a few publishers take almost everything</h2>
 <p>All-time installs as reported by skills.sh (not independently verified), summed per repository, in millions (as of {ins['as_of']}):</p>
 {_bars(top10_rows, unit="M")}
-<p>The top 1% of the {ins['repos']:,} matched repositories hold {ins['top1pct_share']}% of installs; the median matched repository has {ins['median']:,.0f}. Official vendor packs and a handful of large publishers dominate. This sample covers only skills SkillNest lists and could match on skills.sh, starting with trending ones, so it is not a census of every install. For users the takeaway is simple: a leaderboard shows what is popular, not what fits your task or is safe.</p>
+<p>The top 1% of the {ins['repos']:,} matched repositories hold {ins['top1pct_share']}% of installs; the median matched repository has {ins['median']:,.0f}. Official vendor packs and a handful of large publishers dominate. This sample covers only skills SkillNest.dev lists and could match on skills.sh, starting with trending ones, so it is not a census of every install. For users the takeaway is simple: a leaderboard shows what is popular, not what fits your task or is safe.</p>
 
 <h2 id="activity">2. Skills change constantly</h2>
 <p>Time since each skill repository last had a push to any branch (as of {act['as_of']}):</p>
 {_bars([(b['label'], b['pct']) for b in act['buckets']])}
-<p>Only {act['archived']} of {act['repos']:,} repositories are archived. Fast iteration is good, but it also means a skill that looked fine when you installed it can add a script, a hook or a new network call next week. A one-time review is not enough; SkillNest rescans every listed skill weekly for that reason.</p>
+<p>Only {act['archived']} of {act['repos']:,} repositories are archived. Fast iteration is good, but it also means a skill that looked fine when you installed it can add a script, a hook or a new network call next week. A one-time review is not enough; SkillNest.dev rescans every listed skill weekly for that reason.</p>
 
 <h2 id="machine">3. What skills do on your machine</h2>
 <p>Share of {sc['skills']:,} scanned skills in which each pattern appears at least once (scanned {sc['first']} to {sc['last']}):</p>
@@ -217,15 +217,15 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 </ul>
 
 <h2 id="method">Method and limits</h2>
-<p>Skills come from SkillNest's index of public GitHub repositories with a <code>SKILL.md</code> ({n_skills:,} skills). Repository metadata (stars, license, last push, archived) comes from the GitHub API; <code>SKILL.md</code> frontmatter was parsed for {md['parsed']:,} skills. Install counts are skills.sh's public all-time figures, summed per repository, for listed repositories we could match by name (repositories we could not match are excluded); SkillNest does not measure installs itself. "Last push" is GitHub's repository-wide pushed_at, so a push may not touch the skill itself. The "curl | sh" and MCP patterns also fire on documentation and examples, which is why scripts-only figures are shown separately. The safety numbers come from SkillNest's open-source <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">pattern scanner</a>, which reads only the files that belong to each skill; it is a pattern scan, not an audit, and can both miss and over-flag. Token figures assume about 4 characters per token. Stored descriptions are capped at 1,024 characters, so "at or over the limit" includes descriptions that were longer.</p>
+<p>Skills come from SkillNest.dev's index of public GitHub repositories with a <code>SKILL.md</code> ({n_skills:,} skills). Repository metadata (stars, license, last push, archived) comes from the GitHub API; <code>SKILL.md</code> frontmatter was parsed for {md['parsed']:,} skills. Install counts are skills.sh's public all-time figures, summed per repository, for listed repositories we could match by name (repositories we could not match are excluded); SkillNest.dev does not measure installs itself. "Last push" is GitHub's repository-wide pushed_at, so a push may not touch the skill itself. The "curl | sh" and MCP patterns also fire on documentation and examples, which is why scripts-only figures are shown separately. The safety numbers come from SkillNest.dev's open-source <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">pattern scanner</a>, which reads only the files that belong to each skill; it is a pattern scan, not an audit, and can both miss and over-flag. Token figures assume about 4 characters per token. Stored descriptions are capped at 1,024 characters, so "at or over the limit" includes descriptions that were longer.</p>
 
 <h2 id="cite">Data and citation</h2>
 <p>Download the aggregated numbers as <a href="/data/{SLUG}.json">JSON</a>. You are welcome to quote and chart them; please link to this page:</p>
-<pre><code>SkillNest, "State of Agent Skills 2027", {PUBLISHED}. https://skillnest.dev{URL}</code></pre>
+<pre><code>SkillNest.dev, "State of Agent Skills 2027", {PUBLISHED}. https://skillnest.dev{URL}</code></pre>
 """
     faq = [
         ("How many Agent Skills are there?",
-         f"SkillNest indexes {n_skills:,} public skills from {d['authors']:,} authors on GitHub as of {act['as_of']}. Many more exist in private repositories."),
+         f"SkillNest.dev indexes {n_skills:,} public skills from {d['authors']:,} authors on GitHub as of {act['as_of']}. Many more exist in private repositories."),
         ("Which Agent Skills are installed the most?",
          f"Installs are highly concentrated: among listed skills we matched on skills.sh, the 10 most-installed repositories account for {ins['top10_share']}% of all-time installs."),
         ("Are Agent Skills safe?",
