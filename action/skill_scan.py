@@ -169,7 +169,10 @@ def main() -> int:
         try:
             shown = root.relative_to(ws).as_posix() or "."
         except ValueError:
-            shown = root.as_posix()
+            try:  # run outside a checkout (e.g. on ~/.claude/skills): show names relative to --path
+                shown = root.relative_to(base).as_posix() or root.name
+            except ValueError:
+                shown = root.as_posix()
         name = shown + tag
         rows.append((name, v, res))
         for f in res["findings"]:
