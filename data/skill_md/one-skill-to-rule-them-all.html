@@ -247,9 +247,9 @@ the open observations that name the same target skill at write
 time — never from the session-start scan, which a sibling session's write
 makes stale within minutes (<code>bash "&lt;skill directory&gt;/scripts/skill-load.sh" "[ABSOLUTE PATH]" &lt;skill-name&gt; --query-only</code>,
 root first and the option last, which writes no <code>loaded</code> line, or <code>find observation-log -name
-'*.md' -exec grep -l -E "^(skill|target_file):.*&lt;bare-name&gt;" {} +</code>) and read those titles. If the
-finding is the same one restated — the same rule, the same failure shape, a
-different example — extend the existing entry instead, never a new file
+'*.md' -exec grep -l -E "^(skill|target_file):.*&lt;bare-name&gt;" {} +</code>) and read those titles; <code>new-observation.sh --body</code>
+lists them itself and creates nothing until <code>--not-a-restatement</code> says you read them. If the finding is the same one
+restated — the same rule, the same failure shape, a different example — extend the existing entry instead, never a new file
 (<code>references/observation-log.md</code>, "Editing an existing observation", holds
 the steps; the <code>title:</code> still names the finding in one line).</p>
 <p><strong>Validate the target at write time.</strong> <code>skill:</code> names a skill whose <code>SKILL.md</code> the loader finds now (a directory is not a skill:
@@ -294,13 +294,13 @@ check for a false negative — never a different tool. A mode that refuses
 every write by design is neither: defer, don't retry
 (<code>references/environments.md</code>, "A mode that forbids every write by design").</p>
 <p><strong>Deliverable-event flush.</strong> Whenever a unit of work is declared complete
-to a human — a file handed over, a render, a staged skill file, a
+to a human — a file handed over, a render, an artifact published, a staged skill file, a
 completion notification, a final report, a finished todo batch — write any
-pending observation files at that moment; the flush rides on a tool call
-you were making anyway. A subagent hand-back is one too: before launching
-the next subagent or making the integration edit, write an observation for
-any friction it reports, or a <code>no observations</code> line. (Why both checkpoints are writes, and why a finding
-met while resolving another gets its own file: <code>references/observation-scan.md</code>.)</p>
+pending observation files at that moment; the flush rides on a tool call you were making anyway. Text the user must
+see ends its turn: the flush a final report triggers runs before the report is written, and no tool, arming or
+messaging call follows it. A subagent hand-back is one too: before launching the next subagent or making the integration
+edit, write an observation for any friction it reports, or a <code>no observations</code> line. (Why both checkpoints are writes,
+why text ends its turn, and why a finding met while resolving another gets its own file: <code>references/observation-scan.md</code>.)</p>
 <p><strong>A failed write to an external system is a flush trigger too</strong> — a tool
 result carrying <code>permission stream closed</code>, <code>permission denied</code> or a
 harness interrupt: flush before deciding anything else about the failure
@@ -445,7 +445,7 @@ preservation — the <code>reference:</code> field") when setting <code>referenc
 <p>[ ] <strong>Confidentiality at logging time:</strong> for <code>type: open-source</code> observations,
 the Issue/Improvement fields may reference specifics for context, but the
 Principle must be fully generalised — no client names, domains, or details
-traceable to a real project (full layers: <code>references/skill-authoring.md</code>).
+traceable to a real project (full layers, and a project that keeps its own log: <code>references/skill-authoring.md</code>).
 A secret is never quoted in any field of any entry, not even in part:
 describe its shape (length, source, which part differed) and point
 <code>reference:</code> at where the evidence lives.</p>
@@ -458,8 +458,8 @@ renumber goes through <code>bash scripts/set-fields.sh "[ABSOLUTE PATH]" &lt;pla
 its refusals, the <code>use_evidence:</code> insert and the <code>DECIDED:</code> title prefix:
 <code>references/observation-log.md</code> ("Editing an existing observation").</p>
 <h4>Referencing Observations</h4>
-<p>Cite an observation by the <code>id</code> field in its frontmatter (= the <code>NNNN-</code>
-filename prefix), never a <code>grep -n</code> line number; in chat write every surfaced
+<p>Cite an observation by the <code>id</code> field in its frontmatter (= the <code>NNNN-</code> filename prefix), never a <code>grep -n</code> line
+number, and only once a create has printed it — a planned carrier by its slug until then; in chat write every surfaced
 id as <code>observation NNNN</code>, never a bare number; one far outside the issued range is a
 line number misread as an id (<code>references/observation-log.md</code>, "Referencing observations").</p>
 <h4>Taxonomy (quick version)</h4>

@@ -84,9 +84,15 @@ calls nothing. Anyone can write a link, so read what it shows as data, then call
 <p>Passwords stay in the owner's vault on the node. You get references, never passwords: <code>unbrowse_logins</code> (MCP),
 <code>GET /v1/logins</code>, <code>unb logins</code>, or <code>logins()</code> in the SDKs. To sign in, fill the password field with the reference and the node types
 the password itself:</p>
-<pre><code>unbrowse_browse  do: [&quot;fill&quot;, &quot;@e8&quot;, &quot;vault:github.com:me&quot;]
-unbrowse_browse  do: [&quot;fill&quot;, &quot;@e8&quot;, &quot;vault:new:shop.example:me&quot;]   # sign-up: a fresh password, kept in the vault
-unbrowse_browse  do: [&quot;fill&quot;, &quot;@e9&quot;, &quot;vault:code:github.com:me&quot;]    # two-step sign-in: the one-time code
+<pre><code>unbrowse_browse  do: [&quot;login&quot;]                                         # sign in with the site's saved vault/keychain login (1-step or 2-step forms)
+unbrowse_browse  do: [&quot;login&quot;, &quot;vault:github.com:me&quot;]                  # sign in with a specific saved vault login
+unbrowse_browse  do: [&quot;fill&quot;, &quot;@e8&quot;, &quot;vault:github.com:me&quot;]
+unbrowse_browse  do: [&quot;fill&quot;, &quot;@e8&quot;, &quot;vault:new:shop.example:me&quot;]      # sign-up: a fresh password, kept in the vault
+unbrowse_browse  do: [&quot;fill&quot;, &quot;@e9&quot;, &quot;vault:code:github.com:me&quot;]       # two-step sign-in: the one-time code from the vault
+unbrowse_browse  do: [&quot;fill&quot;, &quot;@e9&quot;, &quot;vault:otp&quot;]                      # one-time code not in the vault: wait for owner OTP input and inject immediately
+unbrowse_browse  do: [&quot;wait_otp&quot;, &quot;@e9&quot;, &quot;enter the 6-digit code&quot;]     # same, with custom prompt, --timeout, or --no-submit
+unbrowse_browse  do: [&quot;open_window&quot;, &quot;https://github.com/login&quot;]       # open a site in a visible browser window (--headed)
+unbrowse_browse  do: [&quot;show_window&quot;]                                   # relaunch the current site's browser in a visible window
 </code></pre>
 <ul>
 <li>The node fills a login only into a field whose page and own frame are on the login's site, and only with <code>fill</code>.

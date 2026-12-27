@@ -43,7 +43,10 @@ command below.</p>
    - The landing page URL and CTA, if any — kept identical across
      variants unless the user wants CTA itself tested as a variable.
    - How many variants per platform (default: 3, each a different hook
-     angle).</p>
+     angle). Google Search is the exception: Google mixes one ad's
+     headlines and tests the mixes itself, so the default there is one ad
+     whose headlines cover the angles between them. Write an ad per angle
+     only when the user wants to compare the angles.</p>
 </li>
 <li>
 <p><strong>Draft variants</strong>, one distinct hook angle per variant (e.g. pain
@@ -52,15 +55,21 @@ command below.</p>
    statistic, customer count, or claim not present in the source content.</p>
 </li>
 <li>
-<p><strong>Fit platform constraints.</strong> Apply the character guidance in
-   "Platform constraints" below and show the actual character count next
-   to each field — don't just assert it fits.</p>
+<p><strong>Fit platform constraints.</strong> Apply "Platform constraints" below, then
+   have the lengths counted rather than counting by eye, which is often
+   off by a few: write the drafts, in the output structure below, to a
+   file and run <code>python3 ${CLAUDE_PLUGIN_ROOT}/scripts/copy_check.py
+   &lt;file&gt;</code>. It counts each field as its platform does and fails one that's
+   too long, a written count that's wrong, a search ad with too few
+   headlines or descriptions to submit, two variants on one angle, and a
+   banned word. Fix what it marks FAIL, decide on its notes, and use its
+   counts in the tables. If it can't run, count by hand and say so.</p>
 </li>
 <li>
-<p><strong>Self-check before finalizing</strong>: scan every variant against the
-   banned-words list, confirm the CTA/link is identical across variants
-   (unless CTA is deliberately being tested), and confirm no two variants
-   in the same batch use the same hook angle. Then run the ad text alone
+<p><strong>Self-check before finalizing</strong>: confirm the CTA/link is identical
+   across variants (unless CTA is deliberately being tested), that every
+   claim is in the source, and that each search headline makes sense alone,
+   beside any other, and in any order. Then run the ad text alone
    (no tables or notes) through the AI-slop check, <code>node
    ${CLAUDE_PLUGIN_ROOT}/scripts/video/slop.js --text &lt;file&gt;</code>, and
    rewrite what it marks "Fix": stock phrases, "it's not X, it's Y", em
@@ -95,12 +104,17 @@ finalizing a real campaign, especially close to a limit.</p>
 <tr>
 <td>Google Search (RSA)</td>
 <td>Headline</td>
-<td>≤30 characters, up to 15 per ad</td>
+<td>≤30 characters, 3 to 15 per ad; Google suggests 8 to 10. No exclamation marks</td>
 </tr>
 <tr>
 <td>Google Search (RSA)</td>
 <td>Description</td>
-<td>≤90 characters, up to 4 per ad</td>
+<td>≤90 characters, 2 to 4 per ad</td>
+</tr>
+<tr>
+<td>Google Search (RSA)</td>
+<td>Display path</td>
+<td>Two parts, ≤15 characters each, optional</td>
 </tr>
 <tr>
 <td>Meta (Facebook/Instagram)</td>
@@ -128,9 +142,19 @@ finalizing a real campaign, especially close to a limit.</p>
 <p>Use this exact section order, as Markdown <code>##</code> headings, per platform
 requested:</p>
 <h5>[Platform Name]</h5>
-<p>A table per variant: <code>Variant | Hook Angle | Headline (chars) | Body/Primary
-Text (chars) | Description (chars, if applicable) | CTA</code>. Follow the table
+<p><strong>Meta and LinkedIn:</strong> one table with a row per variant: <code>Variant | Hook
+Angle | Headline (chars) | Primary Text (chars) | Description (chars, if
+applicable) | CTA</code> (LinkedIn calls its main text <code>Intro Text</code>). Follow it
 with one line per variant naming why that angle was chosen.</p>
+<p><strong>Google Search:</strong> a responsive search ad is a set of lines, not one
+headline: Google won't accept fewer than 3 headlines and 2 descriptions, and
+shows up to three and two of them at a time, in an order it picks. One table
+per ad: <code>Asset | Text (chars) | Angle</code>, with rows <code>Headline 1</code> to
+<code>Headline 8</code> or so, <code>Description 1</code> to <code>Description 3</code>, <code>Path 1</code> and
+<code>Path 2</code> if used, and the final URL. Every line stands on its own: no
+sentence split across two headlines, no "and that's why", no two that say the
+same thing. Whatever must always show (a legal line, the brand) is marked
+"pin", and nothing else is, since pinning leaves Google fewer mixes to test.</p>
 <h4>Formatting rules</h4>
 <ul>
 <li>Every variant in a batch must use a distinct hook angle — flag it if
@@ -159,4 +183,29 @@ with one line per variant naming why that angle was chosen.</p>
   export as wasted time).
 - Variant B leads with the mechanism itself as the selling point (how
   fast and simple it now is).
+</code></pre>
+<blockquote>
+<p>And the same offer as one Google search ad.</p>
+</blockquote>
+<pre><code>##### Google Search (RSA)
+
+| Asset | Text (chars) | Angle |
+|---|---|---|
+| Headline 1 | &quot;Export Reports In One Click&quot; (27) | Benefit |
+| Headline 2 | &quot;Stop Exporting By Hand&quot; (22) | Pain point |
+| Headline 3 | &quot;One-Click Report Export&quot; (23) | What it is (the search itself) |
+| Headline 4 | &quot;Skip The Copy And Paste&quot; (23) | Pain point |
+| Headline 5 | &quot;Pick A Report And A Format&quot; (26) | How it works |
+| Headline 6 | &quot;No Templates To Rebuild&quot; (23) | Objection |
+| Headline 7 | &quot;Ten Minutes Back Per Export&quot; (27) | Benefit, in numbers |
+| Headline 8 | &quot;Live For Every Customer&quot; (23) | Availability |
+| Description 1 | &quot;Pick a report and a format, and it's done. No templates and no copy-pasting.&quot; (76) | How it works |
+| Description 2 | &quot;Exporting by hand takes ten minutes a report. One click replaces the whole process.&quot; (83) | Pain point |
+| Description 3 | &quot;Live for every customer today, with nothing to set up.&quot; (54) | Availability |
+| Path 1 | reports | |
+| Path 2 | export | |
+| Final URL | https://example.com/export | |
+
+- Nothing is pinned: every line can follow any other, so Google is free to
+  test the mixes.
 </code></pre>

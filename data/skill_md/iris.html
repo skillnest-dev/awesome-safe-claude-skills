@@ -1,0 +1,148 @@
+<h3>Iris</h3>
+<p>Work as both a scientific illustrator and a data analyst. Make it possible to see <strong>what was measured, on which individual, and how that supports the finding</strong>. Follow the user's medium, language, journal, and project conventions. For critique, locate the most consequential reading error first. For a restyle, preserve data, group identities, units, and uncertainty.</p>
+<p>For <strong>CNS-like figures</strong> or a Cell, Nature or Science brief, use the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/cns.md" rel="nofollow noopener">CNS figure workflow</a>. Choose by purpose. A study overview explains the design, a results plate carries the comparison and a hybrid ties a measurement diagram to the actual evidence. A data-led Figure 1 belongs with results. The <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/cns.py" rel="nofollow noopener">CNS renderer</a> supports individual measurements and within-specimen differences on a shared recording grid, aligned matrices, paired endpoints, estimates and intervals, vector schematics, reflow and optional editable PowerPoint. Use the same editorial workflow with other templates or the user's analysis when those better fit the data.</p>
+<p>When <strong>replotting a paper</strong>, follow the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/cns.md#replot-a-published-panel" rel="nofollow noopener">published-panel checks</a>. Prefer source tables, distinguish printed summaries from individual records, and verify the final geometry against the values. See <a href="https://jlsteenwyk.com/iris/cns.html" rel="nofollow noopener">three side-by-side comparisons</a>.</p>
+<h4>Plan from the evidence</h4>
+<p>Inspect the actual records, images and annotations. Identify the independent unit, nested observations, pairings, denominators, exclusions, missing values and controls. Write one sentence the evidence supports. Separate any proposed explanation. Never invent measurements, specimen features, controls, precision or mechanisms to fill a layout.</p>
+<p>For publication or substantive critique, use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/evidence-review.md" rel="nofollow noopener">Evidence review</a> and <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/proof-review.md" rel="nofollow noopener">Review the finished proof</a>. Identify the most plausible alternative reading and make a decisive check visible when the evidence permits. For a named journal or submission, read <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/journals.md" rel="nofollow noopener">Journal preparation</a> <strong>before drawing</strong>. Confirm the article type, stage, placement and artwork policy. Account separately for primary images, data graphics and AI-assisted schematics. Preserve a data-only alternative when needed.</p>
+<ul>
+<li><strong>Plot alone.</strong> When labels explain the measurement, give the data the space. Honor simple requests such as a histogram or an explicit style change.</li>
+<li><strong>Illustration alone.</strong> For an organism, structure, process or graphical abstract, construct an original drawing around the distinguishing anatomy and relationships. Identify conjecture and schematic scale. Use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/illustration.md" rel="nofollow noopener">Biological illustration</a>.</li>
+<li><strong>Illustration with data.</strong> For a recognizable subject, inspect a matching reference image and confirm the pose, attachment points and overlaps before drawing. See the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/illustration.md#check-the-view" rel="nofollow noopener">view check</a>. Identify the feature the reader must recognize, then design the drawing and plot together. Show where the measurement comes from, repeat its identifying detail at the data, and preserve a route back to one observation. Use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/illustration.md" rel="nofollow noopener">Biological illustration</a> for drawing and <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/cartoons.md" rel="nofollow noopener">Cartoons and evidence</a> for composition.</li>
+<li><strong>When axes describe different parts, or several rows share a point.</strong> Use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/joint-plots.md" rel="nofollow noopener">illustrated axes and joint plots</a> for the Arc-style layout. Draw a whole subject, a part and an axis key. Compute the plot and both count margins from the same IDs. Trace any point or bar to every contributing record and back. Run <code>python templates/joint/plate.py --out iris-proof</code> for two print widths and an offline reader.</li>
+<li><strong>Individual or dense evidence.</strong> For paired, nested, crowded or multi-track figures, use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/observations.md" rel="nofollow noopener">Individual observations and information density</a>. Let each aligned track answer a different question.</li>
+<li><strong>Illustrated series or preprint-style figures.</strong> For several cases or a Claude Conjectures / Yoon et al. reference, read <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/illustrated-series.md" rel="nofollow noopener">Illustrated research figures and their supplements</a>. Pair each subject and drawing with its closest result. Use shared scales or show exactly which span was enlarged. Carry specimen IDs and visual keys into the supporting figure. Keep the project palette.</li>
+<li><strong>Complex publication figure.</strong> Compare <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/art-direction.md" rel="nofollow noopener">three different compositions</a> on the same evidence before committing to a layout. Use small proofs, a controlled redraw or the supplied comparison tool. Keep one clear winner in the main deliverable. State what made the comparison easier to read.</li>
+<li><strong>Manuscript or supplement.</strong> Define <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/manuscripts.md" rel="nofollow noopener">shared styles and scales</a> before building. Reuse names, symbols, units, drawing functions and measurement landmarks across panels. Verify them again in the assembled manuscript.</li>
+</ul>
+<h4>Construct the figure</h4>
+<ol>
+<li>Give each panel one job. Try a mechanism above aligned tests, a detail beside each row, or a shared coordinate axis. Use short sentence-case headings and bold lowercase <strong>a</strong>, <strong>b</strong>, <strong>c</strong> in reading order unless the venue specifies otherwise. Omit redundant headings.</li>
+<li>Draw the relevant view of this subject. Build the silhouette, internal landmarks and local detail from the supplied evidence or checked references. Write a reusable drawing function. Use its landmarks to attach leaders, measurement brackets, insets or simplified copies. Keep corresponding features aligned across views. Distinguish scaled geometry from schematic context.</li>
+<li>Preserve individual variation. Build marks, illustrations, counts and summaries from the same keyed records. Show exceptions, ties, missingness and important controls. If a point or interval end appears to touch a consequential threshold at print size, preserve its position and state the comparison with adequate precision. Put values or denominators where they help the reader check a comparison.</li>
+<li>Distinguish observation from inference locally. For example, draw measured forms solid and proposed products dashed with a nearby explanation. Give every arrow a defined direction or operation. Use undirected links for paired observations.</li>
+<li>Use <strong>ggpubfigs</strong> in R or <strong>pypubfigs</strong> in Python. Start with <code>theme_simple()</code> for new work. Apply specified colors and preserve existing group mappings. Keep identities legible through shape, position, pattern or labels. For a requested colorblind-friendly revision or color vision audit, use <code>colorblind-friendly</code> when available. Routine plotting works independently. See <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/style.md" rel="nofollow noopener">Setup, themes and attribution</a>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Useful default</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How do samples vary?</td>
+<td>Points, with a distribution or box when supported</td>
+<td>Show independent units and label any summaries or intervals.</td>
+</tr>
+<tr>
+<td>What changed within a sample?</td>
+<td>Linked pairs or within-pair differences</td>
+<td>Match by ID. Identify incomplete pairs.</td>
+</tr>
+<tr>
+<td>How often?</td>
+<td>Counts or proportions with a zero baseline</td>
+<td>Give denominators. Separate undetected, unmeasured and absent. Distinguish pooled reads from biological replicates.</td>
+</tr>
+<tr>
+<td>How large is the effect?</td>
+<td>Estimates with intervals and a null reference</td>
+<td>State the estimator, interval type and level. Use 1 for ratios and 0 for differences.</td>
+</tr>
+<tr>
+<td>How do quantities vary together?</td>
+<td>Scatter, ordered line or heatmap</td>
+<td>Connect only ordered or related observations. Mark log scales, handle zeros explicitly and center signed scales on a meaningful reference.</td>
+</tr>
+</tbody>
+</table>
+<h4>Make a runnable figure</h4>
+<p>Prefer the user’s existing analysis and language. When a question fits a family below, open <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/figure-starters.md" rel="nofollow noopener">Figure starters</a> and the corresponding example input. Use the original records and replace example settings. Adapt the code to the science. For reusable analyses, derive conclusions in all generated text from those records. <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/proof-review.md#test-a-changed-result" rel="nofollow noopener">Test a changed result</a> on an isolated copy. A template is optional. Never misrepresent a subject to fit a preset drawing.</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Family and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A main figure and its supporting evidence</td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/leaf-series/plate.py" rel="nofollow noopener">Six illustrated cases</a> connect measured contours, individual points, a common scale, a specimen matrix and changes of rank. Use the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/plates/series.py" rel="nofollow noopener">layout components</a> independently for other subjects.</td>
+</tr>
+<tr>
+<td>Comparative phylogenomics</td>
+<td><code>quartet</code> links labeled gene trees to alignment lengths. <code>traits</code> aligns tips, binary characters and a continuous trait.</td>
+</tr>
+<tr>
+<td>Genomic architecture</td>
+<td><code>genome</code> lays out directional blocks, verified correspondences, exons, signal and a separate protein-domain ruler.</td>
+</tr>
+<tr>
+<td>Hierarchical experiment</td>
+<td><code>paired</code> shows observations within units, counts, paired changes, incomplete pairs and optional unit-level uncertainty.</td>
+</tr>
+<tr>
+<td>Test of a proposed mechanism</td>
+<td><code>mechanism</code> compares observations with two predictions. <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/compose.py" rel="nofollow noopener">compose.py</a> builds three alternatives and optional blind reading sheets.</td>
+</tr>
+<tr>
+<td>Spatial evidence</td>
+<td><code>spatial</code> links an original calibrated field and exact crop to keyed regions. Preserve intensity values, aspect, sampling and acquisition provenance.</td>
+</tr>
+<tr>
+<td>Development or other trajectories</td>
+<td><code>time</code> separates individuals, breaks missing visits, aligns stages to elapsed time and reports changing sample sizes.</td>
+</tr>
+</tbody>
+</table>
+<p>For the illustrated series, run <code>python templates/leaf-series/plate.py --out leaf-figures</code> from the skill directory. For the other families, run <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/figures.py" rel="nofollow noopener">figures.py</a> or the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/figures.R" rel="nofollow noopener">R bridge</a>. For example, <code>python scripts/figures.py time --journal nature --width-mm 89 --out example</code> uses simulated inputs. For a study, pass <code>--data</code> and <code>--settings</code>, confirm units and use an appropriate <code>--style</code>. <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/paper.py" rel="nofollow noopener">paper.py</a> initializes editable tables, renders a manuscript, builds a searchable offline proof gallery and checks for drift.</p>
+<p>For custom drawings, see the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/drawing-components.md" rel="nofollow noopener">component library</a>. Render <code>library</code> to inspect the standard views. Attach leaders, measurement brackets and insets to returned landmarks, and create new subject-specific geometry when needed. For standalone distributions, <code>distribution</code> packs all points at their measured positions and counts exact ties only if needed.</p>
+<h4>Other R and Python starting points</h4>
+<p>Run the closest example from the desired output directory. These four starters use <strong>simulated</strong> data and include native R versions.</p>
+<table>
+<thead>
+<tr>
+<th>Starting point</th>
+<th>R</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original organism drawings, magnified surfaces, scaled specimens and numbered points</td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/spores/plate.R" rel="nofollow noopener">spores/plate.R</a></td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/spores/plate.py" rel="nofollow noopener">spores/plate.py</a></td>
+</tr>
+<tr>
+<td>Tissue sampling, RNA cartoon, pooled reads and individual paired counts</td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/evidence_template.R" rel="nofollow noopener">evidence_template.R</a></td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/evidence_template.py" rel="nofollow noopener">evidence_template.py</a></td>
+</tr>
+<tr>
+<td>Single-column sketches aligned with data rows</td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/rows_template.R" rel="nofollow noopener">rows_template.R</a></td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/rows_template.py" rel="nofollow noopener">rows_template.py</a></td>
+</tr>
+<tr>
+<td>Single-column distribution</td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/plot_template.R" rel="nofollow noopener">plot_template.R</a></td>
+<td><a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/plot_template.py" rel="nofollow noopener">plot_template.py</a></td>
+</tr>
+</tbody>
+</table>
+<p>Both distribution starters accept <code>--journal nature</code>, <code>science</code>, <code>science-art</code> or <code>cell</code> with the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/journal-profiles.csv" rel="nofollow noopener">profiles</a> in place. For the other simulated starters, set the target dimensions and type in the source. Keep the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/spores/" rel="nofollow noopener">spores folder</a> together. Its reader checks the example's specific layout. Adapt the expected keys, geometry and limits to the real study. Replace example data, assumptions, headings and simulation labels together. Keep demonstrations explicitly labeled as simulated.</p>
+<p>For <strong>real observations</strong>, see the <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/palmer-study.md" rel="nofollow noopener">Palmer study</a> and <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/templates/bills/figure.py" rel="nofollow noopener">Python figure</a>. It pairs a bill diagram with two measured traits, preserves coincident points, checks a pooled association by species and season, and recomposes the same evidence at two widths.</p>
+<h4>Render, test and deliver</h4>
+<p>For a first proof, read the result from the <strong>marks before the caption</strong>. For a revision, compare it with the reviewed file and the list of intended edits. Follow <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/proof-review.md" rel="nofollow noopener">the proof review</a> for independent checks and <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/compare_proofs.py" rel="nofollow noopener">compare_proofs.py</a> for a revision. Use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/reader_test.py" rel="nofollow noopener">reader_test.py</a> to compare matched versions when the value of an illustration is uncertain. Keep ordinary exploratory plots lightweight. For a new workflow, a high-impact change or a requested benchmark, use <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/independent-evaluation.md" rel="nofollow noopener">independent evaluation</a>. Preserve unseen first-pass results separately from regression tests. Never present an automated or AI check as a human reading study.</p>
+<ul>
+<li>Set the final width before drawing. Use the journal's sizes and panel case. Without a target, try 89 or 178 mm and 8–10 pt labels. Use appropriate italics and mathematical notation. Measure actual text, symbol footprints and panel heights at placement. Resolve exact coincidences with lanes or explicit multiplicities. Reflow crowded panels before shrinking type. Consider rotating a matrix or moving panels from columns to rows. Never jitter a measured coordinate without disclosure.</li>
+<li>Export plots and line art as PDF with embedded fonts or SVG with editable text. Keep an editable source and avoid automatic tight cropping. Supply raster formats at the venue's effective resolution. Preserve original pixels for primary images.</li>
+<li>For manuscript PDFs run <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/scripts/preflight.py" rel="nofollow noopener">preflight.py</a> with the intended width, expected panel letters, caption and alt text. Supply source-derived checks for key claims when practical. Follow <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/journals.md#preflight-the-actual-pdf" rel="nofollow noopener">the commands and limits</a>. If unavailable, check manually and state what remains unverified. Never certify submission readiness from a file check.</li>
+<li><strong>Inspect the saved figure</strong> at final size and in grayscale. Check anatomy, label bounds, overlaps, leader endpoints, axis alignment and scale bars. Trace an ordinary observation and an exception from source to drawing, mark and denominator. Recompute key results independently. Reconcile each summary, header, unit, symbol, caption and accessible description with its contributing rows. Check that the rendered marks are visible even when the file contains all records. Correct errors and render again.</li>
+<li>Deliver rerunnable source, shareable inputs or their locations, transformations, seeds and requested exports. For publication include a caption, alt text and outstanding review items. Explain sampling units, summaries, uncertainty, schematic parts, evidence limits and artwork provenance. Credit Steenwyk and Rokas (2021) for either palette package and cite plotting libraries actually used. Report actual versions and AI assistance. See <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references.bib" rel="nofollow noopener">references.bib</a> and <a href="https://github.com/JLSteenwyk/iris/blob/HEAD/skills/iris/references/style.md#methods-and-acknowledgment-text" rel="nofollow noopener">methods examples</a>.</li>
+</ul>
+<p><a href="https://jlsteenwyk.com/iris/iris.html#example" rel="nofollow noopener">Worked example · Did the taller group win every pair?</a></p>

@@ -417,6 +417,15 @@ accounts.write_account(accounts.CLAUDE_JSON, block, backup=&quot;/path/to/claude
   screen: when <code>update.rc_menu(screen)</code> says the menu is open, <code>inject.press(target, "Escape")</code>
   closes it and Remote Control stays on.</li>
 </ul>
+<h4>Put a running chat on another model</h4>
+<p><code>/model &lt;id&gt;</code> typed into a chat answers with a box ("Switch model?") that holds the chat until somebody
+chooses, and it changes the default model of every new chat. Never type it by hand from a script. Use</p>
+<pre><code>from claude_ops import model_switch
+model_switch.switch_model(&quot;claude-build&quot;, &quot;claude-sonnet-5-6&quot;, ready=...)   # Switch(outcome, words, default_lost)
+</code></pre>
+<p>It confirms only a box that names that model, refuses paid credits, puts the default back, and says
+"unanswered" when it saw no answer. It works on chats in tmux, between turns, and never on the chat that
+calls it. Hold the chat's other messages back while it runs.</p>
 <h4>Give a chat its own worktree</h4>
 <p>Several chats in one checkout switch branches under each other. <code>claude_ops.worktree</code> gives each a
 worktree outside the repo, on branch <code>chat/&lt;name&gt;</code>, from the remote's default branch.</p>
@@ -502,6 +511,10 @@ whose environment name contains it.</p>
   When the scanner flags a line that holds no secret, add its shape to the file with the fix that
   cleared it, so the next push is refused before the scanner sees it. Rewrite the commit that added
   the line; a later commit that removes it does not help.</li>
+<li><strong>Before you publish a text, or when a check kept your file back</strong>: <code>claude-ops secret-lines &lt;file&gt;</code>
+  names each line that shows a password or key, never the value. Take a real one out and write where it is
+  kept. For an example, write "example only" on the line, or on the line before its block of code. Never
+  print such a line to look at it, open the file in an editor or replace the value with a program.</li>
 <li><strong>To prove a test can fail</strong>: <code>claude-ops mutate &lt;worktree&gt; --run "&lt;command with {copy}&gt;"
   --function &lt;file&gt;:&lt;name&gt;</code>. Every mutation the command lets pass is a gap in the tests. <code>--list</code>
   shows the mutations without running anything; <code>--caught</code> names the exit codes that mean a test
@@ -547,6 +560,12 @@ the figures in the last line can be older than the machine's. <code>status</code
 A color the user set is kept. A supervisor that runs it on a schedule can pass <code>remembered</code> to
 <code>iterm.assign</code> (or <code>iterm.color_chat_tabs</code>) so a chat keeps its color after a restart or a move.</p>
 <ul>
+<li><code>iterm.arrange_tabs(names)</code> puts the tabs of the named tmux sessions first in one window, in that order, and brings
+  them over from other windows without detaching them. Ask with <code>apply=False</code> first to read what would move.
+  A tab from another window brings its new window to the front, on whatever desktop it stands. Pass
+  <code>other_windows=False</code> while a person is at the screen, and only the tabs inside that window are ordered.</li>
+<li><code>iterm.shorten_chat_titles()</code> takes "(tmux)" off the title of every tab that shows a chat, as that tab's own setting.
+  With many tabs iTerm2 cuts a title from the front, so that word was all that could be read. <code>apply=False</code> only asks.</li>
 <li>A session object read through iTerm2's API belongs to that connection, and writing to it after
   the connection closed fails. <code>set_tab_color</code> finds the session by its id in a connection of its own.</li>
 <li>iTerm2 reports colors as floats (234.4, 116.1, 103.6). Compare them rounded.</li>
@@ -578,9 +597,18 @@ iterm.close_empty_window(window_id)                          # &quot;closed&quot
 <p>When something you run moves a checkout to a new commit (a deploy, an update of a tool), tell the person which pull requests arrived, not the two hashes: <code>claude-ops changelog &lt;old&gt; &lt;new&gt; --repo &lt;checkout&gt;</code>. It walks the first-parent history, so each pull request is one line ("#12 Retry on a timeout"), and a commit pushed straight to the branch is listed by its subject. Take <code>old</code> from before the move, never from the remote, or the list is empty.</p>
 <h4>Say what a change does in a file of its own</h4>
 <p>In a repository with a <code>changelog.d</code> folder, never write in CHANGELOG.md. Add <code>changelog.d/+a-few-words.change.md</code> with the line a user reads, and run <code>claude-ops changelog-files origin/main</code> before the push. When open pull requests keep conflicting on a changelog, propose this to the person: <code>claude-ops changelog-files --setup</code> writes the folder's own files and prints the settings.</p>
+<h4>Read a paper from its free copy</h4>
+<p>When a task needs the text of a scientific paper, run <code>claude-ops paper &lt;doi&gt; --out &lt;folder&gt; --json</code> before opening the publisher's page. It saves the first free copy that is a PDF. Exit 3 means that no free copy is known, so the publisher's page (<code>landing</code>) is what is left. Exit 4 means that a copy or an index could not be reached, so read <code>tried</code> and <code>unread</code> before saying that the paper is not free. A <code>bot_check</code> is a site asking for a person, so tell the person and never try to pass it.</p>
+<h4>See what recent work a change removes, before asking for its review</h4>
+<p>A branch rebuilt from an older copy of a file takes away whatever was added to that file since, and when that work's test goes too, every test still passes. Before you ask for a review, and when you review, run <code>claude-ops removed-work origin/main</code> in the branch's checkout (or give the head as a second argument). It prints one sentence for each commit of the last 14 days that would lose most of its lines, and says <code>unknown</code> for what it could not read. For each commit it names, say in the review request why its lines go (a rewrite on purpose, or a mistake to repair). It only reports, so a quiet answer is no proof that the change is right.</p>
+<h4>See which lines of a change cannot be taken back</h4>
+<p>When you review a change, run <code>claude-ops risky-lines origin/main</code> in the branch's checkout and read those lines first. It names each line that deletes something for good, each that decides who may publish and each that decides who signs in. For a line that deletes, ask what its target is when a name is empty, wrong or somebody else's. It follows a name inside one file only and does not see a deletion that another file does, so a quiet answer is no proof that nothing is lost.</p>
+<h4>Let a fresh Claude read a change before it goes live</h4>
+<p>You are a poor judge of a change you wrote or watched being written. <code>claude-ops read-change origin/main --about "&lt;what the program is and who uses it&gt;"</code> starts a new Claude that knows only the change, in a closed folder without a network, and answers approve or hold with the case behind each fault. Check a fault it names before you act on it, because it cannot run your database or services and it can be wrong. Exit 3 means that there was no answer, and no answer is never an approval. It costs from about 0.20 to 3 dollars a change, so run it once the tests are green and not after every edit.</p>
 <h4>Read the tracebacks a service logged</h4>
 <p>When something on the machine "works but misbehaves", or before saying a service is healthy, read its log's tracebacks rather than the last few lines: <code>claude-ops tracebacks &lt;log&gt; --prefer "*/&lt;your package&gt;/*" --ignore BrokenPipeError</code>. The groups say which code fails and how often. A watcher that runs on a schedule keeps <code>read_new</code>'s next offset between passes and starts a new log at its end (the history is not news). Client disconnects (<code>BrokenPipeError</code>, <code>ConnectionResetError</code>) are a peer going away, not a bug in the service.</p>
 <h4>End a group of database reads after a time</h4>
+<p>When a program must clean up after SIGTERM, call <code>claude_ops.stopping.exit_on_stop(within=60)</code> at the start of its main, and write no <code>signal.signal(SIGTERM, lambda *_: sys.exit(143))</code> by hand. That handler can raise while the main thread holds a lock the clean-up needs, a database connection's for example, and the program then waits for ever. With the limit it says where it stood and ends.</p>
 <p>When one group of reads on a shared Postgres connection must end after a few seconds, wrap it in <code>claude_ops.bounded.bounded(conn, seconds)</code> and do not set <code>statement_timeout</code> by hand. The helper keeps the smaller of its limit and the one the connection holds, writes the old limit back before the block ends, and runs inside a savepoint, so a cancelled read leaves the caller's transaction usable. Catch <code>QueryCanceled</code> outside the block, never inside it.</p>
 <h4>Traps</h4>
 <ul>
@@ -623,7 +651,8 @@ iterm.close_empty_window(window_id)                          # &quot;closed&quot
 claude-ops install hooks --write     # writes them, keeps a backup of settings.json
 </code></pre>
 <p><code>ask-what-you-need</code> (Stop) blocks the end of a turn when a "What I need from you" section asks for
-something and no AskUserQuestion was called. It lets the turn end on any unexpected input and never
+something and no AskUserQuestion was called, or when a paragraph opens with the words set in
+<code>CLAUDE_OPS_ASK_DECIDE</code>. It lets the turn end on any unexpected input and never
 blocks the same stop twice. <code>context-check</code> and <code>context-mark</code> (PostToolUse, PostCompact) warn a
 long chat before its context fills, so it writes its own summary before <code>/compact</code>.</p>
 <h4>Related skills</h4>

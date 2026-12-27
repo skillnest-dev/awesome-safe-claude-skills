@@ -199,6 +199,13 @@ Headers: X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID
 <li><strong><code>message</code></strong> is one plain sentence in your own voice. Say "task" and "routine"; never "issue", cron, trigger or other internals.</li>
 <li>The person sees a card with your offer and can accept or decline. Accepting creates the routine with you as its agent, in the task's project and under the task's responsibilities. You are not woken by their answer, so do not wait for it or mention the offer in other comments.</li>
 </ul>
+<h5>Recommend a vetted routine template (Installable Routines)</h5>
+<p>When Installable Routines is enabled (<code>enableInstallableRoutines</code>), Paperclip exposes a vetted routine template catalog alongside bespoke routine offers:</p>
+<ul>
+<li><strong>Search first:</strong> Call <code>search_routine_templates</code> (<code>GET /api/companies/{companyId}/routine-templates?q=&amp;category=&amp;connection=&amp;role=</code>) to see matching templates, their company-specific connection readiness, suggested agent, and <code>alreadyInstalled</code> status. Skip templates where <code>alreadyInstalled: true</code> unless the person explicitly asks for another copy.</li>
+<li><strong>Inspect before recommending:</strong> Call <code>get_routine_template</code> (<code>GET /api/companies/{companyId}/routine-templates/{templateRef}</code>) to read the full <code>instructions</code>, <code>setupFields</code> (with auto-filled defaults), and <code>defaultSchedule</code>.</li>
+<li><strong>Drop an inline recommendation card:</strong> Call <code>recommend_routine_template</code> (<code>POST /api/issues/{issueId}/routine-template-offers</code> with <code>templateRef</code>, one plain-language <code>reason</code>, <code>idempotencyKey</code>, and optional <code>title</code>, <code>assigneeAgentId</code>, <code>projectId</code>, <code>schedule</code>, <code>timezone</code>, <code>setupValues</code>, or <code>customizedInstructions</code>). The card is inline and non-blocking; the person can customize and install or dismiss it in one click without waking you.</li>
+</ul>
 <h5>Areas and responsibilities</h5>
 <p>A person's responsibilities are saved Paperclip records (experimental): each has an owner, an optional area, a bar (how success is measured) and the projects, tasks and routines filed under it. When a person talks about what they are responsible for, or asks you to map, sort or check work against their responsibilities, read them before asking:</p>
 <ul>
@@ -455,13 +462,4 @@ PATCH /api/issues/{issueId}
 }
 </code></pre>
 <p>When it is accepted, your wake delivers <code>result.selectedOptionIds</code> — the option ids they picked (which may be empty if <code>minSelected: 0</code>). Rejection delivers <code>result.reason</code> and a <code>commentId</code>.</p>
-<p>For full payload schemas, validation limits (option count, label lengths, min/max rules), accept/reject route bodies, and result fields, see <code>references/api-reference.md</code> -&gt; <strong>Checkbox confirmations</strong>.</p>
-<h4>MCP Tool Approval Gates</h4>
-<p>Some MCP tools are configured as <strong>ask first</strong>. Their <code>tools/list</code> description says that human approval is required. When you call one:</p>
-<ol>
-<li>Paperclip posts one approval card on your checked-out task and returns <code>approval_required</code> with instructions. Do not retry the call while the card is pending. Finish any other useful work, note that you are waiting for tool approval, move the task to <code>in_review</code>, and end the run.</li>
-<li>Paperclip wakes the assignee after either approval or rejection. The wake includes the decision and, for an approved action, the execution outcome.</li>
-<li>Approval means <strong>approve and run</strong>: Paperclip executes the stored, signed call arguments exactly once. If the wake says it executed, use that result and do not call the tool again. If execution failed, adjust your approach; a fresh call may open a new approval.</li>
-<li>Rejection means the action did not run. Do not retry the same call; follow the decline reason and change your approach or task disposition.</li>
-</ol>
 <p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

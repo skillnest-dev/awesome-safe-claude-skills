@@ -1,0 +1,100 @@
+<h3>Dotta Experiments</h3>
+<p>One object, built as a real 3D model from many true parts, drawn as clean pixel art. Three finished ones come along:</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>What it is</th>
+<th>Start from it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>katana</code></td>
+<td>sword with a cherry branch, chain and petals; looks: pixel, blocks, cel</td>
+<td>blades, shafts, anything held still and looked at</td>
+</tr>
+<tr>
+<td><code>pistol</code></td>
+<td>slide, magazine, sight, laser, lamp, silencer, colour themes, shots, comes apart into 80 pieces; looks: pixel, blocks</td>
+<td>anything with moving parts and attachments</td>
+</tr>
+<tr>
+<td><code>f35</code></td>
+<td>jet in flight over a coast by night, wingmen, enemies, missiles, flares, cameras, pilots who talk; look: pixel</td>
+<td>anything that flies or drives through a scene</td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;skill&gt;</code> below is the folder this file is in. Its scripts find the project from the current folder or from <code>--project=&lt;folder&gt;</code>. Never write into the skill folder: everything that belongs to the user lives in their project.</p>
+<h4>First</h4>
+<ol>
+<li>No project yet? <code>node &lt;skill&gt;/scripts/new-project.mjs &lt;folder&gt; "&lt;Name&gt;"</code>, then <code>npm install</code> and <code>npm run dev</code> in that folder. It gets all three objects; <code>--with=katana</code> takes only some.</li>
+<li>Read <code>notes/taste.md</code> in the project: what this user likes and has turned down. It decides more than anything below.</li>
+<li>Start the dev server if it is not running (<code>npm run dev</code>, the port is in <code>package.json</code>).</li>
+<li>Look before changing anything: <code>node tools/flat.mjs katana 4</code> writes <code>shots/katana-4.png</code>.</li>
+<li>Read <a href="https://github.com/aimrdy/dotta-experiments/blob/HEAD/skills/dotta-experiments/references/engine.md" rel="nofollow noopener">references/engine.md</a>, and for the pistol or the jet also <a href="https://github.com/aimrdy/dotta-experiments/blob/HEAD/skills/dotta-experiments/references/pistol.md" rel="nofollow noopener">references/pistol.md</a> or <a href="https://github.com/aimrdy/dotta-experiments/blob/HEAD/skills/dotta-experiments/references/jet.md" rel="nofollow noopener">references/jet.md</a>.</li>
+</ol>
+<p>Needs Node 20.19 or newer, and Chrome or Edge with WebGPU for the picture tools. The desktop app is for Windows and needs Rust. Making the sounds anew needs Python with numpy, scipy and soundfile; the finished ones are included.</p>
+<h4>Where things are</h4>
+<p><code>src/flat/&lt;id&gt;/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name, place in the menu, page colour, icon crop</td>
+<td><code>meta.js</code></td>
+</tr>
+<tr>
+<td>Shape and parts</td>
+<td><code>model.js</code></td>
+</tr>
+<tr>
+<td>Colours, metal, lines on the surface, how light runs over it</td>
+<td><code>look.js</code>; colour themes of the pistol in <code>themes.js</code></td>
+</tr>
+<tr>
+<td>Outlines, wall, light shafts, shadow, how it is put on the screen</td>
+<td><code>post.js</code></td>
+</tr>
+<tr>
+<td>Floating, turning, zoom, moving parts, views, when the lights run</td>
+<td><code>index.js</code></td>
+</tr>
+<tr>
+<td>The look in blocks, the cel look</td>
+<td><code>blocks.js</code>, <code>cel.js</code> (katana)</td>
+</tr>
+<tr>
+<td>Loose petals</td>
+<td><code>petals.js</code> (katana)</td>
+</tr>
+<tr>
+<td>Attachments, fire, sounds</td>
+<td><code>kit.js</code>, <code>glow.js</code>, <code>sound.js</code> (pistol)</td>
+</tr>
+<tr>
+<td>Weapons, manoeuvres, scenes and what the pilots say, clouds, land</td>
+<td><code>arsenal.js</code> and <code>arms.js</code>, <code>flight.js</code>, <code>story.js</code>, <code>clouds.js</code>, <code>sky.js</code> (jet)</td>
+</tr>
+</tbody>
+</table>
+<p>Shared: <code>src/flat/switch.js</code> (switch between looks, view buttons, colour dots, attachment bar), <code>src/flat/scenes.js</code> (menu), <code>src/flat/stage.js</code> (wall), <code>src/flat/forge.js</code> (helpers and colours), <code>src/style.css</code>. A new folder with <code>meta.js</code> and <code>index.js</code> shows up in the menu by itself.</p>
+<h4>The jobs</h4>
+<p><strong>A new object.</strong> Follow <a href="https://github.com/aimrdy/dotta-experiments/blob/HEAD/skills/dotta-experiments/references/new-weapon.md" rel="nofollow noopener">references/new-weapon.md</a>. It starts with <code>node &lt;skill&gt;/scripts/new-weapon.mjs &lt;id&gt; "&lt;Name&gt;" [--from=katana|pistol|f35]</code>, which makes a working copy.</p>
+<p><strong>A movement.</strong> Take curves and numbers from <a href="https://github.com/aimrdy/dotta-experiments/blob/HEAD/skills/dotta-experiments/references/motion.md" rel="nofollow noopener">references/motion.md</a> before inventing any.</p>
+<p><strong>A change.</strong> Find the file above, change it, look at it from the side, from behind, from close by and from far away in one go:
+<code>node tools/flat.mjs &lt;id&gt; 4 --pose=0,0,0.1,1,0,0,5,front:0.2,0,3.3,1,0,0,5,back:0,0,0.1,2.6,-2.6,-1.4,5,near:0,0,0.1,0.7,0,0,5,far</code>
+The seventh number is the clock of the lights: 5 is quiet, 0 to 2.5 is the big shimmer, 6 to 10 the small ones. <code>--style=1</code> shows the block look, <code>--style=2</code> the cel look. The jet has its own tool: <code>node tools/f35.mjs views</code>, <code>play &lt;scene&gt; &lt;seconds,...&gt; [trio]</code>.</p>
+<p><strong>Something moves badly or looks soft.</strong> <code>node &lt;skill&gt;/scripts/motion.mjs &lt;id&gt;</code> (katana, pistol and copies of them) measures the live frame rate, how evenly it floats and how sharp the pixels stay while it is dragged. "Low FPS" is seldom the frame rate: read the section on motion in engine.md first.</p>
+<p><strong>A desktop app (Windows).</strong> <code>npm run app -- &lt;id&gt;</code> draws the icon, builds, and puts <code>&lt;Name&gt;.exe</code> on the desktop; <code>--to=&lt;folder&gt;</code> puts it elsewhere. While the dev server runs, every saved change is also built into <code>dist</code>, and an open exe reloads by itself.</p>
+<h4>Ending a round</h4>
+<ol>
+<li><code>node &lt;skill&gt;/scripts/finish.mjs "&lt;what changed&gt;"</code>. It renews stale menu pictures, opens every object, and adds a line to <code>notes/changelog.md</code>. It stops when one has errors.</li>
+<li>If the user liked, disliked or corrected something, write it into the project's <code>notes/taste.md</code>.</li>
+</ol>

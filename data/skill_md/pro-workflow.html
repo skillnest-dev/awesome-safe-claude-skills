@@ -17,7 +17,7 @@
 <li>Establish the baseline. For a defect, reproduce it and identify the first point where actual and expected behavior diverge. A broken environment is a separate problem. Record what you could verify.</li>
 <li>Choose the smallest change that explains the difference. Prefer an existing boundary over a new layer. If several decisions interact, give a brief plan with the affected files and verification steps. Honor requests to approve a plan first.</li>
 <li>Implement within scope. When practical, add a test that fails for the observed reason. Work in small slices. Divide independent investigations by question and edits by file ownership. Review the combined diff yourself.</li>
-<li>Repeat the original case and the nearby case on the final state. Run the project's applicable checks. Inspect what the user receives, including the built command, response or rendered result when relevant.</li>
+<li>Repeat the original case and the nearby case on the final state. Run the project's applicable checks. Use the project's <code>verify</code> skill when one exists. Inspect what the user receives, including the built command, response or rendered result when relevant.</li>
 </ol>
 <p>For a worked example, see <a href="https://github.com/rohitg00/pro-workflow/blob/HEAD/skills/pro-workflow/examples/reconnect.md" rel="nofollow noopener">a retry that delivers twice</a>.</p>
 <h4>Use capabilities that are present</h4>
@@ -35,6 +35,11 @@
 <td>Understand an unfamiliar path</td>
 <td><code>module-map</code></td>
 <td>Trace the first caller and the final state change.</td>
+</tr>
+<tr>
+<td>Check a change in the running app</td>
+<td>A project <code>verify</code> skill, or <code>/verify</code> in Claude Code</td>
+<td>Start the app and exercise the changed path. Record the steps that worked.</td>
 </tr>
 <tr>
 <td>Find an earlier decision</td>

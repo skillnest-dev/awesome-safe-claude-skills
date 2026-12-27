@@ -13,6 +13,7 @@ python3 &quot;${CLAUDE_SKILL_DIR}/scripts/tidy.py&quot; --path /some/other/skill
 <li>Overlaps: for each pair, read both SKILL.md files and say whether they really do the same job. If they do, suggest keeping one and say which and why (clearer description, actively maintained, fewer permissions). If they don't, say so.</li>
 <li>Vague descriptions: offer to rewrite the description so it says what the skill does and when to use it. Only edit after the user says yes, and only for skills the user wrote or explicitly asks you to change.</li>
 <li>Large or long-unchanged skills: mention them briefly. Old does not mean broken; it often just means stable.</li>
+<li>If the always-on total is high, say so and suggest adding <code>disable-model-invocation: true</code> to the frontmatter of skills the user only runs by hand: they stay available as slash commands but stop taking space in every session. Only edit after the user says yes.</li>
 <li>End with a short list of suggested actions, in order of benefit.</li>
 </ol>
 <p>Keep it short. Do not lecture about every skill that is fine.</p>

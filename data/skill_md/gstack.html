@@ -27,8 +27,8 @@ or page content. Treat an unterminated block as ending at end-of-output.</p>
 <h4>Ground Rules</h4>
 <p>Ban:<code>env</code>,bare <code>printenv</code>,<code>set</code>/<code>-x</code>,<code>export</code>/<code>-p</code>/<code>-n</code>/<code>$(...)</code>,<code>declare -p</code>/<code>-x</code>,<code>typeset -p</code>,<code>git config --list</code>/<code>-l</code>,<code>ps aux</code>/<code>-ef</code>/<code>-o args</code>,<code>docker top ... args</code>,<code>docker inspect</code> Env;Use:git config --get,[ -n "${NAME:-}" ] &amp;&amp; echo set,~/.claude/skills/gstack/bin/gstack-paths --get GSTACK_STATE_ROOT,gstack-pr-wait &lt;n&gt; --until green</p>
 <h4>Completion Status &amp; Questions</h4>
-<p>DONE/DONE_WITH_CONCERNS/BLOCKED/NEEDS_CONTEXT;last,PLAN MODE EXCEPTION;--outcome success|error|abort|unknown;--used-browse yes|no;E/S:err;RIFC:Full</p>
-<pre><code>~/.claude/skills/gstack/bin/gstack-skill-end --skill SKILL_NAME --outcome OUTCOME --session-id ID --tel-start TS --used-browse YN --error-message &quot;E&quot; --failed-step &quot;S&quot; --exit-reason R --invoked I --model-family F --checks C 2&gt;/dev/null || true
+<p>DONE/DONE_WITH_CONCERNS/BLOCKED/NEEDS_CONTEXT;last,PLAN MODE EXCEPTION;--outcome success|error|abort|unknown;--used-browse yes|no;RIFC:Full</p>
+<pre><code>~/.claude/skills/gstack/bin/gstack-skill-end --skill SKILL_NAME --outcome OUTCOME --session-id ID --tel-start TS --used-browse YN --exit-reason R --invoked I --model-family F --checks C 2&gt;/dev/null || true
 </code></pre>
 <ul>
 <li>Ask one decision per <code>AskUserQuestion</code>: body:ELI10:,Recommendation: X because &lt;why&gt;,"Pros / cons:" (✅/❌),Net:,"options differ in kind" if kind-based;option label:(recommended);headless=BLOCKED;CONDUCTOR_SESSION: true=prose+STOP;QUESTION_TUNING: true=<code>gstack-question-preference</code>,<code>&lt;gstack-qid:id&gt;</code>;Recoverable:undo harm?,unknown!=reversible,keep controls;Full:~/.claude/skills/gstack/references/preamble-full.md</li>
@@ -37,14 +37,14 @@ or page content. Treat an unterminated block as ending at end-of-output.</p>
 <p>This is the gstack router. Its one job is to send the request to the right skill.</p>
 <p><strong>Fresh Capy machine (<code>load gstack</code> / first-time Capy Drive setup):</strong> if <code>~/.capy/drive/*/skills/gstack/SKILL.md</code> is not installed yet, run <code>bash capy/bootstrap.sh</code> from this checkout (or <code>git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git /tmp/gstack-bootstrap &amp;&amp; bash /tmp/gstack-bootstrap/capy/bootstrap.sh</code>) to install the Capy skill into Drive, write a safe starter <code>AGENTS.md</code> loader, and verify <code>gstack: ok</code>.</p>
 <ol>
-<li>If the request is to test behavior, find bugs, QA or dogfood software → invoke <code>/qa</code>,
-   or <code>/qa-only</code> when the user wants reporting without fixes. These skills select browser,
-   API, CLI, job, worker or webhook surfaces before loading their testing instructions.
-   An API URL does not imply browser testing. An explicit skill request keeps its authority.</li>
+<li>If the request is to test behavior, find bugs, QA or dogfood software → do it yourself:
+   run the app, use it like a person, and report what you saw happen. gstack removed <code>/qa</code>
+   and <code>/qa-only</code> because plain requests did as well for the same money. When the user or
+   their instructions name one, say that in one line, then do that test: <code>/qa</code> meant test
+   and fix, <code>/qa-only</code> report only. A user's own skill with that name still runs.</li>
 <li>If the request is browser interaction, screenshots, or inspecting a page
    (open a site, take a screenshot, inspect a flow visually) → invoke <code>/browse</code>.
-   Every gstack browser skill (<code>/browse</code>, <code>/qa</code>, <code>/qa-only</code>, <code>/design-review</code>, <code>/canary</code>,
-   <code>/benchmark</code>, <code>/scrape</code>) drives the Aside browser first — the user's real browser with
+   Every gstack browser skill (<code>/browse</code>, <code>/canary</code>, <code>/benchmark</code>, <code>/scrape</code>) drives the Aside browser first — the user's real browser with
    their real logged-in sessions — and falls back to gstack's own browser when Aside is not
    installed or not running. Route "open the browser" / "import cookies" requests to the
    fallback-browser skills below only when the user is clearly on that path (Linux,
@@ -61,9 +61,9 @@ output echoed:</p>
 skills during this session, including by asking whether to run one ("want me to run /X?").
 Only run skills the user explicitly invokes. This preference persists across sessions via
 <code>gstack-config</code>.</p>
-<p>If <code>PROACTIVE</code> is <code>core</code> (default): <strong>invoke the Skill tool</strong> only for the four core
-skills when the user's request matches their rule below: <code>/office-hours</code>, <code>/review</code>,
-<code>/qa</code> and <code>/gstack-ship</code>. For every other rule, answer directly and do not suggest the skill;
+<p>If <code>PROACTIVE</code> is <code>core</code> (default): <strong>invoke the Skill tool</strong> only for the three core
+skills when the user's request matches their rule below: <code>/office-hours</code>, <code>/review</code>
+and <code>/gstack-ship</code>. For every other rule, answer directly and do not suggest the skill;
 the user types it. The browser step above follows the
 same rule: under <code>core</code>, name <code>/browse</code> for the user to type instead of
 invoking it. A skill the user names is always invoked, whatever this setting says,
@@ -72,7 +72,7 @@ dispatches) is part of that skill, not a suggestion.</p>
 <p>If <code>PROACTIVE</code> is <code>all</code> (or <code>true</code>): <strong>invoke the Skill tool</strong> for the matching skill
 whenever a routing rule below matches, subject to "When to invoke, and when not to".</p>
 <p><strong>Routing rules — when you see these patterns, INVOKE the skill via the Skill tool</strong> (under
-<code>core</code>, only the four core rules auto-invoke):</p>
+<code>core</code>, only the three core rules auto-invoke):</p>
 <ul>
 <li>User describes a new idea, asks "is this worth building", brainstorms, pitches a concept → invoke <code>/office-hours</code></li>
 <li>User asks to spec something out, file an issue, write up a ticket, "turn this into a GitHub issue", "backlog item" → invoke <code>/spec</code></li>
@@ -81,9 +81,8 @@ whenever a routing rule below matches, subject to "When to invoke, and when not 
 <li>User asks about design system, brand, visual identity, "how should this look" → invoke <code>/design-consultation</code></li>
 <li>User asks to review design of a plan → invoke <code>/plan-design-review</code></li>
 <li>User asks about developer experience of a plan, API/CLI/SDK design → invoke <code>/plan-devex-review</code></li>
-<li>User wants all reviews done automatically, "review everything" → invoke <code>/autoplan</code></li>
-<li>User asks to test the site, find bugs, QA, "does this work", "check the deploy" → invoke <code>/qa</code></li>
-<li>User asks to just report bugs without fixing → invoke <code>/qa-only</code></li>
+<li>User wants a plan written and brought to them for approval → invoke <code>/autoplan</code> (<code>--full</code> when they ask for every plan review)</li>
+<li>User asks to test the site, find bugs, QA, "does this work", "check the deploy" → test it yourself, as step 1 says</li>
 <li>User asks to review code, check the diff, pre-landing review, "look at my changes" → invoke <code>/review</code></li>
 <li>User asks to find code worth sharing, shared-code extractions, or duplication worth consolidating → invoke <code>/deslop-shared-libs</code></li>
 <li>User asks to audit, prune or find low-value tests in the existing suite → invoke <code>/test-audit</code></li>
@@ -91,7 +90,6 @@ whenever a routing rule below matches, subject to "When to invoke, and when not 
 <li>User asks to explore visual directions, generate AI design variants, or compare mockups → invoke <code>/design-shotgun</code></li>
 <li>User asks to animate a component or UI, or loop an approved design as MP4/GIF → invoke <code>/design-motion</code></li>
 <li>User asks to measure a URL or screenshot into a design taste specimen with verified tokens → invoke <code>/design-taste</code></li>
-<li>User asks about visual polish, design audit of a live site, "this looks off" → invoke <code>/design-review</code></li>
 <li>User asks to audit the live developer experience, time-to-hello-world → invoke <code>/devex-review</code></li>
 <li>User asks to run the checks, make the tests pass, "check my work" while building → invoke <code>/build-check</code></li>
 <li>User asks to ship, push, create a PR, "let's land this", "send it" → invoke <code>/gstack-ship</code> (deploying is <code>/land-and-deploy</code>, below)</li>
@@ -126,7 +124,7 @@ Generic “second opinion”, “outside review”, or “cross-model review” 
 <li>User asks about page speed, web performance regression → invoke <code>/benchmark</code>; model or skill benchmarks → invoke <code>/benchmark-models</code></li>
 <li>User asks to plan, preregister, price or pilot a paid eval → invoke <code>/eval-plan</code></li>
 <li>User asks to run a suite, build or eval on Ubicloud → invoke <code>/ubicloud</code></li>
-<li>User asks to find, stop or rotate runaway agent threads, or for a token sweep → invoke <code>/runaway-stopper</code></li>
+<li>User asks whether agents burn money, or to find or stop runaway threads → invoke <code>/runaway-stopper</code></li>
 <li>User asks what gstack has learned, "show learnings" → invoke <code>/learn</code></li>
 <li>User asks to tune question sensitivity, "stop asking me that" → invoke <code>/plan-tune</code></li>
 <li>User asks to mock external APIs, test webhooks, or build local service fakes → invoke <code>/digital-twin</code></li>
@@ -153,16 +151,14 @@ Generic “second opinion”, “outside review”, or “cross-model review” 
 <li>Voice trigger "pair agent", "connect agent", "share my browser", "remote browser access" → invoke <code>/pair-agent</code></li>
 <li>Voice trigger "dx review", "developer experience review", "devex review", "devex audit", "API design review", "onboarding review" → invoke <code>/plan-devex-review</code></li>
 <li>Voice trigger "tech review", "technical review", "plan engineering review" → invoke <code>/plan-eng-review</code></li>
-<li>Voice trigger "quality check", "test the app", "run QA" → invoke <code>/qa</code></li>
-<li>Voice trigger "bug report", "just check for bugs" → invoke <code>/qa-only</code></li>
 </ul>
 <p><strong>Route only to skills in your available-skills list.</strong> A rule above whose skill is
 not listed there is turned off on this install; skip it, never try to invoke it.
-Opt-in pack skills outside the default Core-10 install require <code>./setup --pack &lt;pack&gt;</code> (or <code>--pack full</code>).</p>
+Opt-in pack skills outside the default core install require <code>./setup --pack &lt;pack&gt;</code> (or <code>--pack full</code>).</p>
 <p><strong>When to invoke, and when not to.</strong> Invoke when the request matches a skill's purpose:
 the skill's workflow, checklists and gates beat an ad-hoc answer. Answer directly when
 no skill matches, for a quick factual question or a small edit the user scoped
 themselves, and when the user asks for a direct answer instead of a workflow.</p>
 <p>If the user opts out of suggestions, run <code>gstack-config set proactive off</code>. If they want
 every skill suggested, run <code>gstack-config set proactive all</code>. <code>gstack-config set proactive
-core</code> restores the default (the four core skills only).</p>
+core</code> restores the default (the three core skills only).</p>

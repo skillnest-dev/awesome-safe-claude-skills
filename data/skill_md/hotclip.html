@@ -1,19 +1,19 @@
-<h3>HotClip v0.38.0 — Local AI Clipping Pipeline &amp; 12-Tool MCP Server</h3>
+<h3>HotClip v0.40.0 — Local AI Clipping Pipeline &amp; 12-Tool MCP Server</h3>
 <p>HotClip (AGPL-3.0) turns multi-hour livestream replays, podcasts, and long-form videos into publish-ready vertical shorts, editable Jianying/CapCut drafts, FCPXML v1.10 timelines, offline phone-frame <code>review.html</code> pages, or unified <code>shot-manifest.json</code> handoffs — running 100% locally on the user's machine.</p>
 <blockquote>
-<p>中文速览：HotClip 本地长视频/直播回放/播客切片管线。零克隆即可通过 <code>npx -y hotclip-mcp</code> 接入 12 个可组合 MCP 工具（公网链接/播客抓取、端侧转写、证据检索、AI 爆点检测与风格克隆、多机位播客自动切镜头、一键出片与质检自修复、多段拼接、剪映草稿导出、FCPXML v1.10 专业后期导出、离线手机框 <code>review.html</code> 审片页、<code>shot-manifest.json</code> 跨仓交接给 <code>clipforge</code> / <code>dramake</code>、反搬运变形度评分、平台表现反馈闭环）。原片全程不出本机。</p>
+<p>中文速览：HotClip 本地长视频/直播回放/播客切片管线。按下方安装步骤使用 GitHub Release 压缩包即可接入 12 个可组合 MCP 工具（公网链接/播客抓取、端侧转写、证据检索、AI 爆点检测与风格克隆、多机位播客自动切镜头、一键出片与质检自修复、多段拼接、剪映草稿导出、FCPXML v1.10 专业后期导出、离线手机框 <code>review.html</code> 审片页、<code>shot-manifest.json</code> 跨仓交接给 <code>clipforge</code> / <code>dramake</code>、反搬运变形度评分、平台表现反馈闭环）。原片全程不出本机。</p>
 </blockquote>
 <h4>Zero-Clone Setup (Preferred: GitHub Release Tarball)</h4>
-<p>Register the standalone MCP server without cloning the repo (once <code>hotclip-mcp</code> is published to npm, you can shorten the URL to <code>npx -y hotclip-mcp</code>):</p>
+<p>Register the standalone MCP server using the versioned GitHub Release tarball. No repository checkout is required.</p>
 <pre><code>### Claude Code
-claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz
+claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz
 
 ### OpenAI Codex CLI
-codex mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz
+codex mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz
 
 ### Print ready-to-paste JSON for Cursor / Claude Desktop, or run diagnostics
-npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz --print-config
-npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz --doctor
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz --print-config
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz --doctor
 </code></pre>
 <h5>LLM Configuration (only required for <code>detect_highlights</code> and <code>clip_video</code>)</h5>
 <p>Any OpenAI-compatible endpoint works; only transcript text is sent, never video:</p>
@@ -37,7 +37,7 @@ export HOTCLIP_LLM_API_KEY=sk-...
 <li><strong><code>score_deformation</code></strong> — Compute HotClip's anti-repost transformation score (<code>0–100</code>) across 11 edit signals (9:16 reframe, captions, jump-cuts, cold open, title overlay, auto-zoom, BGM, multi-segment stitch, SFX, translation, watermark) and return top upgrades when below <code>40</code>.</li>
 <li><strong><code>ingest_feedback</code></strong> — Import real platform post-performance metrics (CSV/JSON file or inline <code>metrics</code> array) into local performance memory so future highlight detection learns what audiences actually watched.</li>
 <li><strong><code>export_fcpxml</code></strong> — Export single-span or multi-segment stitched/jump-cut clips with rational frame math, <code>CropPlan</code> reframe transforms, hook/score/reason markers, and connected editable caption lanes into Final Cut Pro XML v1.10 (<code>.fcpxml</code>) compatible with DaVinci Resolve, Final Cut Pro, and Adobe Premiere Pro.</li>
-<li><strong><code>export_review_page</code></strong> — Generate a self-contained, zero-CDN offline phone-frame <code>review.html</code> showing exported clips inside an interactive 9:16 phone bezel with toggleable TikTok/Douyin/Reels/Shorts safe zones, Transform Score badges, live captions, and click-to-annotate feedback that synthesizes a structured agent revision prompt.</li>
+<li><strong><code>export_review_page</code></strong> uses <code>clipsDir</code> with <code>portable: true</code> to create a share-only folder. Give the recipient only that folder. Reopen the same delivery with <code>feedbackPath</code> to verify returned feedback before proposing any change. A matching hash checks content and cannot authenticate the reviewer.</li>
 </ol>
 <h4>Key Capabilities &amp; Composable Workflows</h4>
 <h5>1. Review-First Clipping (Default for Interactive Sessions)</h5>
@@ -72,7 +72,10 @@ export HOTCLIP_LLM_API_KEY=sk-...
 <h4>CLI Alternative (Inside Monorepo)</h4>
 <pre><code>pnpm cli transcribe &lt;video&gt;
 pnpm cli highlights &lt;video&gt; [--max-clips N] [--reference REF] [--json]
-pnpm cli clip &lt;video&gt; [--max-clips N] [--reference REF] [--no-vertical] [--no-captions] [--out DIR] [--json]
+pnpm cli clip --recipe &lt;file.hotclip.json&gt; --preview-recipe
+pnpm cli review &lt;export-dir&gt; --portable --out &lt;new-folder&gt;
+pnpm cli review &lt;delivery-folder&gt; --feedback &lt;returned.json&gt;
+pnpm cli clip &lt;video&gt; [--recipe FILE] [--music PATH] [--logo PATH] [--max-clips N] [--reference REF] [--no-vertical] [--no-captions] [--out DIR] [--json]
 </code></pre>
 <h4>Hard Rules</h4>
 <ul>

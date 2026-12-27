@@ -1,0 +1,3596 @@
+{
+ "updated": "2026-12-27",
+ "skills": {
+  "mattpocock/skills/ask-matt": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/ask-matt",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/ask-matt/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/ask-matt/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/ask-matt/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 980100,
+   "installs_display": "980.1K"
+  },
+  "mattpocock/skills/claude-handoff": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/claude-handoff",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/claude-handoff/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/claude-handoff/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/claude-handoff/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 571800,
+   "installs_display": "571.8K"
+  },
+  "mattpocock/skills/code-review": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/code-review",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/code-review/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/code-review/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/code-review/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1100000,
+   "installs_display": "1.1M"
+  },
+  "mattpocock/skills/codebase-design": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/codebase-design",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/codebase-design/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/codebase-design/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/codebase-design/security/snyk"
+    }
+   },
+   "installs": 1100000,
+   "installs_display": "1.1M"
+  },
+  "mattpocock/skills/diagnosing-bugs": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/diagnosing-bugs",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/diagnosing-bugs/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/diagnosing-bugs/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/diagnosing-bugs/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1100000,
+   "installs_display": "1.1M"
+  },
+  "mattpocock/skills/domain-modeling": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/domain-modeling",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/domain-modeling/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/domain-modeling/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/domain-modeling/security/snyk"
+    }
+   },
+   "installs": 1200000,
+   "installs_display": "1.2M"
+  },
+  "mattpocock/skills/ea": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/ea",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/ea/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/ea/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/ea/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 19100,
+   "installs_display": "19.1K"
+  },
+  "mattpocock/skills/git-guardrails-claude-code": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/git-guardrails-claude-code",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/git-guardrails-claude-code/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/git-guardrails-claude-code/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/git-guardrails-claude-code/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 651000,
+   "installs_display": "651.0K"
+  },
+  "mattpocock/skills/grill-me": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/grill-me",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-me/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-me/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-me/security/snyk"
+    }
+   },
+   "installs": 1800000,
+   "installs_display": "1.8M"
+  },
+  "mattpocock/skills/grill-with-docs": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/grill-with-docs",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-with-docs/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-with-docs/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grill-with-docs/security/snyk"
+    }
+   },
+   "installs": 1500000,
+   "installs_display": "1.5M"
+  },
+  "mattpocock/skills/grilling": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/grilling",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grilling/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/grilling/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/grilling/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1300000,
+   "installs_display": "1.3M"
+  },
+  "mattpocock/skills/handoff": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/handoff",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/handoff/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/handoff/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/handoff/security/snyk"
+    }
+   },
+   "installs": 1300000,
+   "installs_display": "1.3M"
+  },
+  "mattpocock/skills/implement": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/implement",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/implement/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/implement/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/implement/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1000000,
+   "installs_display": "1.0M"
+  },
+  "mattpocock/skills/implement-spec": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/implement-spec",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/implement-spec/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/implement-spec/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/implement-spec/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 491000,
+   "installs_display": "491.0K"
+  },
+  "mattpocock/skills/improve-codebase-architecture": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/improve-codebase-architecture",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/improve-codebase-architecture/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/improve-codebase-architecture/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/improve-codebase-architecture/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1400000,
+   "installs_display": "1.4M"
+  },
+  "mattpocock/skills/loop-me": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/loop-me",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/loop-me/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/loop-me/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/loop-me/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 590900,
+   "installs_display": "590.9K"
+  },
+  "mattpocock/skills/migrate-to-shoehorn": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/migrate-to-shoehorn",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/migrate-to-shoehorn/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/migrate-to-shoehorn/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/migrate-to-shoehorn/security/snyk"
+    }
+   },
+   "installs": 624600,
+   "installs_display": "624.6K"
+  },
+  "mattpocock/skills/perfect-docs": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/perfect-docs",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/perfect-docs/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/perfect-docs/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/perfect-docs/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 51100,
+   "installs_display": "51.1K"
+  },
+  "mattpocock/skills/pr": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/pr",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/pr/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/pr/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/pr/security/snyk"
+    }
+   },
+   "installs": 378200,
+   "installs_display": "378.2K"
+  },
+  "mattpocock/skills/prototype": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/prototype",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/prototype/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/prototype/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/prototype/security/snyk"
+    }
+   },
+   "installs": 1200000,
+   "installs_display": "1.2M"
+  },
+  "mattpocock/skills/research": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/research",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/research/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/research/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/research/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 947700,
+   "installs_display": "947.7K"
+  },
+  "mattpocock/skills/retro": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/retro",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/retro/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/retro/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/retro/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 494400,
+   "installs_display": "494.4K"
+  },
+  "mattpocock/skills/scaffold-exercises": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/scaffold-exercises",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/scaffold-exercises/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/scaffold-exercises/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/scaffold-exercises/security/snyk"
+    }
+   },
+   "installs": 629000,
+   "installs_display": "629.0K"
+  },
+  "mattpocock/skills/setup-matt-pocock-skills": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/setup-matt-pocock-skills",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/setup-matt-pocock-skills/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/setup-matt-pocock-skills/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/setup-matt-pocock-skills/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1300000,
+   "installs_display": "1.3M"
+  },
+  "mattpocock/skills/setup-ts-deep-modules": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/setup-ts-deep-modules",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/setup-ts-deep-modules/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/setup-ts-deep-modules/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/setup-ts-deep-modules/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 516200,
+   "installs_display": "516.2K"
+  },
+  "mattpocock/skills/software-factory": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/software-factory",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/software-factory/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/software-factory/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/software-factory/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 75700,
+   "installs_display": "75.7K"
+  },
+  "mattpocock/skills/tdd": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/tdd",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/tdd/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/tdd/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/tdd/security/snyk"
+    }
+   },
+   "installs": 1400000,
+   "installs_display": "1.4M"
+  },
+  "mattpocock/skills/teach": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/teach",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/teach/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/teach/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/teach/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1100000,
+   "installs_display": "1.1M"
+  },
+  "mattpocock/skills/to-questionnaire": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/to-questionnaire",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-questionnaire/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-questionnaire/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-questionnaire/security/snyk"
+    }
+   },
+   "installs": 707100,
+   "installs_display": "707.1K"
+  },
+  "mattpocock/skills/to-spec": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/to-spec",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-spec/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-spec/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-spec/security/snyk"
+    }
+   },
+   "installs": 960400,
+   "installs_display": "960.4K"
+  },
+  "mattpocock/skills/to-tickets": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/to-tickets",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-tickets/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/to-tickets/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/to-tickets/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 954000,
+   "installs_display": "954.0K"
+  },
+  "mattpocock/skills/triage": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/triage",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/triage/security/agent-trust-hub",
+     "risk": "HIGH",
+     "date": "Dec 22, 2026"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/triage/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/triage/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 1200000,
+   "installs_display": "1.2M"
+  },
+  "mattpocock/skills/wait-what": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/wait-what",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wait-what/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wait-what/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wait-what/security/snyk"
+    }
+   },
+   "installs": 656200,
+   "installs_display": "656.2K"
+  },
+  "mattpocock/skills/wayfinder": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/wayfinder",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wayfinder/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wayfinder/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/mattpocock/skills/wayfinder/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 949300,
+   "installs_display": "949.3K"
+  },
+  "mattpocock/skills/wizard": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/wizard",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wizard/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/wizard/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/mattpocock/skills/wizard/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 758300,
+   "installs_display": "758.3K"
+  },
+  "mattpocock/skills/writing-beats": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/writing-beats",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-beats/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-beats/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-beats/security/snyk"
+    }
+   },
+   "installs": 632000,
+   "installs_display": "632.0K"
+  },
+  "mattpocock/skills/writing-for-agents": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/writing-for-agents",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-for-agents/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-for-agents/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-for-agents/security/snyk"
+    }
+   },
+   "installs": 704100,
+   "installs_display": "704.1K"
+  },
+  "mattpocock/skills/writing-fragments": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/writing-fragments",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-fragments/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-fragments/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-fragments/security/snyk"
+    }
+   },
+   "installs": 630600,
+   "installs_display": "630.6K"
+  },
+  "mattpocock/skills/writing-shape": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/mattpocock/skills/writing-shape",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-shape/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-shape/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/mattpocock/skills/writing-shape/security/snyk"
+    }
+   },
+   "installs": 631800,
+   "installs_display": "631.8K"
+  },
+  "heygen-com/hyperframes/captions-overlay": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/captions-overlay",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/captions-overlay/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/captions-overlay/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/captions-overlay/security/snyk"
+    }
+   },
+   "installs": 65800,
+   "installs_display": "65.8K"
+  },
+  "heygen-com/hyperframes/changelog-video": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/changelog-video",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/changelog-video/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/changelog-video/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/heygen-com/hyperframes/changelog-video/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Aug 24, 2026"
+    }
+   },
+   "installs": 63100,
+   "installs_display": "63.1K"
+  },
+  "heygen-com/hyperframes/cut-the-curve": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/cut-the-curve",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/cut-the-curve/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/cut-the-curve/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/cut-the-curve/security/snyk"
+    }
+   },
+   "installs": 64900,
+   "installs_display": "64.9K"
+  },
+  "heygen-com/hyperframes/motion-doctrine": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/motion-doctrine",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/motion-doctrine/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/motion-doctrine/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/motion-doctrine/security/snyk"
+    }
+   },
+   "installs": 67100,
+   "installs_display": "67.1K"
+  },
+  "heygen-com/hyperframes/oversized-cursor": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/oversized-cursor",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/oversized-cursor/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/oversized-cursor/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/oversized-cursor/security/snyk"
+    }
+   },
+   "installs": 63500,
+   "installs_display": "63.5K"
+  },
+  "heygen-com/hyperframes/seam-craft": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/heygen-com/hyperframes/seam-craft",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/seam-craft/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/seam-craft/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/heygen-com/hyperframes/seam-craft/security/snyk"
+    }
+   },
+   "installs": 64600,
+   "installs_display": "64.6K"
+  },
+  "coreyhaines31/marketingskills/ab-testing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/ab-testing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ab-testing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ab-testing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ab-testing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 112900,
+   "installs_display": "112.9K"
+  },
+  "coreyhaines31/marketingskills/ad-creative": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/ad-creative",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ad-creative/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ad-creative/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ad-creative/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 177000,
+   "installs_display": "177.0K"
+  },
+  "coreyhaines31/marketingskills/ads": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/ads",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ads/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ads/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ads/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 121500,
+   "installs_display": "121.5K"
+  },
+  "coreyhaines31/marketingskills/ai-seo": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/ai-seo",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ai-seo/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ai-seo/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/ai-seo/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 199400,
+   "installs_display": "199.4K"
+  },
+  "coreyhaines31/marketingskills/analytics": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/analytics",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/analytics/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/analytics/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/analytics/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 122400,
+   "installs_display": "122.4K"
+  },
+  "coreyhaines31/marketingskills/aso": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/aso",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/aso/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/aso/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/aso/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 109900,
+   "installs_display": "109.9K"
+  },
+  "coreyhaines31/marketingskills/attribution": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/attribution",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/attribution/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/attribution/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/attribution/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 72100,
+   "installs_display": "72.1K"
+  },
+  "coreyhaines31/marketingskills/churn-prevention": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/churn-prevention",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/churn-prevention/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/churn-prevention/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/churn-prevention/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 154800,
+   "installs_display": "154.8K"
+  },
+  "coreyhaines31/marketingskills/co-marketing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/co-marketing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/co-marketing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/co-marketing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/co-marketing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 113500,
+   "installs_display": "113.5K"
+  },
+  "coreyhaines31/marketingskills/cold-email": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/cold-email",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cold-email/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cold-email/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cold-email/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 166000,
+   "installs_display": "166.0K"
+  },
+  "coreyhaines31/marketingskills/community-marketing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/community-marketing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/community-marketing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/community-marketing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/community-marketing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 124000,
+   "installs_display": "124.0K"
+  },
+  "coreyhaines31/marketingskills/competitor-profiling": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/competitor-profiling",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitor-profiling/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitor-profiling/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitor-profiling/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 132000,
+   "installs_display": "132.0K"
+  },
+  "coreyhaines31/marketingskills/competitors": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/competitors",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitors/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitors/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/competitors/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 113800,
+   "installs_display": "113.8K"
+  },
+  "coreyhaines31/marketingskills/content-strategy": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/content-strategy",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/content-strategy/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/content-strategy/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/content-strategy/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 211300,
+   "installs_display": "211.3K"
+  },
+  "coreyhaines31/marketingskills/conversion-tracking": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/conversion-tracking",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/conversion-tracking/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/conversion-tracking/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/conversion-tracking/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 38300,
+   "installs_display": "38.3K"
+  },
+  "coreyhaines31/marketingskills/copy-editing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/copy-editing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copy-editing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copy-editing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copy-editing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 192300,
+   "installs_display": "192.3K"
+  },
+  "coreyhaines31/marketingskills/copywriting": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/copywriting",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copywriting/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copywriting/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/copywriting/security/snyk"
+    }
+   },
+   "installs": 300900,
+   "installs_display": "300.9K"
+  },
+  "coreyhaines31/marketingskills/cro": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/cro",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cro/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cro/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/cro/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 136800,
+   "installs_display": "136.8K"
+  },
+  "coreyhaines31/marketingskills/customer-research": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/customer-research",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/customer-research/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/customer-research/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/customer-research/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 153900,
+   "installs_display": "153.9K"
+  },
+  "coreyhaines31/marketingskills/directory-submissions": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/directory-submissions",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/directory-submissions/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/directory-submissions/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/directory-submissions/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 119300,
+   "installs_display": "119.3K"
+  },
+  "coreyhaines31/marketingskills/emails": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/emails",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/emails/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/emails/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/emails/security/snyk"
+    }
+   },
+   "installs": 115000,
+   "installs_display": "115.0K"
+  },
+  "coreyhaines31/marketingskills/events": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/events",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/events/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/events/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/events/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 55600,
+   "installs_display": "55.6K"
+  },
+  "coreyhaines31/marketingskills/free-tools": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/free-tools",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/free-tools/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/free-tools/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/free-tools/security/snyk"
+    }
+   },
+   "installs": 107400,
+   "installs_display": "107.4K"
+  },
+  "coreyhaines31/marketingskills/image": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/image",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/image/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/image/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/image/security/snyk"
+    }
+   },
+   "installs": 122600,
+   "installs_display": "122.6K"
+  },
+  "coreyhaines31/marketingskills/influencer-marketing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/influencer-marketing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Fail",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/influencer-marketing/security/agent-trust-hub",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/influencer-marketing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/influencer-marketing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 72400,
+   "installs_display": "72.4K"
+  },
+  "coreyhaines31/marketingskills/launch": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/launch",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/launch/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/launch/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/launch/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 115400,
+   "installs_display": "115.4K"
+  },
+  "coreyhaines31/marketingskills/lead-magnets": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/lead-magnets",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/lead-magnets/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/lead-magnets/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/lead-magnets/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 148200,
+   "installs_display": "148.2K"
+  },
+  "coreyhaines31/marketingskills/link-building": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/link-building",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/link-building/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/link-building/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/link-building/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 36400,
+   "installs_display": "36.4K"
+  },
+  "coreyhaines31/marketingskills/marketing-council": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-council",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-council/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-council/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-council/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 79500,
+   "installs_display": "79.5K"
+  },
+  "coreyhaines31/marketingskills/marketing-ideas": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-ideas",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-ideas/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-ideas/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-ideas/security/snyk"
+    }
+   },
+   "installs": 183800,
+   "installs_display": "183.8K"
+  },
+  "coreyhaines31/marketingskills/marketing-loops": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-loops",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-loops/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-loops/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-loops/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 81400,
+   "installs_display": "81.4K"
+  },
+  "coreyhaines31/marketingskills/marketing-plan": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-plan",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-plan/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-plan/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-plan/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 105600,
+   "installs_display": "105.6K"
+  },
+  "coreyhaines31/marketingskills/marketing-psychology": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-psychology",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-psychology/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-psychology/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/marketing-psychology/security/snyk"
+    }
+   },
+   "installs": 209600,
+   "installs_display": "209.6K"
+  },
+  "coreyhaines31/marketingskills/offers": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/offers",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/offers/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/offers/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/offers/security/snyk"
+    }
+   },
+   "installs": 97400,
+   "installs_display": "97.4K"
+  },
+  "coreyhaines31/marketingskills/onboarding": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/onboarding",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/onboarding/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/onboarding/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/onboarding/security/snyk"
+    }
+   },
+   "installs": 108400,
+   "installs_display": "108.4K"
+  },
+  "coreyhaines31/marketingskills/paywalls": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/paywalls",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/paywalls/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/paywalls/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/paywalls/security/snyk"
+    }
+   },
+   "installs": 104500,
+   "installs_display": "104.5K"
+  },
+  "coreyhaines31/marketingskills/popups": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/popups",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/popups/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/popups/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/popups/security/snyk"
+    }
+   },
+   "installs": 103800,
+   "installs_display": "103.8K"
+  },
+  "coreyhaines31/marketingskills/pricing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/pricing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/pricing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/pricing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/pricing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 120900,
+   "installs_display": "120.9K"
+  },
+  "coreyhaines31/marketingskills/product-marketing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/product-marketing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/product-marketing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/product-marketing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/product-marketing/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 126700,
+   "installs_display": "126.7K"
+  },
+  "coreyhaines31/marketingskills/programmatic-seo": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/coreyhaines31/marketingskills/programmatic-seo",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/programmatic-seo/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/programmatic-seo/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/coreyhaines31/marketingskills/programmatic-seo/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 188400,
+   "installs_display": "188.4K"
+  },
+  "obra/superpowers/brainstorming": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/brainstorming",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/brainstorming/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/brainstorming/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/obra/superpowers/brainstorming/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 478600,
+   "installs_display": "478.6K"
+  },
+  "obra/superpowers/diagnosing-superpowers": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/diagnosing-superpowers",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/diagnosing-superpowers/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/diagnosing-superpowers/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/obra/superpowers/diagnosing-superpowers/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 69100,
+   "installs_display": "69.1K"
+  },
+  "obra/superpowers/dispatching-parallel-agents": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/dispatching-parallel-agents",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/dispatching-parallel-agents/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/dispatching-parallel-agents/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/dispatching-parallel-agents/security/snyk"
+    }
+   },
+   "installs": 274100,
+   "installs_display": "274.1K"
+  },
+  "obra/superpowers/executing-plans": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/executing-plans",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/executing-plans/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/executing-plans/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/executing-plans/security/snyk"
+    }
+   },
+   "installs": 303000,
+   "installs_display": "303.0K"
+  },
+  "obra/superpowers/finishing-a-development-branch": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/finishing-a-development-branch",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/finishing-a-development-branch/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/finishing-a-development-branch/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/finishing-a-development-branch/security/snyk"
+    }
+   },
+   "installs": 270500,
+   "installs_display": "270.5K"
+  },
+  "obra/superpowers/receiving-code-review": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/receiving-code-review",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/receiving-code-review/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/receiving-code-review/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/obra/superpowers/receiving-code-review/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 279300,
+   "installs_display": "279.3K"
+  },
+  "obra/superpowers/requesting-code-review": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/requesting-code-review",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/requesting-code-review/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/requesting-code-review/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/obra/superpowers/requesting-code-review/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 12, 2026"
+    }
+   },
+   "installs": 322800,
+   "installs_display": "322.8K"
+  },
+  "obra/superpowers/subagent-driven-development": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/subagent-driven-development",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/subagent-driven-development/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/subagent-driven-development/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/obra/superpowers/subagent-driven-development/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 12, 2026"
+    }
+   },
+   "installs": 295700,
+   "installs_display": "295.7K"
+  },
+  "obra/superpowers/systematic-debugging": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/systematic-debugging",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/systematic-debugging/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/systematic-debugging/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/systematic-debugging/security/snyk"
+    }
+   },
+   "installs": 391100,
+   "installs_display": "391.1K"
+  },
+  "obra/superpowers/test-driven-development": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/test-driven-development",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/test-driven-development/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/test-driven-development/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/test-driven-development/security/snyk"
+    }
+   },
+   "installs": 325100,
+   "installs_display": "325.1K"
+  },
+  "obra/superpowers/using-git-worktrees": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/using-git-worktrees",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/using-git-worktrees/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/using-git-worktrees/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/obra/superpowers/using-git-worktrees/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 273200,
+   "installs_display": "273.2K"
+  },
+  "obra/superpowers/using-superpowers": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/using-superpowers",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/using-superpowers/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/using-superpowers/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/using-superpowers/security/snyk"
+    }
+   },
+   "installs": 326600,
+   "installs_display": "326.6K"
+  },
+  "obra/superpowers/verification-before-completion": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/verification-before-completion",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/verification-before-completion/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/verification-before-completion/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/verification-before-completion/security/snyk"
+    }
+   },
+   "installs": 329200,
+   "installs_display": "329.2K"
+  },
+  "obra/superpowers/writing-plans": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/writing-plans",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/writing-plans/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/writing-plans/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/writing-plans/security/snyk"
+    }
+   },
+   "installs": 348700,
+   "installs_display": "348.7K"
+  },
+  "obra/superpowers/writing-skills": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/obra/superpowers/writing-skills",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/writing-skills/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/obra/superpowers/writing-skills/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/obra/superpowers/writing-skills/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 273600,
+   "installs_display": "273.6K"
+  },
+  "juliusbrussee/caveman/cavecrew": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/cavecrew",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/cavecrew/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/cavecrew/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/cavecrew/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 416800,
+   "installs_display": "416.8K"
+  },
+  "juliusbrussee/caveman/caveman": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman/security/snyk"
+    }
+   },
+   "installs": 696800,
+   "installs_display": "696.8K"
+  },
+  "juliusbrussee/caveman/caveman-commit": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-commit",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-commit/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-commit/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-commit/security/snyk"
+    }
+   },
+   "installs": 476500,
+   "installs_display": "476.5K"
+  },
+  "juliusbrussee/caveman/caveman-compress": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-compress",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-compress/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-compress/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-compress/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 480400,
+   "installs_display": "480.4K"
+  },
+  "juliusbrussee/caveman/caveman-discover": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-discover",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-discover/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-discover/security/socket",
+     "date": "Sep 14, 2026"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-discover/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 160600,
+   "installs_display": "160.6K"
+  },
+  "juliusbrussee/caveman/caveman-evidence-review": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-evidence-review",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-evidence-review/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-evidence-review/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-evidence-review/security/snyk"
+    }
+   },
+   "installs": 160800,
+   "installs_display": "160.8K"
+  },
+  "juliusbrussee/caveman/caveman-explore": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-explore",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-explore/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-explore/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-explore/security/snyk"
+    }
+   },
+   "installs": 164900,
+   "installs_display": "164.9K"
+  },
+  "juliusbrussee/caveman/caveman-help": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-help",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-help/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-help/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-help/security/snyk"
+    }
+   },
+   "installs": 461600,
+   "installs_display": "461.6K"
+  },
+  "juliusbrussee/caveman/caveman-learn": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-learn",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-learn/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-learn/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-learn/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 163400,
+   "installs_display": "163.4K"
+  },
+  "juliusbrussee/caveman/caveman-manage": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-manage",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-manage/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-manage/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-manage/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 160400,
+   "installs_display": "160.4K"
+  },
+  "juliusbrussee/caveman/caveman-optimize": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-optimize",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-optimize/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-optimize/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-optimize/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 162500,
+   "installs_display": "162.5K"
+  },
+  "juliusbrussee/caveman/caveman-review": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-review",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-review/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-review/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-review/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 472400,
+   "installs_display": "472.4K"
+  },
+  "juliusbrussee/caveman/caveman-setup": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-setup",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-setup/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-setup/security/socket",
+     "date": "Dec 21, 2026"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-setup/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 159600,
+   "installs_display": "159.6K"
+  },
+  "juliusbrussee/caveman/caveman-stats": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/caveman-stats",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-stats/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-stats/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/juliusbrussee/caveman/caveman-stats/security/snyk",
+     "risk": "CRITICAL",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 423000,
+   "installs_display": "423.0K"
+  },
+  "juliusbrussee/caveman/investigate-first": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/investigate-first",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/investigate-first/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/investigate-first/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/investigate-first/security/snyk"
+    }
+   },
+   "installs": 162500,
+   "installs_display": "162.5K"
+  },
+  "juliusbrussee/caveman/lean-build": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/lean-build",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/lean-build/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/lean-build/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/lean-build/security/snyk"
+    }
+   },
+   "installs": 161300,
+   "installs_display": "161.3K"
+  },
+  "juliusbrussee/caveman/megacave": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/megacave",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/megacave/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/megacave/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/megacave/security/snyk"
+    }
+   },
+   "installs": 82600,
+   "installs_display": "82.6K"
+  },
+  "juliusbrussee/caveman/migration": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/migration",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/migration/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/migration/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/juliusbrussee/caveman/migration/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 22, 2026"
+    }
+   },
+   "installs": 160100,
+   "installs_display": "160.1K"
+  },
+  "juliusbrussee/caveman/safe-refactor": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/safe-refactor",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/safe-refactor/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/safe-refactor/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/safe-refactor/security/snyk"
+    }
+   },
+   "installs": 163700,
+   "installs_display": "163.7K"
+  },
+  "juliusbrussee/caveman/surgical-patch": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/surgical-patch",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/surgical-patch/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/surgical-patch/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/surgical-patch/security/snyk"
+    }
+   },
+   "installs": 161800,
+   "installs_display": "161.8K"
+  },
+  "juliusbrussee/caveman/ultracave": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/ultracave",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/ultracave/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/ultracave/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/ultracave/security/snyk"
+    }
+   },
+   "installs": 85400,
+   "installs_display": "85.4K"
+  },
+  "juliusbrussee/caveman/verify-and-stop": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/juliusbrussee/caveman/verify-and-stop",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/verify-and-stop/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/verify-and-stop/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/juliusbrussee/caveman/verify-and-stop/security/snyk"
+    }
+   },
+   "installs": 161800,
+   "installs_display": "161.8K"
+  },
+  "affaan-m/ecc/accessibility": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/accessibility",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/accessibility/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/accessibility/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/accessibility/security/snyk"
+    }
+   },
+   "installs": 9100,
+   "installs_display": "9.1K"
+  },
+  "affaan-m/ecc/agent-architecture-audit": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-architecture-audit",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-architecture-audit/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-architecture-audit/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-architecture-audit/security/snyk"
+    }
+   },
+   "installs": 8600,
+   "installs_display": "8.6K"
+  },
+  "affaan-m/ecc/agent-eval": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-eval",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-eval/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-eval/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/agent-eval/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 8300,
+   "installs_display": "8.3K"
+  },
+  "affaan-m/ecc/agent-introspection-debugging": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-introspection-debugging",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-introspection-debugging/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-introspection-debugging/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-introspection-debugging/security/snyk"
+    }
+   },
+   "installs": 8500,
+   "installs_display": "8.5K"
+  },
+  "affaan-m/ecc/agent-security-hardening": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-security-hardening",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-security-hardening/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-security-hardening/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-security-hardening/security/snyk"
+    }
+   },
+   "installs": 4800,
+   "installs_display": "4.8K"
+  },
+  "affaan-m/ecc/agent-self-evaluation": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-self-evaluation",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-self-evaluation/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-self-evaluation/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/agent-self-evaluation/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 7700,
+   "installs_display": "7.7K"
+  },
+  "affaan-m/ecc/agent-sort": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agent-sort",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-sort/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agent-sort/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/agent-sort/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 8200,
+   "installs_display": "8.2K"
+  },
+  "affaan-m/ecc/agentic-engineering": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/agentic-engineering",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agentic-engineering/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/agentic-engineering/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/agentic-engineering/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 23, 2026"
+    }
+   },
+   "installs": 8600,
+   "installs_display": "8.6K"
+  },
+  "affaan-m/ecc/ai-first-engineering": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/ai-first-engineering",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/ai-first-engineering/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/ai-first-engineering/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/ai-first-engineering/security/snyk"
+    }
+   },
+   "installs": 8300,
+   "installs_display": "8.3K"
+  },
+  "affaan-m/ecc/android-clean-architecture": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/android-clean-architecture",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/android-clean-architecture/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/android-clean-architecture/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/android-clean-architecture/security/snyk"
+    }
+   },
+   "installs": 9600,
+   "installs_display": "9.6K"
+  },
+  "affaan-m/ecc/angular-developer": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/angular-developer",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/angular-developer/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/angular-developer/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Fail",
+     "url": "https://skills.sh/affaan-m/ecc/angular-developer/security/snyk",
+     "risk": "HIGH",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 8200,
+   "installs_display": "8.2K"
+  },
+  "affaan-m/ecc/api-connector-builder": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/api-connector-builder",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-connector-builder/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-connector-builder/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-connector-builder/security/snyk"
+    }
+   },
+   "installs": 8200,
+   "installs_display": "8.2K"
+  },
+  "affaan-m/ecc/api-design": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/api-design",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-design/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-design/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/api-design/security/snyk"
+    }
+   },
+   "installs": 10000,
+   "installs_display": "10.0K"
+  },
+  "affaan-m/ecc/architecture-decision-records": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/architecture-decision-records",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/architecture-decision-records/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/architecture-decision-records/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/architecture-decision-records/security/snyk"
+    }
+   },
+   "installs": 8800,
+   "installs_display": "8.8K"
+  },
+  "affaan-m/ecc/article-writing": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/article-writing",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/article-writing/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/article-writing/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/article-writing/security/snyk"
+    }
+   },
+   "installs": 9300,
+   "installs_display": "9.3K"
+  },
+  "affaan-m/ecc/autonomous-loops": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/autonomous-loops",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/autonomous-loops/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/autonomous-loops/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/autonomous-loops/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 8300,
+   "installs_display": "8.3K"
+  },
+  "affaan-m/ecc/backend-patterns": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/backend-patterns",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/backend-patterns/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/backend-patterns/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/backend-patterns/security/snyk"
+    }
+   },
+   "installs": 10600,
+   "installs_display": "10.6K"
+  },
+  "affaan-m/ecc/benchmark": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/benchmark",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 26, 2026"
+    }
+   },
+   "installs": 8200,
+   "installs_display": "8.2K"
+  },
+  "affaan-m/ecc/benchmark-methodology": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/benchmark-methodology",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-methodology/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-methodology/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-methodology/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 7600,
+   "installs_display": "7.6K"
+  },
+  "affaan-m/ecc/benchmark-optimization-loop": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/benchmark-optimization-loop",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-optimization-loop/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-optimization-loop/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/benchmark-optimization-loop/security/snyk"
+    }
+   },
+   "installs": 8200,
+   "installs_display": "8.2K"
+  },
+  "affaan-m/ecc/bengali-nlp": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/bengali-nlp",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/bengali-nlp/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/bengali-nlp/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Warn",
+     "url": "https://skills.sh/affaan-m/ecc/bengali-nlp/security/snyk",
+     "risk": "MEDIUM",
+     "date": "Dec 21, 2026"
+    }
+   },
+   "installs": 4600,
+   "installs_display": "4.6K"
+  },
+  "affaan-m/ecc/blueprint": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/blueprint",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/blueprint/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/blueprint/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/blueprint/security/snyk"
+    }
+   },
+   "installs": 8300,
+   "installs_display": "8.3K"
+  },
+  "affaan-m/ecc/brand-discovery": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/brand-discovery",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-discovery/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-discovery/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-discovery/security/snyk"
+    }
+   },
+   "installs": 7900,
+   "installs_display": "7.9K"
+  },
+  "affaan-m/ecc/brand-voice": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/brand-voice",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-voice/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-voice/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/brand-voice/security/snyk"
+    }
+   },
+   "installs": 9000,
+   "installs_display": "9.0K"
+  },
+  "affaan-m/ecc/bun-runtime": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/bun-runtime",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/bun-runtime/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/bun-runtime/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/bun-runtime/security/snyk"
+    }
+   },
+   "installs": 8600,
+   "installs_display": "8.6K"
+  },
+  "affaan-m/ecc/change-impact": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/change-impact",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/change-impact/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/change-impact/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/change-impact/security/snyk"
+    }
+   },
+   "installs": 4700,
+   "installs_display": "4.7K"
+  },
+  "affaan-m/ecc/click-path-audit": {
+   "checked": "2026-12-27",
+   "url": "https://skills.sh/affaan-m/ecc/click-path-audit",
+   "providers": {
+    "agent-trust-hub": {
+     "name": "Gen Agent Trust Hub",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/click-path-audit/security/agent-trust-hub"
+    },
+    "socket": {
+     "name": "Socket",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/click-path-audit/security/socket"
+    },
+    "snyk": {
+     "name": "Snyk",
+     "verdict": "Pass",
+     "url": "https://skills.sh/affaan-m/ecc/click-path-audit/security/snyk"
+    }
+   },
+   "installs": 8300,
+   "installs_display": "8.3K"
+  }
+ }
+}

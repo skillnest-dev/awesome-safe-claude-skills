@@ -1,0 +1,50 @@
+<h3>rea-games</h3>
+<p>You rebuild a game from what it <strong>does</strong>, and prove it. The loop is: record the original, write the spec, build the
+port, verify, fix, repeat. Never call a port done until <code>rea-games verify</code> says every case is identical.</p>
+<h4>Before you start</h4>
+<ol>
+<li>Find out <strong>what the original is and what licence it has</strong>. A clean-room rebuild of behavior is fine; copying
+   its art, music, names, or code is not, unless the licence allows it. Open source or permissive originals are
+   the ones to start with (see <code>games/*/game.json</code> for the games that ship). If the licence is unclear, say so and
+   ask before going on. Never use a trademarked name for the rebuild.
+   Vendor the original unmodified under <code>originals/&lt;game&gt;</code> with its licence file, and add a line to <code>NOTICE</code>.</li>
+<li>Check the tools: <code>node -v</code> (22+), and for a browser game Playwright and a Chromium (<code>PLAYWRIGHT_PATH</code>
+   points at an install outside the repository; drivers load it with <code>loadPlaywright()</code> from <code>lib/playwright.mjs</code>).</li>
+</ol>
+<h4>The loop</h4>
+<ol>
+<li><strong>Scaffold</strong>: <code>rea-games new &lt;game&gt;</code> makes <code>games/&lt;game&gt;/</code> with <code>game.json</code>, <code>record.mjs</code>, <code>GAME.md</code> and a port stub.</li>
+<li><strong>Make the original deterministic.</strong> Three things vary between runs: time, random numbers, and input timing.
+   - Replace the clock and <code>requestAnimationFrame</code> with a fake you step by hand (<code>dt</code> per step is an input).
+   - Replace <code>Math.random</code> with a seeded generator and <strong>save every value it returns</strong> in the case as <code>tape</code>. The
+     port reads those numbers back in the same order. If the original draws random numbers for things that do not
+     change play (clouds, particles), give those a separate stream and say so in <code>GAME.md</code>.
+   - Never edit the original. Wrap the browser, not the game.</li>
+<li><strong>Record cases</strong> (<code>rea-games record &lt;game&gt;</code>): each case is <code>{tape, inputs, trace}</code>. A trace entry is the state
+   after one input or frame. Read it from the live game, or, when the state is private, from what it draws.
+   Cover: every kind of enemy/obstacle/item, win, lose, restart, the edges (empty, full, maximum speed), odd frame
+   times, and at least one saved state that is one step from each ending. Look at what the cases really contain.</li>
+<li><strong>Write <code>GAME.md</code></strong> from the recording, following the format in <a href="https://github.com/erkamyaman/rea-games/blob/HEAD/skills/rea-games/docs/game-md.md" rel="nofollow noopener"><code>docs/game-md.md</code></a>: constants, the order of operations inside one step, formulas, quirks
+   (including bugs the original has: keep them, the port must match), and what is <strong>not</strong> modelled and why that
+   cannot change the trace.</li>
+<li><strong>Write the port</strong> as pure logic: no DOM, no clock, an injected <code>rng</code>. A runner reads a case without <code>trace</code> on stdin and prints
+   <code>{trace, tapeUsed}</code>. Do not translate the original line by line; write from <code>GAME.md</code>, then check.</li>
+<li><strong>Verify</strong>: <code>rea-games verify &lt;game&gt; --port &lt;name&gt;</code>. The first difference is printed with its path
+   (<code>trace[412].tRex.yPos: 46 != 45.5</code>). Fix the port, not the case. Use the number, not a guess.</li>
+<li><strong>Break it on purpose</strong> in at least three ways (change a constant, an offset, an off-by-one) and see <code>verify</code> fail
+   each time with a trace difference, not a crash. A check that cannot fail proves nothing. Put the numbers in the PR.</li>
+<li><strong>Play it</strong> in the engine: a web page with your own art, then Godot/Bevy/Unity ports that run the same cases.
+   The reference Unity port is <code>games/2048/ports/unity</code>: plain C# rules shared by the scene and a <code>dotnet</code> runner. An engine port counts as verified
+   only when it runs the cases through a runner; otherwise label it "not verified".</li>
+<li><strong>Register and pack.</strong> List each port under <code>ports</code> in <code>game.json</code>: <code>cmd</code> (the runner, run from <code>games/&lt;game&gt;</code>),
+   optional <code>build</code> (run once before the cases), and <code>play</code> for the web page that <code>node scripts/bundle.mjs</code> turns
+   into <code>docs/play/&lt;game&gt;.html</code>. Then run <code>rea-games pack &lt;game&gt;</code>: the repository keeps cases gzipped, and a
+   successful <code>record</code> removes the old packed copies. See <code>CONTRIBUTING.md</code> for the rest of the PR checklist.</li>
+</ol>
+<h4>Rules</h4>
+<ul>
+<li>Traces come only from running the original. Never write a trace by hand.</li>
+<li>Do not loosen a comparison to get green (no rounding, no tolerance) unless <code>GAME.md</code> says why and how much.</li>
+<li>Report honestly: cases, inputs, what is covered, what is not, what fails.</li>
+<li>New game licences go in <code>NOTICE</code>.</li>
+</ul>

@@ -17,7 +17,7 @@
 <li>Every <code>&lt;audio&gt;</code> has an <code>id</code> or it is left out of the mix. No <code>crossorigin</code> on media. Time the <code>&lt;video&gt;</code>, never its wrapper.</li>
 <li>Only the bundled fonts (<code>references/format.md</code>) resolve by name; any other family needs <code>@font-face</code> to a file in <code>assets/fonts/</code>.</li>
 <li>Asset paths: <code>assets/...</code> (no leading <code>/</code>), in sub-compositions too.</li>
-<li>Grades, grain, blur and vignettes on footage go through <code>npx hyperframes media-treatment</code> (<code>/media-use</code>), never CSS filters.</li>
+<li>Grades, grain, blur and vignettes on footage go through <code>npx hyperframes media-treatment</code> (<code>/media-use</code>), never CSS filters. A blur that only lasts through a transition may be a CSS filter on the wrapper (HDR renders drop it).</li>
 <li>A scene file puts its styles, markup and scripts inside <code>&lt;template&gt;</code> and styles its root as <code>#root</code>. Intended overflow or overlap: <code>data-layout-allow-overflow</code>, <code>data-layout-allow-overlap</code>.</li>
 </ol>
 <h4>Keep it editable</h4>

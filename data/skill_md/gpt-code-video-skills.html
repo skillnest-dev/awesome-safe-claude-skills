@@ -1,0 +1,115 @@
+<h3>Video Code Studio — 全栈 AI 代码视频导演与逆向反推工作台</h3>
+<blockquote>
+<p><strong>适用平台</strong>：<strong>GPT（Codex / ChatGPT）、Claude（Claude Code / Claude Desktop）、Gemini（Antigravity / Gemini CLI）、Muse、豆包工作、千问（Qwen）、MiniMax、Kimi 全平台都适用！</strong><br>
+<strong>6 语种自由切换</strong>：原生支持 <strong><code>zh-CN</code>（简体中文）/ <code>zh-TW</code>（繁體中文）/ <code>en</code>（English）/ <code>es</code>（Español）/ <code>ru</code>（Русский）/ <code>ja</code>（日本語）</strong>。当用户使用任一语言提问或指定切换语言时，全程跟随该语言输出，调用脚本时透传 <code>--lang &lt;代码&gt;</code>，并通过 <code>config set lang &lt;代码&gt;</code> 持久化偏好；生成的 <code>viewer.html</code> 右上角自带 6 语种即时切换栏。</p>
+</blockquote>
+<hr>
+<h4>一、核心模块化手册导航（按需渐进加载，极省 Token）</h4>
+<p>不要一次性读取全部文档；先锁定用户意图所属执行路径（<strong>生态选型 → 路径 A</strong>；<strong>逆向拆解/提示词反推/高保真复刻 → 路径 B</strong>；<strong>纯代码自主出片 → 路径 C</strong>），再按需打开对应手册：</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>模块</th>
+<th>核心内容</th>
+<th>手册链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>视频逆向取证工作流</td>
+<td>6 大分析维度、7 条引擎命令、3 级省 Token 审片流与高速瞬间慢放</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/01-video-forensics-pipeline.md" rel="nofollow noopener">01-video-forensics-pipeline.md</a></td>
+</tr>
+<tr>
+<td>02</td>
+<td>画面来源与音画核查</td>
+<td>4 谱系 11 细分制作来源矩阵、7 类后期改造标记、易混画面鉴别与转场/音频核查</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/02-visual-source-and-audio-guide.md" rel="nofollow noopener">02-visual-source-and-audio-guide.md</a></td>
+</tr>
+<tr>
+<td>03</td>
+<td>拆片档案与提示词反推</td>
+<td>3 级 <code>DOSSIER.md</code> 规范、AI/代码反推写法、<code>swap_plan.yaml</code> 与 <code>assemble</code> 拼装</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/03-dossier-and-prompt-reverse-guide.md" rel="nofollow noopener">03-dossier-and-prompt-reverse-guide.md</a></td>
+</tr>
+<tr>
+<td>04</td>
+<td>高保真复刻工程标准</td>
+<td>6 阶段闭环、4 条红线、商品实图优先、虚构角色同场连续、原生对口型与 6 重门禁</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/04-production-fidelity-standards.md" rel="nofollow noopener">04-production-fidelity-standards.md</a></td>
+</tr>
+<tr>
+<td>05</td>
+<td>双语提示词生产蓝图</td>
+<td>静态防错清单、商品/人物/同场/原生同步对白/纯代码结构化蓝图与确认/验收模版</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/05-bilingual-prompt-blueprints.md" rel="nofollow noopener">05-bilingual-prompt-blueprints.md</a></td>
+</tr>
+<tr>
+<td>06</td>
+<td>纯代码导演 6 步 SOP</td>
+<td>Canvas 2D / Remotion / HyperFrames / Manim / Three.js 选型、视觉自检与立体声对轨</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/06-code-video-director-sop.md" rel="nofollow noopener">06-code-video-director-sop.md</a></td>
+</tr>
+<tr>
+<td>07</td>
+<td>开源生态 8 赛道与安全</td>
+<td>8 大视频技术赛道、离线索引 + GitHub <code>--live</code> 实时检索与 5 项本地安全核查红线</td>
+<td><a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/07-open-source-video-ecosystem.md" rel="nofollow noopener">07-open-source-video-ecosystem.md</a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>内置零依赖工具</strong>：<a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/scripts/video_analyzer.py" rel="nofollow noopener">video_analyzer.py</a> ｜ <a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/scripts/skill_finder.py" rel="nofollow noopener">skill_finder.py</a> ｜ <a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/data/ecosystem_index.json" rel="nofollow noopener">ecosystem_index.json</a></li>
+</ul>
+<hr>
+<h4>二、内置零依赖 CLI 速查（支持 6 语种）</h4>
+<pre><code>ANALYZER=~/.agents/skills/video-code-studio/scripts/video_analyzer.py
+FINDER=~/.agents/skills/video-code-studio/scripts/skill_finder.py
+
+### 1) 视频逆向拆解、可视化 6 语言报告、慢放抓帧与本地时间线重组
+python3 &quot;$ANALYZER&quot; analyze ref.mp4 -o out/ref --lang zh-CN      # 全量解析 -&gt; DOSSIER.md + analysis/*.md + viewer.html
+python3 &quot;$ANALYZER&quot; digest out/ref --lang en                     # 任意语种打印紧凑摘要
+python3 &quot;$ANALYZER&quot; merge-audit out/ref --reviewer agent         # 融合 audit_notes.json 视觉审片并刷新报告
+python3 &quot;$ANALYZER&quot; inspect-window ref.mp4 -o out/ref --start 5.0 --end 7.0 --step 0.1 --speed 0.25
+python3 &quot;$ANALYZER&quot; assemble out/ref                             # 重建静态/推拉镜头并合入替换片段与原音轨
+python3 &quot;$ANALYZER&quot; export-pdf out/ref                           # 静默导出可打印 viewer.pdf
+python3 &quot;$ANALYZER&quot; config set lang zh-CN                        # 持久化默认语言（zh-CN/zh-TW/en/es/ru/ja）
+
+### 2) 开源视频生态检索（离线 8 赛道精选 + GitHub 公开仓库实时联网搜索）
+python3 &quot;$FINDER&quot; --stats --lang zh-CN
+python3 &quot;$FINDER&quot; -t engines --lang zh-CN
+python3 &quot;$FINDER&quot; --live -q &quot;remotion video agent skill&quot; --min-stars 50 --lang en
+python3 &quot;$FINDER&quot; --audit-checklist --lang zh-CN
+</code></pre>
+<hr>
+<h4>三、三大核心执行路径</h4>
+<h5>路径 A：开源视频生态选型与安全引入</h5>
+<ol>
+<li>读取 <a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/07-open-source-video-ecosystem.md" rel="nofollow noopener">07-open-source-video-ecosystem.md</a>，先用 <code>skill_finder.py</code> 在本地 8 大赛道中匹配合适引擎或技能，必要时附加 <code>--live</code> 实时检索 GitHub 公开高星仓库。</li>
+<li>引入外部脚本或仓库前，必须严格执行 5 项本地安全核查红线（拒绝未审查的远程管道脚本、检查凭证读取与写入边界、核对开源许可证），发现风险先向用户报告再执行。</li>
+</ol>
+<h5>路径 B：参考视频逆向拆解、提示词反推与高保真复刻</h5>
+<ol>
+<li><strong>按需加载规范</strong>：拆解反推读 <code>guides/01..03-*.md</code>；进入商业级高保真复刻或组装双语提示词时，必读 <code>guides/04-production-fidelity-standards.md</code> 与 <code>guides/05-bilingual-prompt-blueprints.md</code>。</li>
+<li><strong>执行信号层全量解析</strong>：运行 <code>video_analyzer.py analyze ref.mp4 -o out/ref</code>，自动产出 3 级 <code>DOSSIER.md</code> 拆片档案、<code>contact_sheet.jpg</code>、<code>waveform.png</code>、逐段三联帧与首尾帧、<code>audit_queue.json</code>/<code>audit_notes.json</code> 及内置 6 语种切换栏的 <code>viewer.html</code>。</li>
+<li><strong>视觉看图复核并融合（严禁凭猜测下定论）</strong>：
+   - 亲眼审阅 <code>contact_sheet.jpg</code> 与 <code>frames/clip_XXX_tri.jpg</code>，在 4 谱系 11 细分制作来源与 7 类后期改造标记中给出有据判定，严格分离底片与后期包装图层、真实像素素材与参考图；写入 <code>audit_notes.json</code> 后运行 <code>merge-audit</code> 自动刷新全部报告。
+   - 遇到魔术、反转、高光或画面异常，运行 <code>inspect-window</code> 导出高密帧网格与 <code>0.25x</code> 慢放解析短片。</li>
+<li><strong>高保真复刻铁律与提示词装配</strong>：
+   - 守住四条红线（口播按语速定长且总时长锚定目标 <code>±5%/±8%</code>；底片绝对纯净不写字幕角标；无真实抠像不做假遮挡；非物理图层拖拽走代码分层合成）。
+   - 商品镜头坚持「实图优先」与无他人人脸矩形裁切，附 8 字段正面事实卡与 8 维目视比对（二次失真强制回退实图动效）；角色默认新建虚构人脸并分离「脸部肖像 × 同场定妆」；连续说话合并为连贯原生对口型录制段；发起付费生成前先提交单条一次性预算与提示词确认单。
+   - 换主体先写 <code>swap_plan.yaml</code> 校验动作物理可行性；替换镜头就绪后写入 <code>assembly/sources.json</code> 并运行 <code>assemble</code> 拼装成片；纯代码镜头无缝移交下方<strong>路径 C</strong>。</li>
+<li><strong>6 重终验门禁</strong>：围绕口播转写匹配度（<code>≥85%</code>）、总时长偏差、商品 8 维比对、同场与小窗头肩检查、切口转场与字幕可读性（字高 <code>≥2%</code>）及诚实留痕完成终验并输出 <code>DELIVERY_QA.md</code>。</li>
+</ol>
+<h5>路径 C：零付费 API 纯代码自主导演成片 SOP</h5>
+<p>严格遵循 <a href="https://github.com/zhenbai123/GPT-code-video-skills/blob/HEAD/guides/06-code-video-director-sop.md" rel="nofollow noopener">06-code-video-director-sop.md</a> 的 6 步确定性闭环：</p>
+<ol>
+<li><strong>锁定规格与环境体检</strong>：明确分辨率、帧率、时长、声画要求与系统字体/浏览器/FFmpeg 可用性。</li>
+<li><strong>分镜与卡点排期</strong>：按帧区间 <code>[start_frame, end_frame)</code> 规划幕次与三层视觉动态（主动作 + 次级跟随 + 环境微动），解说片先定语音时长再反推镜头帧数。</li>
+<li><strong>确定性纯函数渲染</strong>：基于 <code>HTML5 Canvas 2D</code> / <code>Remotion</code> / <code>HyperFrames</code> / <code>Manim</code> / <code>Three.js</code> 实现无状态 <code>renderFrame(frameIndex)</code>，固定种子随机数支持多进程并行渲染。</li>
+<li><strong>关键帧强制视觉自检</strong>：全量渲染前先抽渲 8–12 张关键帧 PNG 逐张审图，排查遮挡、越界、字体回退与曝光问题。</li>
+<li><strong>程序化立体声配乐与音效</strong>：使用 <code>Python + NumPy</code> 生成 48kHz 立体声配乐与精准对齐事件帧的音效（RMS 约 <code>-14 dBFS</code>，峰值 <code>&lt; -0.5 dBFS</code>）。</li>
+<li><strong>并行封装与 <code>ffprobe</code> 终验</strong>：H.264 (<code>yuv420p</code>) + AAC (<code>256kbps</code>, <code>48kHz</code>) + <code>+faststart</code> 封装 MP4，运行 <code>ffprobe</code> 核验所有流指标达标后交付。</li>
+</ol>

@@ -53,6 +53,11 @@ built on LangGraph that orchestrates sub-agents for research, code execution, we
 <td><code>${DEERFLOW_URL}/api/langgraph</code></td>
 <td>LangGraph API base (threads, runs)</td>
 </tr>
+<tr>
+<td><code>DEERFLOW_TOKEN</code></td>
+<td>(unset)</td>
+<td>Personal access token (<code>dfp_...</code>) for deployments with authentication</td>
+</tr>
 </tbody>
 </table>
 <p>When making curl calls, always resolve the URL like this:</p>
@@ -61,6 +66,26 @@ DEERFLOW_URL=&quot;${DEERFLOW_URL:-http://localhost:2026}&quot;
 DEERFLOW_GATEWAY_URL=&quot;${DEERFLOW_GATEWAY_URL:-$DEERFLOW_URL}&quot;
 DEERFLOW_LANGGRAPH_URL=&quot;${DEERFLOW_LANGGRAPH_URL:-$DEERFLOW_URL/api/langgraph}&quot;
 </code></pre>
+<h5>Authentication</h5>
+<p>DeerFlow requires login by default, so API calls without a credential fail
+with 401, or 403 "CSRF token missing" for POST requests. Create a personal
+access token while logged in with <code>POST /api/v1/auth/pats</code> and the scopes
+<code>threads:read</code>, <code>threads:write</code>, <code>runs:create</code> and <code>runs:read</code> (see
+"Personal Access Tokens" in <code>backend/docs/API.md</code>), set <code>DEERFLOW_TOKEN</code>
+to it, and <code>export DEERFLOW_TOKEN</code> before starting Claude Code.</p>
+<p>Send the token only on the thread and run calls (sections 2, 3, 11 and 12)
+and, on deployments where the operator has enabled <code>agents_api.enabled</code>, on
+List Agents with the <code>agents:read</code> scope. Pipe the header to curl on stdin
+so the token stays out of the process list (curl 7.55 or later):</p>
+<pre><code>printf 'Authorization: Bearer %s\n' &quot;$DEERFLOW_TOKEN&quot; | curl -H @- -s -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{}'
+</code></pre>
+<p>The helper scripts do this automatically. Do not send the token to the
+models, skills, memory or upload routes: the Gateway checks a Bearer
+credential before the session cookie and rejects tokens there with 403.
+Those routes need a browser session or a local instance started with
+<code>DEER_FLOW_AUTH_DISABLED=1</code>.</p>
 <h4>Available Operations</h4>
 <h5>1. Health Check</h5>
 <p>Verify DeerFlow is running:</p>
@@ -137,7 +162,8 @@ with the new message.</p>
 <h5>7. List Agents</h5>
 <pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/agents&quot;
 </code></pre>
-<p>Returns: <code>{"agents": [{"name": "...", ...}, ...]}</code></p>
+<p>Returns: <code>{"agents": [{"name": "...", ...}, ...]}</code>. Returns 403 unless the
+operator has enabled <code>agents_api.enabled</code> (off in <code>config.example.yaml</code>).</p>
 <h5>8. Get Memory</h5>
 <pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/memory&quot;
 </code></pre>
@@ -151,7 +177,9 @@ with the new message.</p>
 <pre><code>curl -s &quot;$DEERFLOW_GATEWAY_URL/api/threads/&lt;thread_id&gt;/uploads/list&quot;
 </code></pre>
 <h5>11. Get Thread History</h5>
-<pre><code>curl -s &quot;$DEERFLOW_LANGGRAPH_URL/threads/&lt;thread_id&gt;/history&quot;
+<pre><code>curl -s -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads/&lt;thread_id&gt;/history&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{}'
 </code></pre>
 <h5>12. List Threads</h5>
 <pre><code>curl -s -X POST &quot;$DEERFLOW_LANGGRAPH_URL/threads/search&quot; \

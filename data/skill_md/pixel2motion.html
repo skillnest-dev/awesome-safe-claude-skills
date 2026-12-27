@@ -12,6 +12,7 @@
 <li><code>motion_spec.md</code> — personality words, principles applied, timeline table, easing tokens, atomic motions, tunable controls</li>
 <li><code>outputs/fit_iterations/*.png</code> + <code>overlay_progress_strip.png</code> — geometry QA evidence</li>
 <li><code>outputs/motion_frames/*.png</code> + <code>motion_strip.png</code> — motion QA evidence</li>
+<li>With sound (only when asked): <code>sound.json</code>, <code>outputs/sound/</code> (mix, requested stems, report, strip, MIDI only for locally scored motifs), the same page with a sound control, <code>logo_motion.mp4</code></li>
 <li><code>final_render.png</code>, <code>html_render.png</code> — static renders; path audit artifacts when smoothness was a concern</li>
 </ul>
 <hr>
@@ -118,6 +119,14 @@
 <li>Assemble <code>motion_strip.png</code> as the motion analog of the overlay progress strip.</li>
 </ol>
 <hr>
+<h4>Phase 4 — SOUND: Score the finished motion (only when asked)</h4>
+<p>Only run this phase for requested audio (sound, SFX, motif, jingle, sonic logo, 音效, 品牌音). Respect silent requests. Once the Final Frame Contract holds, run <code>measure_motion.py</code> and use the measured events. Choose a form that suits this motion. Retiming requires rechecking sync.</p>
+<p><strong>Route by the agent running the skill</strong>, even when the project was created elsewhere. Use only the requested layers.</p>
+<ul>
+<li><strong>Codex</strong> — Read <code>references/codex-sound.md</code> and the installed <code>audiogen:generate-audio</code> skill. Call the Sound plugin's <code>generate_audio</code> for each new SFX or instrumental motif stem. Use a <code>codex</code> sheet. Skip the local composer and sample library. If Sound is unavailable, explain how to add it and finish the independent visual work. Never fall through to local generation on a missing tool, pending request, error or block.</li>
+<li><strong>Other hosts, including Claude</strong> — Follow <code>references/sound-design.md</code> as before. Write the local sheet, propose motifs with <code>compose_motif.py</code> or use the user's notes or hum. Audition on the animation and let the user choose unless delegated. Write sparse SFX around it, each with a visual purpose in <code>"for"</code>.</li>
+</ul>
+<p><strong>Both routes</strong> — Render with <code>render_sound.py</code>, inspect the strip, fix or explain warnings, then run <code>add_sound.py</code> and <code>export_video.py</code>. State which checks and listening reviews were performed.</p>
 <h4>Bundled Scripts</h4>
 <pre><code>### Phase 2 — measurement / starter trace (inspect &amp; simplify its output; never final art by default)
 python3 scripts/raster_logo_trace.py source.png --out outputs
@@ -161,6 +170,22 @@ python3 scripts/probe_motion_continuity.py logo_motion.html \
 
 ### Phase 3 — ink-delta continuity sweep across handoffs/crossings (requires playwright)
 python3 scripts/probe_motion_continuity.py logo_motion.html --ink-sweep 850:1010:10
+
+### Phase 4 — sound (numpy; ffmpeg for MP3, MP4 and m4a input)
+python3 scripts/measure_motion.py logo_motion.html --out outputs/motion_map.json
+
+### Codex only — prepare arguments, then call Sound in Codex and save the returned WAVs
+python3 scripts/render_sound.py sound.json --sound-requests
+
+### Other hosts only — local library and motif selection
+python3 scripts/render_sound.py --list
+python3 scripts/compose_motif.py sound.json --mood calm --html logo_motion.html   # or --notes &quot;D4 A4 F#5&quot;, --hum hum.m4a
+python3 scripts/compose_motif.py sound.json --use C                      # write the chosen idea into the sheet
+
+### Both routes — mix, inspect, embed, export
+python3 scripts/render_sound.py sound.json --out outputs/sound --html logo_motion.html
+python3 scripts/add_sound.py logo_motion.html outputs/sound
+python3 scripts/export_video.py logo_motion.html --sound outputs/sound --out outputs/logo_motion.mp4
 </code></pre>
 <p>Environment notes: Pillow/numpy via a venv when system Python is externally managed (<code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install pillow numpy</code>); geometry rendering uses headless Chrome (<code>CHROME_BIN</code> if needed), while motion frame capture requires Playwright or equivalent deterministic browser screenshot tooling.</p>
 <p>If Playwright is unavailable, use any real-browser screenshot tooling available in the environment with the same <code>?t=&lt;ms&gt;</code> URLs; wall-clock screenshots of a running animation are not acceptable evidence (non-deterministic).</p>
@@ -188,6 +213,12 @@ python3 scripts/probe_motion_continuity.py logo_motion.html --ink-sweep 850:1010
 <li><strong>Final Frame Contract holds</strong>: captured final frame ≡ verified static render (cross-pipeline diff reported + visual confirmation, same-pipeline <code>?static=1</code> vs <code>?t=&lt;end&gt;</code> exact). Loops are seam-checked.</li>
 <li>IoU is a required reported diagnostic but not a fixed-threshold gate for the full motion deliverable: a technically smooth animation fails if it is off-personality, mechanical (lockstep parts, linear easing), or lands off the verified logo.</li>
 </ul>
+<p><strong>Sound (only when it was asked for):</strong></p>
+<ul>
+<li><code>render_sound.py</code> reports no unexplained WARN; <code>sound_strip.png</code> has been inspected; each effect matches an on-screen event.</li>
+<li>The page is silent until sound is turned on, and <code>?t=</code> / <code>?static=1</code> renders are unchanged by adding it.</li>
+<li>Review the actual recording against the motion. Claim note-level checks only for scored notes. Keep private Sound receipts and continuation files out of deliverables.</li>
+</ul>
 <h4>References</h4>
 <ul>
 <li><code>references/twelve-principles-for-logos.md</code> — each Disney principle with logo-specific application and parameter ranges</li>
@@ -195,6 +226,8 @@ python3 scripts/probe_motion_continuity.py logo_motion.html --ink-sweep 850:1010
 <li><code>references/reveal-patterns.md</code> — choreography pattern library: reveals, idle loops, hover states, with timing tables and CSS skeletons; §1b split-fill draw-on for self-crossing marks + dash-math artifact table</li>
 <li><code>references/html-delivery-template.md</code> — required final HTML structure: main animation, atomic motions, tuners, principles strip, QA hooks</li>
 <li><code>references/ribbon-fitting.md</code> — closed/self-intersecting variable-width ribbon fitting (centerline scaffold + recenter + source edge snap) and wordmark font matching</li>
+<li><code>references/codex-sound.md</code> — Sound plugin calls, stem import and alignment in Codex</li>
+<li><code>references/sound-design.md</code> — Local SFX and motif: forms, sheet format, voices per mood, balance, checks; worked sheets in <code>references/sound-examples/</code></li>
 </ul>
 <h4>v2 changelog</h4>
 <p>Hardened from a production run (calligraphic ∞ + bead + serif wordmark) where the draw-on visibly stuttered at the second self-crossing. Three stacked causes were isolated and each produced a new rule or tool:</p>

@@ -1,0 +1,268 @@
+<h3>Cinematic Blender shots</h3>
+<p><strong>Core idea: measure, do not guess. Then look at actual pixels, not previews.</strong> Detail comes from thousands of separate real parts. Realism comes from getting the camera, the sun and the scale right before any of them exist.</p>
+<p>Made while building the 8K film "Cinematic City" with Claude Opus 5.5 at High effort with ultracode. Use that level or higher for the same result.</p>
+<h4>Ask once, then work</h4>
+<p>Ask in one message. Skip what the request already answers.</p>
+<ol>
+<li>A clip, a still, or an idea? For a clip: which seconds? One shot, no cut inside.</li>
+<li>How big? Say what each size costs:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>What they get</th>
+<th>How</th>
+<th>What it cost us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Still</td>
+<td>One finished frame, like <code>examples/harbour/</code></td>
+<td>One agent, 1600 to 2560 wide, <code>look_test.sh</code></td>
+<td>23 minutes</td>
+</tr>
+<tr>
+<td>Short film</td>
+<td>5 to 10 s, 1280 to 1920 wide, <code>NO_STEAM=1</code></td>
+<td>One to three agents</td>
+<td>Not measured as a whole. A draft of the harbour's move (80 frames, 1280 wide, 16 samples) took 2 minutes to render and 14 to grade on a busy machine</td>
+</tr>
+<tr>
+<td>The full thing</td>
+<td>4K or 8K, crowds, steam</td>
+<td>Everything below</td>
+<td>21 agents, about 6.7 million tokens, 17½ hours of rendering at 8K</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Which computer, when must it be ready, and can it stay plugged in with the lid open until then?</li>
+<li>Anything that must be there, or must not be copied?</li>
+</ol>
+<p>No answer? Build the still first and offer to grow it. Same project, same files, nothing is thrown away.</p>
+<p>After that, come back to the person only when the solve is still WEAK after three tries, the measured finish time misses the deadline, disk or memory will not fit, or something costs money or becomes public. If they are new to Blender, show a picture within minutes and one at every gate, say in one plain sentence what changed, and name the number they can edit to change it themselves.</p>
+<h4>Start</h4>
+<pre><code>&lt;this skill&gt;/scripts/new_shot.sh ~/my-shot      # complete project: camera, light, 49 materials, 35 roof props, preview, render, haze, grade, checks
+cd ~/my-shot &amp;&amp; ${PYTHON:-python3} lib/textures.py &amp;&amp; ./preview.sh example_block out/first.png --shot 5
+</code></pre>
+<ul>
+<li><strong>Needs:</strong> <code>PYTHON</code> (default <code>python3</code>) with numpy, scipy and OpenImageIO; ffmpeg on the PATH. Blender is found automatically, or set <code>BLENDER</code>.</li>
+<li><strong>Read:</strong> the chapters are in <code>references/</code> (00 to 14, plus <code>glossary.md</code> and the real brief). Read the chapter before doing its step. In them, <code>source/X</code> is <code>X</code> in your project and <code>docs/</code> is <code>references/</code>. Open the pictures they show (<code>media/</code>): that is what a pass looks like.</li>
+<li><strong>Copy from:</strong> the film's finished modules in <code>library/assets/</code>, and two complete shots: <code>examples/harbour/</code> (cranes, containers, a ship; water, wet concrete, container paint) and <code>examples/village/</code> (houses, a church, spruces, terrain; snow, timber, lit windows, lamps, chimney smoke for stills, a far sky card).</li>
+<li><strong>Missing folders?</strong> Running from the repository: <code>library/</code> is <code>source/</code>, <code>references/</code> is <code>docs/</code>, <code>examples/</code> and <code>media/</code> are at the top. Copied by hand: run <code>install.sh</code> from the repository.</li>
+</ul>
+<p>Two ways to look. <code>preview.sh</code> is quick, without haze or grade. <code>./look_test.sh NAME 1600 32</code> takes one small frame through the whole chain in about 20 seconds; a fourth number picks the frame, <code>KEEP=1</code> in front regrades the same render after you edit <code>look.json</code>, and <code>STEAM=1</code> adds baked steam.</p>
+<p>Length and speed live in <code>shot.json</code>: <code>frames</code> = seconds x <code>fps</code>. A 25, 30 or 60 fps clip can stay at 24 here, because <code>clip_range</code> says which seconds the frames cover. The scripts read <code>frames</code> from there too. <code>FRAMES=48</code> in front of both overrides it for a test.</p>
+<h4>The order. Do not skip a gate.</h4>
+<p>Commands run in the project folder, the camera tools in <code>matchmove/</code>. Values marked * are sensible starting values, the others come from the film.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Passed when</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Study</strong> the start, middle and end at full size. Look for an ungraded or clay version</td>
+<td><code>refs/INVENTORY.md</code> names every object over 30 px</td>
+<td>01</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Camera.</strong> <code>track.py</code>, <code>solve.py</code>, <code>level.py</code>. <code>LENS NOT KNOWN</code> printed? <code>lens.py</code>, then <code>solve.py --lens L --hold</code>. No clip? Write <code>camera_keys</code> in <code>shot.json</code></td>
+<td><code>solve.py</code> prints <code>GOOD SOLVE</code>; <code>level.py</code> misfit under .5 degrees, rulers within 10 %*</td>
+<td>02</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Layout.</strong> <code>rectify.py</code> for footprints, <code>pick.py</code> with two <code>--px</code> for every hero corner. Grey boxes there. Write <code>BRIEF.md</code></td>
+<td>Ray gap under .5 m. <code>check.py overlay</code> at start, middle AND end: box corners within 5 px* of the real ones at 1600 wide</td>
+<td>02, 04</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Sun.</strong> <code>sun.py</code> for the direction, then sun against sky on the same grey boxes: no <code>--linear</code> (unless the plate is a linear EXR), <code>preview_exposure</code> matched on the sunny patch first</td>
+<td><code>check.py ratio</code> on the same two spots in plate and render: within 20 %*</td>
+<td>03</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Build.</strong> One module per zone, shared brief. Meanwhile: haze and grade on grey boxes</td>
+<td>Each module: exit 0, no <code>STUB</code>, under 2 M triangles, compared with its reference crop</td>
+<td>04-09</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Assemble</strong>, <code>pack.py</code>, <code>cam_export.py</code>, sun map (chapter 11, C1 to C4)</td>
+<td>Exit 0, <code>MISSING []</code>, then <code>look_test.sh</code> at the first, middle and last frame, all opened</td>
+<td>09, 11</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Review.</strong> One true final-size frame, <code>check.py tiles</code>. Reviewers list faults, fixers fix</td>
+<td>No fault of severity 3 or more after two rounds</td>
+<td>10</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Motion draft.</strong> <code>motion_test.sh</code>, grade it, watch it</td>
+<td><code>verify.py N out/mt_c</code>: <code>bad []</code>, largest step under 1*, every odd-one-out frame opened and explained. <code>check.py shimmer</code> on calm patches</td>
+<td>10</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Launch</strong> (below)</td>
+<td>First finished frame opened in full-size tiles before you leave it alone</td>
+<td>11</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Deliver.</strong> <code>verify.py N render/final</code>, <code>encode.sh</code></td>
+<td><code>bad []</code>; <code>ffprobe</code> shows N frames; first, middle and last frame pulled out of the mp4 and looked at</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A still:</strong> two equal <code>camera_keys</code>, gates 1 to 7, then one final frame at 2560 or more, opened in tiles. Skip 8 to 10. Look at every picture and judge it like a film artist: composition, scale, light, depth, repeats, floating parts.</p>
+<p>No clip means no plate to match. Steps 1 to 4 then become: describe the shot in one sentence, collect a few photos for surfaces, and judge camera, sun and fog on grey boxes with <code>look_test.sh</code>.</p>
+<h4>Parallel agents</h4>
+<p>One artist cannot build a city in an evening. Write <code>BRIEF.md</code> first: it fixes the names, the owners and who waits for whom.</p>
+<ul>
+<li><strong>With ultracode:</strong> one workflow, one agent per module, at most 8 at once. <strong>Without:</strong> start the same agents with the Agent tool, 3 or 4 at a time. <strong>No sub-agents:</strong> do the modules yourself, biggest first. Same brief, same gates, only slower.</li>
+<li><strong>Wave 1:</strong> missing materials, shared props, the ground or terrain, the two biggest structures, the background.</li>
+<li><strong>Wave 2, after their reports:</strong> roofs and dressing, plants, life (people, cars, birds, smoke).</li>
+<li><strong>You, meanwhile:</strong> light, haze and grade on grey boxes, corrections at the bottom of the brief, then the assembly.</li>
+<li>One agent owns one module file and its material file. The prompt for each is in chapter 4. Collect every report before you assemble.</li>
+</ul>
+<p>A mountain monastery, for example: materials; terrain and cliffs; main hall; wings and courtyard; roofs and flags; far ranges and sky; trees and scrub; life. Chapter 13 has a mountain to start from.</p>
+<h4>Overnight launch</h4>
+<p>Time one real frame on a quiet machine first, then promise a finish time. Change no setting between runs.</p>
+<pre><code>df -h .                                  # squeezed frames: about 0.3 GB each at 8K, a quarter of that at 4K, plus the graded PNGs
+export NO_STEAM=1                        # for both scripts. Leave it out only if you baked steam (chapter 8)
+nohup ./render_all.sh 3840 32 0 &gt;/dev/null 2&gt;&amp;1 &amp;                     # width, samples, pass. It opens cinematic_city.blend: keep that name
+nohup bash -c '. ./env.sh; awake ./follow.sh render/beauty_w3840_p0 render/final' &gt; render/log_follow.txt 2&gt;&amp;1 &amp;
+./status.sh
+</code></pre>
+<ol>
+<li>Stay until <code>render/final/comp_0001.png</code> exists. Run <code>check.py tiles</code> on it and open every tile: picture viewers shrink a big frame, and a shrunk frame hides missing textures.</li>
+<li>Then look at <code>./status.sh</code> about every 30 minutes. <code>NOT RUNNING</code> with frames missing: run the same two <code>nohup</code> lines again, finished frames are skipped. Newest frame older than three frame times: read <code>render/log_p0.txt</code> before touching anything.</li>
+<li>A frame that stays ungraded has no <code>.ok</code> file beside it: run <code>pipeline/compact.py</code> on it.</li>
+<li><code>FINISHED WITH GAPS</code> in the log means some frames failed: fix the error above it and start again. <code>ALL DONE</code> speaks for the renderer only. The proof is <code>graded 240/240</code> and <code>bad []</code> from <code>verify.py</code>.</li>
+</ol>
+<h4>Rules that decide the quality</h4>
+<ul>
+<li><strong>A job passed only if it exited 0 and its picture is newer than your last edit.</strong> Read the output for <code>STUB</code>, <code>!!!</code> and <code>Traceback</code>.</li>
+<li><strong>At the size you agreed, time never removes detail.</strong> Short on time: the render order already gives a watchable version early, let it finish later and say when. Do not upscale and call it native.</li>
+<li><strong>One Blender at a time</strong>, always through the scripts. They queue behind a lock.</li>
+<li><strong>Separate parts, not textures of parts.</strong> Every pier, pane, plank and stave is its own piece with its own <code>rnd</code> value. Repeats are instanced.</li>
+<li><strong>Never trust a plan view for heights.</strong> Same corner, two moments, <code>pick.py</code> with two <code>--px</code>.</li>
+<li><strong>Give <code>level.py</code> the right kind of ruler.</strong> Lengths lying on the ground go to <code>--known</code>, heights standing on it (people, doors, storeys) to <code>--tall</code>. Mixed up, our test camera came out 3 times too low.</li>
+<li><strong>Two results exactly equal?</strong> Your setting did not arrive. Check before concluding.</li>
+<li><strong>Report known faults honestly,</strong> every time.</li>
+</ul>
+<h4>When to stop</h4>
+<ul>
+<li><strong>A module:</strong> 8 previews, or two in a row with no visible gain.</li>
+<li><strong>The review:</strong> two full rounds, then a third for severity 4 and 5 only. Severity 3 left at the deadline: launch, and list them for the person.</li>
+<li><strong>The shot:</strong> gate 10 has passed and the known faults are written down.</li>
+</ul>
+<h4>Common failures</h4>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magenta or flat surfaces</td>
+<td>.blend moved, texture links broke</td>
+<td><code>pack.py</code>; <code>render_pass.py</code> refuses to start without textures</td>
+</tr>
+<tr>
+<td>Roof slides as the camera moves</td>
+<td>Height assumed from one frame</td>
+<td>Triangulate</td>
+</tr>
+<tr>
+<td>Camera height far off</td>
+<td>Levelled from road points with moving cars, or a height given to <code>--known</code></td>
+<td>Three <code>--vertical</code> edges; <code>--tall</code> for heights</td>
+</tr>
+<tr>
+<td>Good error, boxes land, but lens and heights are 10 % off</td>
+<td>The camera travels straight without turning: tracks then fit any lens</td>
+<td><code>lens.py</code> on upright edges and parallel ground lines, then <code>solve.py --lens L --hold</code></td>
+</tr>
+<tr>
+<td><code>pick.py</code> says <code>too loose</code></td>
+<td>The move is too short for that depth</td>
+<td>Click its foot with <code>--z 0</code>, then use that <code>--y</code> for the corners above</td>
+</tr>
+<tr>
+<td>Shadows too blue or grey</td>
+<td>Sky too strong or too saturated</td>
+<td>sky .115, saturation .52, sun 6.9 as a start</td>
+</tr>
+<tr>
+<td>Fog burns out to white when the sun is ahead</td>
+<td>The haze's sun term peaks at (1+g)/(1-g)^2: 3x at g .35, 10x at g .6, 28x at g .75</td>
+<td>Divide <code>haze.sun</code> by that peak. Harbour: g .75, sun [.047,.0275,.011], sky [.07,.121,.178]</td>
+</tr>
+<tr>
+<td>Fog even like a filter</td>
+<td>The noise grid is 7.5 m a step, too fine for banks</td>
+<td><code>"cell": [24,24,7]</code>, noise .8, <code>hs</code> 17 so it hugs the ground</td>
+</tr>
+<tr>
+<td>Puddle reflections look like black holes</td>
+<td>Mirror pools in matte ground</td>
+<td>Roughness .07 in pools, .19 in damp ground, soft shorelines</td>
+</tr>
+<tr>
+<td>Sunlit brick reads as plywood</td>
+<td>At a steep angle a course of bricks is thinner than a pixel, so only the tone noise survives</td>
+<td>We only reduced it. Check it in tiles early</td>
+</tr>
+<tr>
+<td>Steam like cotton</td>
+<td>Coarse <code>density</code> grid</td>
+<td><code>density_noise</code> plus erosion</td>
+</tr>
+<tr>
+<td>Steam black in shade</td>
+<td>Only 2 volume bounces (the larger cause), and holdout geometry sends no light back</td>
+<td><code>"steam": {"bounces": 12, "glow": 0}</code> in <code>shot.json</code>. Delete old steam frames first</td>
+</tr>
+<tr>
+<td>Golden sun, grey air</td>
+<td>The haze has its own light and does not follow <code>shot.json</code></td>
+<td>Scale <code>haze.sun</code> with the sun's strength x colour, chapter 9 step 7</td>
+</tr>
+<tr>
+<td>Speckled haze on glass</td>
+<td>Raw mist pass</td>
+<td>Clamp mist to local depth range</td>
+</tr>
+<tr>
+<td>Frames suddenly twice as slow</td>
+<td>Something else is using the CPU or memory</td>
+<td>Stop it, then measure again</td>
+</tr>
+<tr>
+<td>Render stopped with no error</td>
+<td>Laptop on battery, or its lid closed</td>
+<td>Plug in, lid open, start it again</td>
+</tr>
+</tbody>
+</table>
+<h4>Make your own</h4>
+<p>Change the subject, not the order. Chapter 13 has worked recipes and copy-paste prompts. Do not republish someone else's footage or photos; credit the shot that inspired yours.</p>

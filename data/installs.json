@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-27",
  "repos": {
   "0xpili/simplified-technical-english": {
    "installs": 146,
@@ -510,8 +510,11 @@
    "skills": 22
   },
   "juliusbrussee/caveman": {
-   "installs": 4110354,
-   "skills": 15
+   "installs": 5698900,
+   "skills": 22,
+   "approx": true,
+   "partial": true,
+   "checked": "2026-12-27"
   },
   "juneyaooo/gpt-image2-ppt-skills": {
    "installs": 189,
@@ -1690,8 +1693,11 @@
    "skills": 12
   },
   "mattpocock/skills": {
-   "installs": 31749966,
-   "skills": 34
+   "installs": 33604600,
+   "skills": 39,
+   "approx": true,
+   "partial": false,
+   "checked": "2026-12-27"
   },
   "emilkowalski/skills": {
    "installs": 556889,
@@ -1826,8 +1832,11 @@
    "skills": 1
   },
   "obra/superpowers": {
-   "installs": 4520636,
-   "skills": 15
+   "installs": 4560600,
+   "skills": 15,
+   "approx": true,
+   "partial": false,
+   "checked": "2026-12-27"
   },
   "alexyc9381/hiring-panel-skill": {
    "installs": 73,

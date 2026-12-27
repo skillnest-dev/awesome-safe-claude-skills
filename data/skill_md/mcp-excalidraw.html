@@ -1,0 +1,270 @@
+<h3>Excalidraw Skill</h3>
+<h4>Step 0: Pick an Interface</h4>
+<p>Three interfaces drive the same live canvas. Pick the first one that applies:</p>
+<ol>
+<li><strong>MCP tools</strong> — if <code>excalidraw/*</code> tools (e.g. <code>batch_create_elements</code>) are in your tool list, prefer them: results land directly in your context, and screenshots come back as images without touching disk.</li>
+<li><strong>CLI</strong> (default when no MCP tools are present):
+   <code>bash
+   npx -y mcp-excalidraw-server &lt;command&gt;</code>
+   No setup needed — any canvas-touching command <strong>auto-starts the canvas server</strong> on <code>http://127.0.0.1:3000</code> (first <code>npx</code> run downloads the package). If the CLI is installed globally (<code>npm i -g mcp-excalidraw-server</code>), the shorter alias <code>excalidraw-canvas &lt;command&gt;</code> works too.</li>
+<li><strong>REST API</strong> (last resort, e.g. from application code): HTTP endpoints on <code>http://127.0.0.1:3000</code> — see <code>references/cheatsheet.md</code> for payloads. The server must already be running.</li>
+</ol>
+<p>The canvas URL comes from <code>EXPRESS_SERVER_URL</code> (default <code>http://127.0.0.1:3000</code>). Screenshots and image exports render headless inside the canvas server, so you never need a browser tab to check your own work. Only mermaid conversion and viewport control need an open tab (CLI exits with code 4 when it's missing). Still tell the user the URL — opening it lets them watch you draw.</p>
+<h5>CLI Quick Reference</h5>
+<p>Results are JSON on stdout — except <code>describe</code> (plain text) and raw-content output when <code>--out</code> is omitted (<code>export</code> scene JSON, <code>screenshot --format svg</code>). Diagnostics on stderr. Exit codes: 0 ok, 1 error, 2 usage, 3 canvas unreachable, 4 browser tab required (only <code>mermaid</code> and <code>screenshot --renderer browser</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start / stop / inspect server</td>
+<td><code>start</code>, <code>stop</code>, <code>status</code></td>
+</tr>
+<tr>
+<td>Create elements (batch)</td>
+<td><code>add elements.json</code> or <code>echo '[...]' \| add</code> or <code>add --one '{...}'</code></td>
+</tr>
+<tr>
+<td>Multi-op patch in one call</td>
+<td><code>apply patch.json</code> — <code>{"create":[...],"update":[{"id":"a","set":{...}}],"delete":[...]}</code></td>
+</tr>
+<tr>
+<td>Read one / query many</td>
+<td><code>get &lt;id&gt;</code>, <code>query [--type t] [--bbox x0,y0,x1,y1] [--filter k=v] [--filter-json '{...}']</code></td>
+</tr>
+<tr>
+<td>Update / delete</td>
+<td><code>update &lt;id&gt; --set '{...}'</code>, <code>delete &lt;id&gt; [...]</code></td>
+</tr>
+<tr>
+<td>Read the current selection</td>
+<td><code>selection</code> (selected element IDs and count)</td>
+</tr>
+<tr>
+<td>Understand the scene</td>
+<td><code>describe</code> (plain-text summary: ids, positions, labels, connections)</td>
+</tr>
+<tr>
+<td>See the scene</td>
+<td><code>screenshot [--out f.png]</code> (PNG without <code>--out</code> → temp file path in JSON; SVG without <code>--out</code> → raw SVG)</td>
+</tr>
+<tr>
+<td>Layout operations</td>
+<td><code>arrange align\|distribute\|group\|ungroup\|lock\|unlock\|duplicate --ids a,b,c [--to left\|horizontal\|...]</code></td>
+</tr>
+<tr>
+<td>Scene files</td>
+<td><code>export [--out scene.excalidraw]</code>, <code>import [scene.excalidraw|-] [--replace]</code> — a <code>.excalidraw.md</code> out path writes Obsidian's format (see File I/O)</td>
+</tr>
+<tr>
+<td>Mermaid → canvas</td>
+<td><code>mermaid [diagram.mmd|-]</code> (or stdin)</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td><code>snapshot save\|list\|restore &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Share link</td>
+<td><code>share</code> (encrypted upload → excalidraw.com or a configured self-hosted URL)</td>
+</tr>
+<tr>
+<td>Wipe canvas</td>
+<td><code>clear --yes</code></td>
+</tr>
+<tr>
+<td>Install / upgrade this skill</td>
+<td><code>install-skill --dir &lt;skills-root&gt;</code> (agent chooses project/global root)</td>
+</tr>
+</tbody>
+</table>
+<h5>Element Format (CLI and MCP)</h5>
+<p>The CLI and MCP tools accept the same agent-friendly format and normalize it automatically:</p>
+<ul>
+<li><strong>Labels</strong>: put <code>"text": "My Label"</code> on any shape — converted to Excalidraw's bound-label format for you.</li>
+<li><strong>Arrow binding</strong>: <code>"startElementId": "a"</code> / <code>"endElementId": "b"</code> — arrows auto-route to element edges.</li>
+<li><strong>fontFamily</strong>: pass a string name (<code>"helvetica"</code>, <code>"cascadia"</code>, <code>"excalifont"</code>, ...) or string number <code>"1"</code>–<code>"8"</code>.</li>
+<li><strong>points</strong>: both <code>[[x,y], ...]</code> tuples and <code>[{"x":..,"y":..}]</code> objects are accepted.</li>
+<li><strong>Patch updates</strong>: in <code>apply</code>, update entries can use either direct fields (<code>{"id":"a","x":120}</code>) or a <code>set</code> object (<code>{"id":"a","set":{"x":120}}</code>). Do not mix both forms in one update entry.</li>
+</ul>
+<p><strong>Raw REST is stricter</strong>: labels must be <code>"label": {"text": "..."}</code>, bindings must be <code>"start": {"id": "..."}</code> / <code>"end": {"id": "..."}</code>. Only worry about this when POSTing to the API directly.</p>
+<hr>
+<h4>Coordinate System</h4>
+<p>The canvas uses a 2D coordinate grid: <strong>(0, 0) is the origin</strong>, <strong>x increases rightward</strong>, <strong>y increases downward</strong>. Plan your layout before writing any JSON.</p>
+<p><strong>General spacing guidelines:</strong></p>
+<ul>
+<li>Vertical spacing between tiers: 80–120px (enough that arrows don't crowd labels)</li>
+<li>Horizontal spacing between siblings: 40–60px minimum; give labeled arrows 120px+</li>
+<li>Shape width: <code>max(160, labelCharCount * 12)</code> to keep the label on one line</li>
+<li>Shape height: 60px single-line, 80px two-line labels</li>
+<li>Background/zone padding: 50px on all sides around contained elements</li>
+</ul>
+<p><strong>Styling for a professional look:</strong></p>
+<ul>
+<li><code>"fillStyle": "solid"</code> on shapes gives crisp flat fills — the default is a sketchy hachure pattern</li>
+<li>Pair pastel <code>backgroundColor</code> fills with their darker <code>strokeColor</code> (palette in the cheatsheet)</li>
+<li><code>"strokeStyle": "dashed"</code> on zone borders and async arrows reads as "boundary / background"</li>
+</ul>
+<hr>
+<h4>Layout Anti-Patterns (Critical for Complex Diagrams)</h4>
+<p>These are the most common mistakes that produce unreadable diagrams. Avoid all of them.</p>
+<h5>1. Do NOT use <code>label.text</code> (or <code>text</code>) on large background zone rectangles</h5>
+<p>When you put a label on a background rectangle, Excalidraw creates a bound text element centered in the middle of that shape — right where your service boxes will be placed. The text overlaps everything inside the zone and cannot be repositioned.</p>
+<p><strong>Wrong:</strong></p>
+<pre><code>{&quot;id&quot;: &quot;vpc-zone&quot;, &quot;type&quot;: &quot;rectangle&quot;, &quot;x&quot;: 50, &quot;y&quot;: 50, &quot;width&quot;: 800, &quot;height&quot;: 400, &quot;text&quot;: &quot;VPC (10.0.0.0/16)&quot;}
+</code></pre>
+<p><strong>Right — use a free-standing text element anchored at the top of the zone:</strong></p>
+<pre><code>{&quot;id&quot;: &quot;vpc-zone&quot;, &quot;type&quot;: &quot;rectangle&quot;, &quot;x&quot;: 50, &quot;y&quot;: 50, &quot;width&quot;: 800, &quot;height&quot;: 400, &quot;backgroundColor&quot;: &quot;#e3f2fd&quot;},
+{&quot;id&quot;: &quot;vpc-label&quot;, &quot;type&quot;: &quot;text&quot;, &quot;x&quot;: 70, &quot;y&quot;: 60, &quot;width&quot;: 300, &quot;height&quot;: 30, &quot;text&quot;: &quot;VPC (10.0.0.0/16)&quot;, &quot;fontSize&quot;: 18}
+</code></pre>
+<p>The free-standing text element sits at the top corner of the zone and doesn't interfere with elements placed inside.</p>
+<h5>2. Avoid cross-zone arrows in complex diagrams</h5>
+<p>An arrow from an element in one layout zone to an element in a distant zone will draw a long diagonal line crossing through everything in between. In a multi-zone infra diagram this produces an unreadable tangle of spaghetti.</p>
+<p><strong>Design rule:</strong> Keep arrows within the same zone or tier. To show cross-zone relationships, use annotation text or separate the zones so their edges are adjacent (no elements between them), and route the arrow along the edge.</p>
+<p>If you must connect across zones, use an elbowed arrow that travels along the perimeter — never through the middle of another zone.</p>
+<h5>3. Use arrow labels sparingly</h5>
+<p>Arrow labels are placed at the midpoint of the arrow. On short arrows, they overlap the shapes at both ends. On crowded diagrams, they collide with nearby elements.</p>
+<ul>
+<li>Only add an arrow label when the relationship name is genuinely essential (e.g., protocol, port number, data direction).</li>
+<li>If you're adding a label to every arrow, reconsider — it usually adds visual noise, not clarity.</li>
+<li>Keep arrow labels to ≤ 12 characters. Prefer omitting them entirely on dense diagrams.</li>
+</ul>
+<hr>
+<h4>Quality: Why It Matters (and How to Check)</h4>
+<p>Excalidraw diagrams are visual communication. If text is cut off, elements overlap, or arrows cross through unrelated shapes, the diagram becomes confusing and unprofessional — it defeats the whole purpose of drawing it. So after every batch of elements, verify before adding more.</p>
+<h5>Quality Checklist</h5>
+<p>After each <code>add</code> / <code>apply</code> / <code>batch_create_elements</code>, take a screenshot and check:</p>
+<ol>
+<li><strong>Text truncation</strong> — Is all label text fully visible? Truncated text means the shape is too small. Increase <code>width</code> and/or <code>height</code>.</li>
+<li><strong>Overlap</strong> — Do any shapes share the same space? Background zones must fully contain children with padding.</li>
+<li><strong>Arrow crossing</strong> — Do arrows cut through unrelated elements? If yes, route them around using curved or elbowed arrows (see Arrow Routing below).</li>
+<li><strong>Arrow-label overlap</strong> — Arrow labels sit at the midpoint. If they overlap a shape, shorten the label or adjust the arrow path.</li>
+<li><strong>Spacing</strong> — At least 40px gap between elements. Cramped layouts are hard to read.</li>
+<li><strong>Readability</strong> — Font size ≥ 16 for body text, ≥ 20 for titles.</li>
+<li><strong>Zone label placement</strong> — If you used <code>text</code>/<code>label.text</code> on a background zone rectangle, the zone label will be centered in the middle of the zone, overlapping everything inside. Fix: delete the bound text element and add a free-standing text element at the top of the zone instead (see Layout Anti-Patterns above).</li>
+</ol>
+<p>If you find any issue: <strong>stop, fix it, re-screenshot, then continue.</strong> Say "I see [issue], fixing it" rather than glossing over problems. Only proceed once all checks pass.</p>
+<hr>
+<h4>Workflow: Drawing a New Diagram</h4>
+<h5>Mermaid vs. Direct Creation — Which to Use?</h5>
+<p><strong>Use <code>mermaid</code> / <code>create_from_mermaid</code></strong> when: the user already has a Mermaid diagram, or the structure maps cleanly to a flowchart/sequence/ER diagram with standard Mermaid syntax. It's fast and handles conversion automatically, though you get less control over exact layout.</p>
+<p><strong>Create elements directly</strong> when: you need precise layout control, the diagram type doesn't map to Mermaid well (e.g., custom architecture, annotated cloud diagrams), or you want elements positioned in a specific coordinate grid.</p>
+<h5>Steps (CLI shown; MCP tools are 1:1 — see cheatsheet)</h5>
+<ol>
+<li>Plan your coordinate grid — map out tiers and x-positions before writing JSON. (MCP mode: call <code>read_diagram_guide</code> for colors/sizing; the same guidance lives in <code>references/cheatsheet.md</code>.)</li>
+<li>Optional fresh start: <code>npx -y mcp-excalidraw-server clear --yes</code></li>
+<li>Create shapes and arrows in one call. Custom <code>id</code> fields (e.g. <code>"id": "auth-svc"</code>) make later updates easy:
+   <code>bash
+   npx -y mcp-excalidraw-server add - &lt;&lt;'EOF'
+   [
+     {"id": "lb", "type": "rectangle", "x": 300, "y": 50, "width": 180, "height": 60, "text": "Load Balancer"},
+     {"id": "svc-a", "type": "rectangle", "x": 100, "y": 200, "width": 160, "height": 60, "text": "Web Server 1"},
+     {"id": "svc-b", "type": "rectangle", "x": 450, "y": 200, "width": 160, "height": 60, "text": "Web Server 2"},
+     {"id": "db", "type": "rectangle", "x": 275, "y": 350, "width": 210, "height": 60, "text": "PostgreSQL"},
+     {"type": "arrow", "x": 0, "y": 0, "startElementId": "lb", "endElementId": "svc-a"},
+     {"type": "arrow", "x": 0, "y": 0, "startElementId": "lb", "endElementId": "svc-b"},
+     {"type": "arrow", "x": 0, "y": 0, "startElementId": "svc-a", "endElementId": "db"},
+     {"type": "arrow", "x": 0, "y": 0, "startElementId": "svc-b", "endElementId": "db"}
+   ]
+   EOF</code>
+   (The <code>-</code> positional is optional — with no file argument, <code>add</code> reads stdin.)</li>
+<li>Set shape widths using <code>max(160, labelLength * 12)</code>.</li>
+<li><code>screenshot</code> → view the file → run the Quality Checklist → fix issues before the next batch.</li>
+</ol>
+<hr>
+<h4>Arrow Routing — Avoid Overlaps</h4>
+<p>Straight arrows can cross through elements in complex diagrams. Use curved or elbowed arrows when needed:</p>
+<p><strong>Curved arrows</strong> (smooth arc over obstacles):</p>
+<pre><code>{
+  &quot;type&quot;: &quot;arrow&quot;, &quot;x&quot;: 100, &quot;y&quot;: 100,
+  &quot;points&quot;: [[0, 0], [50, -40], [200, 0]],
+  &quot;roundness&quot;: {&quot;type&quot;: 2}
+}
+</code></pre>
+<p>The intermediate waypoint <code>[50, -40]</code> lifts the arrow upward. <code>roundness: {type: 2}</code> makes it smooth.</p>
+<p><strong>Elbowed arrows</strong> (right-angle / L-shaped routing):</p>
+<pre><code>{
+  &quot;type&quot;: &quot;arrow&quot;, &quot;x&quot;: 100, &quot;y&quot;: 100,
+  &quot;points&quot;: [[0, 0], [0, -50], [200, -50], [200, 0]],
+  &quot;elbowed&quot;: true
+}
+</code></pre>
+<p><strong>When to use which:</strong></p>
+<ul>
+<li>Fan-out (one source → many targets): curved arrows with waypoints spread to avoid overlapping</li>
+<li>Cross-lane (connecting to side panels): elbowed arrows that go up, then across, then down</li>
+<li>Long horizontal connections: curved arrows with a slight vertical offset</li>
+</ul>
+<p><strong>Rule:</strong> If an arrow would pass through an unrelated shape, add a waypoint to route around it.</p>
+<hr>
+<h4>Workflow: Iterative Refinement</h4>
+<p>Pairing <code>describe</code> with <code>screenshot</code> is what makes this skill powerful.</p>
+<ul>
+<li><strong><code>describe</code></strong> (<code>describe_scene</code> in MCP) → structured text: element IDs, types, positions, labels, connections. Use it to know <em>what's on the canvas</em> before making programmatic updates (find IDs, understand bounding boxes).</li>
+<li><strong><code>screenshot</code></strong> (<code>get_canvas_screenshot</code> in MCP) → PNG rendered headless from the canonical canvas state with Excalidraw's own renderer (no browser tab needed, a few ms). Use it for <em>visual quality verification</em> — it shows exactly what the diagram looks like, including truncation, overlap, and arrow routing. The CLI prints the saved file path as JSON; read/view that file. <code>--scale 2</code> for legibility on dense diagrams, <code>--ids a,b</code> or <code>--frame &lt;id&gt;</code> to zoom in on a part, <code>--dark</code> for dark mode.</li>
+</ul>
+<p><strong>Feedback loop:</strong></p>
+<pre><code>add elements
+  → screenshot → view → &quot;text truncated on auth-svc&quot;
+  → update auth-svc --set '{&quot;width&quot;: 220}' → screenshot → &quot;overlap between auth-svc and rate-limiter&quot;
+  → update rate-limiter --set '{&quot;x&quot;: 520}' → screenshot → &quot;all checks pass&quot;
+  → proceed
+</code></pre>
+<h4>Workflow: Refine an Existing Diagram</h4>
+<ol>
+<li><code>describe</code> to understand current state — note element IDs and positions. If the user refers to selected elements, use <code>selection</code> (<code>get_selection</code> in MCP) to get their IDs. The last selection change among connected tabs wins; selection is in memory only.</li>
+<li>Identify elements by <code>id</code> or label text (not by x/y coordinates — they change).</li>
+<li><code>update &lt;id&gt; --set '{...}'</code> to resize/recolor/move; <code>delete &lt;id&gt;</code> to remove; or bundle everything in one <code>apply</code> patch. <strong>Bound arrows re-route automatically when you move or resize their endpoints</strong> — no need to delete and recreate them.</li>
+<li><code>screenshot</code> to confirm the change looks right.</li>
+<li>If updates fail: check the ID exists with <code>get &lt;id&gt;</code>; unlock with <code>arrange unlock --ids &lt;id&gt;</code> if locked.</li>
+</ol>
+<h4>Workflow: Mermaid Conversion</h4>
+<pre><code>echo 'graph TD
+  A[Client] --&gt; B[API]
+  B --&gt; C[(DB)]' | npx -y mcp-excalidraw-server mermaid
+</code></pre>
+<p>Requires an open browser tab (conversion runs in the frontend; exit code 4 tells you to open the canvas URL). Afterwards <code>screenshot</code> to verify layout. If the auto-layout is poor (nodes crowded, edges crossing), find problem elements with <code>describe</code> and reposition them with <code>update</code>.</p>
+<h4>Workflow: File I/O</h4>
+<ul>
+<li>Export scene: <code>export --out diagram.excalidraw</code> (no <code>--out</code> → JSON to stdout)</li>
+<li>Import scene: <code>import diagram.excalidraw</code> (append) or <code>import diagram.excalidraw --replace</code></li>
+<li>Image: <code>screenshot --out diagram.png</code> / <code>screenshot --format svg --out diagram.svg</code> (headless; SVGs embed their fonts)</li>
+<li>Editable PNG: <code>screenshot --out diagram.excalidraw.png --embed-scene</code> (PNG only, off by default; MCP: <code>embedScene: true</code>). <code>import diagram.excalidraw.png</code> or <code>render diagram.excalidraw.png --out preview.png</code> reads the embedded scene.</li>
+<li>Offline: <code>render diagram.excalidraw --out diagram.png</code> renders a saved file without the canvas server (CI-friendly, same flags as <code>screenshot</code>)</li>
+<li>Share link: <code>share</code> — encrypts the scene and returns a shareable excalidraw.com URL (or a self-hosted instance when <code>EXCALIDRAW_SHARE_UPLOAD_URL</code> / <code>EXCALIDRAW_SHARE_BASE_URL</code> are set)</li>
+</ul>
+<p>MCP file paths are restricted to <code>EXCALIDRAW_EXPORT_DIR</code>, with symlinks resolved and broken symlinks refused. Scene export accepts <code>.excalidraw</code>, <code>.json</code> and <code>.md</code>; import also accepts embedded-scene <code>.png</code>; image export accepts <code>.png</code> or <code>.svg</code> matching the format. CLI file I/O is unrestricted by this setting.</p>
+<p>This is how diagrams live in a repo: commit the <code>.excalidraw</code> file, and re-<code>import</code> + edit + <code>export</code> it when the architecture changes.</p>
+<h5>Obsidian vaults: use <code>.excalidraw.md</code></h5>
+<p>Check the destination before writing: if any ancestor directory contains <code>.obsidian/</code>, it is an Obsidian vault. A raw <code>.excalidraw</code> file there opens in the Excalidraw plugin only in <strong>compatibility mode</strong> ("Convert to new format" warning), gets no block references or vault-wide search, and default Obsidian Sync skips non-<code>.md</code> files. Give the export a <code>.excalidraw.md</code> extension and the CLI writes the plugin's native format automatically:</p>
+<pre><code>npx -y mcp-excalidraw-server export --out &quot;$VAULT/diagrams/system-map.excalidraw.md&quot;   # .md → Obsidian format (or force with --format obsidian)
+npx -y mcp-excalidraw-server import &quot;$VAULT/diagrams/system-map.excalidraw.md&quot; --replace  # reads both plain and compressed Drawing blocks
+</code></pre>
+<p>Round-trips are safe: text-element block references follow the plugin's own id rules, so re-importing, editing, and re-exporting the same file keeps links from other notes intact.</p>
+<h4>Workflow: Snapshots</h4>
+<ol>
+<li><code>snapshot save &lt;name&gt;</code> before risky changes.</li>
+<li>Make changes, evaluate with <code>describe</code> / <code>screenshot</code>.</li>
+<li><code>snapshot restore &lt;name&gt;</code> to roll back if needed. <code>snapshot list</code> shows what's saved.</li>
+</ol>
+<p>By default, snapshots are in memory and lost on restart. Set <code>EXCALIDRAW_DATA_DIR</code> on the canvas server to persist elements, image files and named snapshots; only one process can own the directory.</p>
+<h4>Workflow: Duplication</h4>
+<p><code>arrange duplicate --ids a,b --offset 40,40</code> (default offset 20,20). Useful for repeated patterns or copying layouts.</p>
+<h4>Error Recovery</h4>
+<ul>
+<li><strong>Exit code 3 (canvas unreachable)?</strong> Auto-start is disabled (<code>EXCALIDRAW_NO_AUTOSTART=1</code>) or a non-loopback <code>EXPRESS_SERVER_URL</code> is set. Run <code>start</code> explicitly or fix the env.</li>
+<li><strong>Exit code 4 (browser required)?</strong> Only <code>mermaid</code> and <code>screenshot --renderer browser</code> need an open tab. Open <code>http://127.0.0.1:3000</code> in a browser and retry, or drop <code>--renderer browser</code> — screenshots and image exports render headless.</li>
+<li><strong>Elements not appearing?</strong> Check <code>describe</code> — they may be off-screen. In MCP mode, use <code>set_viewport</code> with <code>scrollToContent: true</code>, or <code>scrollToElementIds</code> plus optional <code>viewportZoomFactor</code> to focus on a specific subgraph; in a browser, press the zoom-to-fit button.</li>
+<li><strong>Arrow not connecting?</strong> Verify element IDs with <code>get &lt;id&gt;</code>. Make sure <code>startElementId</code>/<code>endElementId</code> match existing element IDs.</li>
+<li><strong>Canvas in a bad state?</strong> <code>snapshot save</code> first, then <code>clear --yes</code> and rebuild. Or <code>snapshot restore</code> to go back.</li>
+<li><strong>Element won't update?</strong> It may be locked — <code>arrange unlock --ids &lt;id&gt;</code> first.</li>
+</ul>
+<hr>
+<h4>References</h4>
+<ul>
+<li><code>references/cheatsheet.md</code>: full CLI reference, the 27 MCP tools, REST API endpoints + payload shapes, and the diagram design guide (colors, sizing).</li>
+</ul>

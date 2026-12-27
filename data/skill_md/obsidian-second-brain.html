@@ -213,7 +213,7 @@ To refresh the stats block in <code>index.md</code> after bulk writes: run <code
 <li>Resolve them: rewrite the outdated page, preserve history</li>
 <li>Document them: create an explicit conflict page marked as an open question</li>
 </ul>
-<p>Use <code>/obsidian-reconcile</code> for vault-wide truth maintenance.</p>
+<p>Use <code>/obsidian-reconcile</code> for vault-wide truth maintenance, or <code>/obsidian-reconcile --report-only</code> to list the contradictions without changing a note.</p>
 <h5>Proactive save reminders</h5>
 <p>Unsaved conversations are lost knowledge. Claude should proactively remind the user to save:</p>
 <ul>
@@ -585,8 +585,9 @@ Completed items move to the <code>## ✅ Done</code> column with a strikethrough
 <p><code>scripts/upgrade_check.py --vault &lt;vault&gt; [--fetch]</code> is read-only and prints JSON: the install type (<code>plugin</code>, <code>clone</code>, <code>copied_dist</code> or <code>unknown</code>), whether a clone is dirty or behind origin, and which <code>_CLAUDE.md</code> sections are new or changed against <code>references/claude-md-template.md</code>. It touches the network only with <code>--fetch</code>.</p>
 <p>Steps: run the check, show a short summary, ask once. Take a vault checkpoint (<code>vault_checkpoint.py begin</code>) or copy the files to <code>~/.cache/obsidian-second-brain/upgrade-backups/&lt;timestamp&gt;/</code>. Update the code by the install type: plugin users run <code>/plugin update obsidian-second-brain</code> themselves, a clone runs <code>update.sh</code>, a copied build runs <code>scripts/update-vault-integration.sh</code>. Then offer each <code>_CLAUDE.md</code> section change as a diff, one at a time, keeping every user line, and close the checkpoint. Never run on a dirty clone, never force-pull, never overwrite <code>_CLAUDE.md</code> in one pass.</p>
 <hr>
-<h5><code>/obsidian-reconcile</code></h5>
+<h5><code>/obsidian-reconcile [--report-only] [topic]</code></h5>
 <p><strong>Finds and resolves contradictions across the vault.</strong></p>
+<p>With <code>--report-only</code>, or when the user asks to only report, find and prove the contradictions, print them with both quotes and the fix a normal run would make, and write nothing to the vault: no rewrite, conflict note, index, log, daily note or checkpoint. Full rules in <code>commands/obsidian-reconcile.md</code>.</p>
 <p>Steps:</p>
 <ol>
 <li>Read <code>index.md</code> to understand the full vault landscape (when it is over about 20 KB, search first and read only the sections this step needs)</li>
@@ -667,9 +668,4 @@ Every read frames records as data. Crew starts no background loop.</p>
 <p><strong>Ingests a source into the vault - one source touches many pages.</strong> Full steps in <code>commands/obsidian-ingest.md</code> (the source of truth). Read that file before running an ingest; the summary here is an orientation, not the procedure.</p>
 <p>Directories use the same workflow in bounded sequential batches: <code>/obsidian-ingest Sources/ --preview</code>, then <code>/obsidian-ingest Sources/ --batch-size 10</code>. Supported local text, PDF, audio, and image formats are discovered recursively after exclusions; read permissions are resolved before hashing or extraction. One hidden completion comment is appended to the existing operation log only after all required approvals and structural updates finish. Repeat the same command to continue or retry unfinished work, reusing raw captures. Errors and pending approvals are reported without persistent status tracking. Run only one folder ingestion per vault at a time; the helper has no active-session tracking or locking. Preserve source bytes and paths, resolve overlapping output routes before writing, and pass source protection to every worker. Warm start is <code>/obsidian-ingest First-Brain/</code> and requires no separate command. See the command's completion format and recovery rules rather than treating raw-capture existence as completion.</p>
 <p>In the First-Brain variant, read the selected local source in place, preserve its bytes and path, and record its vault-relative <code>source_path</code> in the raw capture. Derived and ancillary writes follow the manual's routes; conflicts involving human originals are recorded in the derived layer. Sensitive-content rules and the current rewrite policy still apply.</p>
-<p>Word/OpenDocument text files (<code>.docx</code>, <code>.doc</code>, <code>.odt</code>) follow the same local-source rules as other files. Use <code>scripts/document_to_pdf.py</code> to convert the selected in-vault document to a temporary PDF, then use the existing PDF reading step. Requires Python 3.10+ and LibreOffice 26.2+ (<code>soffice</code> on PATH or <code>--soffice</code>). Comments and revision markup are excluded. The original remains the source under the existing provenance rules. See the command for invocation and cleanup.</p>
-<p>Steps:</p>
-<ol>
-<li>Accept a URL, file path, or pasted text as the source</li>
-</ol>
 <p><em>(SKILL.md is longer; the rest is on GitHub.)</em></p>

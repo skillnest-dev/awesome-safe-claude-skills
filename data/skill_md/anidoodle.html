@@ -1,0 +1,218 @@
+<h3>anidoodle</h3>
+<p>Pictures, films and interactive pieces drawn entirely in code, in 2D or in 3D. One pure function
+paints every frame; another composes the score and plays it. The same source rebuilds the same
+pixels and the same sound on any machine, at any size, at any length. Eight acoustic instruments can
+play recordings of real ones from an optional download. ASK the user before any score work; never download unasked.</p>
+<p>The engine is the easy half. Work gets thrown away because it had no point, the subject was an
+icon of itself, a style was only a palette swap, the music had no form, or the person spent their
+patience approving fragments. This skill carries the craft that prevents each of those.</p>
+<h4>Start by asking, then build</h4>
+<p>Read <code>references/workflows/start-here.md</code> and run its intake: one question at a time, only
+what the request leaves open, your recommendation first. <strong>What</strong> are they making, in <strong>which
+style</strong> (show the gallery sheet, https://github.com/alexgreensh/anidoodle/blob/main/skills/anidoodle/assets/styles.jpg; the list is <code>references/styles/INDEX.md</code>)
+or in 3D (one medium per film), what <strong>shape</strong> (1x1, 9x16, 16x9, 4x5 or any W x H), how <strong>long</strong>
+(any length; never cap it), what <strong>sound</strong> (silent, a music style and mood, narration), which
+<strong>characters</strong>. "You pick" means pick and say why in one line. Write the answers into a short brief before drawing.</p>
+<h4>What are you making?</h4>
+<table>
+<thead>
+<tr>
+<th>Making</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A still: hero, spot, cover, card, poster, a series</td>
+<td>Still workflow below, <code>references/formats.md</code></td>
+</tr>
+<tr>
+<td>A picture that draws itself (timelapse, making-of)</td>
+<td><code>references/workflows/drawing-process.md</code></td>
+</tr>
+<tr>
+<td>A loop, sticker, animated logo, ambient header</td>
+<td>Loop workflow below, <code>references/formats.md</code></td>
+</tr>
+<tr>
+<td>A story film, any length</td>
+<td>Film workflow below, <code>references/workflows/long-film.md</code></td>
+</tr>
+<tr>
+<td>A 3D film or 3D motion graphics: extruded type, objects, puppets, a camera through space</td>
+<td><code>references/workflows/three-d.md</code></td>
+</tr>
+<tr>
+<td>An explainer or infographic; a machine that comes apart to explain an idea, in any style</td>
+<td><code>references/workflows/explainer.md</code>, <code>references/workflows/machines.md</code></td>
+</tr>
+<tr>
+<td>A launch or product video, or 2D motion graphics (their screenshots welcome)</td>
+<td><code>references/workflows/launch-video.md</code>; one world, one camera: <code>references/workflows/motion-film.md</code>; the kit: <code>references/workflows/launch-video-kit.md</code>; claims: <code>references/workflows/facts.md</code></td>
+</tr>
+<tr>
+<td>A film in someone else's brand: their exact elements, logos, fonts, sponsors, an event program</td>
+<td><code>references/workflows/brand-film.md</code> (imported and signed off before the first board)</td>
+</tr>
+<tr>
+<td>Art for a site (hero by a headline, tiles, spots, share card) on its page colour and brand; or a web animation that reacts to the UI</td>
+<td><code>references/workflows/site-art.md</code>; <code>references/workflows/interactive.md</code></td>
+</tr>
+<tr>
+<td>A drawing lesson, or "how do I draw this?"</td>
+<td><code>references/workflows/teach-drawing.md</code></td>
+</tr>
+<tr>
+<td>A character kept identical in any style (woodcut to toy brick)</td>
+<td><code>references/workflows/character-consistency.md</code>, <code>references/anatomy.md</code></td>
+</tr>
+<tr>
+<td>A style matched from their image</td>
+<td><code>references/workflows/adapt-a-style.md</code></td>
+</tr>
+<tr>
+<td>A score or soundtrack; or a generated or licensed track cut to the film</td>
+<td><code>references/music/README.md</code>; <code>references/music/generated-tracks.md</code></td>
+</tr>
+<tr>
+<td>Narration, a voice-over, word timing or subtitles</td>
+<td><code>references/workflows/narration.md</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Music: pick a style vocabulary (<code>references/music/styles/vocabularies.md</code>; deep dives <code>references/music/styles/music-box.md</code>, <code>references/music/styles/lofi-electronic.md</code>) and mood, sketch the tension arc and motif, compose your own harmony, motif and form (references/music/compose.md, craft in references/music/theory/), revise until node tools/music.mjs craft shows only findings you chose, then check must PASS before a human listens. Styles give sound, never notes.</li>
+<li>Sound effects: references/music/sound-design.md. 14 layered, seeded effects cued by film frame (filmSfx); the score ducks, and every cue must be within 6 dB of it. Effects only on real direction changes, one riser + one impact per film. Under someone else's music, unpitched <code>tap</code> effects only.</li>
+<li>Launch films: <code>launchTemplate.ts</code> renders a product's launch from data (prompts, plates or its own UI, a score composed for it, words, install lines) in every shape from one timeline; <code>launch.mjs new|ship</code>. Habits that save tokens: <code>references/working-method.md</code>.</li>
+</ul>
+<h4>The seven laws</h4>
+<ol>
+<li><strong>Every piece has a point.</strong> A still: one idea, one focal subject, one light. A film: one
+   transformation, one payoff, one token that returns. → <code>references/storytelling.md</code></li>
+<li><strong>State the realism.</strong> Name the anatomy, the view and the reference you opened, for animals,
+   objects and people alike. → <code>references/realism-and-craft.md</code>, <code>references/anatomy.md</code></li>
+<li><strong>A style is a way of making marks.</strong> Change the medium, the edge and the order of the marks,
+   beyond the palette. → <code>references/styles.md</code></li>
+<li><strong>Prove the look on ONE still, then build end to end.</strong> After that, gates cost more than they
+   save. → <code>references/working-method.md</code></li>
+<li><strong>The contract is absolute.</strong> Pure in <code>(frame, env)</code> (and the input log, for interactive
+   pieces), <code>rng(seed)</code> only, no clock, no <code>ctx.filter</code>. Nothing generated, with one exception the
+   person opts into: narration, in the voice they chose, each take cached by hash and baked into
+   the film. Images they bring may be embedded by hash; the sound pack is a separate, hash-pinned
+   download. → <code>references/determinism-and-contract.md</code>, <code>references/workflows/narration.md</code></li>
+<li><strong>Music gets a plan, never an adjective.</strong> A style, a mood per section, the notes as data, then
+   measurements. You cannot hear it, so one human listens before it ships. → <code>references/music/</code></li>
+<li><strong>One directs, one builds, both write everything down.</strong> When a session degrades, reset; the
+   files are the memory. → <code>references/working-method.md</code></li>
+</ol>
+<h4>Workflows</h4>
+<p><strong>Still.</strong> (1) Say the idea in one sentence; name the focal subject and the light. (2) Open real
+reference for anything that exists, and note which. (3) Pick the style and read its plate's
+header first. (4) Draw in that medium's order. (5) Render with <code>still.mjs</code> at full size, run the
+<strong>detail pass</strong> on crops (faces, hands, feet, joins; <code>references/craft-bar.md</code>), critique in writing. ✋ <strong>One approval.</strong> (6) Deliver every
+size and shape asked for from the same source, and say <code>reproducible</code> was printed.</p>
+<p><strong>Loop.</strong> As a still, plus: every motion is periodic over the loop, the subject never stops,
+something moves every second. Check the seam (last frame against frame 0). ✋ <strong>One approval, on the moving file.</strong></p>
+<p><strong>Film.</strong> (1) <strong>The story in three sentences</strong> (setup, transformation, payoff) and the token; for
+longer films, a spine plus one line per chapter; a launch or brand film adds a <code>board.json</code> that <code>board.mjs</code> passes. If you cannot write it, stop. (2) <strong>The grid</strong>:
+a beat is 60 x fps / bpm frames, the bpm from the brief's score; one cue table holds every frame number and a checker
+runs at load. (3) <strong>Real reference</strong> for anything that exists. (4) <strong>ONE look still</strong>, the hardest
+frame, critiqued in writing. ✋ <strong>Approval.</strong> (5) <strong>ONE 8-second music sample.</strong> ✋ <strong>Approval.</strong>
+(6) <strong>Build the whole film</strong>; mechanical checks run continuously, and <code>ship.mjs</code> passes on the exact file before anyone sees a version. (7) <strong>A fresh critic reviews, never you</strong>
+(<code>references/workflows/review.md</code>): after the storyboard, each scene and the full render, a new subagent that saw none of the building returns ranked, timestamped problems and a verdict. Fix the biggest, a NEW critic rechecks; 3 rounds at most, logged in <code>ledger.md</code>.
+(8) ✋ <strong>Final approval.</strong> Say what you verified and what you cannot. Three approval gates at most. Approval is a budget; spend it where being wrong is expensive.</p>
+<h4>The craft bar</h4>
+<p>The test: would a proud human illustrator ship this, or is it mechanical shape-assembly? The
+full table of tells is <code>references/craft-bar.md</code> (3D tells: <code>references/workflows/three-d.md</code>).
+The ones that sink most work: subjects built from ellipses, one style recoloured into another,
+things that fade in instead of being drawn, people with rubber joints, and a character drawn differently from shot to shot.</p>
+<p><strong>No dead air</strong> in anything that moves: something visibly changes every second. A film that
+draws itself declares <code>kind: "drawing"</code> and is judged on a finer floor; a freeze still fails.</p>
+<h4>The engine</h4>
+<p><code>engine/</code> is the portable art core plus the tooling. <code>engine/src/canvas-core</code> knows nothing
+about the DOM or any backend. <code>W</code>, <code>H</code>, <code>fps</code> and <code>durationFrames</code> come from the film's <code>meta</code>. Four backends, one art core → <code>references/backends-and-adapters.md</code>.
+3D: <code>engine/src/three-core</code> renders three.js onto the same frame, so every tool below works on 3D films (three.js 0.170.0, hash-pinned, <code>engine/vendor/three/PROVENANCE.md</code>; type face <code>engine/assets/fonts/PROVENANCE.md</code>).
+Camera moves (pans, dollies, lens and dolly zooms, parallax, shake) and slow motion or freeze frames: <code>engine/src/canvas-core/camera.ts</code>, <code>engine/src/canvas-core/timeRemap.ts</code>, <code>references/camera.md</code>.
+Seams between scenes: <code>references/motion-grammar.md</code> (cuts that carry motion: <code>seams.ts</code>; <code>tools/deck.mjs deal</code> deals each film different moves; <code>deck.mjs find "&lt;name&gt;"</code> turns a move's everyday name into its card). <code>render.mjs --blur auto</code> renders with motion blur (subframes per frame
+from its measured on-screen speed, averaged in linear light, <code>--shutter 180</code>); the default path is untouched.</p>
+<pre><code>node &lt;skill&gt;/engine/tools/scaffold.mjs ~/art --film intro --format 9x16 --duration 12   # seconds
+cd ~/art &amp;&amp; npm install &amp;&amp; npx playwright-core install chromium
+node tools/still.mjs intro --frame 0 --out out/look.png --scale 2   # a still, with its hash
+node tools/render.mjs intro                                        # MP4; --out x.gif|x.webm|x.apng
+node tools/gate.mjs intro                                          # determinism, contract, dead air
+node tools/emit.mjs intro --out out/intro.html                     # one self-contained offline player
+node &lt;skill&gt;/engine/tools/soundfetch.mjs list    # no network. Nothing installed and not declined: ask the user now
+node &lt;skill&gt;/engine/tools/soundfetch.mjs get piano rooms  # on their yes (piano 233 MB, all 373 MB). On no: soundfetch.mjs decline
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scaffold.mjs</code></td>
+<td>a project with a still and/or film; <code>--duration</code>, <code>--format</code> or <code>--size</code>, <code>--fps</code>, <code>--bpm</code></td>
+</tr>
+<tr>
+<td><code>still.mjs</code> / <code>render.mjs</code></td>
+<td>frames drawn twice with hashes (<code>--frames a,b,c --sheet &lt;file&gt;</code> in one browser) / the piece in any format (<code>--from/--to</code>, <code>--poster-frame</code>, <code>--hashes</code>)</td>
+</tr>
+<tr>
+<td><code>gate.mjs</code></td>
+<td>determinism, contract, dead air, artifact, 3D checks; <code>--self-test</code> proves it can fail</td>
+</tr>
+<tr>
+<td><code>registry.mjs</code> / <code>gallery.mjs</code> / <code>docs-check.mjs</code></td>
+<td>the style list from the plates / the gallery sheet / fails when a doc's style count, length or path disagrees with the code</td>
+</tr>
+<tr>
+<td><code>verify-export.mjs</code></td>
+<td>QA on the rendered file: frames, duration, score, A/V sync, true peak after the encode; opt-in first frame, loop seam, <code>--delivery</code></td>
+</tr>
+<tr>
+<td><code>launch.mjs</code></td>
+<td>a launch film: <code>new &lt;name&gt;</code> scaffolds the spec (its <code>look</code> wears the product's own fonts, palette, shapes and logo: launch-video-kit.md, Looks); <code>ship &lt;name&gt; --shapes 16x9,9x16</code> renders, posters, captions, verifies and framechecks each (<code>framecheck.mjs</code>: text whole, up long enough to read, clear of the 9:16 phone zones) and checks <code>facts.json</code> (<code>facts.mjs</code>)</td>
+</tr>
+<tr>
+<td><code>test.mjs</code> (<code>npm test</code>)</td>
+<td>unit suites in <code>engine/test/</code>, no browser</td>
+</tr>
+<tr>
+<td><code>music.mjs</code></td>
+<td><code>vocab</code> prints a style's vocabulary; <code>check</code> gates your composed score (key, master, guards, stems, novelty, which parts played recordings) and prints its shape (ARC); <code>render</code>, <code>meter</code></td>
+</tr>
+<tr>
+<td><code>narrate.mjs</code></td>
+<td>narration: <code>say</code> (takes, cached), <code>time</code>, <code>check</code> (hears every word back; exit 1 on a dropped word), <code>bake</code>, <code>all</code>, <code>providers</code></td>
+</tr>
+<tr>
+<td><code>soundfetch.mjs</code> / <code>sfx.mjs</code></td>
+<td>the sound pack: <code>list</code>, <code>get &lt;id...\|all&gt;</code>, <code>where</code>, <code>verify</code>, <code>remove &lt;id&gt;</code> / the effects kit: <code>list</code>, <code>one</code>, <code>kit &lt;dir&gt;</code>, <code>test</code></td>
+</tr>
+<tr>
+<td><code>ship.mjs</code></td>
+<td>every check on the exact delivered file (framecheck on all drawn text, verify-export, gate, motion and layer scans, locks, sound, cues, facts, review ledger, length), one table and a critic sheet; a check that cannot look FAILS</td>
+</tr>
+<tr>
+<td><code>board.mjs</code> / <code>brand.mjs</code></td>
+<td>the brief and storyboard checked before drawing / a brand imported exactly: <code>import --sheet</code>, <code>inventory</code>, <code>find</code>, <code>check</code>, <code>logos</code>, <code>logo</code></td>
+</tr>
+<tr>
+<td><code>motionscan.mjs</code> / <code>layerscan.mjs</code> / <code>lock.mjs</code> / <code>worldfilm.mjs</code></td>
+<td>slide cuts, carousels, dissolves, temperament on the MP4 / text residue, fast type, shapes over faces, translucent brand colour / approved shots frozen / a film started as one world</td>
+</tr>
+<tr>
+<td><code>track.mjs</code> / <code>cues.mjs</code></td>
+<td>an outside track: <code>analyze</code>, <code>cut</code> by bars, <code>mix</code>, <code>master</code>, <code>check</code>, <code>listen</code>, <code>prompt</code> (never sent) / the film's own event times for sound and sync</td>
+</tr>
+</tbody>
+</table>
+<h4>Worked examples</h4>
+<p>The style plates in <code>engine/src/canvas-core/</code> (a still and a film of each being drawn, recipe in the header and <code>references/styles/&lt;id&gt;.md</code>) and <strong>MECHANICAL LEPIDOPTERA</strong> in <code>example/</code>, a 47 s scored film (<code>scaffold.mjs ~/study --example</code>). <strong>Study them. Do not copy them.</strong> The craft bar is not satisfied by inheritance.</p>
+<h4>Honest limits</h4>
+<p>You cannot hear the score or the voice, watch the film move, or use the interactive piece. Every claim about them comes from a measurement or from a human; say which.
+A green checkmark is a claim until you re-run it. Render one frame at <code>--scale 2</code> before trusting a still: a layer blitted through the
+wrong transform looks right at 1x and breaks at 2x.</p>
