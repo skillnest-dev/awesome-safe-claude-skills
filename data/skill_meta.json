@@ -5059,7 +5059,7 @@
  },
  "agent-sprite-forge": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 8334,
   "has_marketplace": true,
@@ -7232,7 +7232,7 @@
  },
  "agno": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 43630,
   "has_marketplace": false,
@@ -8812,7 +8812,7 @@
  },
  "ai-job-search": {
   "license": "MIT",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 77188,
   "has_marketplace": false,
@@ -17244,7 +17244,7 @@
  },
  "arc-kit": {
   "license": "Other",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 2302,
   "has_marketplace": true,
@@ -17779,7 +17779,7 @@
  },
  "argent": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-23",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 3444,
   "has_marketplace": false,
@@ -20704,7 +20704,7 @@
  },
  "awesome-aitools": {
   "license": "CC-BY-4.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 6477,
   "has_marketplace": false,
@@ -21229,7 +21229,7 @@
  },
  "awesome-go": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 202117,
   "has_marketplace": false,
@@ -21314,7 +21314,7 @@
  },
  "awesome-journal-skills": {
   "license": "MIT",
-  "pushed_at": "2026-12-02",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 1615,
   "has_marketplace": true,
@@ -21346,7 +21346,7 @@
  },
  "awesome-mac": {
   "license": "CC0-1.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 121853,
   "has_marketplace": false,
@@ -21599,7 +21599,7 @@
  },
  "awesome-python": {
   "license": "Other",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 342736,
   "has_marketplace": false,
@@ -21708,7 +21708,7 @@
  },
  "awesome-selfhosted": {
   "license": "Other",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 350300,
   "has_marketplace": false,
@@ -39121,7 +39121,7 @@
  },
  "claudecodeui": {
   "license": "AGPL-3.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 15148,
   "has_marketplace": false,
@@ -40042,7 +40042,7 @@
  },
  "cleanyourtv": {
   "license": "Other",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 66939,
   "has_marketplace": false,
@@ -45431,7 +45431,7 @@
  },
  "cowagent": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 48529,
   "has_marketplace": false,
@@ -46645,7 +46645,7 @@
  },
  "crossdesk": {
   "license": "GPL-3.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 14955,
   "has_marketplace": true,
@@ -57769,7 +57769,7 @@
  },
  "emilkowalski-skills": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 68534,
   "has_marketplace": true,
@@ -58612,7 +58612,7 @@
  },
  "esp32-iphone-agent": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 6467,
   "has_marketplace": true,
@@ -68759,7 +68759,7 @@
  },
  "go-stock": {
   "license": "GPL-3.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 8481,
   "has_marketplace": false,
@@ -69428,7 +69428,7 @@
  },
  "google-maps-scraper": {
   "license": "MIT",
-  "pushed_at": "2026-12-24",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 9017,
   "has_marketplace": false,
@@ -69730,34 +69730,8 @@
   "has_scripts": false
  },
  "gpt-code-video-skills": {
-  "license": "MIT",
   "pushed_at": "2026-12-27",
-  "archived": false,
-  "repo_stars": 1649,
-  "has_marketplace": false,
-  "skill_path": "",
-  "skill_md": {
-   "name": "video-code-studio",
-   "description": "全栈 AI 代码生成视频、参考视频逆向取证反推提示词、高保真视频复刻与纯代码动画导演技能（GPT、Claude、Gemini、Muse、豆包工作、千问、MiniMax、Kimi 全平台都适用；原生支持 6 语种自由切换：简体中文/繁體中文/English/Español/Русский/日本語；内置零依赖本地视频解析与 6 语言交互可视化报告引擎、3 级拆片档案、商业级复刻门禁与双语提示词蓝图、8 赛道开源视频生态离线与 GitHub 实时检索工具以及 6 步纯代码自主出片 SOP）。 当用户需要以下任一任务时激活本技能：(1) 拆解参考视频、鉴定镜头制作来源与后期改造痕迹、导出波形与 BPM 卡点、慢放抓帧高速瞬间、反推 AI 图像/视频提示词或纯代码动效规格，并产出 DOSSIER.md 拆片档案与 viewer.html/PDF 报告； (2) 高保真复刻或换主体二创参考视频（含实图优先与商品 8 维目视比对、虚构人物定妆与同场景连贯控制、原生对口型连续录制、干净底片与代码分层合成、本地时间线重组及 6 项交付门禁）； (3) 零付费 API 纯代码制作 1080p/60fps 有声 2D/3D 动画、产品宣传片、科普解说、动效 Logo 或 MV； (4) 按场景检索开源代码视频引擎与 GitHub 最新高星视频工具并做本地安全自检。",
-   "keys": [
-    "description",
-    "name"
-   ],
-   "outline": [
-    "Video Code Studio — 全栈 AI 代码视频导演与逆向反推工作台",
-    "一、核心模块化手册导航（按需渐进加载，极省 Token）",
-    "二、内置零依赖 CLI 速查（支持 6 语种）",
-    "1) 视频逆向拆解、可视化 6 语言报告、慢放抓帧与本地时间线重组",
-    "2) 开源视频生态检索（离线 8 赛道精选 + GitHub 公开仓库实时联网搜索）",
-    "三、三大核心执行路径",
-    "路径 A：开源视频生态选型与安全引入",
-    "路径 B：参考视频逆向拆解、提示词反推与高保真复刻",
-    "路径 C：零付费 API 纯代码自主导演成片 SOP"
-   ],
-   "excerpt": "# Video Code Studio — 全栈 AI 代码视频导演与逆向反推工作台\n\n> **适用平台**：**GPT（Codex / ChatGPT）、Claude（Claude Code / Claude Desktop）、Gemini（Antigravity / Gemini CLI）、Muse、豆包工作、千问（Qwen）、MiniMax、Kimi 全平台都适用！**  \n> **6 语种自由切换**：原生支持 **`zh-CN`（简体中文）/ `zh-TW`（繁體中文）/ `en`（English）/ `es`（Español）/ `ru`（Русский）/ `ja`（日本語）**。当用户使用任一语言提问或指定切换语言时，全程跟随该语言输出，调用脚本时透传 `--lang `，并通过 `config set lang ` 持久化偏好；生成的 `viewer.html` 右上角自带 6 语种即时切换栏。\n\n---\n\n## 一、核心模块化手册导航（按需渐进加载，极省 Token）\n\n不要一次性读取全部文档；先锁定用户意图所属执行路径（**生态选型 → 路径 A**；**逆向拆解/提示词反推/高保真复刻 → 路径 B**；**纯代码自主出片 → 路径 C**），再按需打开对应手册：\n\n| 编号 | 模块 | 核心内容 | 手册链接 |\n|---:|---|---|---|\n| 01 | 视频逆向取证工作流 | 6 大分析维度、7 条引擎命令、3 级省 Token 审片流与高速瞬间慢放 | [01-video-forensics-pipeline.md](./guides/01-video-forensics-pipeline.md) |\n| 02 | 画面来源与音画核查 | 4 谱系 11 细分制作来源矩阵、7 类后期改造标记、易混画面鉴别与转场/音频核查 | [02-visual-source-and-audio-guide.md](./guides/02-visual-source-and-audio-guide.md) |\n…",
-   "lines": 77
-  },
-  "has_scripts": true
+  "archived": false
  },
  "gpt-image2-ppt-skills": {
   "license": "Apache-2.0",
@@ -78862,7 +78836,7 @@
  },
  "huashu-art-motion": {
   "license": "MIT",
-  "pushed_at": "2026-12-22",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 9169,
   "has_marketplace": false,
@@ -78896,7 +78870,7 @@
  },
  "huashu-design": {
   "license": "MIT",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 32889,
   "has_marketplace": true,
@@ -88185,7 +88159,7 @@
  },
  "langcore-live2d-studio": {
   "license": "AGPL-3.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 4133,
   "has_marketplace": false,
@@ -102873,7 +102847,7 @@
  },
  "nanoclaw": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 31352,
   "has_marketplace": false,
@@ -103566,7 +103540,7 @@
  },
  "nekodrop": {
   "license": "GPL-2.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 5674,
   "has_marketplace": false,
@@ -106256,7 +106230,7 @@
  },
  "obsidian-second-brain": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 5801,
   "has_marketplace": true,
@@ -108167,7 +108141,7 @@
  },
  "onyx": {
   "license": "Other",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 33946,
   "has_marketplace": false,
@@ -108966,7 +108940,7 @@
  },
  "open-source-ios-apps": {
   "license": "CC0-1.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 54098,
   "has_marketplace": false,
@@ -109408,7 +109382,7 @@
  },
  "opencreator": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 15195,
   "has_marketplace": false,
@@ -109853,7 +109827,7 @@
  },
  "openmausbot": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 33392,
   "has_marketplace": false,
@@ -110040,7 +110014,7 @@
  },
  "openqodex": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 1687,
   "has_marketplace": true,
@@ -110520,7 +110494,7 @@
  },
  "opik": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 23727,
   "has_marketplace": false,
@@ -112325,7 +112299,7 @@
  },
  "pake": {
   "license": "GPL-3.0",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 64799,
   "has_marketplace": true,
@@ -113389,34 +113363,8 @@
   "has_scripts": false
  },
  "paywall-expert": {
-  "license": "MIT",
   "pushed_at": "2026-12-24",
-  "archived": false,
-  "repo_stars": 1222,
-  "has_marketplace": true,
-  "skill_path": "",
-  "skill_md": {
-   "name": "paywall-expert",
-   "description": "Decides what to do with an app's paywall, price or offer: SHIP, HOLD, ROLL BACK or FIX FIRST, with the money at stake. Reads A/B and before/after tests, checks price rises against break-even and CPI, finds the weakest funnel step, audits paywall screenshots, flags App Review rejection risks, writes replacement copy, builds new paywalls and remembers past decisions. Use for \"did this test win\", \"should I raise the price\", \"is my conversion good\", \"what should I test next\", \"roast my paywall\", \"will Apple reject this\", trials, weekly vs annual, hard vs soft paywalls, discounts, second offers, subscription benchmarks.",
-   "keys": [
-    "argument-hint",
-    "description",
-    "name"
-   ],
-   "outline": [
-    "Paywall Expert",
-    "Before any answer",
-    "Commands",
-    "Verdicts",
-    "Steps",
-    "Script",
-    "Rules",
-    "Format"
-   ],
-   "excerpt": "# Paywall Expert\n\nPeople come here with a decision to make. End with one, and with the money behind it. `SKILL_DIR` is this folder.\n\n## Before any answer\n\n1. If `~/.paywall-expert/rules.md` or `references/local-context.md` exists, read it now. The owner's decisions there override everything below, including how tests are run.\n2. Run the script. **Every number in the answer must come from the person's message, from script output in this conversation, or from a file here.** No remembered \"typical\" drops, no sample sizes or money worked out in your head. If a number has no such origin, delete it.\n3. The verdict word is one of SHIP, HOLD, ROLL BACK, FIX FIRST, in capitals, followed by plain words in the person's language.\n\n## Commands\n\n`/paywall-expert COMMAND details`. The request: $ARGUMENTS\n\n| Command | Does | If details are missing, ask for |\n|---|---|---|\n…",
-   "lines": 107
-  },
-  "has_scripts": true
+  "archived": false
  },
  "pc-control": {
   "license": "MIT",
@@ -114479,7 +114427,7 @@
  },
  "pg-aiguide": {
   "license": "Apache-2.0",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 1901,
   "has_marketplace": true,
@@ -122463,7 +122411,7 @@
  },
  "quiet-md": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 4715,
   "has_marketplace": true,
@@ -132207,7 +132155,7 @@
  },
  "shadcn-ui-ui": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 131725,
   "has_marketplace": false,
@@ -144741,7 +144689,7 @@
  },
  "tear": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 2310,
   "has_marketplace": false,
@@ -149697,7 +149645,7 @@
  },
  "trueforge": {
   "license": "MIT",
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 7369,
   "has_marketplace": false,
@@ -151006,7 +150954,7 @@
  },
  "ui": {
   "license": "MIT",
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-27",
   "archived": false,
   "repo_stars": 131725,
   "has_marketplace": false,
@@ -163578,13 +163526,5 @@
   "has_marketplace": false,
   "skill_path": "",
   "skill_count": 9
- },
- "gpt-code-video-skills": {
-  "pushed_at": "2026-12-26",
-  "archived": false
- },
- "paywall-expert": {
-  "pushed_at": "2026-12-24",
-  "archived": false
  }
 }
