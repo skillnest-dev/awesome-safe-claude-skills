@@ -87,6 +87,41 @@ def install_html(s: dict, git_cmd: str) -> str:
     return "\n".join(out)
 
 
+def plugin_ships(s: dict) -> list[tuple[str, bool | None]]:
+    """What a marketplace plugin brings with it, from repo metadata and the safety scan."""
+    m = s.get("meta") or {}
+    sf = s.get("safety") or {}
+    n = m.get("skill_count") or 0
+    items: list[tuple[str, bool | None]] = []
+    if n:
+        items.append((f"{n} skill{'s' if n != 1 else ''}", None))
+    if sf.get("verdict") in ("low", "review", "high"):
+        items.append(("Auto-running hooks", bool(sf.get("hooks"))))
+        items.append(("MCP servers", bool(sf.get("mcp"))))
+        items.append(("Scripts or code", bool(sf.get("has_code"))))
+        hosts = sf.get("hosts") or []
+        items.append((f"Talks to {len(hosts)} outside host{'s' if len(hosts) != 1 else ''}" if hosts else "No outside hosts in code", bool(hosts)))
+    return items
+
+
+def plugin_ships_html(s: dict) -> str:
+    items = plugin_ships(s)
+    if not items:
+        return ""
+    parts = []
+    for label, flag in items:
+        if flag is None:
+            parts.append(f"<strong>{esc(label)}</strong>")
+        elif label.startswith(("Talks to", "No outside")):
+            parts.append(esc(label))
+        else:
+            parts.append(f"{esc(label)}: <strong>{'yes' if flag else 'no'}</strong>")
+    scope = (s.get("safety") or {}).get("scope")
+    note = f" (scan covered <code>{esc(scope)}</code>)" if scope else ""
+    return (f'<p class="ships" style="font-size:14px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--border);border-radius:10px"><span style="color:var(--muted)">What this plugin ships:</span> '
+            f'{" · ".join(parts)}. <a href="#safety">Scan details</a>{note}</p>')
+
+
 def glance_html(s: dict) -> str:
     m = s.get("meta") or {}
     chips = []
@@ -480,6 +515,7 @@ def llms_extra(site_url: str) -> list[str]:
             f"- [New skills RSS]({site_url}/new/feed.xml): skills added in the weekly GitHub scan",
             f"- [Author badge]({site_url}/badge/): README badge for listed skills",
             f"- [Skill Scan GitHub Action]({site_url}/tools/skill-scan-action/): free action that scans every SKILL.md folder in a repo on each pull request",
+            f"- [Claude Code plugin marketplaces]({site_url}/plugins/): every plugin marketplace we track, with install commands and a safety verdict",
             f"- [Guard for Teams]({site_url}/teams/): change alerts and an approved-skills list for teams using agent skills (waitlist)",
             f"- [Is it safe? reviews]({site_url}/is-it-safe/): hand-checked security reviews of popular skills (find-skills, agent-browser, remotion-best-practices, improve-codebase-architecture, hyperframes-registry)"]
 

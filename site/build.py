@@ -292,7 +292,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest.dev Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -909,6 +909,8 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
             install_block += X._inst("Other agents (Cursor, Codex, Gemini CLI…) — skills CLI", _cli,
                                      "<p>Installs only the repository's SKILL.md skills into the agents you pick. "
                                      "The author's steps above may set up more, such as scripts or an MCP server.</p>")
+    if X.marketplace_cmd(s):
+        install_block = X.plugin_ships_html(s) + install_block
     faq, faq_jsonld = faq_block(s, cmd, all_skills)
 
     safety_html = SV.section(s) + (
@@ -3409,6 +3411,11 @@ def main() -> int:
     for s in skills:
         s["install"] = install_cmd(s)
         s["_has_page"] = (OUT / "skills" / s["slug"] / "index.html").exists()
+    from plugins_page import render as _plugins_render
+    _pl_html, _pl_stats = _plugins_render(layout, skills)
+    write_file("plugins/index.html", _pl_html)
+    urls.append("/plugins/")
+    print(f"[gen] plugins hub: {_pl_stats}")
     _api = X.api_json(skills, SITE_URL, install_cmd)
     write_file("api/v1/skills.json", _api)
     _parts = X.api_docs(_api)
