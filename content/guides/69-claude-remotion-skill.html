@@ -1,0 +1,28 @@
+<h2>What it does</h2>
+<p>Claude Remotion Skill (haidrrrry/claude-remotion-skill) is an open-source skill that turns Claude Code, Claude Desktop and claude.ai into a motion-graphics editor working in <a href="https://remotion.dev">Remotion</a>. Its premise: when you ask an AI to "make a video" you get flat fades and linear motion, and Remotion is never the bottleneck; motion-design craft is. The skill encodes that craft as hard rules: springs, staggered choreography, color grades, film grain, Ken Burns moves, word-synced captions and sound design.</p>
+<h2>How it works</h2>
+<p>The key part is a required loop: <strong>render → inspect frames → fix → re-render</strong>. Claude checks its own output frame by frame instead of handing you an untested video. The repo includes a demo clip made by Claude Code with the skill.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/haidrrrry/claude-remotion-skill.git
+</code></pre>
+<p>Then copy the skill folder into <code>~/.claude/skills/</code> (see the README for the exact path and the Claude Desktop route). You need Node.js for Remotion and enough disk space to render. Read the safety scan on this page before installing.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Make a 15-second motion-graphics intro for my app with springy staggered text and a warm color grade."</li>
+<li>"Animate these three stats with word-synced captions, then render and check the frames."</li>
+<li>"Add a Ken Burns move and film grain to these product photos."</li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> you want short motion graphics, intros or explainer clips that look designed, and you are fine working in Remotion.</li>
+<li><strong>Skip it when</strong> you want to edit filmed footage: use <a href="https://github.com/browser-use/video-use">video-use</a> or <a href="/skills/claude-shorts/">claude-shorts</a> instead.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Do I need to know Remotion?</strong>
+No. The skill writes the Remotion code; you describe the video and review the render.</p>
+<p><strong>Is Remotion free?</strong>
+Remotion is free for individuals and small companies; larger companies need a company license. Check Remotion's terms for commercial work.</p>
+<p><strong>How is it different from Remotion's own skills?</strong>
+Remotion's official skills teach best practices for Remotion projects. This skill focuses on motion-design taste and on checking every rendered frame.</p>
+<h2>Related</h2>
+<p><a href="/best/video/">Best video skills</a> · <a href="/skills/animation-styles/">animation-styles</a> · <a href="/skills/video-shotcraft/">Video Shotcraft</a> · <a href="/skills/reanimate/">reanimate</a></p>

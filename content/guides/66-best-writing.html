@@ -1,0 +1,65 @@
+<h2>The short answer</h2>
+<p>For most people the first writing skill to install is <strong><a href="/skills/humanizer/">Humanizer</a></strong>: paste a draft, get back prose that reads like a person wrote it. If you want a report of what sounds AI-written before anything changes, use <strong><a href="/skills/avoid-ai-writing/">avoid-ai-writing</a></strong>. For blog posts, <strong>Claude Blog</strong> researches, writes and reviews a whole post. For papers, use <strong><a href="/skills/academic-humanizer/">Academic Humanizer</a></strong> or <strong><a href="/skills/research-paper-writing-skills/">Research Paper Writing Skills</a></strong>. All of them passed our safety scan as Low risk.</p>
+<h2>How the main options compare</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Best for</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="/skills/humanizer/">Humanizer</a></td>
+<td style="text-align: left;">Any English draft</td>
+<td style="text-align: left;">Rewrites AI-sounding prose, cuts filler and matches tone to the reader</td>
+<td style="text-align: left;"><code>npx skills add blader/humanizer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/avoid-ai-writing/">avoid-ai-writing</a></td>
+<td style="text-align: left;">Editing with control</td>
+<td style="text-align: left;">Audits and rewrites "AI-isms"; detect-only and edit-in-place modes, voice profiles, and a bundled detector</td>
+<td style="text-align: left;"><code>/plugin marketplace add conorbronsdon/avoid-ai-writing</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/AgriciDaniel/claude-blog">Claude Blog</a></td>
+<td style="text-align: left;">Blog posts</td>
+<td style="text-align: left;">Researches current sources, writes answer-first posts, checks on-page SEO and has an independent reviewer score each post out of 100</td>
+<td style="text-align: left;"><code>/plugin marketplace add AgriciDaniel/claude-blog</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/academic-humanizer/">Academic Humanizer</a></td>
+<td style="text-align: left;">Papers and grants</td>
+<td style="text-align: left;">Strips AI tells from papers and grant proposals while keeping a scholarly voice</td>
+<td style="text-align: left;">See the skill page</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/research-paper-writing-skills/">Research Paper Writing Skills</a></td>
+<td style="text-align: left;">ML, CV and NLP papers</td>
+<td style="text-align: left;">A paper-writing package adapted from Prof. Peng Sida's open notes</td>
+<td style="text-align: left;">See the skill page</td>
+</tr>
+</tbody>
+</table>
+<h2>Rewrite or audit?</h2>
+<p>Humanizer changes your text straight away. avoid-ai-writing can stop at a list of problems (detect-only), which is better when the voice matters and you want to decide each change yourself. Both are calibrated for English; for Chinese there are separate skills such as Humanizer-zh.</p>
+<h2>A note on honesty</h2>
+<p>These skills make writing read better. They are not a way to pass off AI text as your own where that is not allowed, such as coursework with an AI policy. Check the rules where you submit.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Humanize this launch email for customers who are annoyed about the outage."</li>
+<li>"Run avoid-ai-writing in detect-only mode on README.md and list the worst ten lines."</li>
+<li>"Write a blog post answering 'how do I install Claude Code skills on Windows', with sources."</li>
+<li>"Tighten the related-work section of paper.tex without changing any claims."</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Are Claude writing skills free?</strong>
+Yes, the skills here are open source. You pay only for your Claude plan or API usage.</p>
+<p><strong>Do they work in Claude.ai?</strong>
+Humanizer documents a Claude Desktop and claude.ai route; without a terminal you can also paste its SKILL.md prompt into a chat.</p>
+<p><strong>How do I stop Claude writing like an AI by default?</strong>
+Install one humanizer skill and ask for it by name on drafts, or add your own style rules to a short SKILL.md.</p>
+<h2>Related</h2>
+<p><a href="/best/humanizer/">Best humanizing AI text skills</a> · <a href="/best/research/">Best research skills</a> · <a href="/best/resume/">Best resume skills</a> · <a href="/how-to/humanize-ai-text-claude/">How to humanize AI text with Claude</a></p>

@@ -1,0 +1,65 @@
+<h2>The short answer</h2>
+<p>Pick by the job. To <strong>edit real footage</strong> (cut filler words, add subtitles, color grade), use <strong>video-use</strong> by Browser Use. To <strong>make a product promo from your own site</strong>, use <strong><a href="/skills/video-shotcraft/">Video Shotcraft</a></strong>. To <strong>cut long videos into Shorts</strong>, use <strong><a href="/skills/claude-shorts/">claude-shorts</a></strong>. If you build videos in code with Remotion, add <strong>Remotion's official skills</strong> so Claude follows Remotion's best practices. All of these passed our safety scan as Low risk.</p>
+<h2>How the main options compare</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Job</th>
+<th style="text-align: left;">How it works</th>
+<th style="text-align: left;">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/browser-use/video-use">video-use</a></td>
+<td style="text-align: left;">Edit raw footage</td>
+<td style="text-align: left;">Drop footage in a folder and chat; it cuts "umm" and dead air, color grades, adds 30 ms audio fades at cuts, burns subtitles and checks every cut before showing you <code>final.mp4</code></td>
+<td style="text-align: left;"><code>git clone https://github.com/browser-use/video-use</code> then <code>uv sync</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/video-shotcraft/">Video Shotcraft</a></td>
+<td style="text-align: left;">Product promo</td>
+<td style="text-align: left;">Captures your real pages, picks from a library of tuned motion recipes, storyboards and animates in Remotion, cuts to the beat and checks every frame</td>
+<td style="text-align: left;"><code>npx skills add Vincentwei1021/video-shotcraft</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/remotion-dev/skills">Remotion skills</a></td>
+<td style="text-align: left;">Video as code</td>
+<td style="text-align: left;">The official Remotion Agent Skills: best practices for Remotion projects</td>
+<td style="text-align: left;"><code>npx remotion skills add</code> (or <code>npx skills add remotion-dev/skills</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claude-shorts/">claude-shorts</a></td>
+<td style="text-align: left;">Long video to Shorts</td>
+<td style="text-align: left;">Transcribes, scores 8 to 12 candidate clips, lets you approve, reframes to 1080x1920 and adds animated captions</td>
+<td style="text-align: left;">See the skill page</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/claude-remotion-skill/">Claude Remotion Skill</a></td>
+<td style="text-align: left;">Motion graphics</td>
+<td style="text-align: left;">Motion-design rules (springs, staggered motion, captions) plus a render, inspect, fix loop</td>
+<td style="text-align: left;"><code>git clone https://github.com/haidrrrry/claude-remotion-skill.git</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Generated video or drawn video?</h2>
+<p>None of the skills above use an AI video model. Video Shotcraft says it plainly: every frame is drawn by code from your own screenshots and copy, so the result is sharp, on brand and editable. That is the main reason to make video in Claude Code: you can open the code and change one word, one color or one timing without regenerating the whole clip. If you want photoreal generated footage, these are the wrong tools.</p>
+<h2>What you need on your machine</h2>
+<p>Most video skills need <strong>FFmpeg</strong>, and the Remotion-based ones need <strong>Node.js</strong>. video-use is a Python project (<code>uv sync</code>). Rendering is the slow part: a short promo can take minutes on a laptop.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Edit the footage in ./raw into a 60-second tutorial, cut filler words and add subtitles."</li>
+<li>"Make a 30-second promo for my product from the pages in this repo."</li>
+<li>"Find the three best 45-second clips in this podcast for TikTok."</li>
+<li>"Animate this chart with springy staggered bars and word-synced captions."</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Can Claude Code edit videos?</strong>
+Yes, with a skill and FFmpeg. Claude runs the editing commands; video-use is built for exactly this.</p>
+<p><strong>Is Remotion free?</strong>
+Remotion is free for individuals and small companies; larger companies need a Remotion company license. Check Remotion's license before using it at work.</p>
+<p><strong>Which is best for YouTube Shorts?</strong>
+claude-shorts for cutting existing long videos. For a video made from scratch, combine Video Shotcraft or animation-styles with a 9:16 render.</p>
+<h2>Related</h2>
+<p><a href="/skills/animation-styles/">animation-styles</a> · <a href="/skills/reanimate/">reanimate</a> · <a href="/skills/hyperframes/">Hyperframes</a> · <a href="/skills/astra-animation/">Astra Animation</a></p>

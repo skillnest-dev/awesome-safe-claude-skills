@@ -18,6 +18,7 @@ GUIDE_DIR = ROOT / "content" / "guides"
 
 CSS = ("<style>.guide{max-width:860px;margin:40px auto 24px;line-height:1.65}"
        ".guide h2{margin-top:1.6em}.guide table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px}"
+       "@media(max-width:700px){.guide table{display:block;overflow-x:auto;white-space:normal}.guide td,.guide th{min-width:120px}}"
        ".guide th,.guide td{border:1px solid rgba(127,127,127,.3);padding:6px 10px;text-align:left;vertical-align:top}"
        ".guide pre{overflow-x:auto;padding:12px;border-radius:8px;background:rgba(127,127,127,.12)}"
        ".guide code{font-size:.92em}</style>")
@@ -57,7 +58,9 @@ def load() -> dict:
         else:
             continue
         out[rel] = {"title": meta.get("title", ""), "description": meta.get("description", ""),
-                    "h1": meta.get("h1", ""), "html": body_html, "src": f.name}
+                    "h1": meta.get("h1", ""), "html": body_html, "src": f.name,
+                    # index: bing  -> indexable for Bing, still noindex for Google (googlebot meta)
+                    "index": meta.get("index", "all")}
     return out
 
 
@@ -76,8 +79,12 @@ def apply(rel: str, content: str, guides: dict) -> str:
     if g["h1"]:
         content = re.sub(r"(<h1[^>]*>).*?(</h1>)", lambda m: m.group(1) + html.escape(g["h1"]) + m.group(2),
                          content, count=1, flags=re.S)
-    # a page with a full guide is worth indexing
+    # a page with a full guide is worth indexing (by Bing only, while a guide is marked `index: bing`)
     content = content.replace('content="noindex,follow"', 'content="index,follow,max-image-preview:large"')
+    if g.get("index") == "bing" and '<meta name="googlebot"' not in content:
+        content = content.replace('<meta name="robots" content="index,follow,max-image-preview:large">',
+                                  '<meta name="robots" content="index,follow,max-image-preview:large">'
+                                  '<meta name="googlebot" content="noindex,follow">', 1)
     section = f'{CSS}<section class="guide" id="guide">{g["html"]}</section>\n'
     inst = '<div class="section-h">Install</div>'
     if inst in content:

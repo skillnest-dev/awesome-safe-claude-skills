@@ -1,0 +1,57 @@
+<h2>The short answer</h2>
+<p>Claude Code already writes good Python, so a "Python skill" helps only when it adds something Claude does not know: a library's current API, your team's code style, or a tool Claude can drive. The useful ones fall into three groups: <strong>library skills</strong> such as Pydantic AI's skill for building agents, <strong>style skills</strong> such as exemplar-python, and <strong>tool skills</strong> such as notebooklm-py. For everyday Python work, a testing or code-review skill usually helps more than any of them.</p>
+<h2>How the options compare</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">What it adds</th>
+<th style="text-align: left;">Safety scan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/pydantic/pydantic-ai">Pydantic AI skill</a></td>
+<td style="text-align: left;">Library</td>
+<td style="text-align: left;">The Pydantic AI team's skill for coding agents; their docs suggest installing it and pointing Claude at the examples to build agents. They also offer migration skills to port apps from other agent frameworks</td>
+<td style="text-align: left;">Low risk</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/andmigque/exemplar-python">exemplar-python</a></td>
+<td style="text-align: left;">Style</td>
+<td style="text-align: left;">A SKILL.md for writing "exemplar" Python built on single responsibility and not-null-by-default rules, with evals to test the result. GPL-3.0</td>
+<td style="text-align: left;">Low risk</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://github.com/teng-lin/notebooklm-py">notebooklm-py</a></td>
+<td style="text-align: left;">Tool</td>
+<td style="text-align: left;">An unofficial Python API, CLI and skill for Google's Gemini Notebook (formerly NotebookLM). It uses undocumented Google APIs that can change without notice</td>
+<td style="text-align: left;">Review first</td>
+</tr>
+</tbody>
+</table>
+<h2>Why there are so few Python-only skills</h2>
+<p>Most skills on SkillNest.dev are language-neutral: a testing skill, a review skill or a planning skill works the same in a Python repo as in a TypeScript one. Language-specific skills earn their place when the library changes faster than Claude's training data, which is why the best Python skill is often the one published by the library's own team.</p>
+<h2>What to install for Python work</h2>
+<ul>
+<li><strong>Building AI agents in Python:</strong> the Pydantic AI skill, from Pydantic's coding-agent skills docs.</li>
+<li><strong>Enforcing a code style:</strong> exemplar-python, or write a short SKILL.md with your own rules (type hints, docstrings, the test runner you use).</li>
+<li><strong>Tests:</strong> a testing skill from <a href="/best/testing/">the best testing skills</a>; ask Claude to run <code>pytest</code> after every change.</li>
+<li><strong>Reviews before merging:</strong> a <a href="/tag/code-review/">code review skill</a>.</li>
+</ul>
+<h2>Example prompts</h2>
+<ul>
+<li>"Build a Pydantic AI agent that answers questions about our docs folder, with tests using the test model."</li>
+<li>"Refactor utils.py to the exemplar-python rules and run the evals."</li>
+<li>"Add type hints to this module and make mypy pass without <code># type: ignore</code>."</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Do I need a skill to write Python with Claude Code?</strong>
+No. Skills help with fast-moving libraries and with your own conventions; plain Python Claude handles well already.</p>
+<p><strong>Is notebooklm-py safe?</strong>
+Our scan marks it Review first because it ships code. Its README warns it is unofficial, not affiliated with Google, and relies on undocumented APIs. Read the code before running it with your Google account.</p>
+<p><strong>Can I write my own Python skill?</strong>
+Yes. A SKILL.md with your style rules and the commands to run tests is often the most useful Python skill a team has. See <a href="/blog/claude-code-skills-beginners-guide/">how to write a skill</a>.</p>
+<h2>Related</h2>
+<p><a href="/best/testing/">Best testing skills</a> · <a href="/best/refactoring/">Best refactoring skills</a> · <a href="/best/data/">Best data analysis skills</a> · <a href="/best/ai-ml/">Best AI &amp; ML skills</a></p>

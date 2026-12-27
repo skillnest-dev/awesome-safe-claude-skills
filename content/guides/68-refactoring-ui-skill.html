@@ -1,0 +1,54 @@
+<h2>What it does</h2>
+<p>Refactoring UI (edisonmbli/refactoring-ui-skill) turns the book <em>Refactoring UI</em> by Adam Wathan and Steve Schoger into <strong>151 rules</strong> an AI coding assistant can actually apply, plus a review layer. AI writes working HTML and CSS, but the result often feels slightly off: everything centered, one spacing value everywhere, indigo or purple accents, every action a solid button, no empty states. This skill is the constraint and the reviewer for that, not a generator.</p>
+<h2>How a review works</h2>
+<p>Ask it to look at a page that "feels off". It works out your stack, renders the page at desktop and mobile widths, then checks seven areas in a fixed order: <strong>hierarchy → spacing → typography → color → depth → images → finish</strong>. The order matters: once hierarchy is fixed, some spacing problems disappear. Every finding is ranked by severity and tied to a rule number, for example:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Severity</th>
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">Now</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">P0</td>
+<td style="text-align: left;">§3.6</td>
+<td style="text-align: left;">A label is as far from its input as from the next group</td>
+<td style="text-align: left;"><code>mb-1</code> inside a group, <code>mb-6</code> between groups</td>
+</tr>
+<tr>
+<td style="text-align: left;">P1</td>
+<td style="text-align: left;">§2.8</td>
+<td style="text-align: left;">Three buttons all use the primary style</td>
+<td style="text-align: left;">One primary, the rest secondary or tertiary</td>
+</tr>
+</tbody>
+</table>
+<p>Because the book's author also wrote Tailwind CSS, the book's type, spacing and color scales are Tailwind's defaults, so rules map straight to code.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">/plugin marketplace add edisonmbli/refactoring-ui-skill
+/plugin install refactoring-ui
+</code></pre>
+<p>Update later with <code>/plugin marketplace update refactoring-ui</code>. You can also <code>git clone</code> the repo into your skills folder. Commands are from the project's README; read the safety scan on this page first.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Look at this settings page. Something feels off but I can't say what."</li>
+<li>"Before you build the pricing page, load the Refactoring UI rules for spacing and hierarchy."</li>
+<li>"Review the dashboard at mobile width and fix every P0."</li>
+</ul>
+<h2>When to use it</h2>
+<ul>
+<li><strong>Use it when</strong> Claude's UI works but looks generic, or you want a second pass after a generator skill.</li>
+<li><strong>Skip it when</strong> you need a full design system from nothing: pair it with a generator such as <a href="/skills/ui-ux-pro-max-skill/">UI UX Pro Max</a>.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Is it an official Refactoring UI product?</strong>
+No. It is an independent project, not reviewed or endorsed by the book's authors. The README recommends reading the original book and lists attribution in ATTRIBUTION.md.</p>
+<p><strong>Does it upload my code anywhere?</strong>
+The README notes there is no central package registry: <code>/plugin marketplace add</code> clones the repo and reads its marketplace file.</p>
+<p><strong>Is the README in English?</strong>
+The main README is in Chinese, with an English version (README.en.md) in the repo.</p>
+<h2>Related</h2>
+<p><a href="/best/design/">Best UI design skills</a> · <a href="/skills/apple-design-skill/">Apple Design</a> · <a href="/skills/unslop-anything/">unslop-anything</a></p>

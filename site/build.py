@@ -3540,8 +3540,10 @@ def main() -> int:
     # Sitemap, robots, RSS
     for _rel in _GUIDES:
         _u = "/" + _rel[: -len("index.html")]
-        if (OUT / _rel).exists() and _u not in urls:
+        if (OUT / _rel).exists() and _u not in urls and _GUIDES[_rel].get("index") != "bing":
             urls.append(_u)
+    _bing_guides = {"/" + r[: -len("index.html")] for r, g in _GUIDES.items() if g.get("index") == "bing"}
+    urls = [u for u in urls if u not in _bing_guides]  # Bing-only guides go in sitemap-bing.xml, not Google's sitemap
     write_sitemap(urls, {f"/skills/{s['slug']}/": (s.get("updated_at") or "")[:10] for s in skills})
     write_robots()
     write_rss(skills)
@@ -3617,11 +3619,16 @@ def main() -> int:
     import re as _re2
     _bing_only = []
     for _f in sorted(OUT.rglob("index.html")):
+        if _f.parent == OUT:
+            continue
         _rel = "/" + _f.parent.relative_to(OUT).as_posix() + "/"
         _sec = _rel.strip("/").split("/")[0]
+        _h = _f.read_text(encoding="utf-8")
+        if '<meta name="googlebot" content="noindex' in _h:  # hand-written guides marked `index: bing`
+            _bing_only.append(_rel)
+            continue
         if _sec not in ("category", "best", "tag"):
             continue
-        _h = _f.read_text(encoding="utf-8")
         if '<meta name="robots" content="noindex,follow">' not in _h:
             continue
         _body = _h.split("<body", 1)[-1]

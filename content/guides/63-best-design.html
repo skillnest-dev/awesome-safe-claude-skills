@@ -1,0 +1,62 @@
+<h2>The short answer</h2>
+<p>Start with <strong><a href="/skills/ui-ux-pro-max-skill/">UI UX Pro Max</a></strong> if you want Claude to pick a whole design system for you: colors, fonts, spacing and style for your kind of product. If you already have a design and want Claude to stop making it look generic, add a reviewer such as <strong><a href="/skills/refactoring-ui-skill/">Refactoring UI</a></strong> (web) or <strong><a href="/skills/apple-design-skill/">Apple Design</a></strong> (mobile and desktop apps). All four skills below passed our safety scan as Low risk.</p>
+<h2>How the main options compare</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Skill</th>
+<th style="text-align: left;">Best for</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="/skills/ui-ux-pro-max-skill/">UI UX Pro Max</a></td>
+<td style="text-align: left;">Starting a new UI</td>
+<td style="text-align: left;">v2 adds a Design System Generator that reads your project and proposes a full design system</td>
+<td style="text-align: left;"><code>/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/refactoring-ui-skill/">Refactoring UI</a></td>
+<td style="text-align: left;">Fixing a web UI that "looks off"</td>
+<td style="text-align: left;">151 rules taken from the book <em>Refactoring UI</em>; reviews hierarchy, spacing, type, color, depth, images and finish, and ranks each finding P0 to P2</td>
+<td style="text-align: left;"><code>/plugin marketplace add edisonmbli/refactoring-ui-skill</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/apple-design-skill/">Apple Design</a></td>
+<td style="text-align: left;">iOS, macOS, Flutter, React Native, Tauri, Electron</td>
+<td style="text-align: left;">Audits UI against 123 pages of Apple's Human Interface Guidelines and translates them for each framework</td>
+<td style="text-align: left;"><code>npx skills add dickwu/apple-design-skill</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="/skills/frontend-slides/">Frontend Slides</a></td>
+<td style="text-align: left;">Presentations</td>
+<td style="text-align: left;">Single-file HTML decks with no dependencies; shows style previews to pick from and converts PowerPoint files</td>
+<td style="text-align: left;"><code>/plugin marketplace add https://github.com/zarazhangrui/frontend-slides</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Generator or reviewer?</h2>
+<p>Design skills come in two kinds. <strong>Generators</strong> such as UI UX Pro Max decide what the interface should look like. <strong>Reviewers</strong> such as Refactoring UI and Apple Design check what Claude already built and list concrete fixes ("label spacing equals group spacing: use <code>mb-1</code> inside a group and <code>mb-6</code> between groups"). The Refactoring UI author describes it the same way: a rulebook and a reviewer, not a stylist. The two kinds work well together: set the system first, then run the reviewer after each screen.</p>
+<p>Pick one generator at a time. Two style skills give Claude conflicting rules and the result drifts between them.</p>
+<h2>Example prompts</h2>
+<ul>
+<li>"Use ui-ux-pro-max to propose a design system for a booking app for a spa, then build the landing page with it."</li>
+<li>"Review this settings page with Refactoring UI. Something feels off but I can't say what."</li>
+<li>"Audit this React Native screen against Apple's guidelines and fix the top five issues."</li>
+<li>"Turn this PowerPoint into a web presentation with Frontend Slides."</li>
+</ul>
+<h2>Check it in a browser</h2>
+<p>Design skills cannot see your screen unless you show it. Give Claude a screenshot or let it open the page, and check every change at phone and desktop widths before you ship it.</p>
+<h2>FAQ</h2>
+<p><strong>Are these design skills free?</strong>
+Yes, all four are open source. You still pay for your Claude plan or API usage.</p>
+<p><strong>Do they work outside Claude Code?</strong>
+Yes. They use the open SKILL.md format, so they also run in Codex, Cursor and other agents that support it. Apple Design lists the agents its installer supports.</p>
+<p><strong>Is Refactoring UI official?</strong>
+No. It is an independent project based on the book and is not reviewed or endorsed by its authors, Adam Wathan and Steve Schoger. Its README recommends reading the original book.</p>
+<p><strong>Which skill makes a UI look less AI-generated?</strong>
+A reviewer. Refactoring UI targets exactly the habits of AI-built pages: everything centered, one spacing value everywhere, indigo or purple accents, every action a solid button.</p>
+<h2>Related</h2>
+<p><a href="/best/web-design/">Best web design skills</a> · <a href="/skills/unslop-anything/">unslop-anything</a> · <a href="/skills/generate-icons/">generate-icons</a> · <a href="/skills/kubai-icons/">Kubai Icons</a></p>
