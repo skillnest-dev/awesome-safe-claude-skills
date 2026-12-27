@@ -8,8 +8,11 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import sys
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -79,6 +82,67 @@ def repo_config(base: Path) -> dict[str, str]:
     return out
 
 
+REPOS_URL = "https://skillnest.dev/api/v1/repos.json"
+GH_RX = re.compile(r"(?:github\.com[/:])?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+
+
+def _gh_repo(v) -> str | None:
+    """owner/repo from a plugin or marketplace source (dict, 'owner/repo' or a GitHub URL)."""
+    if isinstance(v, dict):
+        if v.get("source") == "github" and v.get("repo"):
+            return str(v["repo"]).lower()
+        v = v.get("url") or v.get("repo") or ""
+    if not isinstance(v, str) or v.startswith((".", "/")):
+        return None
+    if "github.com" not in v and v.count("/") != 1:
+        return None
+    m = GH_RX.search(v.strip())
+    return m.group(1).lower() if m else None
+
+
+def referenced_repos(base: Path) -> dict[str, str]:
+    """GitHub repos that the repo's Claude Code config installs from: {owner/repo: where it was found}."""
+    out: dict[str, str] = {}
+    for rel in (".claude/settings.json", ".claude/settings.local.json", ".claude-plugin/marketplace.json"):
+        p = base / rel
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for mk in (data.get("extraKnownMarketplaces") or {}).values():
+            r = _gh_repo((mk or {}).get("source"))
+            if r:
+                out.setdefault(r, rel)
+        for pl in data.get("plugins") or []:
+            r = _gh_repo((pl or {}).get("source"))
+            if r:
+                out.setdefault(r, rel)
+    return out
+
+
+def lookup(repos: dict[str, str]) -> tuple[list[tuple], str | None]:
+    """Check referenced repos against SkillNest's weekly scan of public skills. Downloads one public file; sends nothing."""
+    if not repos:
+        return [], None
+    try:
+        req = urllib.request.Request(REPOS_URL, headers={"User-Agent": "skillnest-skill-scan-action"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            db = json.loads(r.read().decode("utf-8")).get("repos", {})
+    except Exception as e:  # noqa: BLE001
+        return [], f"SkillNest lookup skipped ({e.__class__.__name__})"
+    rows = []
+    for repo, where in sorted(repos.items()):
+        entries = db.get(repo)
+        if not entries:
+            rows.append((repo, where, None, None, []))
+            continue
+        worst = max((e[1] for e in entries if e[1] in RANK), key=RANK.get, default=None)
+        slug = next((e[0] for e in entries if e[1] == worst), entries[0][0])
+        reasons = sorted({x for e in entries for x in (e[5] or [])})
+        rows.append((repo, where, worst, slug, reasons))
+    return rows, None
+
+
 def gh_escape(s: str) -> str:
     return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
@@ -87,6 +151,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--path", default=".")
     ap.add_argument("--fail-on", default="high", choices=["high", "review", "never"])
+    ap.add_argument("--lookup", default="true", choices=["true", "false"])
     a = ap.parse_args()
     base = Path(a.path).resolve()
     ws = Path(os.environ.get("GITHUB_WORKSPACE", os.getcwd())).resolve()
@@ -121,6 +186,14 @@ def main() -> int:
                 loc = f"file={fp.as_posix()},line={f['line']},"
             print(f"::{level} {loc}title=SkillNest: {gh_escape(f['label'])}::{gh_escape(f['snippet'] or f['label'])}")
 
+    known, lookup_note = lookup(referenced_repos(base)) if a.lookup == "true" else ([], None)
+    for repo, where, v, slug, _r in known:
+        if v:
+            worst = max(worst, v, key=RANK.get)
+            if v != "low":
+                level = "error" if v == "high" else "warning"
+                print(f"::{level} file={where},title=SkillNest: {repo} is {LABEL[v]}::{gh_escape('See https://skillnest.dev/skills/' + slug + '/#safety')}")
+
     lines = ["## SkillNest skill scan", ""]
     if not rows:
         lines.append(f"No SKILL.md found under `{a.path}`.")
@@ -136,7 +209,16 @@ def main() -> int:
             for n, f in flagged[:40]:
                 where = f" `{f['file']}:{f['line']}`" if f["file"] else ""
                 lines.append(f"- **{f['severity']}** {f['label']} in `{n}`{where}")
-        lines += ["", f"Worst verdict: **{LABEL[worst]}** across {len(rows)} skill(s). Fail threshold: `{a.fail_on}`."]
+        lines += ["", f"Worst verdict: **{LABEL[worst]}** across {sum(1 for n, _v, _r in rows if not n.endswith(' (repo config)'))} skill(s). Fail threshold: `{a.fail_on}`."]
+    if known:
+        lines += ["", "### Plugins and marketplaces this repo installs from", "",
+                  "Checked against the weekly SkillNest.dev scan of public skills.", "",
+                  "| Repo | Found in | SkillNest verdict |", "|---|---|---|"]
+        for repo, where, v, slug, _r in known:
+            cell = f"[{LABEL[v]}](https://skillnest.dev/skills/{slug}/#safety)" if v else "Not in the SkillNest index"
+            lines.append(f"| `{repo}` | `{where}` | {cell} |")
+    if lookup_note:
+        lines += ["", lookup_note]
     lines += ["", "Rules and what each flag means: https://skillnest.dev/safety/"]
     summary = "\n".join(lines) + "\n"
     print(summary)
@@ -145,9 +227,9 @@ def main() -> int:
             fh.write(summary)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-            fh.write(f"verdict={worst}\nskills={len(rows)}\n")
+            fh.write(f"verdict={worst}\nskills={sum(1 for n, _v, _r in rows if not n.endswith(' (repo config)'))}\nplugins={len(known)}\n")
 
-    if a.fail_on != "never" and rows and RANK[worst] >= RANK[a.fail_on]:
+    if a.fail_on != "never" and (rows or known) and RANK[worst] >= RANK[a.fail_on]:
         print(f"::error title=SkillNest::Skill scan verdict '{worst}' meets fail-on '{a.fail_on}'")
         return 1
     return 0

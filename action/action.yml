@@ -11,16 +11,22 @@ inputs:
   fail-on:
     description: Fail the check at this verdict or worse. One of high, review, never.
     default: high
+  lookup:
+    description: Also check plugins and marketplaces named in .claude/settings.json and .claude-plugin/marketplace.json against the SkillNest.dev scan of public skills (downloads one public file, sends nothing). true or false.
+    default: "true"
 outputs:
   verdict:
     description: Worst verdict across all scanned skills (low, review or high).
     value: ${{ steps.scan.outputs.verdict }}
   skills:
-    description: Number of skills scanned.
+    description: Number of skills (SKILL.md folders) scanned.
     value: ${{ steps.scan.outputs.skills }}
+  plugins:
+    description: Number of plugin or marketplace repos looked up in SkillNest.dev.
+    value: ${{ steps.scan.outputs.plugins }}
 runs:
   using: composite
   steps:
     - id: scan
       shell: bash
-      run: python3 "${{ github.action_path }}/skill_scan.py" --path "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}"
+      run: python3 "${{ github.action_path }}/skill_scan.py" --path "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --lookup "${{ inputs.lookup }}"

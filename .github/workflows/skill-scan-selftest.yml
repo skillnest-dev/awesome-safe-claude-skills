@@ -14,4 +14,4 @@ jobs:
           path: action/testdata
           fail-on: review
       - name: Check outputs
-        run: test "${{ steps.scan.outputs.verdict }}" = "low" && test "${{ steps.scan.outputs.skills }}" = "1"
+        run: test "${{ steps.scan.outputs.verdict }}" = "low" && test "${{ steps.scan.outputs.skills }}" = "1" && test "${{ steps.scan.outputs.plugins }}" = "1"
