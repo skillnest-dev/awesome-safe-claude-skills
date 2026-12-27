@@ -1714,6 +1714,9 @@ def clean_skills(raw: list[dict]) -> list[dict]:
     seen_repo: dict[tuple, str] = {}
     for s in raw:
         slug = s.get("slug", "")
+        for _k in ("short_description", "long_description"):  # some repos put raw README HTML in their description
+            if s.get(_k) and "<" in s[_k]:
+                s[_k] = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", s[_k])).strip()
         if slug in FAKE_SEEDS or slug in LEAKED:
             continue
         if NON_SKILL_RX.search(s.get("repo_url") or "") and slug not in OWN_SKILLS:
@@ -3604,6 +3607,36 @@ def main() -> int:
     print(f"[gen] tag pages:      {len(tags)}")
     print(f"[gen] compare pages:  {compare_count}")
     print(f"[gen] total URLs:     {len(urls)}")
+
+    # Bing-only indexing (Dec 27 2026). Some pages are kept out of Google (no search demand there, or not in
+    # Google's index) but have real content. Bing also feeds Copilot, ChatGPT search and DuckDuckGo, so those
+    # pages get a googlebot-only noindex instead of a robots noindex, and are listed in sitemap-bing.xml
+    # (submitted in Bing Webmaster Tools only; not linked from robots.txt).
+    # Thin pages (one-server MCP pages, badge-outreach skill pages that mirror a SKILL.md, small tags) stay
+    # noindex everywhere.
+    import re as _re2
+    _bing_only = []
+    for _f in sorted(OUT.rglob("index.html")):
+        _rel = "/" + _f.parent.relative_to(OUT).as_posix() + "/"
+        _sec = _rel.strip("/").split("/")[0]
+        if _sec not in ("category", "best", "tag"):
+            continue
+        _h = _f.read_text(encoding="utf-8")
+        if '<meta name="robots" content="noindex,follow">' not in _h:
+            continue
+        _body = _h.split("<body", 1)[-1]
+        _body = _re2.sub(r"<nav.*?</nav>|<footer.*?</footer>|<script.*?</script>|<style.*?</style>", " ", _body, flags=_re2.S)
+        _words = len(_re2.sub(r"<[^>]+>", " ", _body).split())
+        _items = len(set(_re2.findall(r'href="(?:/skills/[^/"]+/|https://github\.com/[^"#?]+)"', _body)))
+        _ok = _words >= 1000 and (_items >= 10 if _sec == "tag" else _items >= 3)
+        if not _ok:
+            continue
+        _f.write_text(_h.replace('<meta name="robots" content="noindex,follow">', '<meta name="googlebot" content="noindex,follow">'), encoding="utf-8")
+        _bing_only.append(_rel)
+    (OUT / "sitemap-bing.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in _bing_only) + "</urlset>\n", encoding="utf-8")
+    print(f"[gen] bing-only pages (googlebot noindex): {len(_bing_only)}")
 
     # Final gate: SEO audit of the whole built site (scripts/seo_audit.py). Any error fails the build,
     # so Cloudflare keeps the last good deploy live and the GitHub workflow emails the owner.
