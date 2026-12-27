@@ -2845,6 +2845,13 @@ def skill_title(s: dict) -> str:
     for c in cands:
         if fits(c):
             return c
+    # Long repo names: still lead with the exact owner/repo people type (Bing/GSC queries, Dec 2026);
+    # the end may be cut in the snippet, the matching part is at the front.
+    if repo:
+        for c in ([f"{name} ({repo})" + (f" — {tag}" if tag else "")] if norm(name) != norm(repo.split("/", 1)[1]) else []) + \
+                 [f"{repo} — Claude Skill" + (f" ({tag})" if tag else ""), f"{repo} — Claude Skill", repo]:
+            if len(html.unescape(c)) <= 80:
+                return c
     author = s.get("author") or ""
     if author and author.lower() not in name.lower():
         name = f"{name} ({author})"

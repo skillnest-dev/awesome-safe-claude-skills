@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/codixel/
-title: "Codixel Pixel Art Skill for Claude Code: Install & Use"
+title: "Codixel (mankidev/codixel): Pixel Art Skill for Claude Code"
 description: "Codixel teaches Claude Code to make pixel art sprites, animations and effects from reference images, step by step. Install command, workflow and tips."
 h1: "Codixel: Pixel Art and Sprite Animation Skill for Claude Code"
 repo: "mankidev/codixel"

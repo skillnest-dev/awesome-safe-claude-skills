@@ -1,6 +1,6 @@
 ---
 url: https://skillnest.dev/skills/humanizer-indonesia/
-title: "Humanizer Indonesia: Natural Indonesian AI Writing Skill"
+title: "Humanizer Indonesia (adhiprib/humanizer-indonesia): AI Writing"
 description: "Make AI-generated Indonesian papers, reports, and emails read naturally in Claude Code and Antigravity with Humanizer Indonesia. Install, metrics & FAQ."
 h1: "Humanizer Indonesia — Natural Bahasa Indonesia Editing Skill for Claude Code"
 repo: "adhiprib/humanizer-indonesia"

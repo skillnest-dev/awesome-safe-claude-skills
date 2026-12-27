@@ -117,8 +117,10 @@ def audit(dist: Path) -> tuple[list[str], list[str]]:
             errors.append(f"no <title>: {url}")
         else:
             titles[t].append(url)
-            if len(t) > 65:
-                warnings.append(f"title {len(t)} chars (>65): {url}")
+            # Skill pages may run to 80 when the extra part is the exact owner/repo searchers type.
+            lim = 80 if url.startswith("/skills/") and re.search(r"[\w.-]+/[\w.-]+", t) else 65
+            if len(t) > lim:
+                warnings.append(f"title {len(t)} chars (>{lim}): {url}")
         if not d:
             errors.append(f"no meta description: {url}")
         else:

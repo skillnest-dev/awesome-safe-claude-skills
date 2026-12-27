@@ -60,7 +60,7 @@ def load() -> dict:
         out[rel] = {"title": meta.get("title", ""), "description": meta.get("description", ""),
                     "h1": meta.get("h1", ""), "html": body_html, "src": f.name,
                     # index: bing  -> indexable for Bing, still noindex for Google (googlebot meta)
-                    "index": meta.get("index", "all")}
+                    "index": meta.get("index", "all"), "repo": meta.get("repo", "")}
     return out
 
 
@@ -68,7 +68,12 @@ def apply(rel: str, content: str, guides: dict) -> str:
     g = guides.get(rel.lstrip("/"))
     if not g:
         return content
-    t, d = html.escape(g["title"]), html.escape(g["description"])
+    title = g["title"]
+    # Searchers type the exact owner/repo (Bing + GSC, Dec 2026): add it when the hand title lacks it and it fits.
+    repo = re.sub(r"^https?://github\.com/", "", (g.get("repo") or "").strip()).strip("/")
+    if repo and repo.lower() not in title.lower() and len(title) + 3 + len(repo) <= 80:
+        title = f"{title} | {repo}"
+    t, d = html.escape(title), html.escape(g["description"])
     if t:
         content = re.sub(r"<title>.*?</title>", f"<title>{t}</title>", content, count=1, flags=re.S)
         for attr in ('property="og:title"', 'name="twitter:title"'):
