@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 4  # v4: MCP flag only for real config files, not docs/examples that show MCP JSON
+RULES_VERSION = 5  # v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -77,7 +77,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
         r"socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
      "Opens a remote shell"),
     ("secret-files", "high", "code", re.compile(
-        r"\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws/credentials|\.gnupg/|"
+        r"\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b(?!\.pub)|\.aws/credentials|\.gnupg/|"
         r"(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\n'\"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|"
         r"_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus/exodus\.wallet|"
         r"nkbihfbeogaeaoehlefnkodbefgpgknn", re.I),
@@ -96,7 +96,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
      "Downloads a remote script and pipes it into a shell"),
     ("keychain", "medium", "code", re.compile(r"security\s+find-(generic|internet)-password", re.I),
      "Reads saved credentials from the macOS Keychain"),
-    ("ssh-access", "medium", "code", re.compile(r"\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\b)", re.I),
+    ("ssh-access", "medium", "code", re.compile(r"\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\b(?!\.pub))", re.I),
      "Uses SSH keys or changes SSH authorized_keys"),
     ("chat-webhook", "medium", "code", re.compile(
         r"discord(app)?\.com/api/webhooks/|api\.telegram\.org/bot|hooks\.slack\.com/services/", re.I),
@@ -128,6 +128,10 @@ SHELL_EXT = (".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd")
 EXEC_CTX = re.compile(r"subprocess|os\.system|popen|exec(Sync|File)?\s*\(|eval\s*\(|spawn|child_process|\.run\(|shell\s*=", re.I)
 DATA_LITERAL = re.compile(r"""^\s*(return\s+)?[("'\[]""")
 NEEDS_EXEC = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
+# A credential path in Python/JS with no file read, copy, upload or shell call on the same line is a mention
+# (a test checking that a permission prompt appears, a deny-list), not a read: review it, don't call it high.
+READ_CTX = re.compile(r"open\s*\(|read|Path\s*\(|expanduser|os\.path|homedir|\bfs\.|shutil|copy|upload|send|post\s*\(|"
+                      r"subprocess|os\.system|popen|exec|spawn|child_process|\.run\(|requests\.|fetch\s*\(|axios|urllib", re.I)
 FLAG_TAGS = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")
 
 
@@ -339,9 +343,15 @@ def scan_files(files: dict[str, str]) -> dict:
                 if sev == "info" and per_rule.get(rid, 0) >= 1:
                     continue
                 if rx.search(line):
+                    f_sev, f_label = sev, label
+                    if (rid == "secret-files" and kind == "code" and not low.endswith(SHELL_EXT)
+                            and "." in rel.rsplit("/", 1)[-1] and not READ_CTX.search(line)
+                            and re.search(r"\.ssh/|\.aws/credentials|\.gnupg/", line) and not re.search(
+                                r"Cookies|Login Data|cookies\.sqlite|logins\.json|_cookies?_|browser_cookie3|wallet", line, re.I)):
+                        f_sev, f_label = "medium", "Mentions SSH key or cloud credential paths (no file read on that line)"
                     per_rule[rid] = per_rule.get(rid, 0) + 1
                     snippet = re.sub(r"[\U000E0000-\U000E007F\u200b-\u200f\u2060\u2066-\u2069\u202a-\u202e]", "\u2423", line.strip())
-                    findings.append({"rule": rid, "severity": sev, "label": label, "file": rel, "line": ln,
+                    findings.append({"rule": rid, "severity": f_sev, "label": f_label, "file": rel, "line": ln,
                                      "snippet": snippet[:160]})
     if hooks:
         findings.append({"rule": "hooks", "severity": "medium", "label": "Installs hooks that run commands automatically", "file": "", "line": 0, "snippet": ""})
