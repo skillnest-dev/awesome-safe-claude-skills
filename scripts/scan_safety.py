@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 3
+RULES_VERSION = 4  # v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -309,10 +309,12 @@ def scan_files(files: dict[str, str]) -> dict:
                 hooks = True
         if low.endswith(".claude-plugin/plugin.json") and re.search(r'"hooks"\s*:', text):
             hooks = True
-        if low.endswith(".mcp.json") or re.search(r'"mcpServers"\s*:', text):
+        # A bundled MCP server is a real config file, not a doc or an example that shows how to write one
+        # (plugin-dev style skills teach MCP setup with sample JSON in references/ and examples/).
+        sample = bool(re.search(r"(^|/)(examples?|samples?|templates?|references?|docs?)/", low))
+        if not sample and kind != "doc" and (low.endswith(".mcp.json") or (low.endswith(".json") and re.search(r'"mcpServers"\s*:', text))):
             mcp = True
-            if low.endswith(".json"):
-                findings.extend(unpinned_mcp(rel, text))
+            findings.extend(unpinned_mcp(rel, text))
         for ln, line in enumerate(text.split("\n"), 1):
             if len(line) > 2000:
                 line = line[:2000]
@@ -475,7 +477,12 @@ def record_history(out: dict) -> None:
         last = {k: ev[-1].get(k) for k in st} if ev else None
         if last == st:
             continue
-        ev.append({"date": r.get("scanned_at") or today, "commit": "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:12], **st})
+        commit = "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:12]
+        if ev and commit and ev[-1].get("commit") == commit:
+            # Same code, new scan rules: correct the last entry instead of logging a change the author never made.
+            ev[-1].update(st)
+            continue
+        ev.append({"date": r.get("scanned_at") or today, "commit": commit, **st})
         del ev[:-25]
         changed += 1
     HISTORY.write_text(json.dumps(dict(sorted(hist.items())), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
