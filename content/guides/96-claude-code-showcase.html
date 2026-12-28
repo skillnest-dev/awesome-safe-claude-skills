@@ -1,0 +1,15 @@
+<h2>What it is</h2>
+<p>claude-code-showcase (ChrisWiles) is an example repository that shows how a team set Claude Code up to work like a teammate who already knows their codebase. Its argument: the real gain comes from a solid set of reusable skills plus a few agents for the jobs you do all the time. You copy the parts you want from its <code>.claude/</code> folder.</p>
+<h2>What the setup includes</h2>
+<ul>
+<li><strong>Skills for your conventions:</strong> a skill that explains the team's custom UI library, how tests are written and how GraphQL is structured, so generated code matches house style from the start.</li>
+<li><strong>Hooks as quality gates:</strong> auto-format code, run tests when test files change, type-check TypeScript and block edits on the main branch.</li>
+<li><strong>A code review agent:</strong> Claude runs it after changes, with a checklist covering TypeScript strict mode, error handling, loading states and mutation patterns. A GitHub Action reviews every PR too.</li>
+<li><strong>Scheduled maintenance agents on GitHub:</strong> a monthly docs sync against last month's commits, weekly code quality fixes on random directories, and a biweekly dependency audit.</li>
+<li><strong>Ticket integration:</strong> MCP servers connect Claude to JIRA or Linear so it can read a ticket before working on it.</li>
+<li><strong>Language servers:</strong> LSP plugins such as <code>typescript-lsp</code> and <code>pyright-lsp</code> for code intelligence.</li>
+</ul>
+<h2>How to use it</h2>
+<p>Browse <code>.claude/</code> in the repository: <code>settings.json</code> for hooks, <code>agents/</code> for the review agent, <code>skills/</code> for convention documents and <code>.mcp.json</code> for the ticket servers. Start with one skill that documents your most repeated convention and one formatting hook, then add more once they prove useful.</p>
+<h2>Caution</h2>
+<p>Hooks run commands automatically on every matching event. Read each hook script before copying it, and adjust paths and commands to your project.</p>

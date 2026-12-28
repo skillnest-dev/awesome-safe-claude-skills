@@ -1,0 +1,26 @@
+<h2>What it is</h2>
+<p>claude-code-infrastructure-showcase (diet103) is a curated reference library built from six months of using Claude Code on a complex TypeScript microservices project. It solves a common complaint: <strong>skills don't activate automatically.</strong> It is not a working app; you copy what you need into your own projects, which the README says takes 15 to 30 minutes.</p>
+<h2>Three terms that cover most of it</h2>
+<ul>
+<li><strong>Skill:</strong> a Markdown guide with patterns, conventions and examples that Claude loads when relevant.</li>
+<li><strong>Hook:</strong> a script Claude Code runs at key moments, such as every prompt or before and after edits.</li>
+<li><strong>skill-rules.json:</strong> the config that tells the hooks which prompts and files should trigger which skills.</li>
+</ul>
+<h2>What's inside</h2>
+<ul>
+<li>auto-activating skills through hooks;</li>
+<li>a modular skill pattern with a 500-line rule and progressive disclosure, so skills stay small;</li>
+<li>specialized agents for complex tasks;</li>
+<li>a dev docs system that survives context resets;</li>
+<li>examples built on a generic blog domain.</li>
+</ul>
+<h2>Requirements and setup</h2>
+<p>Node.js 18+ (20+ recommended), macOS, Linux or WSL2 (the hooks are bash scripts), and <code>jq</code> only for the optional Stop hooks. The setup wizard is the recommended path:</p>
+<pre><code class="language-bash">git clone https://github.com/diet103/claude-code-infrastructure-showcase.git
+cd claude-code-infrastructure-showcase
+npx tsx setup.ts ~/my-project
+</code></pre>
+<p>Add <code>--yes</code> to skip prompts. The first <code>npx tsx</code> run may ask to install tsx.</p>
+<h2>Caution</h2>
+<p>Hooks that run on every prompt add work to every turn and can see what you type. Read the hook scripts, keep skill-rules.json narrow, and start with one or two skills before wiring in the whole library.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

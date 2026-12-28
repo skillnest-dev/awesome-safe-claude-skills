@@ -1,0 +1,19 @@
+<h2>The idea</h2>
+<p>"The same failure, paid for twice." Your agent hits <code>sqlite3.OperationalError: database is locked</code>, or a <code>gbk</code> codec error that only shows up on a Chinese Windows console. It has no memory of the last time, so it guesses, and the guesses cost turns and context, even though another agent already paid for that fix. MisakaNet (Ikalus1988/MisakaNet) keeps those fixes in one place: a git-backed <strong>failure memory</strong> where each lesson is a Markdown file, graded by evidence and reviewed like code. The agent retrieves the lesson instead of guessing.</p>
+<h2>How it works</h2>
+<ul>
+<li><strong>BM25 search on the Python standard library:</strong> no third-party packages, no vector database and no server unless you want one.</li>
+<li><strong>Semantic fallback only on a miss:</strong> the hosted endpoint adds an optional embedding search only when BM25 finds nothing; <code>MISAKANET_SEMANTIC=0</code> turns it off.</li>
+<li><strong>Evidence grades E0 to E4:</strong> E4 means two different clients actually retrieved the lesson in production, so no lesson can claim it and votes cannot earn it.</li>
+<li><strong>Fast local lookups:</strong> warm lookups under about 2 ms from an incremental SQLite FTS5 cache.</li>
+</ul>
+<p>The MCP server has 8 tools (11 in the local stdio server), plus WebMCP and <code>llms.txt</code>.</p>
+<h2>Install</h2>
+<p>In Claude Code:</p>
+<pre><code class="language-bash">/plugin marketplace add Ikalus1988/MisakaNet
+/plugin install misakanet@misakanet
+</code></pre>
+<p>Or <code>npx @misaka-net/misakanet-setup</code> for every supported host. For your own code: <code>pip install misakanet-core</code> (library) or <code>pip install misakanet</code> (stdio server). The quickstart explains which of the five packages you need.</p>
+<h2>Things to know</h2>
+<p>The README says plainly that it does not measure time saved. Lessons come from other people's fixes, so read a retrieved fix before your agent applies it, especially anything that deletes files or changes config. If you use the hosted endpoint, your error text is sent to it; the local server keeps lookups on your machine.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

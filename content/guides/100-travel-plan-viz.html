@@ -1,0 +1,21 @@
+<h2>What it does</h2>
+<p>travel-plan-viz ("Migo", by zexuanw958-svg) is a Claude Code and Codex skill that turns a trip into one good-looking HTML file that works on a phone and reads offline. Say "plan me a 4-day trip to Hong Kong" and it researches online, builds the itinerary and writes the page. Or hand it a plan you already have and it renders that, with a few optional suggestions.</p>
+<h2>What the page has</h2>
+<ul>
+<li><strong>Interactive map:</strong> Leaflet with free map tiles (no API key), numbered stops, the route in order and one-tap navigation (Apple Maps on iOS, geo links on Android, Amap in China, Google Maps elsewhere). Coordinates from Chinese map services are corrected so pins don't drift.</li>
+<li><strong>Daily timeline:</strong> morning, afternoon and evening, each stop with a photo, rating and one-line note.</li>
+<li><strong>Booking reminders:</strong> works back from your departure date to "book X before day Y", shown as a to-do list.</li>
+<li><strong>Before you go:</strong> weather, clothing and typhoon notes for the season, payment methods, apps to install and when to buy tickets.</li>
+<li><strong>Flights and hotels:</strong> 3 to 5 real flight options if you have not booked, and hotel areas with budget, mid and high-end picks.</li>
+<li><strong>Food:</strong> suggestions for each meal with dishes to order and rough prices.</li>
+</ul>
+<h2>Built-in checks</h2>
+<p>A <code>validate.js</code> script checks the page after it is generated: missing fields, coordinates out of range or far from the rest (a sign of swapped latitude and longitude or the wrong city), and required sections. The trip data is embedded as JSON, so you can hand the HTML back and say "move X from day 3 to day 4".</p>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/zexuanw958-svg/travel-plan-viz.git
+cd travel-plan-viz
+ln -sfn &quot;$(pwd)/travel-plan-viz&quot; ~/.claude/skills/travel-plan-viz
+</code></pre>
+<p>A step-by-step beginner guide for Windows and Mac is in the repo's INSTALL.md. The README is mainly in Chinese with an English section.</p>
+<h2>Check before you travel</h2>
+<p>Flight times, prices and opening hours come from web research and change; confirm them with the airline, hotel or venue before you book.</p>

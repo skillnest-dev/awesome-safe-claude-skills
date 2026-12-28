@@ -1,0 +1,19 @@
+<h2>What it is</h2>
+<p>AIGC Weekly (miantiao-me/aigc-weekly, "Agili's AIGC Weekly") is a Chinese weekly digest of AI-generated content news, tools and resources, curated by an agentic AI. The repository is the whole working system, so it is a useful blueprint if you want an agent that collects content and publishes it for you.</p>
+<h2>How it is built</h2>
+<ul>
+<li><strong>Next.js app (<code>app/</code>):</strong> the reader-facing site plus the Payload CMS admin, on Next.js with OpenNext.</li>
+<li><strong>OpenCode agent (<code>agent/</code>):</strong> a separate agent service on Cloudflare Containers that gathers information and updates the CMS through MCP. Its skills, sub-agents and commands live in <code>agent/.opencode/</code>, and its MCP servers and model in <code>agent/opencode.json</code>.</li>
+<li><strong>Cloudflare Worker (<code>worker/</code>):</strong> forwards requests to the container and controls its lifecycle.</li>
+<li><strong>Data:</strong> Cloudflare D1 (SQLite) for the database and R2 for storage. Firecrawl handles crawling and extraction.</li>
+</ul>
+<h2>Running your own</h2>
+<p>You need Node.js 22+, pnpm 10+ and a Cloudflare account:</p>
+<pre><code class="language-bash">git clone https://github.com/miantiao-me/aigc-weekly.git
+cd aigc-weekly
+pnpm install
+pnpm generate:types
+</code></pre>
+<p>Copy <code>.env.example</code> to <code>.env.local</code> and <code>worker/.env.example</code> to <code>worker/.env.local</code>, set the D1, R2 and <code>PAYLOAD_SECRET</code> bindings in <code>wrangler.jsonc</code>, and add a Firecrawl API key.</p>
+<h2>Costs and cautions</h2>
+<p>Cloudflare Containers need a paid Workers plan, or you run the agent locally. Firecrawl and the model provider bill separately. An agent that publishes on its own can publish mistakes, so keep a review step before an issue goes out.</p>

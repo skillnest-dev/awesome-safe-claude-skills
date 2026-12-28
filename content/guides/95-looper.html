@@ -1,0 +1,19 @@
+<h2>What it does</h2>
+<p>Looper (ksimback/looper) is a loop design coach for Claude Code. Long autonomous agent loops fail when the goal is fuzzy, nothing checks the work, or nothing stops a loop that has stopped making progress. Looper turns an automation idea into a reviewable loop shape before any runner starts changing files: <strong>Goal, Plan, Review, Deliver, Judge, Stop clean.</strong></p>
+<h2>How a session goes</h2>
+<p>Run <code>/looper</code>. It:
+1. interviews you about the goal, context and definition of done;
+2. critiques your design against built-in best-practice rubrics;
+3. lets you add a cross-model reviewer or judge, including non-Claude models, so the model doing the work is not grading itself;
+4. shows the loop as a terminal-friendly ASCII flow preview;
+5. writes the spec: <code>RUN_IN_SESSION.md</code>, <code>loop.yaml</code>, a compiled <code>loop.resolved.json</code> and a readable <code>LOOP.md</code>.</p>
+<p>You can then run the loop in the same session or keep the spec as a portable file.</p>
+<h2>What a good loop has</h2>
+<p>The README's example maps an AI workflow: a draft plan goes through a plan gate judged by a reviewer; each delivery passes a programmatic check plus a judge; state and a run log record every step; and stop guards end the loop after 12 iterations, after two rounds with no progress, or when the budget cap is hit.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/ksimback/looper &quot;$HOME/.claude/skills/looper&quot;
+</code></pre>
+<p>On Windows PowerShell use <code>"$env:USERPROFILE\.claude\skills\looper"</code> as the target. There is also a <code>curl ... install.sh | bash</code> one-liner in the README.</p>
+<h2>Tip</h2>
+<p>Spend the time on the "definition of done" question. A loop with a checkable finish line and a budget cap is the difference between a useful overnight run and a big bill.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

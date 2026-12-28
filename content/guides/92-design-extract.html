@@ -1,0 +1,24 @@
+<h2>What it does</h2>
+<p>designlang (Manavarya09/design-extract, MIT) reads the design system of any live website: colours, type, spacing, radii, shadows, motion and components. It hands the result to your code and your AI editor so Claude Code, Cursor and other agents build UI that matches a brand instead of a generic default. It needs Node 20+ and no account.</p>
+<h2>One command</h2>
+<pre><code class="language-bash">npx designlang stripe.com
+</code></pre>
+<p>This writes <code>./design-extract-output/</code> with:
+* W3C DTCG design tokens and <code>variables.css</code>;
+* a <code>tailwind.config.js</code> and a shadcn/ui <code>globals.css</code> theme;
+* Figma variables;
+* a DESIGN.md-style design language file and a paste-ready prompt pack.</p>
+<p>Run <code>designlang mcp</code> to serve the result to your AI editor over MCP.</p>
+<h2>Other commands</h2>
+<pre><code class="language-bash">npx designlang slop https://yoursite.com                 # how generic does it look? a score out of 100
+npx designlang verify-ui localhost:3000 --brand DESIGN.md # check your UI against the brand at 390, 768 and 1280px
+</code></pre>
+<h2>Good uses</h2>
+<ul>
+<li>Pull your own company's live site into tokens when the design files are out of date.</li>
+<li>Check a new page against your brand before release with <code>verify-ui</code>.</li>
+<li>Score a landing page with <code>slop</code> to see which parts look like every other AI-built site.</li>
+</ul>
+<h2>Be careful with other people's brands</h2>
+<p>Extracting a competitor's design to study it is one thing; shipping a copy of their look, logo or trade dress is another. Use extracted tokens from sites you own or have permission to imitate.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

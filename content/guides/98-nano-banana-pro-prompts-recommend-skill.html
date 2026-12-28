@@ -1,0 +1,28 @@
+<h2>What it does</h2>
+<p>This skill (YouMind-OpenLab) lets Claude, Cursor, OpenClaw and other assistants search a curated library of more than 10,000 prompts for Nano Banana Pro, Google's Gemini image generation model. You describe what you need in one sentence; the skill finds the closest prompts and returns the top 3, each with sample images, ready to use.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Organized by use case:</strong> prompts are categorized, not dumped in one list.</li>
+<li><strong>Sample images:</strong> see what a prompt produces before you copy it.</li>
+<li><strong>Semantic search:</strong> describe the image you want and the agent finds a match.</li>
+<li><strong>Content remix mode:</strong> paste an article or video script and get a prompt written for your content.</li>
+<li><strong>Updated twice a day</strong> with new prompts from the community.</li>
+<li><strong>Any language:</strong> the agent replies in your language and always gives the English prompt for generation.</li>
+</ul>
+<h2>Install</h2>
+<p>Claude Code:</p>
+<pre><code class="language-bash">npx skills i YouMind-OpenLab/nano-banana-pro-prompts-recommend-skill
+</code></pre>
+<p>OpenClaw:</p>
+<pre><code class="language-bash">clawhub install nano-banana-pro-prompts-recommend
+</code></pre>
+<p>Other agents can use <code>npx openskills install YouMind-OpenLab/nano-banana-pro-prompts-recommend-skill</code>.</p>
+<h2>Example requests</h2>
+<ul>
+<li>"Find me a prompt for a minimalist product photo of a coffee cup."</li>
+<li>"Here is my blog post, give me a cover image prompt that fits it."</li>
+<li>"Show three poster styles for a jazz night."</li>
+</ul>
+<h2>Things to know</h2>
+<p>The skill recommends prompts; you still generate the image in Gemini or another tool with Nano Banana Pro. The library is updated from an online source, so the skill needs network access. Check the rights for any brand names or real people a prompt mentions before using the result commercially.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

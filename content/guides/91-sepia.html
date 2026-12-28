@@ -1,0 +1,19 @@
+<h2>Why another humanizer</h2>
+<p>Most humanizer skills change word choice and sentence shape. sepia (Nanako0129/sepia) works one layer down. It cites the StoryScope study (61,608 stories from humans and five frontier models): a classifier using only narrative-structure features detected AI fiction at 93.2% macro-F1, and even after human editors rewrote the surface style, detection only dropped from 95.5% to 93.9%. The tells that survive are architectural: a narrator who explains the theme, one tidy causal plot, emotions shown only as body sensations, no real-world references, linear time, and endings resolved by the hero growing and accepting.</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Fiction:</strong> a three-pass protocol that repairs narrative structure before anyone touches word choice.</li>
+<li><strong>Professional documents:</strong> separate rules for release notes, PR replies, postmortems, tickets and technical articles, matched to each venue.</li>
+<li><strong>Four operations:</strong> write, review (diagnose only), refactor (minimal edits) and recreate (full rewrite).</li>
+<li>Calibration for sentence rhythm, including Chinese text.</li>
+</ul>
+<h2>Install</h2>
+<p>sepia is one SKILL.md that follows the Agent Skills standard, so the Skills CLI installs it in 77+ agents:</p>
+<pre><code class="language-bash">npx skills add Nanako0129/sepia -g     # -g = your user scope
+npx skills update sepia -g
+npx skills remove sepia -g
+</code></pre>
+<p>Claude Code, Codex, Grok Build, Antigravity and QwenPaw also get native plugin packages.</p>
+<h2>When to use which operation</h2>
+<p>Use <strong>review</strong> first on text you care about, so you see the diagnosis before anything changes; use <strong>refactor</strong> for small fixes to a draft; save <strong>recreate</strong> for text you are happy to have rewritten. As with any humanizer, use it to make your own writing clearer, not to pass off generated text as personal work where that matters.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

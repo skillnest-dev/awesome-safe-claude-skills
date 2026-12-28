@@ -1,0 +1,25 @@
+<h2>What it does</h2>
+<p>terminal-browser (zenbu-labs/terminal-browser) is a real web browser that runs inside your terminal, using terminals with kitty graphics support. Its main use with coding agents is keeping the agent and the website in the same terminal tab: Claude Code can open pages, interact with them and see the result, and you can watch in a split pane.</p>
+<h2>Use cases from the README</h2>
+<ul>
+<li>Keep a coding agent and the site you are building side by side in one terminal tab.</li>
+<li>Give the agent full access to open browsers, so it can use the web.</li>
+<li>Ask the agent for an HTML plan and open it in a split pane next to the agent.</li>
+<li>Preview sites running on a remote machine, because it works over SSH.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">curl -fsSL https://terminal-browser.sh/install | bash
+# or
+brew install terminal-browser
+</code></pre>
+<p>On Windows it needs WSL and a terminal with kitty graphics support. Upgrade with <code>terminal-browser upgrade</code>. A Claude Code plugin is also available from the repository.</p>
+<h2>Commands</h2>
+<pre><code class="language-bash">terminal-browser                     # launch the browser
+terminal-browser open &lt;url&gt;          # open at a URL
+terminal-browser --split right       # open in a split pane
+terminal-browser open &lt;url&gt; --ssh    # send network requests through a remote server
+terminal-browser ls                  # list open browsers
+terminal-browser action              # agent-browser compatible CLI for the agent
+</code></pre>
+<h2>Safety tips</h2>
+<p>An agent with full control of a browser can click, type and submit forms. Use a browser session without your important logins, review what the agent is about to submit, and treat page text as untrusted input that may try to give the agent instructions. The curl installer runs a remote script, so read it first if you prefer.</p>
