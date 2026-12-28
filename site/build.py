@@ -3664,6 +3664,25 @@ def main() -> int:
             continue
         _f.write_text(_h.replace('<meta name="robots" content="noindex,follow">', '<meta name="googlebot" content="noindex,follow">'), encoding="utf-8")
         _bing_only.append(_rel)
+    # Dec 28 2026: Google freeze. Only the pages listed in data/google-frozen.json (the 406 pages Google could
+    # index on Dec 28 2026) stay open to Google. Every new indexable page (new skill guide, blog post, tool,
+    # tag, best page...) is Bing-only until its URL is added to that file by hand.
+    _FROZEN = set(json.loads((Path(__file__).resolve().parent.parent / "data" / "google-frozen.json").read_text())["urls"])
+    _frozen_out = set()
+    for _f in sorted(OUT.rglob("index.html")):
+        _rel = "/" if _f.parent == OUT else "/" + _f.parent.relative_to(OUT).as_posix() + "/"
+        if _rel in _FROZEN or _rel in _bing_only:
+            continue
+        _h = _f.read_text(encoding="utf-8")
+        if _re2.search(r'<meta name="(robots|googlebot)" content="noindex', _h):
+            continue
+        _m = _re2.search(r'<meta name="robots" content="[^"]*">', _h)
+        _tag = '<meta name="googlebot" content="noindex,follow">'
+        _h = _h.replace(_m.group(0), _m.group(0) + _tag, 1) if _m else _h.replace("</head>", _tag + "</head>", 1)
+        _f.write_text(_h, encoding="utf-8")
+        _bing_only.append(_rel)
+        _frozen_out.add(_rel)
+    print(f"[gen] google freeze: {len(_FROZEN)} pages open to Google; {len(_frozen_out)} new pages made Bing-only")
     (OUT / "sitemap-bing.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in _bing_only) + "</urlset>\n", encoding="utf-8")
@@ -3673,8 +3692,8 @@ def main() -> int:
         if _sm.name == "sitemap-bing.xml":
             continue
         _x = _sm.read_text(encoding="utf-8")
-        _n = _re2.sub(r"\s*<url>\s*<loc>" + _re2.escape(SITE_URL) + r"(/skills/[^<]+/)</loc>.*?</url>",
-                      lambda m: "" if m.group(1) in _skills_bing else m.group(0), _x, flags=_re2.S)
+        _n = _re2.sub(r"\s*<url>\s*<loc>" + _re2.escape(SITE_URL) + r"(/[^<]*)</loc>.*?</url>",
+                      lambda m: "" if (m.group(1) in _skills_bing or m.group(1) in _frozen_out) else m.group(0), _x, flags=_re2.S)
         if _n != _x:
             _sm.write_text(_n, encoding="utf-8")
 
