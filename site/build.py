@@ -3625,6 +3625,8 @@ def main() -> int:
     # noindex everywhere.
     import re as _re2
     _bing_only = []
+    _skills_bing = set()
+    _GOOGLE_KEEP = set(json.loads((Path(__file__).resolve().parent.parent / "data" / "google-keep.json").read_text())["gsc_5plus_3m"])
     for _f in sorted(OUT.rglob("index.html")):
         if _f.parent == OUT:
             continue
@@ -3633,6 +3635,18 @@ def main() -> int:
         _h = _f.read_text(encoding="utf-8")
         if '<meta name="googlebot" content="noindex' in _h:  # hand-written guides marked `index: bing`
             _bing_only.append(_rel)
+            continue
+        # Dec 28 2026: auto-generated skill pages with no hand-written guide, not in Google's index
+        # (data/known-urls.json) and under 5 Search Console impressions in 3 months (data/google-keep.json)
+        # are the thin pages Google crawled and left out ("Crawled - currently not indexed"). Keep them for
+        # people and Bing, hide them from Google until a guide is written for them.
+        if (_sec == "skills" and _rel.count("/") == 3 and _rel not in KNOWN_URLS and _rel not in _GOOGLE_KEEP
+                and _rel.lstrip("/") + "index.html" not in _GUIDES
+                and '<meta name="robots" content="index,follow,max-image-preview:large">' in _h):
+            _f.write_text(_h.replace('<meta name="robots" content="index,follow,max-image-preview:large">',
+                '<meta name="robots" content="index,follow,max-image-preview:large"><meta name="googlebot" content="noindex,follow">', 1), encoding="utf-8")
+            _bing_only.append(_rel)
+            _skills_bing.add(_rel)
             continue
         if _sec not in ("category", "best", "tag"):
             continue
@@ -3650,7 +3664,16 @@ def main() -> int:
     (OUT / "sitemap-bing.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in _bing_only) + "</urlset>\n", encoding="utf-8")
-    print(f"[gen] bing-only pages (googlebot noindex): {len(_bing_only)}")
+    print(f"[gen] bing-only pages (googlebot noindex): {len(_bing_only)} (skill pages: {len(_skills_bing)})")
+    # Those skill pages leave Google's sitemaps too.
+    for _sm in OUT.glob("sitemap*.xml"):
+        if _sm.name == "sitemap-bing.xml":
+            continue
+        _x = _sm.read_text(encoding="utf-8")
+        _n = _re2.sub(r"\s*<url>\s*<loc>" + _re2.escape(SITE_URL) + r"(/skills/[^<]+/)</loc>.*?</url>",
+                      lambda m: "" if m.group(1) in _skills_bing else m.group(0), _x, flags=_re2.S)
+        if _n != _x:
+            _sm.write_text(_n, encoding="utf-8")
 
     # Final gate: SEO audit of the whole built site (scripts/seo_audit.py). Any error fails the build,
     # so Cloudflare keeps the last good deploy live and the GitHub workflow emails the owner.
