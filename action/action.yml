@@ -1,5 +1,5 @@
 name: SkillNest Skill Scan
-description: Scan the agent skills (SKILL.md folders) in your repo for remote shell pipes, auto-running hooks, MCP servers and other risky patterns before they land.
+description: Scan Claude Code skills, plugins and MCP configs in your repo for risky patterns like curl | bash, secret reads and hooks.
 author: skillnest-dev
 branding:
   icon: shield

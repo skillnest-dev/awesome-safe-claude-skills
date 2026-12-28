@@ -1,5 +1,7 @@
 # SkillNest Skill Scan (GitHub Action)
 
+> Published on GitHub Marketplace as [SkillNest Skill Scan](https://github.com/marketplace/actions/skillnest-skill-scan) (repo [skillnest-dev/skill-scan-action](https://github.com/skillnest-dev/skill-scan-action)). This folder is the source; `scripts/export_action.sh` copies it there for each release.
+
 Scan every agent skill in your repo on each pull request. Any folder with a `SKILL.md` is checked for the patterns that matter before a skill runs on someone's machine:
 
 - remote scripts piped into a shell (`curl … | bash`) and unpinned downloads
@@ -20,8 +22,8 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: skillnest-dev/awesome-safe-claude-skills/action@main
+      - uses: actions/checkout@v5
+      - uses: skillnest-dev/skill-scan-action@v1
         with:
           path: .          # where to look for SKILL.md folders
           fail-on: high    # high | review | never
