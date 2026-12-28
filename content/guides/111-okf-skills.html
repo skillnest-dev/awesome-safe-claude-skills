@@ -1,0 +1,16 @@
+<h2>What OKF is</h2>
+<p>OKF, the Open Knowledge Format, describes itself as an open format for knowledge: the metadata, context and curated insight about data and systems. A bundle is a folder of Markdown files with YAML frontmatter, readable by people and agents alike. There is no schema registry, no central authority and no required tool. The frontmatter can carry provenance, trust, freshness, lifecycle and attestation, so a reader can tell a confirmed fact from a stale guess. Google Cloud's Data Cloud team first published the spec (announced June 2026); it is now developed by the open-knowledge-format organization.</p>
+<h2>What okf-skills does</h2>
+<p>okf-skills (ekar-is/okf-skills) is an independent community toolkit, not part of the spec. Its skills and scripts help an agent author, maintain, consume, validate and visualize OKF bundles. The live demo shows a fictional storefront bundle as an interactive graph: click a concept to see its trust tier, staleness, sources and backlinks, with nothing leaving the page.</p>
+<h2>Install</h2>
+<p>Full toolchain as a Claude Code plugin (skills, subagents, a Stop hook and an MCP server):</p>
+<pre><code class="language-bash">/plugin marketplace add ekar-is/okf-skills
+/plugin install okf-skills@ekar-is
+</code></pre>
+<p>Skills only, through skills.sh:</p>
+<pre><code class="language-bash">npx skills add ekar-is/okf-skills
+</code></pre>
+<p>Validation and visualization need Python 3.11+ with <code>uv</code> (or <code>pip install pyyaml</code>).</p>
+<h2>When it is useful</h2>
+<p>Teams documenting data sets and systems who want that knowledge in plain files that agents can trust, with freshness and sources attached, instead of a wiki nobody updates. The plugin adds a Stop hook, so check what it runs at the end of each turn.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

@@ -1,0 +1,37 @@
+<h2>What it is</h2>
+<p>Maestro (josstei/maestro-orchestrate) is a multi-agent development orchestration platform with 39 specialist agents. Simple work takes an Express path; medium and complex work follows a 4-phase standard workflow with persistent session state. It also has standalone entry points for code review, debugging, security, performance, SEO, accessibility and compliance. One source tree runs on Antigravity, Claude Code, Codex and Qwen Code.</p>
+<h2>How it appears in each tool</h2>
+<table>
+<thead>
+<tr>
+<th>Runtime</th>
+<th>Commands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td><code>/orchestrate</code>, <code>/review-code</code> and more, with <code>maestro:</code> subagent names</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>$maestro:*</code> plugin skills, using <code>spawn_agent</code>, no runtime hooks</td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td><code>/maestro:*</code> plugin skills with SessionStart and command policy hooks</td>
+</tr>
+<tr>
+<td>Qwen Code</td>
+<td><code>/maestro:*</code> with TOML commands and subagent hooks</td>
+</tr>
+</tbody>
+</table>
+<h2>Install in Claude Code</h2>
+<p>You need Node.js 20+ for the MCP server and helper scripts:
+<code>bash
+claude plugin marketplace add josstei/maestro-orchestrate
+claude plugin install maestro@maestro-orchestrator --scope user</code> Antigravity users run <code>agy plugin install https://github.com/josstei/maestro-orchestrate/tree/main/antigravity</code>.</p>
+<h2>When to use it</h2>
+<p>Use the Express path for small fixes; switch to the full workflow for features that touch many files, where separate planning, implementation and review agents catch more. Many parallel specialists cost many tokens, so set a budget and start with one entry point, such as <code>/review-code</code>, before running full orchestration.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

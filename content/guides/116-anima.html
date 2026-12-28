@@ -1,0 +1,13 @@
+<h2>What it does</h2>
+<p>Anima (Garinmckayl/anima) is a Claude Code skill for science graphics. Ask for a biology figure, such as how two substances act differently at a synapse, and it builds a live, standalone page: real structures drawn in isometric view, a mechanism you can switch on and off, a readout driven by one small model, and a citation for every number on screen.</p>
+<h2>The standard it holds itself to</h2>
+<p>Most science graphics are either static diagrams or confident animations with no sources. Anima's rules:
+* <strong>Show the real structure.</strong> Receptors, transporters, vesicles, brain regions and skeletal formulas are drawn as what they are. A mechanical metaphor is allowed only when it is labelled as one.
+* <strong>Every number is cited.</strong> Half-lives, homology figures and trial sizes carry their source and conditions on the page. Numbers that could not be verified are left out, not rounded into something plausible.
+* <strong>Say how sure it is.</strong> Each figure separates what is established from what is one leading model, and animal work from human work.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">npx skills add Garinmckayl/anima -g -a claude-code
+</code></pre>
+<p>Then ask Claude Code for a figure in plain language. Live examples and documentation are on the project's Anilogy site.</p>
+<h2>Good uses and limits</h2>
+<p>Useful for teaching, explainers and study notes where you want readers to check the sources. It is a visual explanation tool, not medical advice; check the cited sources before relying on any number, and have figures for publication reviewed by someone in the field.</p>

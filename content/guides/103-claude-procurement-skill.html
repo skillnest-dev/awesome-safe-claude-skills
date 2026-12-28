@@ -1,0 +1,18 @@
+<h2>What it does</h2>
+<p>claude-procurement-skill (emircbngl, MIT) turns any buying decision, from a USB cable to an enterprise SaaS contract, into a procurement workflow: written requirements, fair-price discovery, total cost of ownership, vendor risk, a documented decision and a plan for after the purchase. It works for bikes, PC builds, cameras, appliances, furniture, smart-home devices, SaaS tools and more.</p>
+<h2>How it works</h2>
+<ul>
+<li><strong>A procurement pipeline</strong> modelled on the CIPS 13-stage procurement cycle, condensed to 11 steps an LLM can run.</li>
+<li><strong>Kraljic matrix classification</strong> (routine, leverage, bottleneck, strategic) so the depth fits the purchase: no over-engineering a cable, no under-engineering a medical device.</li>
+<li><strong>Compliance and compatibility first:</strong> certification marks (CE, FCC, UL, RoHS), authorized dealers, return policies, IoT privacy checks and fit with what you already own.</li>
+<li><strong>Fair prices, not just list price:</strong> eight price tiers (list, street, net, refurbished, used, gray market, bundle, trade-in), a three-quote rule, 6 to 12 months of price history and regional price sites.</li>
+<li><strong>A decision memo</strong> with all sources, saved to <code>tasks/research/&lt;slug&gt;.md</code> in your working folder.</li>
+</ul>
+<h2>Install and use</h2>
+<p>Clone the repository into your Claude Code skills folder:</p>
+<pre><code class="language-bash">cd ~/.claude/skills/
+git clone https://github.com/emircbngl/claude-procurement-skill.git
+</code></pre>
+<p>Then ask in plain language, for example: "Research a gravel bike upgrade. I have a Giant Revolt with a BSA bottom bracket, 142x12 thru-axle, flat-mount brakes and 11-speed 105."</p>
+<h2>Tips</h2>
+<p>The more of your existing setup you describe, the better the compatibility check. Prices and stock change daily, so confirm the final price with the seller before you buy.</p>

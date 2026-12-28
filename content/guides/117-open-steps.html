@@ -1,0 +1,18 @@
+<h2>Why it exists</h2>
+<p>Pavlo Kharmanskyi, a product-side builder with twenty years of building web products but no engineering background, started vibecoding a product of his own and hit a wall: the agent did excellent work, then reported it in commit hashes and jargon, and he could not tell whether the work was done. Open Steps (kharmanskyi/open-steps) is the skill pack he built so that agents in Claude Code, Codex, Cursor and Gemini CLI keep the work readable for the person running it.</p>
+<h2>The skills</h2>
+<ul>
+<li><strong>os-done-or-not:</strong> a one-screen verdict: done or not, anything needed from you, any new debt, safe to close.</li>
+<li><strong>os-step-by-step:</strong> numbered steps a non-technical person can follow; the agent must try everything itself first and ask only for what it cannot do.</li>
+<li><strong>os-ask-simple:</strong> a question in plain words, what each choice costs later, and one marked recommendation.</li>
+<li><strong>os-what-could-go-wrong:</strong> a premortem: it assumes the decision already failed and works backwards, in a fresh agent.</li>
+<li><strong>os-whats-next:</strong> merges what is verified and ready, then recommends the next task and says why.</li>
+<li><strong>os-check-work:</strong> does not trust another session's report; checks every claim against what actually happened.</li>
+<li><strong>os-say-simple:</strong> rewrites any text in plain words without losing facts or bad news.</li>
+<li><strong>os-big-picture:</strong> keeps a <code>BIG-PICTURE.md</code> overview of the project.</li>
+</ul>
+<h2>Install in Claude Code</h2>
+<pre><code class="language-bash">git clone https://github.com/kharmanskyi/open-steps.git
+claude plugin marketplace add ./open-steps &amp;&amp; claude plugin install open-steps@open-steps
+</code></pre>
+<p>Run <code>/open-steps:os-install-check</code> afterwards. Several skills read pull requests with the GitHub CLI (<code>gh pr view</code>, <code>gh pr checks</code>), and os-whats-next can merge with <code>gh pr merge</code>, so install and sign in to <code>gh</code> and decide whether you want the agent to merge on its own.</p>

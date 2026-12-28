@@ -1,0 +1,64 @@
+<h2>What it does</h2>
+<p>SkillCompass (Evol-ai/SkillCompass) is a local-first quality evaluator and manager for Claude Code and OpenClaw skills. Its loop: evaluate a skill, find the weakest link, fix it, prove the fix worked, then move to the next weakness. A "Skill Inbox" watches your usage and tells you which installed skills are unused, stale or risky.</p>
+<h2>The six dimensions</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dimension</th>
+<th>Weight</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Structure</td>
+<td>10%</td>
+<td>Frontmatter, Markdown format, declarations</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Trigger</td>
+<td>15%</td>
+<td>Whether it activates when it should and not when it shouldn't</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Security</td>
+<td>20%</td>
+<td>Secrets, injection, permissions, data exfiltration, embedded shell</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Functional</td>
+<td>30%</td>
+<td>Core quality, edge cases, stable output, error handling</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Comparative</td>
+<td>15%</td>
+<td>Value over prompting without the skill</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Uniqueness</td>
+<td>10%</td>
+<td>Overlap with similar skills, risk of being made obsolete by the model</td>
+</tr>
+</tbody>
+</table>
+<h2>Commands</h2>
+<pre><code class="language-text">/skillcompass                         see the health of all your skills
+/eval-skill {path}                    quality report for one skill
+/skillcompass evaluate my-skill       six-dimension report
+&quot;improve the nano-banana skill&quot;       fix the weakest dimension, verify, repeat
+&quot;security scan this skill&quot;            D3 security deep-dive
+</code></pre>
+<h2>Install</h2>
+<pre><code class="language-bash">npx skills add Evol-ai/SkillCompass
+</code></pre>
+<p>Or clone the repo and run <code>npm install</code> (Node 18+).</p>
+<h2>Who it is for</h2>
+<p>People who maintain skills and want measurable quality, teams that want a quality gate on skill edits, and anyone with many installed skills. It is not for general code review. For a quick safety look before installing someone else's skill, the <a href="/tools/skill-safety-checker/">SkillNest safety checker</a> runs in the browser.</p>

@@ -1,0 +1,21 @@
+<h2>What it is</h2>
+<p>dyz-gongwen-skills (duyunzhoudyz) is a set of 26 AI skills (17 core skills, 5 industry packs and 4 special packs) for writing gongwen, the official documents produced by Chinese government offices, schools, companies and public institutions: notices, reports, annual summaries, speeches and similar. The README is in Chinese with an English version.</p>
+<h2>How it differs from asking AI directly</h2>
+<ul>
+<li><strong>Facts only from your material.</strong> It uses what you provide and marks gaps instead of inventing numbers. The README's example turns "we did 612 PCI procedures in Jan to Nov, 538 last year" into "612 procedures, up 13.8% (74 more) year on year", and marks a missing figure as "to be supplied" with who to ask.</li>
+<li><strong>Formatting to the GB/T 9704 national standard</strong> for official documents.</li>
+<li><strong>13 types of automatic checks</strong> before a draft is final.</li>
+<li><strong>Stops on classified content:</strong> it warns before handling anything that looks secret.</li>
+<li>For personal statements and self-reviews it only produces an outline when you give no real examples, instead of writing your experience for you.</li>
+</ul>
+<h2>Install</h2>
+<p>It works in 7 agent tools including Claude Code, Codex and Cursor:</p>
+<pre><code class="language-bash">git clone https://github.com/duyunzhoudyz/dyz-gongwen-skills.git
+</code></pre>
+<p>Or in Claude Code: <code>/plugin marketplace add duyunzhoudyz/dyz-gongwen-skills</code>. There is also a prompt version to paste into web chat models, and an offline package for internal government networks.</p>
+<h2>Important notes</h2>
+<ul>
+<li>The author warns: never put classified information into any online AI tool. Use a model deployed on your organization's internal network; the prompt and offline versions work there.</li>
+<li>Remove personal data (patients, students) from source material before sending it.</li>
+<li>License: free for personal and non-commercial use; commercial use needs permission, and redistribution must keep the author credit.</li>
+</ul>

@@ -1,0 +1,17 @@
+<h2>What it does</h2>
+<p>hormozi-skills (alexsmedile/hormozi-skills, MIT) is a skill library for coding agents built on Alex Hormozi's offer frameworks. Describe your business, and in one session it writes a complete offer system to files: market research, the offer structure, pricing, the pitch, hooks and landing page copy. It is made of one orchestrator, five specialized subagents and 17 skills, producing 11 output files.</p>
+<h2>The problem it targets</h2>
+<p>Most founders, coaches and consultants write vague offers ("I help people grow their business"), price too low to be taken seriously or too high without justification, or skip the sales layer entirely: no hooks, no pitch, no landing page. The library walks through each layer in order so the pieces fit together.</p>
+<h2>Install</h2>
+<p>Claude Code:</p>
+<pre><code class="language-bash">/plugin marketplace add alexsmedile/hormozi-skills
+/plugin install hormozi-skills@hormozi-skills
+</code></pre>
+<p>Then invoke the <code>hormozi-orchestrator</code> agent, or one skill on its own. Codex: <code>codex plugin install https://github.com/alexsmedile/hormozi-skills</code>. You can also clone the repo and copy the skills and agents into your Claude config.</p>
+<h2>Tips</h2>
+<ul>
+<li>Give it real inputs: who buys, what they pay today, what result they want. Generic inputs produce generic offers.</li>
+<li>Treat the market research as a starting list to verify, not as facts; check competitor prices yourself.</li>
+<li>The project uses Hormozi's published frameworks but is not made or endorsed by him.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

@@ -1,0 +1,27 @@
+<h2>What it is</h2>
+<p>claude-agent-sdk-go (connerohnesorge) gives Go programs access to Claude's agent capabilities by driving the Claude Code CLI, in the same way Anthropic's TypeScript and Python Agent SDKs do. The README calls it the "official Go SDK for Claude Agent"; it is published under a personal GitHub account rather than Anthropic's organization, so treat it as a community SDK.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Go 1.23 or later.</li>
+<li>Claude Code CLI 2.0.0 or later installed and on your PATH.</li>
+<li><code>ANTHROPIC_API_KEY</code> set in the environment (optional; otherwise the CLI's own sign-in is used).</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">go get github.com/connerohnesorge/claude-agent-sdk-go
+</code></pre>
+<h2>Quick start</h2>
+<p>The README's example creates a client with a model and a turn limit, sends a query and reads the reply from channels:</p>
+<pre><code class="language-go">opts := &amp;claude.Options{Model: &quot;claude-sonnet-4-5&quot;, MaxTurns: 5}
+client, err := claude.NewClient(opts)
+if err != nil { log.Fatal(err) }
+defer client.Close()
+if err := client.Query(ctx, &quot;What is 2+2? Just respond with the number.&quot;); err != nil { log.Print(err) }
+msgChan, errChan := client.ReceiveMessages(ctx)
+</code></pre>
+<p>Import the package from <code>github.com/connerohnesorge/claude-agent-sdk-go/pkg/claude</code>.</p>
+<h2>Things to know</h2>
+<ul>
+<li>Set <code>MaxTurns</code> and a budget: an agent loop in a Go service can run up costs quickly.</li>
+<li>Because it shells out to the Claude Code CLI, the agent has the CLI's tools (files, shell) with the permissions you configure; run it in a sandbox or container for server use.</li>
+<li>Model names in the example change over time; use a current model name.</li>
+</ul>

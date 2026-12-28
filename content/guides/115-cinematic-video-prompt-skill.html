@@ -1,0 +1,17 @@
+<h2>What it does</h2>
+<p>cinematic-video-prompt-skill (Rylaispirit) is a Claude skill that teaches the model professional cinematography vocabulary, so text-to-video and text-to-image prompts stop being vague ("a nice cinematic scene") and become precise ("medium close-up, low angle, slow dolly in, rim lighting, teal and orange grading"). It works in Claude Code, Claude Cowork and Claude.ai. The README is in English and Vietnamese, and the dictionary explains each term in Vietnamese too.</p>
+<h2>Works with any video model</h2>
+<p>The vocabulary is model-agnostic: Veo 3 and Google Flow, Kling, Sora, Runway Gen-4, Hailuo, Luma Dream Machine, Pika, Midjourney, Stable Diffusion, Flux, Nano Banana and future models that read English prompts.</p>
+<h2>What's inside</h2>
+<ul>
+<li><strong>SKILL.md:</strong> the workflow, a prompt formula, condensed keyword tables and ready-made combinations.</li>
+<li><strong>A 700+ term dictionary:</strong> camera angles, camera movement, lighting, composition, colour grading and mood.</li>
+<li><strong>Bonus skills:</strong> a character sheet skill and an oriental scene skill.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/Rylaispirit/cinematic-video-prompt-skill.git ~/.claude/skills/cinematic-video-prompt
+cp -r bonus-skills/character-sheet-lite ~/.claude/skills/    # optional, run inside the cloned folder
+</code></pre>
+<p>In Claude.ai you can upload the skill folder as a zip.</p>
+<h2>How to use it</h2>
+<p>Describe the shot in plain words ("a chef plating a dish, warm and intimate") and ask for a cinematic prompt; the skill fills in shot size, angle, movement, lighting and grade. Ask for two or three variants with different camera moves and compare the renders, since each model reads the same terms a little differently.</p>

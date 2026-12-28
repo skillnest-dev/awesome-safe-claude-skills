@@ -1,0 +1,27 @@
+<h2>What it does</h2>
+<p>claude-android-skill (dpconde/claude-android-skill) teaches Claude Code to build Android apps following Google's official architecture guidance and the practices of the NowInAndroid reference app. The author marks it as a work in progress.</p>
+<h2>What Claude learns</h2>
+<ul>
+<li><strong>Clean architecture</strong> with UI, domain and data layers.</li>
+<li><strong>Jetpack Compose</strong> patterns and best practices.</li>
+<li><strong>Multi-module projects</strong> with Gradle convention plugins.</li>
+<li><strong>Offline-first architecture</strong> with Room and reactive streams.</li>
+<li><strong>Dependency injection</strong> with Hilt.</li>
+<li><strong>Testing strategies</strong> across the layers.</li>
+</ul>
+<h2>Install</h2>
+<p>Clone the repository into your Claude Code skills folder:</p>
+<pre><code class="language-bash">cd ~/.claude/skills
+git clone https://github.com/dpconde/claude-android-skill.git
+</code></pre>
+<p>Claude Code detects it and loads it when you work on Android projects.</p>
+<h2>Example requests</h2>
+<ul>
+<li>"Create a new Android feature module for user settings."</li>
+<li>"Build a Compose screen with the MVVM pattern."</li>
+<li>"Set up a repository with offline-first architecture."</li>
+<li>"Add navigation to my Android app."</li>
+<li>"Configure a multi-module Gradle setup."</li>
+</ul>
+<h2>Tips</h2>
+<p>NowInAndroid's structure is a lot for a small app. Tell Claude if your project is a single module, so it does not split a two-screen app into ten modules. Run the generated tests and a build after each change; Gradle and library versions move fast.</p>

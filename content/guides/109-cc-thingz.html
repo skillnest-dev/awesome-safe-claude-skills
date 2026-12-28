@@ -1,0 +1,22 @@
+<h2>What it is</h2>
+<p>cc-thingz (umputun/cc-thingz) is a marketplace of independent Claude Code plugins: hooks, skills and commands the author actually uses, some several times a day. He calls it unapologetically opinionated; even if you don't want his toolbox, it is a good model for building your own.</p>
+<h2>The plugins</h2>
+<ul>
+<li><strong>brainstorm:</strong> a collaborative design skill. Use <code>/brainstorm:do</code> or phrases like "let's brainstorm", "help me design" or "explore options for".</li>
+<li><strong>review:</strong> PR review, interactive annotated review of a git diff, and writing-style tools. Install with writing style, because the PR skill uses it to draft comments.</li>
+<li><strong>planning:</strong> structured implementation plans with interactive annotation review and autonomous execution of the plan.</li>
+<li><strong>release-tools:</strong> versioned releases with generated release notes.</li>
+<li><strong>thinking-tools:</strong> analytical tools for objective analysis.</li>
+<li><strong>skill-eval:</strong> forces a skill check before every response, so relevant skills are not skipped.</li>
+<li><strong>workflow:</strong> session helpers for capturing knowledge, handling confusion, course correction, clipboard operations and a backlog of deferred work.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">/plugin marketplace add umputun/cc-thingz
+/plugin install brainstorm@umputun-cc-thingz
+/plugin install review@umputun-cc-thingz
+/plugin install planning@umputun-cc-thingz
+</code></pre>
+<p>Install only what you want; the others (release-tools, thinking-tools, skill-eval, workflow) use the same pattern. Test one locally with <code>claude --plugin-dir plugins/brainstorm</code>, or copy files into your config by hand.</p>
+<h2>Tip</h2>
+<p>skill-eval adds a step before every reply. Try it for a day to see whether the better skill use is worth the extra tokens for you.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

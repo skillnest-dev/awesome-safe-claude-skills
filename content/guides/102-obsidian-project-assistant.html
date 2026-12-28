@@ -1,0 +1,24 @@
+<h2>What it does</h2>
+<p>Obsidian Project Assistant (ali5ter/obsidian-project-assistant) is a Claude Code skill that triggers an agent to document your technical projects in an Obsidian vault while you work. You stop forgetting what you tried, why you made a decision, and what worked. It is aimed at makers, engineers and tinkerers who work across several kinds of projects.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Auto-documents projects</strong> as you work with Claude Code.</li>
+<li><strong>Organized by area:</strong> sorts projects into areas such as hardware, software, woodworking or music synthesis.</li>
+<li><strong>Links related projects</strong> by scoring shared technologies and context.</li>
+<li><strong>Templates</strong> you can customize, so notes stay consistent.</li>
+<li><strong>Context-aware:</strong> infers project details from your working directory.</li>
+<li><strong>Git integration:</strong> optionally commits and pushes the vault to a remote repository as a backup.</li>
+<li><strong>Cross-project:</strong> works from any directory and updates one central vault.</li>
+</ul>
+<h2>Install</h2>
+<p>Inside Claude Code:</p>
+<pre><code class="language-text">/plugin marketplace add ali5ter/claude-plugins
+/plugin install obsidian-project-documentation@ali5ter
+</code></pre>
+<p>No cloning or bash scripts needed. A manual install by cloning the repo is also described.</p>
+<h2>Things to know</h2>
+<ul>
+<li>The agent writes to your vault, and with git integration on it pushes to a remote. Use a private repository for the vault and check what it records before turning auto-push on.</li>
+<li>For general vault work (notes, links, Bases), Obsidian's own <a href="/skills/obsidian-skills/">obsidian-skills</a> are the official option; this skill is specifically for project logs.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

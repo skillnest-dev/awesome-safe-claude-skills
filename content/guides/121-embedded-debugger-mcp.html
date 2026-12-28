@@ -1,0 +1,20 @@
+<h2>What it does</h2>
+<p>Embedded Debugger MCP (Adancurusul/embedded-debugger-mcp) is a Rust server that lets Claude Code and other AI assistants debug real microcontroller hardware. It talks to the board through either probe-rs (native) or OpenOCD (through the GDB remote serial protocol), chosen when you connect, and exposes one MCP tool set for both. It also ships a small CLI and a bundled skill for a command-driven workflow without setting up an MCP client first. Docs are in English and Chinese.</p>
+<h2>Tools it gives the agent</h2>
+<ul>
+<li>probe discovery and target connection;</li>
+<li>core control: halt, run, step and reset;</li>
+<li>memory reads and writes, and breakpoints;</li>
+<li>flash programming;</li>
+<li>RTT communication, with optional defmt decoding when you pass the firmware ELF;</li>
+<li>crash diagnosis with <code>diagnose_fault</code> and <code>unwind_exception</code>.</li>
+</ul>
+<p>It is validated on a real ESP32-S3, and supports STM32U3 through probe-rs 0.32 (connect with a package name such as <code>STM32U375CETx</code>).</p>
+<h2>Build</h2>
+<pre><code class="language-bash">git clone https://github.com/adancurusul/embedded-debugger-mcp.git
+cd embedded-debugger-mcp
+cargo build --release
+</code></pre>
+<p>Then register the binary as an MCP server in Claude Code, or use the CLI commands for environment checks, probe listing and serving.</p>
+<h2>Be careful with hardware</h2>
+<p>An agent that can flash firmware and write memory can also brick a board or drive outputs unexpectedly. Disconnect anything a wrong pin state could damage, keep a known-good firmware image, and approve flash and write operations yourself.</p>

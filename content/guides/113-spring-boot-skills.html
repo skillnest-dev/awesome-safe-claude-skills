@@ -1,0 +1,17 @@
+<h2>The problem</h2>
+<p>The README puts it bluntly: AI coding agents are great at Python and hallucinate in Spring Boot. They use <code>@Autowired</code> field injection instead of constructor injection, return <code>ResponseEntity</code> where you have a standard response wrapper, ignore your exception hierarchy and invent a new one, write schema SQL by hand when you use Flyway, and emit pre-GA Spring AI artifact names that no longer exist in Maven Central.</p>
+<h2>What it does</h2>
+<p>spring-boot-skills (rrezartprebreza) is a set of version-aware skills for Claude Code and Codex. Each skill is a Markdown file the agent reads before touching your code, describing your conventions, stack and gotchas rather than generic Spring Boot from years ago. When you ask "add an orders endpoint", the agent matches the request to skills such as <code>rest-api-conventions</code> or <code>spring-data-jpa</code> and codes with your response envelope, status mapping and pagination contract. You then verify the changes with your own tests.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">claude plugin marketplace add rrezartprebreza/spring-boot-skills
+claude plugin install spring-boot-4-skills@spring-boot-skills   # Spring Boot 4
+claude plugin install spring-boot-3-skills@spring-boot-skills   # Spring Boot 3
+</code></pre>
+<p>Pick the plugin that matches your Spring Boot version.</p>
+<h2>Tips</h2>
+<ul>
+<li>Edit the skills to match your project: the value is in your conventions, not the defaults.</li>
+<li>Keep your test suite as the final check; skills reduce wrong guesses but do not prove the code works.</li>
+<li>The README includes before/after examples and a skill anatomy guide if you want to write your own.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

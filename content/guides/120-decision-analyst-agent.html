@@ -1,0 +1,20 @@
+<h2>What it does</h2>
+<p>decision-analyst-agent (Upties) is a Claude Code agent that runs a real decision through a fixed set of thinking tools and returns a structured recommendation. Its pitch: gut instinct is fine for what to eat, but for career moves, investments or other choices that shape your life, the brain's biases get in the way.</p>
+<h2>The checks it runs, in order</h2>
+<ol>
+<li><strong>Reframe first:</strong> strip out emotion and sunk costs; what are you actually deciding?</li>
+<li><strong>Expected value:</strong> weigh outcomes by how likely they are.</li>
+<li><strong>Base rate check:</strong> how often does this usually work out for people in your position?</li>
+<li><strong>Sunk cost audit:</strong> ignore money and time already spent.</li>
+<li><strong>Bayesian update:</strong> adjust for new evidence without ignoring it or overreacting.</li>
+<li><strong>Survivorship check:</strong> look for the failures you don't hear about.</li>
+<li><strong>Kelly sizing:</strong> how much to commit, instead of all or nothing.</li>
+</ol>
+<p>The biases it targets: loss aversion, base rate neglect, the sunk cost fallacy, survivorship bias, poor updating and all-or-nothing bets.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">git clone https://github.com/Upties/decision-analyst-agent.git
+cp decision-analyst-agent/decision-analyst.md ~/.claude/agents/
+</code></pre>
+<p>Then ask Claude Code to use the decision-analyst agent and describe your options.</p>
+<h2>Limits</h2>
+<p>The analysis is only as good as the numbers you give it; probabilities you guess stay guesses. Kelly sizing assumes you know your odds, which is rarely true outside games, so treat its suggestion as an upper bound. For money, health or legal decisions, use it to organize your thinking, then check with a qualified person.</p>

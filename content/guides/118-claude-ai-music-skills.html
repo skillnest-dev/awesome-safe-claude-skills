@@ -1,0 +1,16 @@
+<h2>What it does</h2>
+<p>Claude AI Music Skills (bitwize-music-studio) is a Claude Code plugin that turns a conversation into a full album production pipeline. You describe what you want to make, and it handles concept development, lyrics, prompts for Suno (an AI music generation platform), audio mastering and release preparation, with quality gates and source checks at every stage. The author built it to learn plugin architecture, agent workflows, multi-model orchestration and MCP, and chose music because it was personal.</p>
+<h2>Highlights</h2>
+<ul>
+<li>Builds the Suno style prompt and generation settings for each track (model, variety, max mode).</li>
+<li><code>/bitwize-music:listen &lt;album&gt; &lt;track&gt; --iterm2</code> opens both takes of a track as Suno players beside the session, with the lyrics underneath, so you can compare them without leaving the terminal (iTerm2 panes need macOS).</li>
+<li>Tested on macOS daily and on Linux and Windows in CI.</li>
+</ul>
+<h2>Install</h2>
+<p>Claude Code:</p>
+<pre><code class="language-bash">/plugin marketplace add bitwize-music-studio/claude-ai-music-skills
+/plugin install bitwize-music@bitwize-music
+</code></pre>
+<p>Codex: <code>codex plugin marketplace add bitwize-music-studio/claude-ai-music-skills</code>. Active development is on the <code>develop</code> branch; <code>main</code> gets tested releases only.</p>
+<h2>Things to know</h2>
+<p>You need your own Suno account to generate the audio, and Suno's terms decide what you may do with the tracks commercially. Check lyrics for lines that echo existing songs before releasing anything.</p>

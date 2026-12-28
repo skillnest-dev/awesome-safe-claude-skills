@@ -1,0 +1,17 @@
+<h2>What it is</h2>
+<p>dsh-claude-agent (clioo/dsh-claude-agent) adds a <code>claude-agent</code> model provider to DeepSeek Harness, following the design opencode uses for its own claude-agent provider. It runs the <code>claude</code> program you already installed through Anthropic's official Claude Agent SDK. Claude Code keeps its own sign-in, client and requests; the plugin only wraps DeepSeek Harness's interface, tools and history around it.</p>
+<h2>Why the design matters</h2>
+<p>The author's rule: do not become a third-party client for subscription credentials. So the plugin:
+* never reads <code>~/.claude/.credentials.json</code>, runs no OAuth flow and has no login screen;
+* lets every model request be made by your own <code>claude</code> binary, on your machine, under your own account;
+* collects, stores, proxies and replays nothing; it only passes documented SDK options and environment variables;
+* does not modify the binary.</p>
+<p>It reports more than 90% prompt-cache hits in steady use (96 to 100% per tool round in the author's tests on Claude Code 2.1.317).</p>
+<h2>Requirements and install</h2>
+<ul>
+<li>DeepSeek Harness 0.2.1 or later.</li>
+<li>Claude Code 2.1.248 or later, installed and signed in (<code>claude --version</code>, <code>claude auth login</code>), with <code>claude</code> on your PATH or set as <code>executable</code> in the plugin config.</li>
+</ul>
+<p>In DeepSeek Harness Desktop, open the Plugin Manager and install the bundle from the repository. It adds one row, <code>claude-agent</code>, and disables nothing else.</p>
+<h2>Note</h2>
+<p>The project is not affiliated with Anthropic, opencode or DeepSeek. Usage still counts against your own Claude plan, under Anthropic's terms for that plan.</p>

@@ -1,0 +1,18 @@
+<h2>What it is</h2>
+<p>aelf-skills (AElfProject/aelf-skills) is the single discovery and bootstrap entry for agent skills around the aelf blockchain. Rather than being one skill, it is a hub that helps an agent find, download, install and index the right aelf skill (for example the aelf node skill or the Awaken agent skills). Docs are in English and Chinese.</p>
+<h2>What the hub provides</h2>
+<ul>
+<li>bilingual entry docs for people and for AI agents;</li>
+<li><code>skills-catalog.json</code>, a machine-readable catalog of the skills;</li>
+<li><code>bootstrap.sh</code>, a one-click bootstrap that downloads them;</li>
+<li>a routing matrix (<code>docs/SKILL_ROUTING_MATRIX.md</code>) that tells the agent which skill fits which request, and end-to-end scenarios with a recovery template for failures.</li>
+</ul>
+<p>It does not replace each skill's own setup for OpenClaw, Cursor, Claude Desktop, Codex or Claude Code; that stays in each skill's repository.</p>
+<h2>Quick prompt for an agent</h2>
+<p>The README gives a prompt for Claude Code, Codex, Cursor and OpenClaw that reads the catalog and routing matrix, then runs:</p>
+<pre><code class="language-bash">./bootstrap.sh --source github --dest ./downloaded-skills
+bun run health:check -- --skills-root ./downloaded-skills
+</code></pre>
+<p>It is also published on npm: <code>npm install @blockchain-forever/aelf-skills</code>.</p>
+<h2>Before you use it</h2>
+<p>Blockchain skills can sign transactions and move funds. Keep private keys and wallet seeds out of the agent's reach, test on a test network first, and review every transaction the agent prepares before it is sent.</p>

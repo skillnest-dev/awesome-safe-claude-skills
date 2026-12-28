@@ -1,0 +1,19 @@
+<h2>What it does</h2>
+<p>mingli-master ("命理解读师", learnwithu/mingli-master) is an agent skill for Zi Wei Dou Shu (Purple Star astrology), a traditional Chinese fortune-telling system. You enter birth details and it produces a styled HTML chart reading. The README is in Chinese.</p>
+<h2>How it works</h2>
+<ul>
+<li><strong>Exact chart calculation in Python</strong> with the iztro-py library, so the chart itself is computed, not guessed by the model.</li>
+<li><strong>A deterministic rule engine</strong> decides the chart's patterns; the AI writes the readable interpretation on top.</li>
+<li>It combines methods from the Sanhe and Zhongzhou schools, with an optional palm-reading cross-check.</li>
+<li>The report covers the overall pattern, temperament, career and money, relationships, the current ten-year period, a yearly pressure table and more, with a "classic" (gold and black) or "cyber" theme switch.</li>
+</ul>
+<h2>Install</h2>
+<p>First install the calculation library:</p>
+<pre><code class="language-bash">python3 -m pip install iztro-py --user
+</code></pre>
+<p>Then tell your agent "install this skill: https://github.com/learnwithu/mingli-master", or use the skills CLI:</p>
+<pre><code class="language-bash">npx skills add learnwithu/mingli-master
+</code></pre>
+<p>Manual install: put the folder in <code>~/.claude/skills/mingli-master/</code> (Claude Code) or the equivalent folder for Codex or Cursor.</p>
+<h2>Keep it in perspective</h2>
+<p>Fortune telling is a cultural practice and entertainment, not evidence-based advice. Do not use a chart reading to make health, money, career or relationship decisions. Birth details are personal data, so only enter your own, or someone else's with their permission.</p>
