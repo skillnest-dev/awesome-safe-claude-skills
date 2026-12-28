@@ -2995,6 +2995,8 @@ def main() -> int:
 
     raw_skills = clean_skills(json.loads(DATA.read_text(encoding="utf-8")))
     skills = [s for s in raw_skills if _is_safe_skill_item(s)]
+    _MERGED = json.loads((PROJECT / "data" / "merged-skills.json").read_text(encoding="utf-8"))["merge"]
+    skills = [s for s in skills if s["slug"] not in _MERGED]  # copies of a bigger skill: 301 instead (see _redirects)
     if len(skills) != len(raw_skills):
         print(f"[safety] filtered {len(raw_skills) - len(skills)} blocked skill(s)")
     _meta = X.load_meta(PROJECT / "data" / "skill_meta.json")
@@ -3561,6 +3563,7 @@ def main() -> int:
     write_file("_headers", CF_HEADERS)
     # 301s for skill URLs Google already knows that now live under another slug
     _rr = [f"{a} {b} 301" for a, b in OLD_URL_REDIRECTS.items()]
+    _rr += [f"/skills/{a}/ {b} 301" for a, b in sorted(_MERGED.items())]
     _built = {p.name for p in (OUT / "skills").iterdir() if p.is_dir()} if (OUT / "skills").exists() else set()
     _rr += [f"/skills/{slug}/ {url} 301" for slug, url in sorted(_REDIRECT_TO_REPO.items()) if slug not in _built][:1800]
     # No compare pages are built any more, so every old /compare/ URL goes to the topic guides

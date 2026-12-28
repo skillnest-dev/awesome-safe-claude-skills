@@ -1,0 +1,11 @@
+{
+ "_note": "Indexed skill pages that were copies or near-empty forks of a bigger skill (Dec 28 2026, Search Console: indexed, 0 impressions in 3 months). The page is no longer built; its URL 301s to the page it copies. Add, don't remove.",
+ "merge": {
+  "anthropic-skill": "/skills/anthropics-skills/",
+  "cursor-anthropic-skills": "/skills/anthropics-skills/",
+  "aiskill-anthropics-skills-frontend-design": "/skills/anthropics-skills/",
+  "mukul975-anthropic-cybersecurity-skills-cybersecurity-skills": "/skills/anthropic-cybersecurity-skills/",
+  "obsidian-skill": "/skills/obsidian-skills/",
+  "flutterflamegamespecialist": "/best/game-dev/"
+ }
+}
