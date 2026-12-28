@@ -1,0 +1,22 @@
+<h2>What it does</h2>
+<p>DeerFlow (bytedance/deer-flow, "Deep Exploration and Efficient Research Flow") is an open-source super agent harness. It coordinates sub-agents, memory and sandboxes to carry out long tasks, and its abilities are extended with skills. Version 2.0 is a complete rewrite that shares no code with version 1; the original Deep Research framework lives on the <code>1.x</code> branch. After the v2 launch it reached number one on GitHub Trending on February 28, 2026.</p>
+<h2>Setup with a coding agent</h2>
+<p>If you use Claude Code, Codex, Cursor or Windsurf, the README gives one sentence to paste:</p>
+<pre><code class="language-text">Help me clone DeerFlow if needed, then bootstrap it for local development by following https://raw.githubusercontent.com/bytedance/deer-flow/main/Install.md
+</code></pre>
+<p>The agent clones the repo, picks Docker when it is available, and stops with the next command and any missing config you still need to supply.</p>
+<h2>Manual quick start</h2>
+<pre><code class="language-bash">git clone https://github.com/bytedance/deer-flow.git
+cd deer-flow
+make setup          # wizard that writes config.yaml and .env
+make docker-init    # pull the sandbox image
+make docker-start   # start services
+</code></pre>
+<p>For local development instead of Docker: <code>make check</code> (needs Node.js 22+, pnpm, uv and nginx), <code>make install</code>, <code>make dev</code>. Run <code>make doctor</code> after adding model credentials; it flags placeholder API keys. Then open http://localhost:2026.</p>
+<h2>Things to know</h2>
+<ul>
+<li>DeerFlow runs agents with sandboxes and your model API keys, so keep keys in <code>.env</code> and out of version control.</li>
+<li>Docker is the recommended path because the sandbox image isolates what agents run.</li>
+<li>The README promotes BytePlus model plans and the InfoQuest search toolset; neither is required to run DeerFlow with your own provider.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

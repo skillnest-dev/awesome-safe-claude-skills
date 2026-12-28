@@ -1,0 +1,24 @@
+<h2>What it does</h2>
+<p>The docx skill is one of Anthropic's official agent skills in the anthropics/skills repository. It tells Claude how to create, read and edit Word documents (.docx) and Word templates (.dotx): reports, memos, letters and templates with tables of contents, headings, page numbers, images, tracked changes and comments. It is not meant for PDFs, spreadsheets or Google Docs.</p>
+<h2>How it works</h2>
+<p>A .docx file is a ZIP of XML files, so the skill picks a method by task:
+* <strong>Create:</strong> write a script with the <code>docx</code> npm package (docx-js).
+* <strong>Edit an existing file:</strong> unpack it, change <code>word/document.xml</code>, zip it again, because docx-js cannot open existing files.
+* <strong>Read:</strong> convert with <code>pandoc -t markdown file.docx</code>.</p>
+<h2>Gotchas it teaches Claude</h2>
+<ul>
+<li>Page size defaults to A4; US Letter has to be set explicitly.</li>
+<li>For landscape, pass portrait sizes plus the landscape orientation.</li>
+<li>Tables need widths on the table and on every cell, in DXA units, or they break in Google Docs.</li>
+<li>Use clear shading, not solid (which renders black), and real numbering for bullet lists instead of typed bullet characters.</li>
+<li>Images need their type, and page breaks must sit inside a paragraph.</li>
+</ul>
+<h2>Install</h2>
+<p>In Claude Code, add Anthropic's skills marketplace and install the document skills:</p>
+<pre><code class="language-bash">/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills
+</code></pre>
+<p>The document-skills plugin includes docx along with the pdf, pptx and xlsx skills. Once installed, just mention it, for example "use the docx skill to turn these notes into a memo".</p>
+<h2>Related</h2>
+<p>For PowerPoint and Excel, the same repository has pptx and xlsx skills; see the <a href="/skills/anthropics-skills/">anthropics/skills overview</a> and <a href="/how-to/claude-code-word-docx/">how to make Word documents with Claude Code</a>.</p>
+<p>Commands follow the project's README; check it for updates before you run them.</p>

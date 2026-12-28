@@ -1,0 +1,21 @@
+<h2>What it does</h2>
+<p>REA (morluto/rea, short for "Reverse Engineer Anything") lets a coding agent inspect software on your own machine, either the built program or a recording of it, and explain how a feature works. The agent does not guess: it comes back with evidence such as the functions involved, how modules connect, or which network requests a feature makes, plus a note on the limits of what it examined. You can use REA through MCP or run one analysis from the terminal.</p>
+<h2>What people use it for</h2>
+<p>Each example in the README starts from a single question to the agent:
+* <strong>Dinosaur game:</strong> find the rule that makes the game speed up, then rebuild it with a speed slider.
+* <strong>Notion:</strong> follow a copy action from the page to the clipboard.
+* <strong>Aegis:</strong> rebuild how an Android app generates its login codes.
+* <strong>DX-Ball and TH04:</strong> recover a game's sound panning, or a DOS game's bullet rings.
+* <strong>CTF:</strong> solve a flag checker.</p>
+<h2>Install</h2>
+<p>With Node.js installed, run setup from a trusted folder <strong>outside</strong> the project you plan to analyze:</p>
+<pre><code class="language-bash">npx rea-agents setup
+</code></pre>
+<p>Choose your agent, approve the setup plan and restart the agent. Setup backs up your existing configuration first. For native analysis REA can use Hopper, Ghidra, IDA or Kuna if you have one, and can install Hopper after asking you. To update later, run <code>npx rea-agents@latest setup</code> again.</p>
+<p>The project asks you to get REA only from its GitHub repo, rea.tools or the <code>rea-agents</code> npm package, so ignore copies published anywhere else.</p>
+<h2>Before you use it</h2>
+<ul>
+<li>Reverse engineering software you do not own can break its license or the law where you live. Use REA on your own builds, open-source programs, or software you are allowed to inspect.</li>
+<li>REA registers an MCP server and may install a disassembler. Read the setup plan before approving it, and check the safety scan on this page.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

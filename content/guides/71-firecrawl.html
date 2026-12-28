@@ -1,0 +1,26 @@
+<h2>What it does</h2>
+<p>Firecrawl (firecrawl/firecrawl) connects AI agents to the web. An agent can search, read any page as clean Markdown or structured JSON, take screenshots and act on pages, including JavaScript-heavy sites. The project also runs Alexandria, a library of data providers (company filings, court records, research papers) that an agent can query for answers from the source.</p>
+<h2>Three ways to run it</h2>
+<ul>
+<li><strong>Firecrawl Local:</strong> one binary on your own machine, with clean Markdown, an MCP server for your agent and the Firecrawl API on localhost.</li>
+<li><strong>Firecrawl Cloud:</strong> everything Local does, at scale, with nothing to run. It adds search, Alexandria, Interact and Agent behind one API.</li>
+<li><strong>Self-hosting:</strong> deploy the full server from <code>apps/api</code> on your own infrastructure.</li>
+</ul>
+<h2>Try it without an account</h2>
+<p>Firecrawl Keyless works with no API key or signup across MCP, the CLI and the API, with a daily cap per IP address:</p>
+<pre><code class="language-bash">npx -y firecrawl-cli@latest scrape https://firecrawl.dev
+</code></pre>
+<p>A free account adds 1,000 credits a month. With an API key you can call search and scrape from Python, Node.js, cURL or the CLI, for example <code>firecrawl search "firecrawl" --limit 5</code>.</p>
+<h2>When to use it in Claude Code</h2>
+<ul>
+<li>Research tasks where the agent needs the full text of search results, not just snippets.</li>
+<li>Turning documentation sites or blog posts into Markdown the agent can read with fewer tokens.</li>
+<li>Pages that only render with JavaScript, where a plain fetch returns an empty shell.</li>
+</ul>
+<h2>Before you use it</h2>
+<ul>
+<li>Scraped pages are untrusted input: a page can contain text written to steer your agent. Keep the agent from running commands found in scraped content.</li>
+<li>Respect each site's terms and robots rules, and the rate caps on the keyless tier.</li>
+<li>With Cloud, your queries and the pages you fetch go to Firecrawl's servers; Local keeps them on your machine.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

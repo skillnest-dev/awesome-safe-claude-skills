@@ -1,0 +1,20 @@
+<h2>The problem it solves</h2>
+<p>An agent can forget a requirement and still tell you it is done. Planning with Files (OthmanAdi/planning-with-files) is an open-source planning skill for Claude Code, Codex and Cursor that guards against three failures:
+* <strong>Context drift:</strong> the conversation gets long and the agent forgets a constraint.
+* <strong>Plan drift:</strong> a new request quietly replaces an earlier one.
+* <strong>Hallucinated completion:</strong> the agent reports success with tests missing or out of date.</p>
+<h2>How it works</h2>
+<p>The skill keeps the task in three Markdown files inside your project:
+* <code>task_plan.md</code> holds the goal, the constraints and the next step.
+* <code>findings.md</code> records decisions and the reasons for them.
+* <code>progress.md</code> records what ran, what failed and which version was checked, so a missing or stale test shows up.</p>
+<p>Because the plan lives on disk, the agent can pick up the same task after <code>/clear</code>, a crash or a handoff to another agent, and you can read exactly what it thinks it is doing. On hosts that support hooks, the selected plan is brought back into the conversation automatically. The README's advice: save each requirement with a check that would fail if the agent missed it.</p>
+<h2>Optional verification guard</h2>
+<p>Before you ship, ask for proof of each fix. The optional verification guard flags checks that are missing, failed or out of date, so you can see which requirements still need testing.</p>
+<h2>Install</h2>
+<pre><code class="language-bash">npx skills add OthmanAdi/planning-with-files --skill planning-with-files -g
+</code></pre>
+<p>Translated versions exist, for example <code>planning-with-files-zh</code>, <code>-de</code>, <code>-es</code> and <code>-ar</code>.</p>
+<h2>Tips</h2>
+<p>Commit the three files with your code if the work is shared, or add them to <code>.gitignore</code> if the plan is personal. Ask the agent "which earlier requirements still apply?" whenever you change direction.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

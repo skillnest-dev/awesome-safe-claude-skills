@@ -1,0 +1,29 @@
+<h2>What it does</h2>
+<p>Claude Code Security Review (anthropics/claude-code-security-review) is Anthropic's GitHub Action that uses Claude Code to look for security vulnerabilities in code changes. On a pull request it reads only the changed files, reasons about what the code does rather than matching patterns, filters likely false positives, and leaves its findings as PR comments. It works with any programming language. Anthropic describes it in its post on automating security reviews with Claude Code.</p>
+<h2>Set it up</h2>
+<p>Add a workflow such as <code>.github/workflows/security.yml</code>:</p>
+<pre><code class="language-yaml">name: Security Review
+permissions:
+  pull-requests: write
+  contents: read
+on:
+  pull_request:
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - uses: anthropics/claude-code-security-review@main
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
+</code></pre>
+<p>Store your Anthropic API key as a repository secret named <code>CLAUDE_API_KEY</code>.</p>
+<h2>Important caution</h2>
+<p>Anthropic states that the action is <strong>not hardened against prompt injection</strong> and should only review trusted pull requests. A pull request from a stranger can contain text that steers the model. Turn on GitHub's "Require approval for all external contributors" setting so workflows run only after a maintainer has looked at the PR.</p>
+<h2>How it fits with other checks</h2>
+<p>It complements, not replaces, dependency scanners and static analysis. For agent skills and plugins in a repo, the free <a href="/tools/skill-scan-action/">SkillNest skill-scan Action</a> checks for risky patterns such as credential reads and remote scripts without an API key.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

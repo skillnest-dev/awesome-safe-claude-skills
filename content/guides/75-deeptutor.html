@@ -1,0 +1,24 @@
+<h2>What it does</h2>
+<p>DeepTutor (HKUDS/DeepTutor) is an agent-native learning workspace that joins tutoring, research, creating and practice in one system. Version 1.7.7 shipped on December 12, 2026, with desktop builds for macOS, Windows and Linux alongside the web app. The design is described in a paper on arXiv.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Many learning modes in one session:</strong> chat, quiz, research, visualize, solve, mastery path and reading share the same context.</li>
+<li><strong>A connected workspace:</strong> books, reading, practice, a task board, calendar and a learning notebook share your materials and progress.</li>
+<li><strong>Grounded knowledge:</strong> build versioned libraries with LlamaIndex, PageIndex, GraphRAG or LightRAG and learn beside documents, video and audio with source-linked citations.</li>
+<li><strong>Partners and subagents:</strong> consult Claude Code, Codex or Grok CLI from inside DeepTutor, or run persistent partners with their own memory.</li>
+<li><strong>Memory you can inspect:</strong> traces, facts and synthesis are shown in a memory graph you can edit.</li>
+<li><strong>Skills and MCP:</strong> add personas, built-in or community skills (installed through a security gate), MCP services and generation models.</li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">mkdir -p my-deeptutor &amp;&amp; cd my-deeptutor
+python -m pip install -U &quot;deeptutor[full]&quot;
+deeptutor init     # ports, LLM provider, optional embeddings and search
+deeptutor start    # starts backend and frontend
+</code></pre>
+<p>Plain <code>deeptutor</code> installs only the core; <code>[full]</code> adds the web app and CLI.</p>
+<h2>Things to know</h2>
+<ul>
+<li>DeepTutor needs an LLM provider you configure in <code>deeptutor init</code>, so usage costs depend on your provider.</li>
+<li>Community skills come from outside the project; check each one before installing, as you would any agent skill.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

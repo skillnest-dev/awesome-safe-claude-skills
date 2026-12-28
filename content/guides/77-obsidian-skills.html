@@ -1,0 +1,26 @@
+<h2>What it is</h2>
+<p>Obsidian Skills (obsidianmd/obsidian-skills) are agent skills published by the Obsidian team for working with Obsidian vaults. They follow the open Agent Skills specification, so the same skills work in Claude Code, Claude, ChatGPT, Codex, Cursor, GitHub Copilot, Antigravity, Kiro, Hermes Agent, OpenCode and other agents that support skills. Obsidian is listed as an official plugin in the Claude, ChatGPT, Cursor and Antigravity plugin directories.</p>
+<h2>Install in Claude Code</h2>
+<p>From the terminal:</p>
+<pre><code class="language-bash">claude plugin marketplace add obsidianmd/obsidian-skills
+claude plugin install obsidian@obsidian-skills
+</code></pre>
+<p>Or inside a Claude Code session:</p>
+<pre><code class="language-bash">/plugin marketplace add obsidianmd/obsidian-skills
+/plugin install obsidian@obsidian-skills
+</code></pre>
+<p>To get new skills later, run <code>claude plugin update obsidian@obsidian-skills</code>. In the Claude app, add Obsidian from the official plugin directory instead.</p>
+<h2>Other agents</h2>
+<ul>
+<li><strong>Codex / ChatGPT:</strong> <code>codex plugin marketplace add obsidianmd/obsidian-skills</code>, then install Obsidian from the plugin directory.</li>
+<li><strong>Antigravity:</strong> <code>agy plugin install obsidian@antigravity-plugins-partners</code>.</li>
+<li><strong>Kiro:</strong> <code>kiro-cli powers install obsidian</code>.</li>
+<li><strong>Hermes Agent:</strong> <code>hermes plugins install obsidian</code>.</li>
+</ul>
+<h2>Things to know</h2>
+<ul>
+<li>The <code>obsidian-cli</code> skill drives the Obsidian app on your computer, so it does not work in agents that run in the cloud (the README notes this for Meta's Muse).</li>
+<li>Giving an agent your vault gives it your notes. Point it at the vault or folder you mean, and keep private notes elsewhere if that matters.</li>
+<li>Because these come from the Obsidian team, they are the safest starting point; many similar "obsidian skill" repos are smaller personal copies.</li>
+</ul>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

@@ -1,0 +1,20 @@
+<h2>What it is</h2>
+<p>Khazix Skills (KKKKhazix/khazix-skills) is a set of agent skills the author uses every day and open-sourced after running them in real projects. They follow the open Agent Skills standard, so they install in Claude Code, Codex, Cursor and 40+ other agents. The README is in Chinese, with an English version.</p>
+<h2>The seven skills</h2>
+<ul>
+<li><strong>agent-cast:</strong> lets the assistant you are using call the other AI tools installed on your computer to plan, review, do work and check changes together.</li>
+<li><strong>leader:</strong> turns a vague idea into a clear goal the agent can work on for hours until it is done.</li>
+<li><strong>storage-analyzer:</strong> scans the whole disk on Mac, Windows or Linux, sorts what it finds into three colour levels and lets you move junk to the trash from a web page.</li>
+<li><strong>aihot:</strong> gets the daily AI HOT digest and all AI news from aihot.news with no API key.</li>
+<li><strong>neat-freak:</strong> run <code>/neat</code> after a task to bring project docs, CLAUDE.md and agent memory back in line, and check whether your rules were followed.</li>
+<li><strong>hv-analysis:</strong> give it a product, company or concept and it writes a long PDF research report using a "horizontal and vertical" analysis method.</li>
+<li><strong>khazix-writer:</strong> has the agent write long articles in the author's voice and rhythm.</li>
+</ul>
+<h2>Install</h2>
+<p>Ask your agent: "install this skill: https://github.com/KKKKhazix/khazix-skills/tree/main/agent-cast" (replace the last part with the skill you want). Copy the whole skill folder, not just SKILL.md, because scripts and references come with it. Or install all seven as a Claude Code plugin:</p>
+<pre><code class="language-bash">/plugin marketplace add KKKKhazix/khazix-skills
+/plugin install khazix-skills@khazix-skills
+</code></pre>
+<h2>Before you use them</h2>
+<p>storage-analyzer reads your whole disk and hv-analysis browses the web, so these need file and network access. Review what storage-analyzer marks for deletion before moving anything to the trash.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

@@ -1,0 +1,16 @@
+<h2>What it does</h2>
+<p>XERJ (xerj-org/xerj) is a local-first search engine and MCP server for AI agents in one Rust binary. It indexes code, docs, logs, JSONL/CSV and PDFs for full-text (BM25), vector and hybrid search, code search and agent memory, behind an Elasticsearch-compatible API. It works with Claude Code, Cursor and any MCP client, and runs offline on CPU with no GPU.</p>
+<h2>Reference coding</h2>
+<p>The main use case is "reference coding": point the agent at a task, and XERJ downloads the open-source repositories closest to it, indexes them, and lets the agent search how they solved the problem before it writes its own code, instead of reading files one by one. The project's case study reports 2.7x fewer output tokens at the same 16/16 solve rate; users report around 5x in daily work.</p>
+<h2>Facts model</h2>
+<p>XERJ also answers questions over facts you store: a small model turns your question into a short program (look up, compare, count) that the engine runs. Answers point to the stored fact and its quoted span, and the engine returns <code>UNKNOWN</code> when the data cannot support an answer and <code>CONFLICT</code> when two facts disagree. The README lists measured results and limits for Query-1 and Query-1.5.</p>
+<h2>Install</h2>
+<p>One-prompt install for a coding agent:</p>
+<pre><code class="language-text">Install XERJ (docs: https://xerj.org/llms.txt), index this project's sources, and set up reference coding: clone and index the open-source repos closest to what we're building, and search how they solved a problem before writing code.
+</code></pre>
+<p>Or run the installer yourself:</p>
+<pre><code class="language-bash">curl -fsSL https://xerj.org/get | sh
+</code></pre>
+<p>Add <code>-s -- --with-model</code> to include the facts model.</p>
+<h2>Before you install</h2>
+<p>The installer pipes a remote script into your shell; download and read it first if you prefer. Reference coding clones third-party repositories onto your machine, so check their licenses before reusing code.</p>

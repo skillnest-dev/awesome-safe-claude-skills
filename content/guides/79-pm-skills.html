@@ -1,0 +1,26 @@
+<h2>What it is</h2>
+<p>PM Skills Marketplace (phuryn/pm-skills) packs 72 product management skills and 42 chained workflows into 9 plugins for Claude Code and Cowork. Each skill encodes a known PM framework (discovery, assumption mapping, prioritization, strategy) and walks you through it step by step, drawing on the methods of Teresa Torres, Marty Cagan and Alberto Savoia. The skills also work in other AI assistants.</p>
+<h2>Where to start</h2>
+<ul>
+<li>New idea: <code>/discover</code></li>
+<li>Strategy: <code>/strategy</code></li>
+<li>A PRD: <code>/write-prd</code></li>
+<li>A launch plan: <code>/plan-launch</code></li>
+<li>Metrics: <code>/north-star</code></li>
+</ul>
+<h2>How it works</h2>
+<ul>
+<li><strong>Skills</strong> load automatically when relevant. To force one, call it as <code>/plugin-name:skill-name</code>.</li>
+<li><strong>Commands</strong> chain skills into a full workflow. For example <code>/discover</code> runs brainstorm-ideas, identify-assumptions, prioritize-assumptions and brainstorm-experiments in order, then suggests the next command.</li>
+<li><strong>Plugins</strong> group skills and commands by domain; installing the marketplace gives you all nine.</li>
+</ul>
+<h2>Install in Claude Code</h2>
+<pre><code class="language-bash">claude plugin marketplace add phuryn/pm-skills
+claude plugin install pm-toolkit@pm-skills
+claude plugin install pm-product-discovery@pm-skills
+claude plugin install pm-product-strategy@pm-skills
+</code></pre>
+<p>Other plugins follow the same pattern: pm-market-research, pm-data-analytics, pm-marketing-growth, pm-go-to-market and pm-execution. In Cowork, add the marketplace from GitHub under Customize, Browse plugins.</p>
+<h2>Tips</h2>
+<p>Install only the plugins you need; nine plugins of auto-loading skills add a lot to Claude's context. The output is a structured draft, so check market facts and numbers before sharing a PRD or strategy.</p>
+<p>Commands are copied from the project's README; check it for updates before you run them.</p>

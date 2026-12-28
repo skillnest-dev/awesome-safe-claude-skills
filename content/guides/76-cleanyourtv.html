@@ -1,0 +1,19 @@
+<h2>What it does</h2>
+<p>CleanYourTV (Gathin23/cleanyourtv) started as a fix for the author's parents' TV. It uses the same debug bridge (ADB) that Android phones have to clean up an Android TV or Google TV in three steps:
+1. <strong>Back up</strong> the list of installed packages and settings.
+2. <strong>Disable</strong> the maker's telemetry, ad services, content rows and preloaded apps with <code>pm disable-user</code>. Nothing is uninstalled.
+3. <strong>Install</strong> a small native launcher and make it the home screen.</p>
+<p>No root, no cable and nothing deleted, and a restore script can undo every step. Because bloat differs by brand, the prompt has your coding assistant find it on your TV and ask before disabling anything you might use.</p>
+<h2>What you need</h2>
+<ul>
+<li>An Android TV or Google TV on the same Wi-Fi as your computer, with USB debugging turned on in developer options.</li>
+<li>A computer with Python 3, a JDK from 17 to 22 and Android SDK platform 34 with build-tools 34 (the assistant builds the launcher there).</li>
+<li>A coding assistant such as Claude Code, Codex or Gemini CLI. The README says it takes about fifteen minutes.</li>
+</ul>
+<p>Without an assistant, the "Doing it by hand" section has the same steps as commands. Samsung, LG, Roku, Vizio and Hisense VIDAA TVs are not Android, so CleanYourTV cannot run there; the site explains how to turn tracking off with the remote instead.</p>
+<h2>Safety notes</h2>
+<ul>
+<li>Only cleanyour.tv and the GitHub repo are official. The project publishes no app store app, and similar domains are not run by it.</li>
+<li>ADB access gives the computer full control of the TV. Allow it only for your own computer and turn USB debugging off when you are done.</li>
+<li>After a firmware update the maker may re-enable apps; the README has a section on running it again.</li>
+</ul>
