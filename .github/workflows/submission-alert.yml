@@ -1,0 +1,21 @@
+name: Submission alert
+# Someone outside the repo opens an issue from /submit/: GitHub drops the "submission" label for them,
+# so tag it here and assign skillnest-dev, which sends the owner an email.
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  tag:
+    if: >-
+      github.event.issue.user.login != 'github-actions[bot]' &&
+      (contains(github.event.issue.title, 'skill') || contains(github.event.issue.title, 'Skill') || contains(github.event.issue.body, 'SKILL.md'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const n = context.issue.number;
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: n, labels: ['submission'] });
+            await github.rest.issues.addAssignees({ ...context.repo, issue_number: n, assignees: ['skillnest-dev'] });
