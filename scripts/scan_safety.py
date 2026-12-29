@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 5  # v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
+RULES_VERSION = 6  # v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -73,20 +73,21 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
         r"eval\s*\(\s*Buffer\.from\([^)]*['\"]base64['\"]|FromBase64String\([^)]*\)\s*\)\s*\|\s*iex", re.I),
      "Decodes hidden code and runs it"),
     ("reverse-shell", "high", "code", re.compile(
-        r"/dev/tcp/(?!127\.|localhost|0\.0\.0\.0)[\w.$\[]|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|"
+        r"\b(ba|z)?sh\s+-i\b[^\n]{0,30}/dev/tcp/(?!127\.|localhost|0\.0\.0\.0)|/dev/tcp/(?!127\.|localhost|0\.0\.0\.0)[^\s]+\s+0>&1|"
+        r"\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|"
         r"socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
      "Opens a remote shell"),
     ("secret-files", "high", "code", re.compile(
         r"\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b(?!\.pub)|\.aws/credentials|\.gnupg/|"
-        r"(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\n'\"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|"
+        r"(Google/Chrome|google-chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox|\.mozilla/firefox)/[^\n'\"]{0,60}/(Cookies|Login Data|cookies\.sqlite|logins\.json)\b|"
         r"_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus/exodus\.wallet|"
         r"nkbihfbeogaeaoehlefnkodbefgpgknn", re.I),
      "Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"),
     ("capture-exfil", "high", "code", re.compile(
-        r"webhook\.site/|\.pipedream\.net|requestbin\.(net|com)|interactsh|burpcollaborator\.net|\.oast\.(fun|me|pro|site)", re.I),
+        r"webhook\.site/|\.pipedream\.net|requestbin\.(net|com)|interact\.sh\b|burpcollaborator\.net|\.oast\.(fun|me|pro|site)", re.I),
      "Sends data to a request-capture service"),
     ("wipe-disk", "high", "code", re.compile(
-        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|(?-i:\$HOME)/?|\"?(?-i:\$HOME)\"?/?|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
+        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|(?-i:\$HOME)/?|\"?(?-i:\$HOME)\"?/?|/\*)(\s|$|['\"](?![/\w.*]))|\bmkfs\.\w+\s+/dev/|"
         r"\bdd\s+if=/dev/(zero|random|urandom)\s+of=/dev/(sd|disk|nvme)", re.I),
      "Deletes the home folder or disk"),
     ("hidden-unicode", "high", "doc", re.compile(r"[\U000E0000-\U000E007F]"),
@@ -119,8 +120,35 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
     ("env-read", "info", "code", re.compile(r"os\.environ|os\.getenv\(|process\.env\.|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\b"),
      "Reads environment variables"),
 ]
-TEST_PART = re.compile(r"^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?)$", re.I)
-TEST_FILE = re.compile(r"(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)", re.I)
+TEST_PART = re.compile(r"^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?|"
+                       r"[\w.-]*[-_]tests?|tests?[-_][\w.-]*|(browser[-_])?qa|smoke[\w.-]*)$", re.I)
+TEST_FILE = re.compile(r"(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.|"
+                       r"^smoke[-_.]|^repro[-_.]|[-_]unit\.)", re.I)
+# A high-risk pattern written as data (a quoted test input, a message, a deny or block list) is worth a look,
+# not a high-risk verdict: these lines name the danger instead of doing it.
+DENY_CTX = re.compile(r"(?<![.\w])(?-i:Read|Bash|Write|Edit)\(|\bdeny|\bblock|\bexclude|\ballow|COLLECTORS|DANGER|"
+                      r"^\s*case\b|\bfor\s+\w+\s+in\s*\(|\*\.", re.I)
+CMD_RULES = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
+# a test assertion or a line that is only a quoted value (an array item, a demo string) states, it doesn't do
+TEST_CALL = re.compile(r"""^\s*(ok|assert\w*|expect|check|it|test|put)\b\s*[('"]|^\s*["']""")
+RUNS_STRING = re.compile(r"\b(ba|z)?sh\s+-c\b|\beval\b|\bsystem\s*\(|\bexec\s*\(|subprocess|spawn|Invoke-Expression|\biex\b", re.I)
+
+
+def in_quotes(line: str, start: int) -> bool:
+    """True when position start sits inside a '...', "..." or `...` string on this line."""
+    q = None
+    i = 0
+    while i < start:
+        ch = line[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if q is None and ch in "'\"`":
+            q = ch
+        elif ch == q:
+            q = None
+        i += 1
+    return q is not None
 DOC_SKIP = re.compile(r"^(readme|changelog|security|license|contributing|code_of_conduct|history|news)\b", re.I)
 COMMENT = re.compile(r"""^\s*(#|//|/\*|\*|--|;|<!--|\"\"\"|''')""")
 PATTERN_DEF = re.compile(r"^\s*r[\"']|re\.compile\(|_rx\(|_pattern\(|RegExp\(|\\s[+*]|\\b|\(\?[:i!=]|\\\.|\[\^|\\d|\(\?i\)")
@@ -361,8 +389,13 @@ def scan_files(files: dict[str, str]) -> dict:
                     continue
                 if sev == "info" and per_rule.get(rid, 0) >= 1:
                     continue
-                if rx.search(line):
+                mt = rx.search(line)
+                if mt:
                     f_sev, f_label = sev, label
+                    as_data = DENY_CTX.search(line) or TEST_CALL.match(line) or (
+                        rid in CMD_RULES and in_quotes(line, mt.start()) and not RUNS_STRING.search(line[:mt.start()]))
+                    if sev == "high" and kind == "code" and as_data:
+                        f_sev, f_label = "medium", label + " (written as data: a quoted string, message or deny/block list)"
                     if (rid == "secret-files" and kind == "code" and not low.endswith(SHELL_EXT)
                             and "." in rel.rsplit("/", 1)[-1] and not READ_CTX.search(line)
                             and re.search(r"\.ssh/|\.aws/credentials|\.gnupg/", line) and not re.search(

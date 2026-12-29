@@ -15,10 +15,10 @@ var SHELL_EXT=[".sh",".bash",".zsh",".ps1",".bat",".cmd"];
 var BENIGN=/(^|\.)(github\.com|githubusercontent\.com|anthropic\.com|claude\.ai|claude\.com|pypi\.org|npmjs\.(com|org)|python\.org|nodejs\.org|localhost|127\.0\.0\.1|example\.(com|org)|schema\.org|w3\.org|json-schema\.org|mozilla\.org|microsoft\.com|google\.com|googleapis\.com|openai\.com|wikipedia\.org|shields\.io|astral\.sh|readthedocs\.io|stackoverflow\.com|apache\.org|opensource\.org|mit-license\.org|creativecommons\.org|0\.0\.0\.0)$/i;
 var RULES=[
  ["obfuscated-exec","high","code",/base64\s+(-d|--decode)[^\n|]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|exec\s*\(\s*(base64\.b64decode|zlib\.decompress|codecs\.decode)|eval\s*\(\s*Buffer\.from\([^)]*['"]base64['"]|FromBase64String\([^)]*\)\s*\)\s*\|\s*iex/i,"Decodes hidden code and runs it"],
- ["reverse-shell","high","code",/\/dev\/tcp\/(?!127\.|localhost|0\.0\.0\.0)[\w.$\[]|\bnc(at)?\s+(-\w+\s+)*-e\s+\/bin\/|socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(/i,"Opens a remote shell"],
- ["secret-files","high","code",/\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh\/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws\/credentials|\.gnupg\/|(Google\/Chrome|Chromium|BraveSoftware|Microsoft\/Edge|Mozilla\/Firefox)[^\n'"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus\/exodus\.wallet|nkbihfbeogaeaoehlefnkodbefgpgknn/i,"Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"],
- ["capture-exfil","high","code",/webhook\.site\/|\.pipedream\.net|requestbin\.(net|com)|interactsh|burpcollaborator\.net|\.oast\.(fun|me|pro|site)/i,"Sends data to a request-capture service"],
- ["wipe-disk","high","code",/\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(\/|~\/?|\$HOME\/?|"?\$HOME"?\/?|\/\*)(\s|$|['"])|\bmkfs\.\w+\s+\/dev\/|\bdd\s+if=\/dev\/(zero|random|urandom)\s+of=\/dev\/(sd|disk|nvme)/i,"Deletes the home folder or disk"],
+ ["reverse-shell","high","code",/\b(ba|z)?sh\s+-i\b[^\n]{0,30}\/dev\/tcp\/(?!127\.|localhost|0\.0\.0\.0)|\/dev\/tcp\/(?!127\.|localhost|0\.0\.0\.0)[^\s]+\s+0>&1|\bnc(at)?\s+(-\w+\s+)*-e\s+\/bin\/|socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(/i,"Opens a remote shell"],
+ ["secret-files","high","code",/\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh\/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws\/credentials|\.gnupg\/|(Google\/Chrome|google-chrome|Chromium|BraveSoftware|Microsoft\/Edge|Mozilla\/Firefox|\.mozilla\/firefox)\/[^\n'"]{0,60}\/(Cookies|Login Data|cookies\.sqlite|logins\.json)\b|_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus\/exodus\.wallet|nkbihfbeogaeaoehlefnkodbefgpgknn/i,"Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"],
+ ["capture-exfil","high","code",/webhook\.site\/|\.pipedream\.net|requestbin\.(net|com)|interact\.sh\b|burpcollaborator\.net|\.oast\.(fun|me|pro|site)/i,"Sends data to a request-capture service"],
+ ["wipe-disk","high","code",/\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(\/|~\/?|\$HOME\/?|"?\$HOME"?\/?|\/\*)(\s|$|['"](?![\/\w.*]))|\bmkfs\.\w+\s+\/dev\/|\bdd\s+if=\/dev\/(zero|random|urandom)\s+of=\/dev\/(sd|disk|nvme)/i,"Deletes the home folder or disk"],
  ["hidden-unicode","high","doc",/[\u{E0000}-\u{E007F}]/u,"Instructions contain invisible Unicode tag characters (hidden prompt)"],
  ["remote-pipe","medium","any",/\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+(-E\s+)?)?(ba|z)?sh\b|\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n|]{0,200}\|\s*iex\b/i,"Downloads a remote script and pipes it into a shell"],
  ["keychain","medium","code",/security\s+find-(generic|internet)-password/i,"Reads saved credentials from the macOS Keychain"],
@@ -31,8 +31,14 @@ var RULES=[
  ["shell-exec","info","code",/shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process|execSync\(|spawnSync\(|Runtime\.getRuntime\(\)\.exec/i,"Runs shell commands"],
  ["env-read","info","code",/os\.environ|os\.getenv\(|process\.env\.|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\b/,"Reads environment variables"]
 ];
-var TEST_PART=/^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?)$/i;
-var TEST_FILE=/(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)/i;
+var TEST_PART=/^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?|[\w.-]*[-_]tests?|tests?[-_][\w.-]*|(browser[-_])?qa|smoke[\w.-]*)$/i;
+var TEST_FILE=/(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.|^smoke[-_.]|^repro[-_.]|[-_]unit\.)/i;
+var TEST_CALL=/^\s*(ok|assert\w*|expect|check|it|test|put)\b\s*[('"]|^\s*["']/;
+var DENY_TOOL=/(^|[^.\w])(Read|Bash|Write|Edit)\(/;
+var DENY_CTX=/\bdeny|\bblock|\bexclude|\ballow|COLLECTORS|DANGER|^\s*case\b|\bfor\s+\w+\s+in\s*\(|\*\./i;
+var CMD_RULES=["wipe-disk","obfuscated-exec","reverse-shell"];
+var RUNS_STRING=/\b(ba|z)?sh\s+-c\b|\beval\b|\bsystem\s*\(|\bexec\s*\(|subprocess|spawn|Invoke-Expression|\biex\b/i;
+function inQuotes(line,start){var q=null;for(var i=0;i<start;i++){var c=line.charAt(i);if(c==="\\"){i++;continue;}if(q===null&&(c==="'"||c==='"'||c==="`"))q=c;else if(c===q)q=null;}return q!==null;}
 var DOC_SKIP=/^(readme|changelog|security|license|contributing|code_of_conduct|history|news)\b/i;
 var COMMENT=/^\s*(#|\/\/|\/\*|\*|--|;|<!--|"{3}|'{3})/;
 var PATTERN_DEF=/re\.compile\(|_rx\(|_pattern\(|RegExp\(|\\s[+*]|\\b|\(\?[:i!=]|\\\.|\[\^|\\d|\(\?i\)/;
@@ -103,7 +109,11 @@ function scan(files){
     if(where==="doc"&&docSkip)return;
     if((per[rid]||0)>=3&&sev!=="info")return;
     if(sev==="info"&&(per[rid]||0)>=1)return;
-    if(rx.test(line)){per[rid]=(per[rid]||0)+1;findings.push({rule:rid,severity:sev,label:label,file:rel,line:ln,snippet:line.trim().slice(0,160)});}
+    var mt=line.match(rx);
+    if(mt){per[rid]=(per[rid]||0)+1;var fs=sev,fl=label;
+     var asData=DENY_TOOL.test(line)||DENY_CTX.test(line)||TEST_CALL.test(line)||(CMD_RULES.indexOf(rid)>=0&&inQuotes(line,mt.index)&&!RUNS_STRING.test(line.slice(0,mt.index)));
+     if(sev==="high"&&k==="code"&&asData){fs="medium";fl=label+" (written as data: a quoted string, message or deny/block list)";}
+     findings.push({rule:rid,severity:fs,label:fl,file:rel,line:ln,snippet:line.trim().slice(0,160)});}
    });
   });
  });
@@ -207,9 +217,9 @@ var q=new URLSearchParams(location.search).get("repo");if(q){$("sc-url").value=q
 
 RULE_ROWS = [
     ("High", "Decodes hidden code and runs it (base64 piped into a shell, eval of decoded text)"),
-    ("High", "Opens a remote shell (/dev/tcp, nc -e, socket + dup2)"),
+    ("High", "Opens a remote shell (bash -i to /dev/tcp, nc -e, socket + dup2)"),
     ("High", "Reads SSH keys, cloud credentials, browser cookies or passwords, crypto wallets"),
-    ("High", "Sends data to request-capture services (webhook.site, pipedream, interactsh…)"),
+    ("High", "Sends data to request-capture services (webhook.site, pipedream, interact.sh…)"),
     ("High", "Deletes the home folder or a disk (rm -rf ~, mkfs, dd to a disk)"),
     ("High", "Hides instructions with invisible Unicode tag characters"),
     ("Review", "Downloads a remote script and pipes it into a shell (curl … | bash)"),
