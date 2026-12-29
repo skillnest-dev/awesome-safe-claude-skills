@@ -33,11 +33,13 @@ jobs:
         run: python scripts/scan_safety.py
       - name: Remember published skill pages
         run: python scripts/record_published.py
+      - name: Check MCP packages on npm/PyPI (aggregates for the State of Agent Skills report)
+        run: python scripts/check_mcp_packages.py || echo "registry check failed, keeping last numbers"
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/skill_meta.json data/safety.json data/safety_history.json data/published-pages.json
+          git add data/skill_meta.json data/safety.json data/safety_history.json data/published-pages.json data/mcp-packages.json
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0

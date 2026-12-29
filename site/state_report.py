@@ -4,6 +4,7 @@ Every number is computed at build time, so the page and the downloadable JSON st
 with the weekly rescans."""
 from __future__ import annotations
 
+import html
 import json
 import re
 import statistics as st
@@ -134,6 +135,24 @@ def compute(project: Path, listed: list[dict] | None = None) -> dict:
                    "external_hosts_pct": _pct(sum(1 for v in sc if v.get("hosts")), N),
                    "low_pct": _pct(verdicts["low"], N), "review_pct": _pct(verdicts["review"], N),
                    "high": verdicts["high"]}
+
+    # Supply chain: MCP servers started from npm/PyPI (registry check by scripts/check_mcp_packages.py;
+    # aggregates only, names of unpublished packages are never published)
+    mp = data / "mcp-packages.json"
+    if mp.exists():
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        # MCP and unpinned counts on the same listed set as the rest of the report; the registry
+        # lookup covers every scanned skill (listed or not), so it is labelled as such on the page
+        mcp_n = sum(1 for v in sc if v.get("mcp"))
+        unp_n = sum(1 for v in sc if any(f.get("rule") == "unpinned-mcp" for f in v.get("findings") or []))
+        out["supply"] = {"skills_scanned": N, "skills_with_mcp": mcp_n, "skills_with_unpinned_mcp": unp_n,
+                         "mcp_pct": _pct(mcp_n, N), "unpinned_of_mcp_pct": _pct(unp_n, mcp_n),
+                         "registry": {k: v for k, v in m.items() if not k.startswith("_")},
+                         "checked_at": m.get("checked_at", ""), "packages_checked": m.get("packages_checked", 0),
+                         "packages_missing": m.get("packages_missing", 0),
+                         "skills_with_missing_package": m.get("skills_with_missing_package", 0),
+                         "all_scanned": m.get("skills_scanned", 0),
+                         "missing_pct": _pct(m.get("packages_missing", 0), m.get("packages_checked", 0))}
     return out
 
 
@@ -155,8 +174,43 @@ def _bars(rows: list[tuple[str, float]], unit: str = "%", width: int = 640, maxv
             f'style="max-width:{width}px;font-family:inherit">{"".join(parts)}</svg></figure>')
 
 
+def _supply_html(sp: dict | None) -> tuple[str, str]:
+    """Section 6 and its key-finding bullet. Empty when the registry check has not run yet."""
+    if not sp:
+        return "", ""
+    sec = (f'<h2 id="supply-chain">6. Supply chain: MCP servers started from npm and PyPI</h2>\n'
+           + _bars([("Ship an MCP server config", sp["mcp_pct"]),
+                    ("…of those: start it unpinned (npx/uvx)", sp["unpinned_of_mcp_pct"]),
+                    ("Unpinned packages never published", sp["missing_pct"])])
+           + f'<p>{sp["skills_with_mcp"]:,} of {sp["skills_scanned"]:,} scanned skills ({sp["mcp_pct"]}%) ship an MCP server '
+             f'configuration. {sp["skills_with_unpinned_mcp"]:,} of them start the server with <code>npx</code> or <code>uvx</code> '
+             f'and no pinned version, so every launch runs whatever version the registry serves that day, without a change to the skill.</p>'
+             f'<p>Across every skill we scan ({sp["all_scanned"]:,}, including ones not listed on the site), we looked up all '
+             f'{sp["packages_checked"]:,} unpinned packages on npm and PyPI on {sp["checked_at"]}. '
+             f'<strong>{sp["packages_missing"]} did not exist</strong>, in {sp["skills_with_missing_package"]} skills. '
+             f'A config that runs <code>npx -y &lt;name&gt;</code> for a name nobody has published fails today, '
+             f'and whoever registers that name first gets their code run on every machine that loads the skill, with no prompt. '
+             f'We reported these to the repository owners privately and do not list them here.</p>'
+             f'<p><strong>For authors:</strong> pin the version (<code>npx -y package@1.2.3</code>, <code>uvx package==1.2.3</code>) '
+             f'and publish or reserve the package name before the config points at it. <strong>For users:</strong> before you install a skill '
+             f'that bundles an MCP server, check that the package it starts exists and is the one you expect. '
+             f'The <a href="/tools/skill-safety-checker/">skill safety checker</a> flags unpinned servers.</p>\n')
+    li = (f'<li><strong>Some skills start MCP servers from packages that don\'t exist.</strong> {sp["unpinned_of_mcp_pct"]}% of skills '
+          f'with an MCP server start it from an unpinned npm/PyPI package; {sp["packages_missing"]} of the {sp["packages_checked"]} '
+          f'packages we checked were never published, a name anyone could claim.</li>')
+    return sec, li
+
+
 def build(project: Path, listed: list[dict] | None = None) -> dict:
     d = compute(project, listed)
+    supply_html, supply_li = _supply_html(d.get("supply"))
+    _sc, _sp = d["scan"], d.get("supply")
+    _q = [("#machine", f"{_sc['ships_code_pct']}% of {_sc['skills']:,} public Agent Skills ship scripts that run on your machine, and {_sc['hooks_pct']}% install hooks that run automatically."),
+          ("#machine", f"{_sc['remote_pipe_code_pct']}% of public Agent Skills have a curl | sh-style install line in their scripts or config.")]
+    if _sp:
+        _q.append(("#supply-chain", f"{_sp['unpinned_of_mcp_pct']}% of Agent Skills that bundle an MCP server start it from an unpinned npm or PyPI package; "
+                                    f"{_sp['packages_missing']} of {_sp['packages_checked']} such packages checked on {_sp['checked_at']} had never been published."))
+    cite_lines = "\n".join(f'<li>&ldquo;{html.escape(t)}&rdquo; (SkillNest.dev, <a href="{URL}{a}">https://skillnest.dev{URL}{a}</a>)</li>' for a, t in _q)
     s, ins, act, md, sc, lic = d["stars"], d["installs"], d["activity"], d["skill_md"], d["scan"], d["licenses"]
     n_skills = d["skills_indexed"]
     top10_rows = [(r["repo"] if len(r["repo"]) <= 26 else r["repo"][:25] + "…", r["installs"] / 1e6) for r in ins["top10"]]
@@ -172,6 +226,7 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 <li><strong>Most skills are tiny projects.</strong> The median skill repository has {s['median']:g} GitHub stars; {s['zero_pct']}% have none. The top 1% of repositories hold {s['top1pct_share']}% of all stars.</li>
 <li><strong>Skill repositories change constantly.</strong> {act['buckets'][0]['pct']}% had a push in the last 7 days and {act['changed_30d_pct']}% in the last 30. Not every push touches the skill itself, but a skill you checked last month may not be the same today.</li>
 <li><strong>About half of scanned skills ship scripts.</strong> {sc['ships_code_pct']}% include code files; {sc['hooks_pct']}% install hooks that run automatically and {sc['mcp_pct']}% reference or configure an MCP server. {sc['remote_pipe_pct']}% contain a <code>curl … | sh</code>-style install line, mostly in their docs ({sc['remote_pipe_code_pct']}% in scripts or config).</li>
+{supply_li}
 <li><strong>Descriptions are the weak spot.</strong> About {md['no_when_pct']:.0f}% of descriptions contain no trigger wording at all ("use when", "when…", "trigger", or the Chinese, Japanese and Korean equivalents), even though the spec asks every description to say when to use the skill.</li>
 <li><strong>Skills are cheap but not free.</strong> The median description is {md['desc_median_chars']:g} characters (about {md['desc_median_tokens']} tokens). With 50 skills installed, roughly {md['context_50_skills_tokens']:,.0f} tokens of descriptions sit in context before you type anything.</li>
 <li><strong>{lic['none_pct']}% of skill repositories declare no license</strong> (neither a LICENSE file GitHub recognizes nor a license field in SKILL.md), so they may not be free to copy or adapt.</li>
@@ -209,6 +264,7 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 {_bars([(x['license'], x['pct']) for x in lic['top']])}
 <p>Permissive licenses dominate, but {lic['none_pct']}% of repositories declare no license anywhere. Without a license the author keeps all rights by default, so public code is not automatically free to copy into your own projects.</p>
 
+{supply_html}
 <h2 id="meaning">What this means going into 2027</h2>
 <ul>
 <li><strong>For users:</strong> install counts and stars measure reach, not fit or safety. Read the description, check what a skill runs, and re-check skills that update often.</li>
@@ -220,8 +276,12 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
 <p>Skills come from SkillNest.dev's index of public GitHub repositories with a <code>SKILL.md</code> ({n_skills:,} skills). Repository metadata (stars, license, last push, archived) comes from the GitHub API; <code>SKILL.md</code> frontmatter was parsed for {md['parsed']:,} skills. Install counts are skills.sh's public all-time figures, summed per repository, for listed repositories we could match by name (repositories we could not match are excluded); SkillNest.dev does not measure installs itself. "Last push" is GitHub's repository-wide pushed_at, so a push may not touch the skill itself. The "curl | sh" and MCP patterns also fire on documentation and examples, which is why scripts-only figures are shown separately. The safety numbers come from SkillNest.dev's open-source <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/blob/main/scripts/scan_safety.py" rel="noopener">pattern scanner</a>, which reads only the files that belong to each skill; it is a pattern scan, not an audit, and can both miss and over-flag. Token figures assume about 4 characters per token. Stored descriptions are capped at 1,024 characters, so "at or over the limit" includes descriptions that were longer.</p>
 
 <h2 id="cite">Data and citation</h2>
-<p>Download the aggregated numbers as <a href="/data/{SLUG}.json">JSON</a>. You are welcome to quote and chart them; please link to this page:</p>
+<p>Download the aggregated numbers as <a href="/data/{SLUG}.json">JSON</a>. The numbers and charts are free to reuse under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>: quote them, chart them, put them in your own article. The only condition is a link to this page:</p>
 <pre><code>SkillNest.dev, "State of Agent Skills 2027", {PUBLISHED}. https://skillnest.dev{URL}</code></pre>
+<p>Ready-to-quote figures (updated with every weekly rescan; link the section anchor if you quote one):</p>
+<ul>
+{cite_lines}
+</ul>
 """
     faq = [
         ("How many Agent Skills are there?",
@@ -230,6 +290,9 @@ def build(project: Path, listed: list[dict] | None = None) -> dict:
          f"Installs are highly concentrated: among listed skills we matched on skills.sh, the 10 most-installed repositories account for {ins['top10_share']}% of all-time installs."),
         ("Are Agent Skills safe?",
          f"Most showed no risky pattern ({sc['low_pct']}% of {sc['skills']:,} scanned), but {sc['ships_code_pct']}% ship scripts and {sc['remote_pipe_code_pct']}% have a curl | sh-style install line in their scripts or config. Check a skill before installing it."),
+        *([("Are MCP servers in Agent Skills safe to start?",
+            f"Check the package first. Of the skills that bundle an MCP server, {d['supply']['unpinned_of_mcp_pct']}% start it with npx or uvx and no pinned version, and {d['supply']['packages_missing']} of {d['supply']['packages_checked']} such packages we checked on {d['supply']['checked_at']} had never been published, so anyone could claim the name.")]
+          if d.get("supply") else []),
         ("Why doesn't my skill trigger?",
          f"Agents decide from the name and description alone. About {md['no_when_pct']:.0f}% of public skill descriptions contain no trigger wording at all; adding a clear 'Use when…' sentence with the words users actually type usually fixes it."),
     ]
