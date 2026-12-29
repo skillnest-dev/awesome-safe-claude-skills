@@ -27,7 +27,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
 
@@ -45,6 +45,23 @@ jobs:
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           tail -60 build.log
+
+      - name: IndexNow prepare (diff against the version still live)
+        if: steps.build.outputs.code == '0'
+        continue-on-error: true
+        env:
+          INDEXNOW_DIST: site/dist
+        run: python3 scripts/indexnow_auto.py prepare skillnest.dev
+
+      - name: IndexNow wait for Cloudflare Pages, then submit changed pages
+        if: steps.build.outputs.code == '0'
+        continue-on-error: true
+        timeout-minutes: 16
+        env:
+          INDEXNOW_DIST: site/dist
+        run: |
+          python3 scripts/indexnow_auto.py wait skillnest.dev
+          python3 scripts/indexnow_auto.py submit skillnest.dev e33b9eaee844da66f9e785d5f65d9cbe
 
       - name: Open or update the issue
         if: steps.build.outputs.code != '0'

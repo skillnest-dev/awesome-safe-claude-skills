@@ -2310,7 +2310,13 @@ def best_compare_html(label: str, items: list[dict]) -> str:
     rows = []
     for i, s in enumerate(items[:10], 1):
         pushed = str((s.get("meta") or {}).get("pushed_at") or s.get("updated_at") or "")[:7]
-        kind = "Scripts / code" if ((s.get("safety") or {}).get("has_code") or (s.get("meta") or {}).get("has_scripts")) else "Instructions only"
+        sf = s.get("safety") or {}
+        if sf.get("has_code") or (s.get("meta") or {}).get("has_scripts"):
+            kind = "Scripts / code"
+        elif sf.get("verdict") in ("low", "review", "high"):
+            kind = "Instructions only"
+        else:
+            kind = "Unknown"  # not scanned: we don't know what it ships
         rows.append(f'<tr><td>{i}</td><td><a href="#pick-{i}" style="font-weight:600">{esc(s["name"])}</a></td>'
                     f'<td style="white-space:nowrap">{fmt_stars(s.get("stars"))} ★</td><td>{_safety_cell(s)}</td>'
                     f'<td style="white-space:nowrap">{esc(kind)}</td><td style="white-space:nowrap">{esc(pushed) or "—"}</td></tr>')
@@ -3876,6 +3882,13 @@ def main() -> int:
     for _e in _errs:
         print(f"[seo-audit] ERROR: {_e}")
     print(f"[seo-audit] {len(_errs)} errors, {len(_warns)} warnings")
+    try:  # fingerprints of every sitemap page, served at /indexnow-hashes.json; the deploy workflow diffs them to ping IndexNow
+        _spec2 = _ilu.spec_from_file_location("indexnow_auto", PROJECT / "scripts" / "indexnow_auto.py")
+        _ia = _ilu.module_from_spec(_spec2); _spec2.loader.exec_module(_ia)
+        _ia.DIST = OUT
+        print(f"[indexnow] hashes for {len(_ia.write_hashes())} URLs")
+    except Exception as _e2:
+        print(f"[indexnow] skipped: {_e2}")
     if _errs and os.environ.get("SEO_AUDIT") != "off":
         print("[seo-audit] build failed: fix the errors above (or set SEO_AUDIT=off for an emergency deploy)")
         return 1
