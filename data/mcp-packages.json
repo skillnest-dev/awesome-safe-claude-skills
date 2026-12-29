@@ -1,10 +1,10 @@
 {
  "_note": "Aggregates only. Names of unpublished packages are not stored (anyone could register them). Written by scripts/check_mcp_packages.py.",
  "checked_at": "2026-12-29",
- "skills_scanned": 7133,
- "skills_with_mcp": 600,
- "skills_with_unpinned_mcp": 73,
- "packages_checked": 72,
- "packages_missing": 5,
- "skills_with_missing_package": 3
+ "skills_scanned": 7116,
+ "skills_with_mcp": 602,
+ "skills_with_unpinned_mcp": 74,
+ "packages_checked": 71,
+ "packages_missing": 4,
+ "skills_with_missing_package": 2
 }
