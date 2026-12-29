@@ -2177,6 +2177,8 @@ BEST_TOPICS = [
     # --- Added 2026-12-02 from Google autocomplete research ("claude skills for ...") ---
     ("web-design", "Web Design", r"web.?design|website (design|builder|clone|redesign)|landing.?page|scroll.?(craft|animation)|webpage"),
     ("presentations", "Presentations & Slides", r"slides?\b|presentation|pptx|\bdeck\b|powerpoint|keynote"),
+    # Added 2026-12-29: claudeskills.info ranks #2 for "best excel / spreadsheet skills"; we had no page
+    ("spreadsheets", "Excel & Spreadsheets", r"\bexcel\b|spreadsheet|\bxlsx\b|\bxlsm\b|google.?sheets|pivot.?table|openpyxl"),
     ("image-generation", "Image Generation", r"image (gen|generation|editing)|generate images?|nano.?banana|midjourney|stable.?diffusion|\bdall|text.to.image|gpt.?image"),
     ("finance", "Finance & Trading", r"financ|stock (market|analysis|screen|research|trading)|\bstocks? and|\betfs?\b|\btrading (desk|system|bot|strateg)|algo.?trad|\binvest(ing|ment|or)|accounting|crypto(currency| wallet| trading|-dev| dev| self)|bitcoin|\bdefi\b|\btax\b|bookkeep|portfolio (track|analys|management)"),
     ("resume", "Resumes & Job Search", r"resume|\bcv\b|job (search|hunt|application)|cover letter|career|hiring|recruit"),
@@ -2186,6 +2188,19 @@ BEST_TOPICS = [
     ("legal", "Legal Work", r"\bai-legal|\blegal (assistant|skills?|research|writing|review|translation|work|ai)|lawyer|attorney|contract (review|draft|analys|redlin|audit)|\bndas?\b|paralegal|law firm|\bgdpr\b|commercial legal"),
     ("token-usage", "Reducing Token Usage", r"token (usage|cost|budget|saving|efficien)|save tokens|fewer tokens|reduce tokens|tokens? (usage|waste)|context window|context (rot|bloat)|caveman|usage limit|token.?hunter|context.?mode"),
 ]
+
+
+# Topics where the keyword also matches skills that only mention it in passing (an SEO suite that exports
+# to Excel, a translator that handles .xlsx): the page lists only these hand-checked slugs (Dec 29 2026,
+# read from each skill's description).
+BEST_CURATED = {
+    "spreadsheets": {
+        "xlsx", "boardroom-xlsx", "xlsx-trip-planner", "csv-handoff-kit", "sheetmorph", "officecli", "genoffice",
+        "brand-docs", "doclens", "anthropic-document-skills", "fskill", "planners-quanti-box", "spreadsheet-grid",
+        "anthropicenterpriserolesexportskill", "office-doc-health-auditor", "invoice-tax-anomaly-auditor",
+        "cross-border-profit-auditor", "spanpaw", "document-svg", "clichat",
+    },
+}
 
 
 def skill_text(s: dict) -> str:
@@ -2208,7 +2223,8 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
     out = []
     for slug, label, pattern in BEST_TOPICS:
         rx = _re.compile(pattern)
-        scored = [(_topic_tier(rx, s), s) for s in skills if (s.get("safety") or {}).get("verdict") != "high"]
+        scored = [(_topic_tier(rx, s), s) for s in skills if (s.get("safety") or {}).get("verdict") != "high"
+                  and (slug not in BEST_CURATED or s["slug"] in BEST_CURATED[slug])]
         strong = [(tier, s) for tier, s in scored if tier >= 1]
         pool = strong if len(strong) >= min_items else [(tier, s) for tier, s in scored if tier >= 0]
         if len(pool) >= min_items:
@@ -3614,6 +3630,21 @@ def main() -> int:
     for _u in KNOWN_URLS:
         if (_u.startswith("/tag/") or _u.startswith("/category/")) and not (OUT / _u.strip("/") / "index.html").exists():
             _rr.append(f"{_u} /best/ 301")
+    # Skill pages the site once published but no longer builds (an outreach proposal expired, a guide was
+    # dropped): 301 to the repo instead of a 404 (data/published-pages.json, kept by scripts/record_published.py).
+    _pub_path = PROJECT / "data" / "published-pages.json"
+    _repo_of = {s["slug"]: s.get("repo_url") or "" for s in skills}
+    _done = {l.split()[0] for l in _rr}
+    _gone = 0
+    for _sl in (json.loads(_pub_path.read_text()).get("slugs", []) if _pub_path.exists() else []):
+        _src = f"/skills/{_sl}/"
+        if _sl in _built or _src in _done:
+            continue
+        _dst = _repo_of.get(_sl) if (_repo_of.get(_sl) or "").startswith("https://github.com/") else "/best/"
+        _rr.append(f"{_src} {_dst} 301")
+        _gone += 1
+    if _gone:
+        print(f"[gen] once-published skill pages no longer built: {_gone} (301 to their repo)")
     for _d, _k in sorted(DUP_SLUGS.items()):
         if _d not in _built and (OUT / "skills" / _k).is_dir():
             _rr.append(f"/skills/{_d}/ /skills/{_k}/ 301")
