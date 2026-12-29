@@ -29162,7 +29162,7 @@
     "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
     "file": ".mcp.json",
     "line": 7,
-    "snippet": "uvx 3.11"
+    "snippet": "uvx blender-mcp"
    }
   ],
   "files_scanned": 5,
@@ -33673,14 +33673,6 @@
     "file": "README.md",
     "line": 194,
     "snippet": "curl -fsSL https://raw.githubusercontent.com/Richards-LLC/cassy/main/scripts/cas-install.sh | bash"
-   },
-   {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": ".mcp.json",
-    "line": 19,
-    "snippet": "npx hub-web"
    }
   ],
   "files_scanned": 12,
@@ -42688,14 +42680,6 @@
     "snippet": "1. Install [uv](https://docs.astral.sh/uv/): `irm https://astral.sh/uv/install.ps1 | iex`"
    },
    {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": ".claude-plugin/plugin.json",
-    "line": 26,
-    "snippet": "uvx mcp<2"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -43541,14 +43525,6 @@
     "file": "skills/servicenow-docs/SKILL.md",
     "line": 195,
     "snippet": "`powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"`"
-   },
-   {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": ".mcp.json",
-    "line": 7,
-    "snippet": "uvx mcp<2"
    }
   ],
   "files_scanned": 3,
@@ -88284,14 +88260,6 @@
     "file": "",
     "line": 0,
     "snippet": ""
-   },
-   {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": ".claude-plugin/plugin.json",
-    "line": 16,
-    "snippet": "npx https://github.com/xixihhhh/hotclip/releases/download/v0.41.1/hotclip-mcp-0.41.1.tgz"
    }
   ],
   "files_scanned": 2,
@@ -120958,14 +120926,6 @@
     "snippet": "uvx mcp-search-console"
    },
    {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": "tools/geo-optimizer-skill/plugins/geo-optimizer/.mcp.json",
-    "line": 7,
-    "snippet": "uvx geo-optimizer-skill[mcp]>=4.32.1"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -137382,14 +137342,6 @@
     "file": "",
     "line": 0,
     "snippet": ""
-   },
-   {
-    "rule": "unpinned-mcp",
-    "severity": "medium",
-    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
-    "file": ".mcp.json",
-    "line": 5,
-    "snippet": "uvx pyxel-mcp>=1.8.2"
    },
    {
     "rule": "env-read",

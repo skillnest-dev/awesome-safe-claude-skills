@@ -66,9 +66,14 @@ function unpinnedMcp(rel,text){
   if((cmd==="pnpm"||cmd==="yarn")&&args[0]==="dlx"){cmd="npx";args=args.slice(1);}
   if(cmd==="uv"&&args[0]==="tool"&&args[1]==="run"){cmd="uvx";args=args.slice(2);}
   if(["npx","bunx","pnpx","uvx"].indexOf(cmd)<0)return;
-  var i=args.indexOf("--from"),pkg=cmd==="uvx"&&i>=0&&i+1<args.length?args[i+1]:(args.find(function(a){return a.charAt(0)!=="-";})||"");
+  if(cmd!=="uvx"&&args.indexOf("--no-install")>=0)return;
+  var VF=["--python","--prefix","--with","--index","--index-url","--extra-index-url","--registry","--cache","--userconfig","-c","--call","--python-preference"];
+  var i=args.indexOf("--from"),pkg="";
+  if(cmd==="uvx"&&i>=0&&i+1<args.length)pkg=args[i+1];
+  else if(cmd!=="uvx"&&(args.indexOf("-p")>=0||args.indexOf("--package")>=0)){var k=args.indexOf("-p")>=0?args.indexOf("-p"):args.indexOf("--package");pkg=args[k+1]||"";}
+  else{for(var q=0;q<args.length;q++){if(VF.indexOf(args[q])>=0){q++;continue;}if(args[q].charAt(0)!=="-"){pkg=args[q];break;}}}
   if(!pkg||/^[.\/~$]/.test(pkg))return;
-  var pinned=cmd==="uvx"?/(==|@)\d/.test(pkg):/^(@[^\/@]+\/)?[^@]+@\d/.test(pkg);if(pinned)return;
+  var pinned=cmd==="uvx"?/(==|@)\d|[<>~]=?|!=/.test(pkg):(/^(@[^\/@]+\/)?[^@]+@\d/.test(pkg)||/\/v?\d+\.\d+(\.\d+)?\/[^\/]+\.tgz$/.test(pkg));if(pinned)return;
   var ln=0;for(var j=0;j<lines.length;j++){if(lines[j].indexOf(pkg)>=0){ln=j+1;break;}}
   out.push({rule:"unpinned-mcp",severity:"medium",label:"Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",file:rel,line:ln,snippet:(cmd+" "+pkg).slice(0,160)});});
  return out.slice(0,3);

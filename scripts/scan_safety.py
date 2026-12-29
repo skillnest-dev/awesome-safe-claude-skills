@@ -256,6 +256,8 @@ def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], boo
 
 UNPINNED_LABEL = "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill"
 _RUNNERS = {"npx", "bunx", "pnpx", "uvx"}
+_VALUE_FLAGS = {"--python", "--prefix", "--with", "--index", "--index-url", "--extra-index-url", "--registry",
+                "--cache", "--userconfig", "-c", "--call", "--python-preference"}
 
 
 def unpinned_mcp(rel: str, text: str) -> list[dict]:
@@ -279,15 +281,32 @@ def unpinned_mcp(rel: str, text: str) -> list[dict]:
             cmd, args = "uvx", args[2:]
         if cmd not in _RUNNERS:
             continue
+        if cmd != "uvx" and "--no-install" in args:
+            continue  # npx --no-install only runs what is already installed locally
         pkg = ""
         if cmd == "uvx" and "--from" in args and args.index("--from") + 1 < len(args):
             pkg = args[args.index("--from") + 1]
+        elif cmd != "uvx" and ("-p" in args or "--package" in args):
+            k = args.index("-p") if "-p" in args else args.index("--package")
+            pkg = args[k + 1] if k + 1 < len(args) else ""
         else:
-            pkg = next((a for a in args if not a.startswith("-")), "")
+            # skip the values of flags that take one (uvx --python 3.11, npx --prefix dir, ...)
+            skip = False
+            for a in args:
+                if skip:
+                    skip = False
+                    continue
+                if a in _VALUE_FLAGS:
+                    skip = True
+                    continue
+                if not a.startswith("-"):
+                    pkg = a
+                    break
         if not pkg or pkg.startswith((".", "/", "~", "$")):
             continue
-        pinned = (re.search(r"(==|@)\d", pkg) if cmd == "uvx"
-                  else re.match(r"^(@[^/@]+/)?[^@]+@\d", pkg))
+        pinned = (re.search(r"(==|@)\d|[<>~]=?|!=", pkg) if cmd == "uvx"  # exact pin or a version range
+                  else re.match(r"^(@[^/@]+/)?[^@]+@\d", pkg)
+                  or re.search(r"/v?\d+\.\d+(\.\d+)?/[^/]+\.tgz$", pkg))  # a versioned release tarball
         if pinned:
             continue
         ln = next((i for i, l in enumerate(text.split("\n"), 1) if pkg in l), 0)

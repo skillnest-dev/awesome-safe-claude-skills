@@ -150,6 +150,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .qa{margin:14px 0 6px;padding:14px 16px;border-left:4px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:8px}
 .qa h2{font-size:18px;margin:0 0 8px}.qa p{margin:6px 0}.qa pre{overflow-x:auto;padding:10px;border-radius:6px;background:rgba(127,127,127,.15);margin:8px 0}
 .qa .qa-src{font-size:13px;color:var(--muted);margin-top:8px}
+.qa .qa-scan{font-size:15px;line-height:1.55;margin:0 0 4px}
 footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px}
 .starbar{margin-top:60px;border-top:1px solid var(--border);background:#14101f;padding:22px 0}.starbar .wrap{display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.starbar .nl{margin-top:14px;padding-top:14px;border-top:1px solid #2a2340}.starbar p{margin:0;color:#c3c7cd;max-width:70ch}.starbar b{color:#fff}.starbar a,nav a.ghstar{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;text-decoration:none}.starbar a{background:#a78bfa;color:#14101f}.starbar a:hover{background:#c4b5fd}nav a.ghstar{white-space:nowrap;border:1px solid #a78bfa;color:#e9e3ff}nav a.ghstar:hover{background:#a78bfa;color:#14101f}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
@@ -802,6 +803,47 @@ except (OSError, ValueError):
     QUICK_ANSWERS = {}
 
 
+def scan_answer_html(s: dict) -> str:
+    """One plain sentence that answers 'Is <skill> safe to install?' from the scan result, with the date
+    and commit, so an AI answer engine (ChatGPT search reads Bing's index) can quote it as it stands."""
+    from safety_page import RULE_TEXT
+    r = s.get("safety") or {}
+    v = r.get("verdict")
+    if v not in ("low", "review", "high"):
+        return ""
+    name = esc(s.get("name") or s["slug"])
+    n = int(r.get("files_scanned") or 0)
+    when = []
+    if r.get("scanned_at"):
+        when.append(f"scanned {esc(r['scanned_at'])}")
+    if r.get("commit"):
+        when.append(f"commit <code>{esc(str(r['commit'])[:7])}</code>")
+    stamp = f" ({', '.join(when)})" if when else ""
+    rank = {"high": 0, "medium": 1}
+    rules = []
+    for f in sorted(r.get("findings") or [], key=lambda f: rank.get(f.get("severity"), 9)):
+        if f.get("severity") in rank and f.get("rule") not in rules:
+            rules.append(f.get("rule"))
+    texts = [RULE_TEXT.get(x, x.replace("-", " ")) for x in rules]
+    shown = texts[:3]
+    said = (", ".join(shown[:-1]) + " and " + shown[-1]) if len(shown) > 1 else (shown[0] if shown else "")
+    if len(texts) > 3:
+        said = ", ".join(shown) + f" and {len(texts) - 3} more"
+    files = f"{n:,} file{'s' if n != 1 else ''}"
+    if v == "low":
+        body = (f"SkillNest's automated scan found no risky patterns in its {files}"
+                + (", which are instructions only" if not r.get("has_code") else "; it does ship scripts that run on your machine")
+                + f"{stamp}.")
+    elif v == "review":
+        body = (f"SkillNest's automated scan of its {files} found nothing that looks malicious, but it {said}, "
+                f"so check that before you install{stamp}.")
+    else:
+        body = (f"SkillNest's automated scan of its {files} matched high-risk patterns: it {said}. "
+                f"Read the <a href=\"#safety\">flagged lines</a> before installing; a match inside a test file or a blocklist can be harmless{stamp}.")
+    return (f'<p class="qa-scan"><strong>Is {name} safe to install?</strong> {body} '
+            f'An automated scan is a first check, not a guarantee.</p>')
+
+
 def answer_box_html(s: dict) -> str:
     """Answer-first block under the H1: the question people search for this page (hand-written,
     from Search Console queries) plus where the code lives. Searchers mostly want 'what is it,
@@ -817,10 +859,11 @@ def answer_box_html(s: dict) -> str:
     if m.get("pushed_at"):
         bits.append(f"last commit {esc(str(m['pushed_at'])[:10])}")
     src = '<p class="qa-src">' + " · ".join(bits) + ' · <a href="#install">install</a> · <a href="#safety">safety scan</a></p>'
+    scan = scan_answer_html(s)
     qa = QUICK_ANSWERS.get(s["slug"])
     if not qa:
-        return f'<div class="qa">{src}</div>'
-    return f'<section class="qa" id="answer"><h2>{esc(qa["q"])}</h2>{qa["a"]}{src}</section>'
+        return f'<div class="qa">{scan}{src}</div>'
+    return f'<section class="qa" id="answer"><h2>{esc(qa["q"])}</h2>{qa["a"]}{scan}{src}</section>'
 
 
 _REL_CACHE: dict = {}
