@@ -268,7 +268,6 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <link rel="alternate" type="application/rss+xml" title="New Claude Code skills" href="/new/feed.xml">
 <style>{CSS}</style>
 {extra_head}
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>
 <script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','GTM-NV5B9DJX');</script>
 </head>
 <body>
@@ -1592,8 +1591,6 @@ CDN-Cache-Control: public, max-age=3600
 Access-Control-Allow-Origin: *
 """
 
-ADSENSE_CLIENT = "ca-pub-1165575823628186"
-ADS_TXT = "google.com, pub-1165575823628186, DIRECT, f08c47fec0942fa0\n"
 
 PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
 <h1>Privacy policy</h1>
@@ -1609,11 +1606,9 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you contact us, we use your details only to reply.</li>
 </ul>
 <h2>Advertising and cookies</h2>
-<p>SkillNest.dev shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
-<p>You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. To learn more, see <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
-<p>Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads or non-essential cookies are used, through a consent message provided by Google.</p>
+<p>SkillNest.dev does not currently show display ads, and no advertising cookies are set. If that changes, this page will be updated first and will say which ad network is used and how to opt out.</p>
 <h2>How we use the data</h2>
-<p>To run and improve the site, understand which content helps people, keep the site secure, and show ads that pay for hosting and development. We don't sell personal data.</p>
+<p>To run and improve the site, understand which content helps people, keep the site secure. We don't sell personal data.</p>
 <h2>Your choices</h2>
 <ul>
 <li>Block or delete cookies in your browser settings. The site works without them.</li>
@@ -3348,8 +3343,7 @@ def main() -> int:
     if render_pagesnap:
         write_file("tools/pagesnap/index.html", render_pagesnap(layout))
         urls.append("/tools/pagesnap/")
-    write_file("ads.txt", ADS_TXT)
-    write_file("privacy/index.html", layout(title=f"Privacy Policy — {SITE_NAME}", description="How SkillNest.dev handles analytics, cookies and Google AdSense advertising, and how to opt out.", body=PRIVACY_HTML, canonical="/privacy/"))
+    write_file("privacy/index.html", layout(title=f"Privacy Policy — {SITE_NAME}", description="How SkillNest.dev handles analytics, cookies and server logs, and how to opt out.", body=PRIVACY_HTML, canonical="/privacy/"))
     write_file("about/index.html", layout(title=f"About {SITE_NAME}: Claude Code Skills Directory", description="SkillNest.dev is a free, independent directory of open-source Claude Code skills, with install commands, use-case guides and a weekly safety scan.", body=ABOUT_HTML, canonical="/about/"))
     urls += ["/about/", "/privacy/"]
     write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
