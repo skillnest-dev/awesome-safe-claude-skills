@@ -85472,6 +85472,25 @@
   "signed": false,
   "has_evals": false
  },
+ "helloclaude": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "schemas.openxmlformats.org"
+  ],
+  "findings": [],
+  "files_scanned": 16,
+  "scanned_at": "2026-12-30",
+  "commit": "5b228fda526ad917785944d38ab2f444d1219dac",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "helm": {
   "verdict": "low",
   "has_code": false,

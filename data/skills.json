@@ -211623,5 +211623,33 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-12-29"
+  },
+  {
+    "slug": "helloclaude",
+    "name": "helloclaude",
+    "author": "centollo17",
+    "repo_url": "https://github.com/centollo17/helloclaude",
+    "category": "meta",
+    "tags": [
+      "onboarding",
+      "personalization",
+      "claude-md",
+      "setup",
+      "writing-style"
+    ],
+    "short_description": "Interviews you about your work and how you like answers, then hands you ready-to-paste preferences, project instructions and a CLAUDE.md (after you confirm).",
+    "long_description": "helloclaude runs a short interview (a 14-question quick mode or a longer one) about the tasks you repeat, how you want answers formatted and when Claude should ask before acting. It turns the answers you approve into personal preferences, per-project instructions and connector suggestions, and saves a profile file you can bring back later to change one part. Optional local Python scripts can analyse your writing style from documents you choose; nothing is sent anywhere by the skill. The name contains \"claude\", which the Claude API can reject on upload, so it is best used in Claude Code. License: MIT with the Commons Clause (no selling).",
+    "triggers": [
+      "set up my Claude",
+      "personalize Claude",
+      "write my CLAUDE.md"
+    ],
+    "author_url": "https://github.com/centollo17",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-27",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-30"
   }
 ]
