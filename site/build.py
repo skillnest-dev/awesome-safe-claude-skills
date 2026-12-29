@@ -1449,10 +1449,25 @@ import guides as _guides
 _GUIDES = _guides.load()
 
 
+import re as _re_cf
+_SCRIPT_SPLIT = _re_cf.compile(r"(<script\b[^>]*>.*?</script>)", _re_cf.S | _re_cf.I)
+_AT_VERSION = _re_cf.compile(r"(?<=[\w.\-/])@(?=\d)")
+
+
+def _no_cf_email(html_text: str) -> str:
+    """Cloudflare's email obfuscation mistakes "package@1.2.3" for an email address and replaces it with
+    "[email protected]" plus a /cdn-cgi/l/email-protection link (broke install commands on skill pages,
+    site check issue #45). Writing that @ as &#64; keeps it out of the matcher; script blocks (JSON-LD,
+    inline JS) are left untouched because entities are not decoded there."""
+    parts = _SCRIPT_SPLIT.split(html_text)
+    return "".join(x if i % 2 else _AT_VERSION.sub("&#64;", x) for i, x in enumerate(parts))
+
+
 def write_file(rel: str, content: str) -> None:
     if rel.endswith(".html"):
         content = _apply_overrides(rel, content)
         content = _guides.apply(rel, content, _GUIDES)
+        content = _no_cf_email(content)
     p = OUT / rel.lstrip("/")
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")

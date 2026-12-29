@@ -191,7 +191,7 @@ def _supply_html(sp: dict | None) -> tuple[str, str]:
              f'A config that runs <code>npx -y &lt;name&gt;</code> for a name nobody has published fails today, '
              f'and whoever registers that name first gets their code run on every machine that loads the skill, with no prompt. '
              f'We reported these to the repository owners privately and do not list them here.</p>'
-             f'<p><strong>For authors:</strong> pin the version (<code>npx -y package@1.2.3</code>, <code>uvx package==1.2.3</code>) '
+             f'<p><strong>For authors:</strong> pin the version (<code>npx -y package&#64;1.2.3</code>, <code>uvx package==1.2.3</code>) '
              f'and publish or reserve the package name before the config points at it. <strong>For users:</strong> before you install a skill '
              f'that bundles an MCP server, check that the package it starts exists and is the one you expect. '
              f'The <a href="/tools/skill-safety-checker/">skill safety checker</a> flags unpinned servers.</p>\n')
