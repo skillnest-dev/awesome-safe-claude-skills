@@ -169,6 +169,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-
 .promo.compact .btn{width:100%;text-align:center;margin-top:12px}
 
 
+.bcmp{width:100%;border-collapse:collapse;font-size:14px}.bcmp th,.bcmp td{padding:7px 8px;border-bottom:1px solid #22222d;text-align:left}.bcmp th{color:var(--muted);font-weight:600;font-size:12px}.bcmp td:first-child{color:var(--muted)}
 .cmp th,.cmp td{padding:7px 8px;border-bottom:1px solid #22222d;text-align:center;white-space:nowrap}.cmp td:first-child,.cmp th:first-child{text-align:left;white-space:normal}.cmp th{color:var(--muted);font-weight:600;font-size:12px}
 /* badge-box: per-skill README snippet UI (added for author outreach) */
 .badge-box{background:var(--card);border:1px solid #22222d;border-radius:8px;padding:16px 18px;margin:24px 0 8px}
@@ -483,6 +484,26 @@ def leaderboard_html(skills: list[dict]) -> str:
 </section>"""
 
 
+HOME_GUIDE_ORDER = ["design", "seo", "marketing", "video", "python", "writing"]  # most-read /best/ guides (Cloudflare, Dec 2026)
+
+
+def home_guides_html(skills: list[dict]) -> str:
+    """Most-read topic guides with their top picks, so a first visit has an obvious next click."""
+    by = {b: (lb, its) for b, lb, its in best_pages(skills)}
+    cards = []
+    for b in HOME_GUIDE_ORDER:
+        if b not in by:
+            continue
+        lb, its = by[b]
+        picks = "".join(f'<li><a href="/skills/{esc(x["slug"])}/">{esc(x["name"])}</a> <span style="color:var(--muted);font-size:12px">{fmt_stars(x.get("stars"))} ★</span></li>' for x in its[:3])
+        cards.append(f'<article class="card"><h3><a href="/best/{b}/">Best {esc(lb)} skills</a></h3>'
+                     f'<ol style="margin:6px 0 8px 18px;padding:0;font-size:14px">{picks}</ol>'
+                     f'<a href="/best/{b}/" style="font-size:13px">See all {len(its)} compared &rarr;</a></article>')
+    if not cards:
+        return ""
+    return f'<section><h2>Most-read guides</h2><div class="grid">{"".join(cards)}</div></section>'
+
+
 def render_home(skills: list[dict]) -> str:
     featured = [s for s in skills if s.get("featured")][:6]
     featured_slugs = {s["slug"] for s in featured}
@@ -524,6 +545,8 @@ def render_home(skills: list[dict]) -> str:
 </div>
 <p style="margin-top:18px;font-size:15px">The weekly safety-checked list is open source: <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">star it on GitHub</a>. Skill author? Get the free <a href="/badge/">safety badge</a>.</p>
 </section>
+
+{home_guides_html(skills)}
 
 {leaderboard_html(skills)}
 
@@ -712,7 +735,7 @@ def compare_html(s: dict, all_skills: list[dict]) -> str:
         if safer:
             notes.append(f'The scan flagged things to review in {nm}; <a href="/skills/{esc(safer[0]["slug"])}/">{esc(safer[0].get("name") or safer[0]["slug"])}</a> found no risky patterns.')
     return (f'<div class="section-h">How {nm} compares</div>'
-            '<div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">'
+            '<div style="overflow-x:auto"><table class="bcmp">'
             '<tr><th style="text-align:left">Skill</th><th>Stars</th><th>Last commit</th><th>Safety scan</th><th>Runs code</th><th>License</th></tr>'
             + "".join(rows) + "</table></div>"
             f'<p class="long" style="margin-top:10px">{" ".join(notes)} Alternatives are skills in the same category that share topics with {nm}; figures come from GitHub and our weekly scan.</p>')
@@ -2259,6 +2282,64 @@ def best_desc(label: str, items: list[dict]) -> str:
     return d
 
 
+
+def _related_bests(slug: str, items: list[dict], n: int = 4) -> list[tuple[str, str, list[dict]]]:
+    """Other /best/ guides that share the most skills with this one (then the most-viewed topics)."""
+    mine = {x["slug"] for x in items}
+    popular = [t for t, _ in HOME_TOPICS]
+    scored = []
+    for b, lb, its in best_pages_cache:
+        if b == slug:
+            continue
+        overlap = len(mine & {x["slug"] for x in its})
+        scored.append((-overlap, popular.index(b) if b in popular else 99, b, lb, its))
+    scored.sort()
+    return [(b, lb, its) for _, _, b, lb, its in scored[:n]]
+
+
+def _safety_cell(s: dict) -> str:
+    v = (s.get("safety") or {}).get("verdict")
+    label, color = {"low": ("No risky patterns", "#22c55e"), "review": ("Review first", "#eab308")}.get(v, ("Not scanned yet", "var(--muted)"))
+    return f'<a href="/safety/" style="color:{color};font-weight:600;white-space:nowrap">{label}</a>'
+
+
+def best_compare_html(label: str, items: list[dict]) -> str:
+    """At-a-glance table so readers can pick without scrolling the whole list."""
+    if len(items) < 3:
+        return ""
+    rows = []
+    for i, s in enumerate(items[:10], 1):
+        pushed = str((s.get("meta") or {}).get("pushed_at") or s.get("updated_at") or "")[:7]
+        kind = "Scripts / code" if ((s.get("safety") or {}).get("has_code") or (s.get("meta") or {}).get("has_scripts")) else "Instructions only"
+        rows.append(f'<tr><td>{i}</td><td><a href="#pick-{i}" style="font-weight:600">{esc(s["name"])}</a></td>'
+                    f'<td style="white-space:nowrap">{fmt_stars(s.get("stars"))} ★</td><td>{_safety_cell(s)}</td>'
+                    f'<td style="white-space:nowrap">{esc(kind)}</td><td style="white-space:nowrap">{esc(pushed) or "—"}</td></tr>')
+    return (f'<section class="detail" style="display:block;padding-top:0"><h2>Compare the top {min(10, len(items))} at a glance</h2>'
+            f'<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="bcmp">'
+            f'<thead><tr><th>#</th><th>Skill</th><th>Stars</th><th>Safety scan</th><th>Ships</th><th>Last commit</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            f'<p style="color:var(--muted);font-size:13px">Tap a name to jump to its install command. "Ships" says whether the skill runs code on your machine or is plain instructions.</p></section>')
+
+
+def best_rising_html(label: str, items: list[dict]) -> str:
+    rows, base_day = rising_skills(items, min_gain=5, limit=3)
+    if not rows:
+        return ""
+    li = "".join(f'<li><a href="/skills/{esc(s["slug"])}/">{esc(s["name"])}</a> gained <strong>{gain:,}</strong> stars since {esc(base_day)} '
+                 f'({fmt_stars(s.get("stars"))} ★ now)</li>' for s, gain, _ in rows)
+    return (f'<section class="detail" style="display:block;padding-top:0"><h2>Rising this week</h2><ul>{li}</ul>'
+            f'<p style="color:var(--muted);font-size:13px">See every fast-growing skill on the <a href="/rising/">rising skills</a> page.</p></section>')
+
+
+def best_related_html(slug: str, items: list[dict]) -> str:
+    rel = _related_bests(slug, items)
+    if not rel:
+        return ""
+    cards = "".join(f'<article class="card"><h3><a href="/best/{b}/">Best {esc(lb)} skills</a></h3>'
+                    f'<p>Top pick: {esc(its[0]["name"])}. {len(its)} skills compared.</p></article>' for b, lb, its in rel)
+    return f'<section><h2>Related guides</h2><div class="grid">{cards}</div></section>'
+
+
 def render_best(slug: str, label: str, items: list[dict]) -> str:
     year = datetime.now().year
     title = f"Best Claude Code Skills for {label} ({year})"
@@ -2270,7 +2351,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
     rows = []
     for i, s in enumerate(items, 1):
         rows.append(
-            f'<li style="margin:0 0 22px"><h3 style="font-size:19px;color:#fff;margin-bottom:4px">{i}. '
+            f'<li id="pick-{i}" style="margin:0 0 22px;scroll-margin-top:70px"><h3 style="font-size:19px;color:#fff;margin-bottom:4px">{i}. '
             f'<a href="/skills/{esc(s["slug"])}/">{esc(s["name"])}</a></h3>'
             f'<p style="color:var(--muted);margin-bottom:6px">{esc(s.get("short_description", ""))}</p>'
             f'<p style="font-size:13px;color:var(--muted)">{fmt_stars(s.get("stars"))} ★ · by {esc(s.get("author", ""))} · '
@@ -2283,6 +2364,8 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
 <h1>{esc(title)}</h1>
 <p>{esc(desc)} Skills use the open SKILL.md format, so most also work in Codex CLI and other agents that support it.</p>
 </section>
+{best_compare_html(label, items)}
+{best_rising_html(label, items)}
 {best_guide_html(slug, label, items)}
 {list_insights(items, label)}
 {seo_promo_full('best-' + slug) if slug in SEO_PROMO_TOPICS else ''}
@@ -2290,6 +2373,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
 <ol style="list-style:none;padding:0">{''.join(rows)}</ol>
 <p style="color:var(--muted);font-size:14px">Skills that name the topic come first, then skills that describe it; ties are ranked by GitHub stars at the last update. Always review a skill's code before installing it.</p>
 </section>
+{best_related_html(slug, items)}
 <section><h2>More guides</h2><div class="tag-cloud">{others}</div></section>
 </div>"""
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "itemListElement": [
@@ -2821,7 +2905,7 @@ def render_rising(rows: list[tuple[dict, int, int]], base_day: str) -> str:
 <h1>Rising Claude Code skills this week</h1>
 <p>The {len(rows)} Claude Code skills that gained the most GitHub stars since {esc(base_day)}, with each skill's safety scan result. Updated every week from a fresh GitHub scan.</p>
 </section>
-<section><div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
+<section><div style="overflow-x:auto"><table class="bcmp">
 <tr><th>#</th><th style="text-align:left">Skill</th><th>Stars gained</th><th>Total</th><th>Safety scan</th></tr>
 {''.join(items)}</table></div>
 <p style="color:var(--muted);font-size:14px;margin-top:12px">Star counts come from GitHub at each weekly scan. Rising fast is not the same as safe: check the scan result and read a skill's scripts before installing. See also <a href="/new/">new skills</a> and the <a href="/best/">best skills by topic</a>.</p>
