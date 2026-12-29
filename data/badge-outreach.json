@@ -48,11 +48,6 @@
   "deenukhan/animation-styles": "#2 2026-12-22"
  },
  "proposed": {
-  "emotixco/claude-skills-founder": "2026-12-23",
-  "fcakyon/labrat": "2026-12-23",
-  "smixs/creative-director-skill": "2026-12-23",
-  "Aboudjem/humanizer-skill": "2026-12-23",
-  "soyenriquerocha/the-architect": "2026-12-23",
   "alexgreensh/anidoodle": "2026-12-24",
   "elithril/blender-kiln": "2026-12-24",
   "gmickel/flow-next": "2026-12-24",
@@ -75,7 +70,11 @@
   "CharlieDreemur/Anyone3D": "2026-12-28",
   "aimrdy/dotta-experiments": "2026-12-28",
   "systoai-design/astra-animation": "2026-12-28",
-  "Prithvi-Web/cinematic-city-blender": "2026-12-28"
+  "Prithvi-Web/cinematic-city-blender": "2026-12-28",
+  "adaptyteam/paywall-expert": "2026-12-29",
+  "mankidev/codixel": "2026-12-29",
+  "YouMind-OpenLab/nano-banana-pro-prompts-recommend-skill": "2026-12-29",
+  "zenstory-ai/video-recap-skills": "2026-12-29"
  },
  "skipped": {
   "amElnagdy/delegate-skills": "live scan says review first, 2026-12-21",
