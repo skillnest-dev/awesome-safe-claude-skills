@@ -3255,6 +3255,10 @@ def main() -> int:
     _bh_path = PROJECT / "data" / "badge-holders.json"
     BADGE_HOLDERS.update(json.loads(_bh_path.read_text()) if _bh_path.exists() else {})
     _allow |= set(BADGE_HOLDERS) & {s["slug"] for s in skills}
+    # Author submissions (data/submitted.json): the author came to us and gets a page to link to.
+    _sub_path = PROJECT / "data" / "submitted.json"
+    if _sub_path.exists():
+        _allow |= set(json.loads(_sub_path.read_text()).get("skills", {})) & {s["slug"] for s in skills}
     # URLs Google has indexed (data/known-urls.json) are never dropped: the skill page is rebuilt,
     # or, for URL-shaped duplicate slugs, 301s to the repo. scripts/seo_audit.py enforces this.
     _known_slugs = {u.split("/")[2] for u in KNOWN_URLS if u.startswith("/skills/")}

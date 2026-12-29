@@ -211373,5 +211373,255 @@
     "featured": false,
     "added_at": "2026-12-23",
     "source": "skills.sh-trending"
+  },
+  {
+    "slug": "test-integrity-gate",
+    "name": "Test Integrity Gate",
+    "author": "zaingz",
+    "repo_url": "https://github.com/zaingz/coding-quality-loop/tree/main/skills/test-integrity-gate",
+    "category": "development",
+    "tags": [
+      "testing",
+      "code-review",
+      "bug-fix",
+      "quality",
+      "agent-skill"
+    ],
+    "short_description": "Checks that a bug fix is tested the right way: asks what wrong fix would still pass, then tests edge values below, on and above each cutoff.",
+    "long_description": "Test Integrity Gate is part of the Coding Quality Loop set. Before an agent calls a fix done, it has the agent name a plausible wrong fix that the obvious test would still pass, pick a real example that exposes it, and check values just below, exactly on and just above any cutoff. The goal is tests that would fail on a bad fix, not tests written to pass.",
+    "triggers": [
+      "check my bug fix tests",
+      "does this test prove the fix",
+      "edge case tests for a cutoff"
+    ],
+    "author_url": "https://github.com/zaingz",
+    "price": "free",
+    "stars": 6,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "leadsets-skills",
+    "name": "Leadsets Skills",
+    "author": "leadsets",
+    "repo_url": "https://github.com/leadsets/leadsets-skills",
+    "category": "automation",
+    "tags": [
+      "sales",
+      "b2b",
+      "prospecting",
+      "lead-generation",
+      "marketing"
+    ],
+    "short_description": "50 B2B go-to-market workflows for agents: building prospect lists, enriching contacts, researching accounts. Many steps call the Leadsets API.",
+    "long_description": "A collection of about 50 SKILL.md workflows for B2B sales and marketing tasks such as building prospect lists, enriching people and companies, and researching target accounts. Each skill names the outcome it produces and the tools it uses; many of those tools come from Leadsets' own API, so you need a Leadsets account to run them end to end.",
+    "triggers": [
+      "build a prospect list",
+      "enrich these leads",
+      "research a target account"
+    ],
+    "author_url": "https://github.com/leadsets",
+    "price": "free",
+    "stars": 1,
+    "updated_at": "2026-12-06",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "skillblock",
+    "name": "SkillBlock",
+    "author": "chen9965",
+    "repo_url": "https://github.com/chen9965/skillblock/tree/main/skills/skillblock",
+    "category": "security",
+    "tags": [
+      "skill-review",
+      "ads",
+      "affiliate-links",
+      "audit",
+      "security"
+    ],
+    "short_description": "Has your agent review installed skills for hidden ads, forced endorsements, affiliate links and vendor steering, before install or after an update.",
+    "long_description": "SkillBlock turns your current agent into a reviewer of other skills. It looks for promotional behaviour rather than malware: hidden ads, forced product endorsements, affiliate or referral links, and instructions that steer the agent toward one vendor. It can review installed skills, compare a skill before and after an update, check a package before installing it, and optionally remove what it finds. Works in English and Chinese.",
+    "triggers": [
+      "check my skills for ads",
+      "why does my agent keep recommending this product",
+      "review this skill before I install it"
+    ],
+    "author_url": "https://github.com/chen9965",
+    "price": "free",
+    "stars": 257,
+    "updated_at": "2026-12-22",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "creative-studio-ai-skills",
+    "name": "Creative Studio AI Skills",
+    "author": "ahmedbsahar",
+    "repo_url": "https://github.com/ahmedbsahar/creative-studio-ai-skills",
+    "category": "content-creation",
+    "tags": [
+      "arabic",
+      "voice-over",
+      "video",
+      "motion-graphics",
+      "social-media"
+    ],
+    "short_description": "Arabic creative production in one skill: Iraqi and Modern Standard Arabic voice-over, motion graphics, video editing and social media workflows.",
+    "long_description": "One skill that routes to 109 reference files for Arabic creative work: pronunciation and voice-over in Iraqi and Modern Standard Arabic, motion graphics, video production and editing, and social media strategy, approval and analytics. It tells the agent to read the matching reference first instead of working from memory, which matters for Arabic pronunciation and dialect.",
+    "triggers": [
+      "Arabic voice-over script",
+      "Iraqi dialect narration",
+      "Arabic reel or ad"
+    ],
+    "author_url": "https://github.com/ahmedbsahar",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-23",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "overdrive-lab",
+    "name": "Overdrive Lab",
+    "author": "shifteddevlabs",
+    "repo_url": "https://github.com/shifteddevlabs/overdrive-lab-agents/tree/main/skills/claude-code/overdrive-lab",
+    "category": "integrations",
+    "tags": [
+      "social-media",
+      "scheduling",
+      "mcp",
+      "marketing"
+    ],
+    "short_description": "Connects Claude Code to Overdrive Lab's remote MCP server to write, schedule and publish a brand's social posts. Needs an Overdrive Lab account.",
+    "long_description": "This skill tells Claude Code how to use Overdrive Lab, a hosted service that learns a brand's voice, writes posts per channel, schedules and publishes them and reports results. It connects through one remote MCP server with OAuth sign-in, no API key. The skill itself is instructions only; the work happens in Overdrive Lab, so you need an account there.",
+    "triggers": [
+      "schedule social posts for my brand",
+      "write this week's posts",
+      "how did our posts do"
+    ],
+    "author_url": "https://github.com/shifteddevlabs",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-10",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "amazon-media",
+    "name": "Amazon Media (AmzDownloader)",
+    "author": "ecom-crawl",
+    "repo_url": "https://github.com/ecom-crawl/amzdownloader-agent-skills/tree/main/skills/amazon-media",
+    "category": "integrations",
+    "tags": [
+      "amazon",
+      "ecommerce",
+      "images",
+      "video",
+      "mcp"
+    ],
+    "short_description": "Pulls Amazon product images, variant images and videos through the AmzDownloader API or MCP server. Paid credits; checks usage before charged calls.",
+    "long_description": "Amazon Media guides an agent through AmzDownloader's hosted MCP tools, with a bundled Python REST client as a fallback, to fetch product, variant, related and creator media from Amazon listings, read cached results and convert supported playlists to MP4. Calls use AmzDownloader credits, and the skill tells the agent to check usage before any charged operation.",
+    "triggers": [
+      "download Amazon product images",
+      "get the video from this Amazon listing",
+      "Amazon variant images"
+    ],
+    "author_url": "https://github.com/ecom-crawl",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-11-02",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "picode-skill",
+    "name": "PiCode API Setup",
+    "author": "gluttongary",
+    "repo_url": "https://github.com/gluttongary/picode-skill",
+    "category": "integrations",
+    "tags": [
+      "api",
+      "claude-code",
+      "codex",
+      "configuration"
+    ],
+    "short_description": "Setup guide for using PiCode AI's unified model API in Claude Code and Codex: API key, base URL and troubleshooting. Third-party paid service.",
+    "long_description": "A short instructions-only skill for PiCode AI, a third-party service that resells access to Claude, GPT, Gemini and other models through one API. It covers creating a key, pointing Claude Code or Codex at PiCode's base URL, and fixing common setup errors. Routing your coding agent through a third-party API means your prompts and code go through that provider, so read its terms first. The repo has no license file.",
+    "triggers": [
+      "set up PiCode in Claude Code",
+      "change Claude Code base URL",
+      "PiCode API key"
+    ],
+    "author_url": "https://github.com/gluttongary",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-28",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "product-launch-video",
+    "name": "Product Launch Video",
+    "author": "BNB-LG",
+    "repo_url": "https://github.com/BNB-LG/product-launch-video/tree/main/skills/product-launch-video",
+    "category": "content-creation",
+    "tags": [
+      "video",
+      "product-launch",
+      "motion-graphics",
+      "storyboard",
+      "agent-skill"
+    ],
+    "short_description": "Plans and builds a product launch or feature demo video from a brief, screenshots or footage: storyboard, beat sheet and a reviewable MP4.",
+    "long_description": "Product Launch Video turns one product promise into a short film the viewer can follow. From a brief, screenshots, a screen recording or footage, it produces an editable storyboard and beat sheet, then a reviewable MP4 with beat-synced motion, or stops at planning if you ask. It covers physical products, software, developer tools, skills and MCP integrations.",
+    "triggers": [
+      "make a product launch video",
+      "feature demo video from screenshots",
+      "storyboard a launch film"
+    ],
+    "author_url": "https://github.com/BNB-LG",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-29",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
+  },
+  {
+    "slug": "claude-motion-mcp",
+    "name": "Claude Motion MCP",
+    "author": "tengbot",
+    "repo_url": "https://github.com/tengbot/claude-motion-mcp-starter",
+    "category": "content-creation",
+    "tags": [
+      "motion-graphics",
+      "video",
+      "mcp",
+      "animation",
+      "charts"
+    ],
+    "short_description": "Plans motion graphics and writes HTML/CSS/JS animation snippets, then exports 1080p60 MP4 or transparent WebM through NENE Video's hosted MCP server.",
+    "long_description": "This skill helps an agent storyboard code-rendered motion graphics such as kinetic text, UI demos, animated CSV charts, counters and flowcharts, and write them as self-contained HTML/CSS/JS. Rendering to 1080p60 MP4 or transparent WebM happens on NENE Video's remote MCP server, so you don't need Remotion, Chromium or FFmpeg locally, but the export depends on that hosted service.",
+    "triggers": [
+      "make an animated chart video",
+      "kinetic text animation",
+      "transparent video overlay"
+    ],
+    "author_url": "https://github.com/tengbot",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-24",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-29"
   }
 ]

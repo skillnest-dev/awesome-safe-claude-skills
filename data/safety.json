@@ -14395,6 +14395,34 @@
   "signed": false,
   "has_evals": true
  },
+ "amazon-media": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "amzdownloader.com"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/amazon-media/scripts/client.py",
+    "line": 41,
+    "snippet": "self.key = key if key is not None else os.environ.get(\"AMZDOWNLOADER_API_KEY\", \"\")"
+   }
+  ],
+  "files_scanned": 4,
+  "scanned_at": "2026-12-29",
+  "commit": "f09f6da727f1742ff1c4db3f65ba95928ef36218",
+  "scope": "skills/amazon-media",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "amazon-skills": {
   "verdict": "low",
   "has_code": false,
@@ -41876,6 +41904,25 @@
   "signed": false,
   "has_evals": false
  },
+ "claude-motion-mcp": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "mcp.nene.video"
+  ],
+  "findings": [],
+  "files_scanned": 3,
+  "scanned_at": "2026-12-29",
+  "commit": "acc3284717868155c166b019c507386e8ec7ec86",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "claude-mt5-skills": {
   "verdict": "low",
   "has_code": true,
@@ -54862,6 +54909,23 @@
   "truncated": false,
   "pushed_at": "2026-12-24",
   "v": 5,
+  "signed": false,
+  "has_evals": false
+ },
+ "creative-studio-ai-skills": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-29",
+  "commit": "e0e7edaaa8858cc21c0440e258f7f972de8ba6f4",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
   "signed": false,
   "has_evals": false
  },
@@ -99821,6 +99885,34 @@
   "signed": false,
   "has_evals": false
  },
+ "leadsets-skills": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "www.leadsets.ai"
+  ],
+  "findings": [
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "scripts/build.mjs",
+    "line": 13,
+    "snippet": "import { execFileSync } from 'node:child_process'"
+   }
+  ],
+  "files_scanned": 108,
+  "scanned_at": "2026-12-29",
+  "commit": "cc01ac40ba69ec0b19852bf938195ab4c41200ed",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "leadwalnut-ai-agents": {
   "verdict": "low",
   "has_code": false,
@@ -126154,6 +126246,23 @@
   "signed": false,
   "has_evals": false
  },
+ "overdrive-lab": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 1,
+  "scanned_at": "2026-12-29",
+  "commit": "88256b38f32d8054df507dbe0c9ea7e508958e6e",
+  "scope": "skills/claude-code/overdrive-lab",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "overfit-audit": {
   "verdict": "low",
   "has_code": false,
@@ -130247,6 +130356,23 @@
   "truncated": false,
   "pushed_at": "2026-12-18",
   "v": 5,
+  "signed": false,
+  "has_evals": false
+ },
+ "picode-skill": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-29",
+  "commit": "edd4f9dd3547cdc4cfb2eb4ccb22fd5d78db73ae",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
   "signed": false,
   "has_evals": false
  },
@@ -134556,6 +134682,34 @@
   "v": 5,
   "signed": false,
   "has_evals": true
+ },
+ "product-launch-video": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "api.leaplark.ai"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/product-launch-video/checks/test_offline.py",
+    "line": 23,
+    "snippet": "self.enterContext(patch.dict(os.environ, {}, clear=True))"
+   }
+  ],
+  "files_scanned": 20,
+  "scanned_at": "2026-12-29",
+  "commit": "319fe910e433350210f38970b0aadec3a71a12ac",
+  "scope": "skills/product-launch-video",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
  },
  "product-manager-skills": {
   "verdict": "low",
@@ -153203,6 +153357,23 @@
   "signed": false,
   "has_evals": false
  },
+ "skillblock": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 4,
+  "scanned_at": "2026-12-29",
+  "commit": "58bbed975d1fc50819ddf9be045de63ab7d68cdb",
+  "scope": "skills/skillblock",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "skillbook": {
   "verdict": "review",
   "has_code": true,
@@ -164482,6 +164653,40 @@
   "truncated": false,
   "pushed_at": "2026-12-26",
   "v": 5,
+  "signed": false,
+  "has_evals": false
+ },
+ "test-integrity-gate": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/test-integrity-gate/scripts/quality_loop_compare.py",
+    "line": 65,
+    "snippet": "env = dict(os.environ, GIT_NO_REPLACE_OBJECTS=\"1\", GIT_TERMINAL_PROMPT=\"0\","
+   },
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "skills/test-integrity-gate/scripts/command_output.py",
+    "line": 34,
+    "snippet": "command, cwd=cwd, env=env, shell=True, text=True, errors=\"replace\","
+   }
+  ],
+  "files_scanned": 7,
+  "scanned_at": "2026-12-29",
+  "commit": "393895ab7c301b268223f55abf3ed8a29e141da8",
+  "scope": "skills/test-integrity-gate",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
   "signed": false,
   "has_evals": false
  },
