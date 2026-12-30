@@ -35,11 +35,17 @@ jobs:
         run: python scripts/record_published.py
       - name: Check MCP packages on npm/PyPI (aggregates for the State of Agent Skills report)
         run: python scripts/check_mcp_packages.py || echo "registry check failed, keeping last numbers"
+      - name: Freeze last month's security report (1st of the month only)
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            m=$(date -u -d "yesterday" +%Y-%m)
+            [ -f "data/reports/security-$m.json" ] || python scripts/monthly_security_report.py "$m"
+          fi
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/skill_meta.json data/safety.json data/safety_history.json data/published-pages.json data/mcp-packages.json
+          git add data/skill_meta.json data/safety.json data/safety_history.json data/published-pages.json data/mcp-packages.json data/reports
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0

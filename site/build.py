@@ -293,7 +293,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest.dev Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/reports/">Monthly security reports</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -3331,6 +3331,45 @@ def main() -> int:
     write_file(f"data/{_sr['slug']}.json", json.dumps({"report": _sr["title"], "url": f"{SITE_URL}{_sr['url']}",
                                                        "license": "CC BY 4.0", **_sr["data"]}, indent=1, ensure_ascii=False))
     urls.append(_sr["url"])
+
+    # Monthly security reports (frozen snapshots in data/reports/, see scripts/monthly_security_report.py)
+    import monthly_report as _mr
+    _mr_pages, _mr_index = _mr.build_all(PROJECT)
+    for _p in _mr_pages:
+        _p_body = f"""<div class="wrap">
+<div class="detail" style="display:block;max-width:760px">
+<div class="breadcrumb"><a href="/">Home</a> › <a href="/reports/">Reports</a> › {esc(_p['title'])}</div>
+<h1>{esc(_p['title'])}</h1>
+<p class="short">{esc(_p['lede'])}</p>
+<p style="color:var(--muted);font-size:14px;margin-bottom:28px">{SITE_NAME} · Data as of <time datetime="{_p['published']}">{_p['published']}</time> · Published monthly</p>
+<article class="long">{_p['body']}</article>
+</div>
+</div>"""
+        _p_ld = [
+            {"@context": "https://schema.org", "@type": "Article", "headline": _p["title"], "description": _p["description"],
+             "datePublished": _p["published"], "dateModified": _p["published"], "mainEntityOfPage": f"{SITE_URL}{_p['url']}",
+             "image": f"{SITE_URL}/og.png", "author": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
+             "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"}},
+            {"@context": "https://schema.org", "@type": "Dataset", "name": _p["title"] + " dataset", "description": _p["description"],
+             "url": f"{SITE_URL}{_p['url']}", "license": "https://creativecommons.org/licenses/by/4.0/",
+             "creator": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
+             "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
+                               "contentUrl": f"{SITE_URL}/data/reports/security-{_p['month']}.json"}]},
+            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in _p["faq"]]},
+        ]
+        write_file(f"{_p['slug']}/index.html", layout(title=_p["seo_title"], description=_p["description"], body=_p_body,
+                   canonical=_p["url"], extra_head="".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in _p_ld)))
+        write_file(f"data/reports/security-{_p['month']}.json",
+                   (PROJECT / "data" / "reports" / f"security-{_p['month']}.json").read_text(encoding="utf-8"))
+        urls.append(_p["url"])
+    if _mr_pages:
+        write_file("reports/index.html", layout(title="Claude Skill Security Reports (Monthly)",
+                   description="Monthly data on what public Claude Code skills do on your machine: risky patterns, prompt injection and MCP supply chain. Free to cite.",
+                   body=f"""<div class="wrap"><div class="detail" style="display:block;max-width:760px">
+<div class="breadcrumb"><a href="/">Home</a> › Reports</div><h1>Claude Skill Security Reports</h1>
+<article class="long">{_mr_index}</article></div></div>""", canonical="/reports/"))
+        urls.append("/reports/")
     write_file("index.html", render_home(skills))
 
     # Skill detail

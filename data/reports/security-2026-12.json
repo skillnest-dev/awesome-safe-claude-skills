@@ -1,0 +1,187 @@
+{
+ "month": "2026-12",
+ "as_of": "2026-12-30",
+ "skills_scanned": 7131,
+ "files_scanned": 134679,
+ "verdicts": {
+  "low": 5333,
+  "review": 1795,
+  "high": 3
+ },
+ "review_or_high_pct": 25.2,
+ "ships_code_pct": 51.5,
+ "hooks_pct": 10.3,
+ "mcp_pct": 8.5,
+ "rules": [
+  {
+   "rule": "env-read",
+   "skills": 2135,
+   "pct": 29.9
+  },
+  {
+   "rule": "shell-exec",
+   "skills": 1083,
+   "pct": 15.2
+  },
+  {
+   "rule": "hooks",
+   "skills": 735,
+   "pct": 10.3
+  },
+  {
+   "rule": "remote-pipe",
+   "skills": 693,
+   "pct": 9.7
+  },
+  {
+   "rule": "mcp",
+   "skills": 605,
+   "pct": 8.5
+  },
+  {
+   "rule": "sudo",
+   "skills": 124,
+   "pct": 1.7
+  },
+  {
+   "rule": "unpinned-mcp",
+   "skills": 78,
+   "pct": 1.1
+  },
+  {
+   "rule": "ssh-access",
+   "skills": 33,
+   "pct": 0.5
+  },
+  {
+   "rule": "keychain",
+   "skills": 18,
+   "pct": 0.3
+  },
+  {
+   "rule": "chat-webhook",
+   "skills": 14,
+   "pct": 0.2
+  },
+  {
+   "rule": "secret-files",
+   "skills": 14,
+   "pct": 0.2
+  },
+  {
+   "rule": "telemetry",
+   "skills": 1,
+   "pct": 0.0
+  },
+  {
+   "rule": "attack-examples",
+   "skills": 2,
+   "pct": 0.0
+  },
+  {
+   "rule": "obfuscated-exec",
+   "skills": 3,
+   "pct": 0.0
+  },
+  {
+   "rule": "capture-exfil",
+   "skills": 2,
+   "pct": 0.0
+  },
+  {
+   "rule": "wipe-disk",
+   "skills": 1,
+   "pct": 0.0
+  },
+  {
+   "rule": "zero-width",
+   "skills": 3,
+   "pct": 0.0
+  }
+ ],
+ "by_stars": [
+  {
+   "bucket": "under 100 stars",
+   "skills": 5624,
+   "review_pct": 24.3
+  },
+  {
+   "bucket": "100–999 stars",
+   "skills": 673,
+   "review_pct": 27.2
+  },
+  {
+   "bucket": "1,000+ stars",
+   "skills": 834,
+   "review_pct": 30.0
+  }
+ ],
+ "by_category": [
+  {
+   "category": "security",
+   "skills": 270,
+   "review_pct": 34.1
+  },
+  {
+   "category": "automation",
+   "skills": 148,
+   "review_pct": 33.1
+  },
+  {
+   "category": "meta",
+   "skills": 754,
+   "review_pct": 33.0
+  },
+  {
+   "category": "development",
+   "skills": 954,
+   "review_pct": 27.7
+  },
+  {
+   "category": "integrations",
+   "skills": 207,
+   "review_pct": 26.1
+  },
+  {
+   "category": "research",
+   "skills": 292,
+   "review_pct": 24.0
+  },
+  {
+   "category": "other",
+   "skills": 3752,
+   "review_pct": 23.2
+  },
+  {
+   "category": "charts",
+   "skills": 408,
+   "review_pct": 20.3
+  },
+  {
+   "category": "document-processing",
+   "skills": 330,
+   "review_pct": 18.5
+  }
+ ],
+ "prompt_injection": {
+  "skills_scanned_with_rules": 7119,
+  "skills_flagged": 0,
+  "hidden_text_skills": 3
+ },
+ "supply_chain": {
+  "checked_at": "2026-12-29",
+  "skills_with_mcp": 602,
+  "skills_with_unpinned_mcp": 74,
+  "packages_checked": 71,
+  "packages_missing": 4,
+  "skills_with_missing_package": 2
+ },
+ "submissions_listed_total": 25,
+ "notes": [
+  "December is the baseline month: it is the first full scan with the current rules (v7), so month-over-month changes start with the January report.",
+  "Prompt-injection rules went live on December 30. Across the whole index, none of the five new rules matched a live instruction. The first test run flagged 18 lines in 15 skills; every one was a security guide quoting an attack, a test plan, or wording like \"silently run these checks\" that only means \"don't narrate\". The rules were narrowed until those all cleared, without missing any of the test attacks.",
+  "Three skills contain long runs of invisible characters in files the agent reads. In one, the run is labelled as a provenance watermark; in the others it looks like copy-paste debris. None carried a readable instruction, but invisible text in agent instructions is worth removing.",
+  "MCP supply chain: of the npm and PyPI packages that skills start without a version pin, 4 have never been published, in 2 skills. Anyone could register those names. The maintainers were told privately, and the names are not published here.",
+  "Author submissions: SkillNest listed 25 skills submitted by their authors and declined a few, including two built to let an agent spend real money (payment cards, gift cards, crypto). Skills that need a hosted account are listed, with that noted on the page."
+ ]
+}
