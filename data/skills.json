@@ -210361,27 +210361,6 @@
     "source": "skills.sh-trending"
   },
   {
-    "slug": "cloudflare-security-audit-skill",
-    "name": "security-audit-skill",
-    "author": "cloudflare",
-    "author_url": "https://github.com/cloudflare",
-    "repo_url": "https://github.com/cloudflare/security-audit-skill",
-    "category": "other",
-    "tags": [
-      "claude-skill"
-    ],
-    "short_description": "A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
-    "long_description": "A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
-    "triggers": [],
-    "price": "free",
-    "stars": 86147,
-    "updated_at": "2026-12-09",
-    "difficulty": "intermediate",
-    "featured": false,
-    "added_at": "2026-12-12",
-    "source": "skills.sh-trending"
-  },
-  {
     "slug": "alicemarket",
     "name": "AliceMarket",
     "author": "Wind-Alice",
@@ -210740,35 +210719,6 @@
     "price": "free",
     "stars": 49,
     "updated_at": "2026-11-02",
-    "difficulty": "intermediate",
-    "featured": false,
-    "added_at": "2026-12-23",
-    "source": "skills.sh-trending"
-  },
-  {
-    "slug": "shadcn-ui-ui",
-    "name": "ui",
-    "author": "shadcn-ui",
-    "author_url": "https://github.com/shadcn-ui",
-    "repo_url": "https://github.com/shadcn-ui/ui",
-    "category": "other",
-    "tags": [
-      "ai",
-      "base-ui",
-      "components",
-      "gen-ui",
-      "generative-ai",
-      "generative-ui",
-      "laravel",
-      "nextjs",
-      "claude-skill"
-    ],
-    "short_description": "Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.",
-    "long_description": "Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.",
-    "triggers": [],
-    "price": "free",
-    "stars": 131377,
-    "updated_at": "2026-12-19",
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-12-23",

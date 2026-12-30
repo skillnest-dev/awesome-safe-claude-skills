@@ -310,6 +310,29 @@ def repo_to_skill(repo: dict) -> dict | None:
 ADDED_BASELINE = "2026-11-22"  # skills indexed before this date count as launch stock
 
 
+def dedupe_by_repo_url(skills: list[dict]) -> list[dict]:
+    """Drop entries that point at the same repo URL as an earlier one (the same repo
+    found under two names gave two slugs). A slug that already had a published page
+    wins over one that never did; otherwise the first in list order is kept."""
+    published: set[str] = set()
+    try:
+        published = set(json.loads((ROOT / "data" / "published-pages.json").read_text(encoding="utf-8")).get("slugs", []))
+    except (OSError, ValueError, AttributeError):
+        pass
+    key = lambda s: (s.get("repo_url") or "").strip().lower().rstrip("/").removesuffix(".git")
+    winner: dict[str, str] = {}
+    for s in skills:
+        k = key(s)
+        if not k:
+            continue
+        if k not in winner or (s["slug"] in published and winner[k] not in published):
+            winner[k] = s["slug"]
+    out = [s for s in skills if not key(s) or winner[key(s)] == s["slug"]]
+    if len(out) != len(skills):
+        print(f"[dedupe] {len(skills) - len(out)} entries with a repo URL already listed under another slug")
+    return out
+
+
 def main() -> int:
     seed = json.loads(SEED.read_text(encoding="utf-8"))
     by_slug: dict[str, dict] = {s["slug"]: s for s in seed}
@@ -381,6 +404,8 @@ def main() -> int:
             print(f"[keep] {len(kept)} skills from earlier runs not found this time")
         except (ValueError, KeyError, TypeError):
             pass
+
+    all_skills = dedupe_by_repo_url(all_skills)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(all_skills, indent=2, ensure_ascii=False), encoding="utf-8")
