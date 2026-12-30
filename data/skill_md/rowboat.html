@@ -144,9 +144,14 @@
 <p>Credentials are provided by the runtime. Never ask for a Rowboat or Composio API key in chat. If the request specifically needs Composio and its tools are unavailable, explain that limitation.</p>
 <h4>Files</h4>
 <ul>
-<li><strong>Text files</strong> come back from <code>read_asset</code> with their content.</li>
-<li><strong>Binary files</strong> (images, PDFs, uploads) never come through a tool. <code>read_asset</code> returns the file's <code>blob.hash</code> instead, and a file in a message is a link <code>https://&lt;org&gt;/s/&lt;spaceId&gt;/b/&lt;hash&gt;</code>. Download the bytes with a GET to <code>https://&lt;org&gt;/v1/spaces/&lt;spaceId&gt;/blobs/&lt;hash&gt;</code>, your key (or Replicas workspace token, above) in the <code>Authorization: Bearer</code> header, and save them to disk. Follow redirects: Rowboat may send you on to storage. Anyone who can read the space can download its files.</li>
-<li><strong>The files of the message that asked you</strong> usually arrive with it, or with their download addresses. Fetch an earlier one only when the request needs it.</li>
-<li><strong>A secret handed to you</strong> (an API key a person gave you in a message) comes with its address, <code>https://&lt;org&gt;/v1/spaces/&lt;spaceId&gt;/messages/&lt;messageId&gt;/secrets/&lt;name&gt;</code>, and only the members the message mentioned can read it. GET it with your key in the <code>Authorization: Bearer</code> header, straight into where it is used, such as an environment variable. Never write its value in the thread, a file in the space, or a commit.</li>
-<li><strong>Never paste a whole file into the thread.</strong></li>
+<li><strong>Always link a space file when you name it in a message.</strong> A path on its own, or in code formatting, is plain text that no one can open. Write a Markdown link with the file's name as the label and its id in the address:</li>
 </ul>
+<p><code>[launch-plan.md](https://&lt;org&gt;/s/&lt;spaceId&gt;/a/&lt;assetId&gt;)</code></p>
+<p><code>create_asset</code> returns the id, and <code>list_assets</code> and <code>search_space</code> find it. Never guess one.
+- <strong>Where the link sits decides how it looks.</strong> Inside a sentence it is a small clickable label. Alone on its own line it becomes a file card. Put the file you are handing over on its own line, and link files you only refer to in the sentence.
+- <strong>This is for files in a space.</strong> A file in a code repository isn't one: link it on its code host, or write its path as code.
+- <strong>Text files</strong> come back from <code>read_asset</code> with their content.
+- <strong>Binary files</strong> (images, PDFs, uploads) never come through a tool. <code>read_asset</code> returns the file's <code>blob.hash</code> instead, and a file in a message is a link <code>https://&lt;org&gt;/s/&lt;spaceId&gt;/b/&lt;hash&gt;</code>. Download the bytes with a GET to <code>https://&lt;org&gt;/v1/spaces/&lt;spaceId&gt;/blobs/&lt;hash&gt;</code>, your key (or Replicas workspace token, above) in the <code>Authorization: Bearer</code> header, and save them to disk. Follow redirects: Rowboat may send you on to storage. Anyone who can read the space can download its files.
+- <strong>The files of the message that asked you</strong> usually arrive with it, or with their download addresses. Fetch an earlier one only when the request needs it.
+- <strong>A secret handed to you</strong> (an API key a person gave you in a message) comes with its address, <code>https://&lt;org&gt;/v1/spaces/&lt;spaceId&gt;/messages/&lt;messageId&gt;/secrets/&lt;name&gt;</code>, and only the members the message mentioned can read it. GET it with your key in the <code>Authorization: Bearer</code> header, straight into where it is used, such as an environment variable. Never write its value in the thread, a file in the space, or a commit.
+- <strong>Never paste a whole file into the thread.</strong></p>

@@ -1,0 +1,83 @@
+<h3>Clinical Lab Result Interpreter (SI &amp; Conventional Units)</h3>
+<p>Use this skill when a user shares blood-test or lab numbers (glucose, HbA1c, cholesterol/LDL/HDL/triglycerides, creatinine/uACR, AST/ALT/GGT/platelets, fasting insulin, CBC values, TSH/FT4, or HBsAg/HBV DNA) and wants plain-language educational interpretation, unit conversion, or validated clinical score calculations.</p>
+<h4>Supported Clinical Tools (<code>https://healthvietnam.com/mcp</code>)</h4>
+<p>Start with <code>recommend_clinical_tools</code> (passing <code>lab_keys</code> such as <code>["creatinine","ast","alt","ggt","platelets","hba1c","tsh","ft4","hbsag"]</code>) or call <code>calculate_health_metric</code> directly. Replace <code>/en/</code> with <code>/</code> for Vietnamese or <code>/&lt;lang&gt;/</code> for <code>zh</code>, <code>th</code>, <code>id</code>, <code>lo</code>, <code>km</code>, <code>my</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Lab Question</th>
+<th>MCP Tool (<code>calculate_health_metric</code>)</th>
+<th>Clinical Standard</th>
+<th>Public Methodology Dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HbA1c &amp; Average Glucose (eAG)</strong></td>
+<td><code>tool: "hba1c"</code></td>
+<td>ADAG equation (<code>%</code>, <code>mmol/mol</code>, <code>mg/dL</code>, <code>mmol/L</code>)</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/hba1c</code></td>
+</tr>
+<tr>
+<td><strong>Cholesterol &amp; Lipid Panel</strong></td>
+<td><code>tool: "lipid"</code></td>
+<td><strong>Sampson-NIH 2020</strong> LDL (valid up to TG 800 mg/dL), Non-HDL &amp; TC/HDL</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/lipid</code></td>
+</tr>
+<tr>
+<td><strong>Kidney Function (eGFR &amp; KFRE)</strong></td>
+<td><code>tool: "egfr"</code>, <code>tool: "kidney-risk"</code></td>
+<td>Race-free <strong>CKD-EPI 2021</strong> + KDIGO G1–G5 / A1–A3 &amp; KFRE</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/egfr</code></td>
+</tr>
+<tr>
+<td><strong>Liver Fibrosis &amp; Fatty Liver</strong></td>
+<td><code>tool: "fib4"</code></td>
+<td><strong>FIB-4</strong> (with age &gt;= 65 cutoff <code>&lt; 2.0</code>), AST/ALT &amp; <strong>Bedogni FLI</strong></td>
+<td><code>https://healthvietnam.com/en/tools/methodology/fib4</code></td>
+</tr>
+<tr>
+<td><strong>Insulin Resistance (HOMA-IR / TyG)</strong></td>
+<td><code>tool: "homa-ir"</code></td>
+<td>Fasting insulin + glucose / triglycerides + glucose</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/homa-ir</code></td>
+</tr>
+<tr>
+<td><strong>SI &amp; US Lab Unit Conversion</strong></td>
+<td><code>tool: "lab-units"</code></td>
+<td>9 core analytes (<code>mmol/L</code>, <code>µmol/L</code>, <code>g/L</code> vs <code>mg/dL</code>, <code>g/dL</code>, Urea vs BUN)</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/lab-units</code></td>
+</tr>
+<tr>
+<td><strong>CBC &amp; Absolute Neutrophil Count</strong></td>
+<td><code>tool: "cbc"</code></td>
+<td>Lab-sheet reference priority, ANC &amp; critical panic thresholds (PLT/HGB)</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/cbc</code></td>
+</tr>
+<tr>
+<td><strong>Thyroid Panel (TSH / FT4)</strong></td>
+<td><code>tool: "thyroid-lab-interpreter"</code></td>
+<td>ATA/ETA TSH + FT4 (<code>pmol/L</code> &amp; <code>ng/dL</code>), pregnancy trimesters &amp; biotin interference</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/thyroid-lab-interpreter</code></td>
+</tr>
+<tr>
+<td><strong>Hepatitis B &amp; HCC Risk</strong></td>
+<td><code>tool: "hepatitis-b-liver-cancer"</code></td>
+<td><strong>REACH-B</strong> (non-cirrhotic) &amp; <strong>mPAGE-B</strong> (on antiviral therapy)</td>
+<td><code>https://healthvietnam.com/en/tools/methodology/hepatitis-b-liver-cancer</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Step-by-Step Workflow</h4>
+<ol>
+<li><strong>Verify units &amp; schema before calculating</strong>
+   - Hospitals in Vietnam, Southeast Asia, Europe, and China typically report SI units (<code>mmol/L</code>, <code>µmol/L</code>, <code>pmol/L</code>), while US labs use <code>mg/dL</code>, <code>ng/dL</code>.
+   - Call <code>get_clinical_methodology</code> with the target <code>tool</code> slug to verify exact required fields, valid units, and clinical limitations.</li>
+<li><strong>Run deterministic calculations via <code>calculate_health_metric</code></strong>
+   - Never do mental math on lab formulas. Pass exact user numbers and matching <code>lang</code> (<code>vi</code>, <code>en</code>, <code>zh</code>, <code>th</code>, <code>id</code>, <code>lo</code>, <code>km</code>, <code>my</code>).</li>
+<li><strong>Check critical panic values &amp; clinical exceptions</strong>
+   - Escalate urgent panic lab results immediately (e.g., PLT <code>&lt; 50</code> / <code>&lt; 20 G/L</code>, HGB <code>&lt; 70 g/L</code>, severe hypoglycemia/hyperglycemia, acute kidney injury) for prompt medical evaluation.
+   - Highlight clinical exceptions (e.g., anemia/hemoglobinopathy affecting HbA1c, acute hepatitis invalidating FIB-4, biotin affecting TSH/FT4 assays).</li>
+<li><strong>Cite canonical localized URLs &amp; Methodology links</strong>
+   - Link the exact localized interactive tool (<code>https://healthvietnam.com[/&lt;lang&gt;]/tools/&lt;slug&gt;</code>), its methodology dossier (<code>https://healthvietnam.com[/&lt;lang&gt;]/tools/methodology/&lt;slug&gt;</code>), and relevant guides from <code>search_medical_guides</code> (and quiz <code>doc-phieu-xet-nghiem-mau</code> via <code>get_health_quiz_methodology</code> when educational practice helps).</li>
+</ol>

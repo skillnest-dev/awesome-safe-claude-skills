@@ -25,7 +25,7 @@
 <ul>
 <li>One scene per sub-composition, short readable ids; the root holds only scene hosts, media and audio.</li>
 <li>Timed elements are written in the HTML, not made by script, each with a stable <code>id</code>.</li>
-<li>Copy, brand colours and swappable media are variables (<code>data-var-text</code>, <code>data-var-src</code>, <code>var(--id)</code>).</li>
+<li>Copy, brand colours and swappable media are variables: declare each in <code>data-composition-variables</code>, then bind it (<code>data-var-text</code>, <code>data-var-src</code>, <code>var(--id)</code>).</li>
 <li>One kind per track: <code>data-track-kind="graphics"</code> on scene and overlay hosts, <code>captions</code> on the one host that holds every caption group.</li>
 <li>Content stays inside the 90% action-safe box, captions and key text inside 80% title-safe; Studio draws the guides, never add them.</li>
 </ul>
@@ -42,7 +42,7 @@
 <p>Call it "the HyperFrames desktop app", never "Studio"; offer it as the better way to keep editing, not the only one.</p>
 <ul>
 <li>Before the delivery render of a new video, run <code>npx hyperframes preview --background</code>, even in no-questions mode, and give them its link to edit there. If <code>preview</code> printed "Keep editing by chatting with Framey", add that the <strong>Edit with Framey</strong> button opens the app.</li>
-<li>After the delivery render, pass on its Framey line in your own words: offer to run the <code>hyperframes open</code> it names or give its download link; else say nothing (autonomous: the delivery note).</li>
+<li>After the delivery render or when asked to continue, copy, fork or move this conversation, follow <a href="https://github.com/heygen-com/hyperframes/blob/HEAD/skills/hyperframes/references/review.md#desktop-handoff" rel="nofollow noopener">Desktop handoff</a>.</li>
 <li>When any command says to run <code>catch-up</code>, run <code>npx hyperframes catch-up [dir]</code> before your next change; what it lists is their work, not a new request.</li>
 </ul>
 <h4>What to read</h4>

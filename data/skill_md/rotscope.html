@@ -1,0 +1,72 @@
+<h3>Rotscope — Context Hygiene &amp; Compaction Skill</h3>
+<p>Context windows degrade in multi-hop recall and instruction adherence long before hitting <code>100%</code> of the nominal token limit. Use <code>rotscope</code> to measure <strong>Signal Ratio %</strong> vs. distractor waste and keep coding sessions inside the <strong>SMART</strong> zone.</p>
+<h4>When to Run a Context Health Check</h4>
+<p>Call <code>check_context_health</code> (or <code>npx rotscope@0.3.1 statusline --json</code> if MCP tools are unavailable):</p>
+<ol>
+<li><strong>User request</strong>: Whenever the user asks <em>"How is my context window doing?"</em>, <em>"Check my context rot"</em>, <em>"Should we compact?"</em>, or <em>"Why are responses slowing down?"</em></li>
+<li><strong>Post-debugging checkpoint</strong>: After running verbose test suites, build logs, stack-trace hunts, or reading 5+ files across iterative fixes.</li>
+<li><strong>Pre-feature boundary</strong>: Before transitioning from investigation or bug-fixing into implementing a new multi-file feature.</li>
+</ol>
+<h4>Interpreting Operational Zones</h4>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Window Saturation</th>
+<th>Signal Ratio</th>
+<th>Required Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SMART</strong></td>
+<td><code>&lt; 35%</code></td>
+<td><code>&gt;= 65%</code></td>
+<td>Continue working normally. Preserve clean hygiene.</td>
+</tr>
+<tr>
+<td><strong>CAUTION</strong></td>
+<td><code>35–55%</code></td>
+<td><code>50–64%</code></td>
+<td>Finish the current atomic edit, then propose a <code>MEDIUM</code> <code>/compact</code> before starting the next task.</td>
+</tr>
+<tr>
+<td><strong>ROT</strong></td>
+<td><code>55–70%</code></td>
+<td><code>&lt; 50%</code></td>
+<td>Active context rot. Call <code>get_compact_plan</code> (<code>mode: "auto"</code>) and give the user the ready-to-paste <code>/compact</code> prompt now.</td>
+</tr>
+<tr>
+<td><strong>CRITICAL</strong></td>
+<td><code>&gt;= 70%</code></td>
+<td><em>Any</em></td>
+<td>Severe saturation. Call <code>get_compact_plan</code> (<code>mode: "high"</code>) immediately or prepare a clean session handoff.</td>
+</tr>
+</tbody>
+</table>
+<h4>MCP Tool Workflow</h4>
+<h5>1. Open Interactive Dashboard (<code>open_rotscope_dashboard</code>)</h5>
+<ul>
+<li>Call <code>open_rotscope_dashboard</code> (<code>{}</code> or <code>{ "agent": "all" | "claude" | "codex" | "gemini" | "antigravity", "sessionId": "&lt;prefix&gt;" }</code>) when the user asks to open or visualize the Context Rot dashboard in the side pane (Antigravity / MCP-App-compatible IDEs).</li>
+<li>The dashboard hydrates immediately with fleet Signal Ratio %, session cards, duplicate file reads, top bloating steps, subagent token rollups, and a live <code>auto</code>/<code>low</code>/<code>medium</code>/<code>high</code> <code>/compact</code> command builder.</li>
+</ul>
+<h5>2. Audit Active Session (<code>check_context_health</code>)</h5>
+<ul>
+<li>Call <code>check_context_health</code> with <code>{}</code> to inspect the latest active transcript (or pass <code>{ "sessionId": "&lt;prefix&gt;", "agent": "claude" | "codex" | "gemini" | "antigravity" }</code>).</li>
+<li>Report the <strong>Zone</strong>, <strong>Signal Ratio %</strong>, <strong>Context Load</strong>, <strong>KV-Cache Hit %</strong>, and any <strong>Duplicate File Reads</strong> or <strong>Top Bloating Steps</strong> concisely in 3–5 lines.</li>
+</ul>
+<h5>3. Generate Lossless Compaction Plan (<code>get_compact_plan</code>)</h5>
+<ul>
+<li>When a session enters <code>CAUTION</code>, <code>ROT</code>, or <code>CRITICAL</code>—or when the user asks for a <code>/compact</code> or handoff prompt—call <code>get_compact_plan</code> with <code>{ "mode": "auto" }</code> (or <code>"low"</code>, <code>"medium"</code>, <code>"high"</code>).</li>
+<li>Present the returned <code>/compact ...</code> command in a copyable block so the user can run it without losing touched file paths, architectural invariants, or remaining checklist items.</li>
+</ul>
+<h5>4. Compare Recent Sessions (<code>list_recent_sessions</code>)</h5>
+<ul>
+<li>Call <code>list_recent_sessions</code> (<code>{ "limit": 10 }</code>) when auditing token hygiene across multiple recent tasks or agents (<code>claude-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>antigravity</code>).</li>
+</ul>
+<h4>In-Flight Habits to Prevent Context Rot</h4>
+<ul>
+<li><strong>Avoid duplicate full-file reads</strong>: If <code>check_context_health</code> flags repeated reads on the same file, switch to targeted line-range reads (<code>offset</code>/<code>limit</code> or <code>StartLine</code>/<code>EndLine</code>) instead of re-reading entire files after small edits.</li>
+<li><strong>Keep raw stdout out of main context</strong>: Filter noisy test/build/log commands (<code>--quiet</code>, <code>--bail</code>, <code>| tail -n 80</code>) rather than dumping thousands of lines into prompt history.</li>
+<li><strong>Delegate broad exploration</strong>: Offload repo-wide searches, log triage, and multi-module audits to subagents so only distilled findings enter the main conversation.</li>
+</ul>

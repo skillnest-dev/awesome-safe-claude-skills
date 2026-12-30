@@ -72,6 +72,11 @@ compares several dimensions.</p>
 <p>Same topic: keep the same artifact and edit in place. New topic: a new ID and
 link. Your human partner can override either. IDs use lowercase letters, digits
 and hyphens, named after the topic.</p>
+<p>A document can hold several pages in groups, like a small knowledge base:
+<code>doc.xml</code> is the first page, <code>pages/&lt;id&gt;.xml</code> the others, and <code>pages.json</code>
+orders and groups them. Documents already written about the same subject can
+become pages of one document, once your human partner agrees; <code>start ...
+--artifact document/&lt;id&gt; --help</code> has the format.</p>
 <h4>Start and write</h4>
 <p>Run artifacts commands with <code>adeck</code> when it is on your PATH. Without it,
 resolve <code>app/</code> relative to this skill's directory to an absolute path and run
@@ -80,12 +85,13 @@ means.</p>
 <pre><code>adeck start --background --project-dir /path/to/project --artifact document/retry-policy --purpose design --discipline backend
 </code></pre>
 <p>Run it before a new artifact's first file. A new artifact needs one
-<code>--purpose</code>: <code>design</code>, <code>plan</code>, <code>investigation</code>, <code>review</code> or <code>explainer</code>
-(verify and report take none), and one or two ids in one <code>--discipline</code>,
-separated by a comma: <code>ui</code>, <code>backend</code>, <code>infra</code>, <code>ai</code>, <code>devx</code>, <code>data</code>,
-<code>growth</code>, <code>media</code>. A storyboard already implies <code>media</code> and a report <code>data</code>:
-never give the implied one. <code>tags --help</code> says what each covers. Add
-<code>--mockup</code> when the artifact will show phone screens. Run start again only
+<code>--purpose</code>: <code>design</code>, <code>plan</code>, <code>investigation</code>, <code>review</code> or <code>explainer</code>;
+verify, report and table take no purpose. Every new artifact also needs one or
+two ids in one <code>--discipline</code>, separated by a comma: <code>ui</code>, <code>backend</code>,
+<code>infra</code>, <code>ai</code>, <code>devx</code>, <code>data</code>, <code>growth</code>, <code>media</code>, a verify and a table too.
+A storyboard already implies <code>media</code> and a report <code>data</code>: never give the
+implied one, so a report needs neither flag. <code>tags --help</code> says what each covers. Add
+<code>--mockup</code> when the artifact will show phone or iPad screens. Run start again only
 immediately before sharing a link; add <code>--open</code> when your human partner asks to have the page opened.</p>
 <p>Edit the returned native file directly with your filesystem tools. Missing
 content returns its type's complete writing description; use its full block
@@ -94,17 +100,22 @@ set and constraints. Existing content omits it: retrieve it with <code>start ...
 artifact: a document prints its heading outline, <code>--detail</code> reads it as
 markdown and <code>--source</code> as LiteXML; without <code>--artifact</code>, <code>get</code> lists artifacts.
 Use <code>&lt;command&gt; --help</code> for options.</p>
-<p>When <code>start</code> prints different CLI and server versions, only read and comment
-until you have run <code>update</code> and <code>start</code> prints one version.</p>
+<p>If <code>start</code> shows different versions and either is local, run <code>dev status</code>
+with the same launcher. Older CLIs print the package version. Continue writing
+when the linked build ID exactly matches the local server and any local CLI ID.
+Otherwise stay read-only except for comments and report the mismatch. Keep
+the dev link intact. For two differing release versions, run <code>update</code> and
+confirm one version with <code>start</code> before writing.</p>
 <p>Your human partner and the server write these files too: browser edits,
 autosave, normalization. After each write the server gives new blocks an <code>id</code>
 and re-indents <code>doc.xml</code> (table cells on their own lines, their text in
 <code>&lt;p&gt;</code>), so take anchors from the current file. Patch only intended content,
 preserve human edits and stable IDs. <code>properties.json</code>, comments and <code>.state/</code>
 are server-owned.</p>
-<p>Then run <code>check --artifact &lt;type&gt;/&lt;id&gt;</code> unless hooks already checked it. Fix
-issues; pending browser evidence or merging is incomplete, not a successful
-check. On a module warning run <code>modules</code>; <code>modules --help</code> has the vocabulary.</p>
+<p>Then run <code>check --artifact &lt;type&gt;/&lt;id&gt;</code>, unless a hook already reported that
+artifact clean after this edit. Fix issues; pending browser evidence or merging
+is incomplete, not a successful check: follow its <code>Next</code> line, and a check
+still pending after <code>--timeout 120</code> is reported as incomplete, not run again. On a module warning run <code>modules</code>; <code>modules --help</code> has the vocabulary.</p>
 <p>Give the <code>Open</code> URL exactly as printed, including its key. <code>live_link_reserved</code>
 is a reserved live link; <code>local_only</code> is local; neither means published. A
 separate Local URL is the fallback. One machine server serves all projects;
@@ -117,13 +128,21 @@ Use JSON when a program consumes it and read its <code>data</code> envelope.</p>
 <p>Continue a page with <code>--cursor</code>, and with <code>--section &lt;name&gt;</code> for a cursor printed
 under one section. <code>comment read --thread &lt;id&gt; --snapshot &lt;snapshot&gt; --detail</code>
 reads a previewed thread whole. For other options read the subcommand's help,
-such as <code>comment list --help</code>, not <code>comment --help</code>. Read complete evidence, edit
+such as <code>comment list --help</code>. Read complete evidence, edit
 native content, check, then reply with what changed: <code>comment reply --thread
 &lt;id&gt; --text &lt;message&gt;</code>; <code>comment resolve --thread &lt;id&gt;</code> closes a settled
 ordinary thread. Every open thread gets a reply or a resolve, also one you
 answered in the terminal.</p>
-<p>Apply submitted human answers and choices, then record the concrete settle
-note. Drafts or withdrawn answers wait for the human. A round reopened for a
+<p>Apply submitted human answers and choices. In a document, keep each
+submitted <code>&lt;ask&gt;</code> in place while applying its answer. Run
+<code>comment note --ask &lt;id&gt; --text &lt;what you changed&gt;</code> for one question.
+For several in one document round, use one <code>comment note</code> with repeated
+<code>--entry "id=what changed"</code> instead. If the CLI rejects the flag before
+writing, use single notes. Only after every note succeeds, move the answers
+to Settled and replace the old questions.
+Preserving an ID on ordinary text does not preserve the ask. If a note fails,
+keep the questions and read back the notes. Retry only missing ones.</p>
+<p>Drafts or withdrawn answers wait for the human. A round reopened for a
 correction takes back picks you already have: stop building on them until it
 is submitted again. A round that <code>corrects</code> an earlier submit names its
 <code>changed</code> groups: redo what those groups touched. Never invent an answer or
@@ -144,6 +163,9 @@ URLs and inspect partial/unknown effects. When a published copy only matters for
 a while (a check, an investigation, a one-off comparison), add <code>--delete-after
 &lt;days&gt;</code> when you publish it. Take a Cloud copy down only when requested:
 <code>--unpublish</code> also stops auto-publishing it; <code>--delete &lt;cloud-id&gt;</code> deletes it.
+Other sites may link to a public copy, so Cloud refuses to take one down until
+you add <code>--confirm-public</code>; add it only when your human partner asked for that
+public copy to go.
 Read <code>publish --help</code> before you say whether a deleted copy can come back or when
 one expires.
 Signing in prints a code and an address: give both to your human partner, who

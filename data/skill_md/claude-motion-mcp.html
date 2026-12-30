@@ -1,0 +1,153 @@
+<h3>Claude Motion MCP (<code>nene-video-mcp</code>)</h3>
+<p>A portable agent workflow for producing <strong>60fps code-rendered motion graphics</strong> using the public, zero-auth Streamable HTTP MCP server (<code>https://mcp.nene.video/mcp</code>, <code>nene-video-mcp</code> v1.3.0, <code>readOnly: true</code>) paired with <a href="https://nene.video/claude-motion" rel="nofollow noopener">Claude Motion — 60fps Code Motion Graphics Maker, No Login, No Sub</a>.</p>
+<p>This skill keeps planning, snippet generation, and endpoint verification strictly read-only (<code>$0</code> API cost) inside Claude Code, Claude Desktop, or Cursor, with optional browser-based watermark-free export and <code>0-credit Quick Edit</code>.</p>
+<h4>When to Use This Skill</h4>
+<ul>
+<li>Generating a 4–6 shot <strong>60fps SaaS launch, product demo, or explainer storyboard</strong> grounded in a product URL or script brief.</li>
+<li>Creating self-contained <strong>HTML/CSS/JS motion snippets</strong> (<code>kinetic_text</code>, <code>ui_demo</code>, <code>chart</code>, <code>counter</code>, <code>flowchart</code>, <code>logo</code>) with exact typography and brand hex colors.</li>
+<li>Building <strong>transparent overlays</strong> exported as <strong>WebM (VP9 Alpha)</strong> for OBS, Premiere Pro, DaVinci Resolve, or Final Cut compositing, or crisp <strong><code>1080p 30/60fps MP4</code></strong>.</li>
+<li>Parsing a structured shotlist (<code>VIDEO.md</code>) into a 3-track remake plan without local Node.js, React, Chromium, or FFmpeg installs.</li>
+</ul>
+<h4>Step 1 — Verify the Endpoint (<code>curl</code> Health Probe, <code>$0</code>)</h4>
+<p>Before invoking any MCP tool, confirm the public zero-auth endpoint is reachable and returns <code>HTTP 200</code>:</p>
+<pre><code>chmod +x probe_mcp.sh &amp;&amp; ./probe_mcp.sh
+</code></pre>
+<p>Or run a direct inline read-only probe:</p>
+<pre><code>curl -fsS --max-time 12 -w &quot;\nHTTP_STATUS:%{http_code}\n&quot; https://mcp.nene.video/mcp
+</code></pre>
+<p>Expected metadata fields:</p>
+<ul>
+<li><code>server</code>: <code>nene-video-mcp</code></li>
+<li><code>version</code>: <code>1.3.0</code></li>
+<li><code>transport</code>: <code>streamable-http</code></li>
+<li><code>auth</code>: <code>none</code></li>
+<li><code>readOnly</code>: <code>true</code></li>
+<li><code>tools</code> (5):
+  1. <code>list_nene_templates</code> — Lists available studios, motion-graphics formats, free preview options, and one-time credit pack tiers.
+  2. <code>preview_motion_storyboard</code> — Plans a 4–6 shot storyboard (timecodes, camera beats, captions, transitions) from a product URL or script brief, returning a prefilled studio link.
+  3. <code>generate_motion_snippet</code> — Outputs a self-contained 60fps HTML/CSS/JS snippet (<code>counter</code>, <code>flowchart</code>, <code>chart</code>, <code>ui_demo</code>, <code>logo</code>, or <code>kinetic_text</code>) with headline, subheadline, and brand hex color.
+  4. <code>generate_free_preview_image</code> — Generates a <code>$0</code> preview frame directly inside the MCP client (<code>3/hr</code> per IP rate limit) with a link to animate it in the browser.
+  5. <code>remake_from_videomd</code> — Parses a local <code>VIDEO.md</code> breakdown or shotlist into a 3-track remake plan (keyframe previews, HTML/CSS motion snippets, and prefilled studio links).</li>
+</ul>
+<p>If <code>HTTP_STATUS</code> is not <code>200</code>, stop and report the status code to the user rather than retrying in a loop.</p>
+<h4>Step 2 — Connect the MCP Client</h4>
+<p>Choose the config matching the active agent environment (all ready-to-copy files live in <code>configs/</code>):</p>
+<h5>Claude Code (CLI or <code>.mcp.json</code>)</h5>
+<pre><code>claude mcp add --transport http nene-video https://mcp.nene.video/mcp
+</code></pre>
+<p>Or copy <code>configs/claude-code.mcp.json</code> into your project's <code>.mcp.json</code>:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;nene-video&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://mcp.nene.video/mcp&quot;
+    }
+  }
+}
+</code></pre>
+<h5>Claude Desktop</h5>
+<p>Copy <code>configs/claude_desktop_config.json</code> into <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) or <code>%APPDATA%\Claude\claude_desktop_config.json</code> (Windows):</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;nene-video&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [
+        &quot;-y&quot;,
+        &quot;mcp-remote&quot;,
+        &quot;https://mcp.nene.video/mcp&quot;
+      ]
+    }
+  }
+}
+</code></pre>
+<h5>Cursor</h5>
+<p>Copy <code>configs/cursor-mcp.json</code> into <code>.cursor/mcp.json</code>:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;nene-video&quot;: {
+      &quot;url&quot;: &quot;https://mcp.nene.video/mcp&quot;
+    }
+  }
+}
+</code></pre>
+<p>Restart or reload MCP servers in the client after updating JSON configs.</p>
+<h4>Step 3 — Run the Motion Graphics Workflow</h4>
+<ol>
+<li><strong>Discover templates &amp; constraints</strong>: Call <code>list_nene_templates</code> to confirm current studio options and formats before committing to a shot plan.</li>
+<li><strong>Ground the storyboard</strong>: Call <code>preview_motion_storyboard</code> with the user's product URL or brief (see <code>examples/saas-launch-storyboard.json</code> for a 5-shot 10-second <code>16:9</code> template). Verify shot timecodes are contiguous, total duration matches the request, and brand hex codes are explicit.</li>
+<li><strong>Generate editable code snippets</strong>: Call <code>generate_motion_snippet</code> for each deterministic graphic beat (<code>kinetic_text</code>, <code>ui_demo</code>, <code>chart</code>, <code>counter</code>, <code>flowchart</code>, or <code>logo</code>). For CSV-driven charts, follow <code>examples/data-chart-storyboard.json</code> and pass exact numeric values so no figures are fabricated.</li>
+<li><strong>Optional keyframe preview</strong>: Call <code>generate_free_preview_image</code> only when a static concept frame helps verify composition (mind the <code>3/hr</code> per IP limit).</li>
+<li><strong>Verify output before handoff</strong>:
+   - Confirm the returned HTML/CSS/JS snippet is self-contained and renders cleanly at the target aspect ratio without console errors or clipped text.
+   - Check that every number, brand name, and hex color in the snippet matches the user brief verbatim.
+   - Provide the user with the prefilled link or direct studio URL: <strong>https://nene.video/claude-motion</strong>.</li>
+</ol>
+<h5>Example Agent Prompt</h5>
+<blockquote>
+<p>Use <code>nene-video</code> to call <code>preview_motion_storyboard</code> for a 10-second 60fps SaaS launch video, then generate a <code>kinetic_text</code> snippet and a <code>chart</code> snippet from this CSV using <code>generate_motion_snippet</code>. Return the verified self-contained HTML snippet plus the export specs for <code>1080p60 MP4</code> and Transparent WebM (<code>VP9 Alpha</code>).</p>
+</blockquote>
+<h4>Step 4 — Export Specifications (<code>60fps MP4</code> / <code>VP9 Alpha</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Standard Video Export</th>
+<th>Transparent Overlay Export</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Container &amp; Codec</strong></td>
+<td>MP4 (H.264)</td>
+<td>WebM (VP9 with Alpha channel)</td>
+</tr>
+<tr>
+<td><strong>Resolution</strong></td>
+<td><code>1080p</code> (<code>1920x1080</code>, <code>1080x1920</code>, <code>1080x1350</code>, or <code>1080x1080</code>)</td>
+<td>Matching aspect ratio with transparent background</td>
+</tr>
+<tr>
+<td><strong>Aspect Ratios</strong></td>
+<td><code>16:9</code>, <code>9:16</code>, <code>4:5</code>, <code>1:1</code></td>
+<td><code>16:9</code>, <code>9:16</code>, <code>4:5</code>, <code>1:1</code></td>
+</tr>
+<tr>
+<td><strong>Frame Rate</strong></td>
+<td><code>30fps</code> or <code>60fps</code></td>
+<td><code>30fps</code> or <code>60fps</code></td>
+</tr>
+<tr>
+<td><strong>Typical Use</strong></td>
+<td>YouTube, X/LinkedIn, Shorts, TikTok, Reels, product launches</td>
+<td>OBS scenes, talking-head overlays, lower thirds, NLE timelines</td>
+</tr>
+</tbody>
+</table>
+<p>For browser-based editing before rendering, use <strong>0-credit Quick Edit</strong> inside <a href="https://nene.video/claude-motion" rel="nofollow noopener">https://nene.video/claude-motion</a> to modify headline copy, hex palette, CSV chart data, playback speed (<code>0.75x–1.5x</code>), and the Alpha transparency toggle directly in the browser with <strong>zero credit cost</strong>.</p>
+<h4>Pricing &amp; Access Model (Verified <code>2026-12-24</code>)</h4>
+<ul>
+<li><strong>No Login · No Card · No Sub</strong> for templates, free <code>720p</code> watermarked browser preview (<code>1/day</code>), <strong>0-credit Quick Edit</strong>, and read-only remote MCP planning/snippets (<code>generate_free_preview_image</code> rate-limited to <code>3/hr</code> per IP).</li>
+<li><strong>100% one-time non-expiring credit packs</strong> (zero subscriptions, zero auto-renewals) for commercial watermark-free renders:</li>
+<li><code>$9.90</code> Starter — <code>150 cr</code></li>
+<li><code>$49.90</code> Creator — <code>1,000 cr</code></li>
+<li><code>$99.00</code> Pro Pack — <code>2,020 cr</code></li>
+<li><strong>Failure &amp; refund policy</strong>: Failed server renders auto-refund <code>100%</code> of credits; unused packs qualify for a 7-day cash refund (<code>&lt;=10%</code> spent via <code>support@nene.video</code>).</li>
+<li>Browser code-motion generation supports Claude Opus (<code>19 cr</code>) and Gemini 4 Neon (<code>9 cr</code>) with no Team plan required.</li>
+</ul>
+<h4>Honest Limitations</h4>
+<ul>
+<li><strong>Read-only MCP boundary</strong>: <code>https://mcp.nene.video/mcp</code> does not accept billing tokens or trigger paid cloud video exports headlessly. Watermark-free <code>1080p60 MP4</code> and <code>VP9 Alpha</code> renders are triggered in the browser studio at <code>https://nene.video/claude-motion</code>.</li>
+<li><strong>Preview rate limit</strong>: Free image preview generation via MCP is capped at <code>3/hr</code> per IP.</li>
+<li><strong>Format &amp; NLE compatibility</strong>: Transparent exports use <strong>WebM (VP9 Alpha)</strong> rather than ProRes 4444. Chromium/OBS/DaVinci Resolve/modern Premiere pipelines handle VP9 Alpha cleanly, while QuickTime/Safari previewers may require local conversion.</li>
+<li><strong>No arbitrary npm dependencies in studio</strong>: Skipping local Node.js/Chromium/FFmpeg setup means you cannot import custom npm packages, After Effects plugins, or local shaders inside the hosted studio. For custom React codebases and CI Lambda rendering, local open-source Remotion or Motion Canvas remains the better fit.</li>
+<li><strong>Best-fit scope</strong>: Optimized for crisp kinetic typography, UI screenshot walkthroughs, CSV charts, counters, flowcharts, and transparent overlays — not 3D character rigging or feature-length timeline editing.</li>
+</ul>
+<h4>Reference Links</h4>
+<ul>
+<li><strong>Primary Studio</strong>: <a href="https://nene.video/claude-motion" rel="nofollow noopener">https://nene.video/claude-motion</a></li>
+<li><strong>Remotion + Claude browser alternative</strong>: <a href="https://nene.video/remotion-claude-alternative" rel="nofollow noopener">https://nene.video/remotion-claude-alternative</a></li>
+<li><strong>Local screenshot UI animation generator</strong>: <a href="https://nene.video/ui-animation-generator" rel="nofollow noopener">https://nene.video/ui-animation-generator</a></li>
+<li><strong>Remote MCP setup guide</strong>: <a href="https://nene.video/can-claude-make-videos" rel="nofollow noopener">https://nene.video/can-claude-make-videos</a></li>
+<li><strong>Studio Home</strong>: <a href="https://nene.video/" rel="nofollow noopener">https://nene.video/</a></li>
+<li><strong>Remote MCP Endpoint</strong>: <code>https://mcp.nene.video/mcp</code></li>
+</ul>

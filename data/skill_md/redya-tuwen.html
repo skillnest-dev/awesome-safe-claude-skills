@@ -1,0 +1,433 @@
+<h3>红鸦 AI · 图文创作</h3>
+<p>参考作品用于理解结构和排版。直接使用原图、原文文案或其他素材前，先确认用户有权使用。同步成稿后，由用户在目标平台核对并确认发布。</p>
+<p>通过红鸦 AI 开放平台 API 生成标题、正文和多页配图。支持普通图文、商品图文、爆文复刻和 Live 实况图文。</p>
+<h4>怎么用 · 可以直接复制的指令</h4>
+<p>在本 Skill 的对话里，用户单独问「怎么用」「能做什么」「给我几个指令示例」时，直接在聊天回复里展示下面全部七条示例和分步提示。若用户问的是某个具体功能，只展示对应示例。查看帮助无需 API Key，也无需调用红鸦接口。用户发来具体创作、检测或发布请求后，再按后文处理。</p>
+<p>复制下面任意一句到已安装红鸦 Skill 的对话里，把方括号里的内容换成自己的链接或文案。使用自己的照片时，把照片和指令一起发。</p>
+<table>
+<thead>
+<tr>
+<th>我想做什么</th>
+<th>可以直接这样说</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通图文</td>
+<td>用红鸦写一篇「周末书桌收纳」图文，做 4 页，先给我看标题、正文和每页大纲。</td>
+</tr>
+<tr>
+<td>商品图文</td>
+<td>用我已建档的「青皮无花果干」做一篇办公室零食图文，卖点按商品档案写，只在最后一页展示包装，直接出图。</td>
+</tr>
+<tr>
+<td>参考创作</td>
+<td>参考这篇图文的内容结构，用自己的主题和素材做一篇办公桌整理指南。</td>
+</tr>
+<tr>
+<td>实况图文 · 用自己的照片</td>
+<td>用我上传的这几张照片做一篇周末探店实况图文。保留原图，写好标题和正文，直接转实况。</td>
+</tr>
+<tr>
+<td>实况图文 · 用 AI 配图</td>
+<td>做一篇球鞋开箱实况图文，参考我上传的球鞋图生成实拍风格配图。先给我看大纲。</td>
+</tr>
+<tr>
+<td>敏感词检测</td>
+<td>用红鸦查一下这段文案：[粘贴文案]。标出命中的词和原因，先给我看修改建议。</td>
+</tr>
+<tr>
+<td>发布已有作品</td>
+<td>把刚才那篇图文同步到公众号编辑页，填好标题、正文和图片，我来确认发布。</td>
+</tr>
+</tbody>
+</table>
+<p>想先修改内容，可以说「先给我看大纲」，看完接一句「第 2 页改成收纳前后对比，其他页按原稿，确认出图」。想直接拿成品，就说「直接出图」或「一步出实况」。</p>
+<h4>调用红鸦接口的前置条件</h4>
+<ul>
+<li><strong>API Key</strong>:需要环境变量 <code>REDYA_API_KEY</code>,值以 <code>rk-</code> 开头。每个请求通过 <code>Authorization: Bearer $REDYA_API_KEY</code> 传递(也可用 <code>X-API-Key</code> 头)。</li>
+<li><strong>Base URL</strong>:默认 <code>https://hy.ithinkai.cn</code>,可用环境变量 <code>REDYA_BASE_URL</code> 覆盖。下文 curl 统一写作 <code>${REDYA_BASE_URL:-https://hy.ithinkai.cn}</code>。</li>
+<li><strong>计费</strong>:与网页端同价——大纲按次(默认 2 积分),图片按张(默认 5 积分/张),生成失败自动退款。消耗绑定账号的积分,生成记录在网页端「我的创作」可见(来源标记 <code>api</code>)。</li>
+</ul>
+<h5>⚠️ 第一步(必做):确认有可用的 API Key</h5>
+<p>调用任何红鸦接口前,先确认环境里有 <code>REDYA_API_KEY</code>(以 <code>rk-</code> 开头)。<strong>没有、或任何接口返回 401,就停下来引导用户自助创建,不要瞎猜、不要反复重试。</strong> 直接对用户说(可照抄):</p>
+<blockquote>
+<p>你还没配置红鸦 API Key,几步就能拿到:
+1. 打开 <strong>https://hy.ithinkai.cn/developer?skill_channel=github</strong>,用微信扫码登录
+2. 点左侧栏「<strong>红鸦 Skills</strong>」(或首页输入框上方的 🦞 红鸦 Skills 入口)
+3. 点「<strong>生成 API Key</strong>」,复制 <code>rk-</code> 开头的 key(明文只显示这一次)
+4. 回到这里设置环境变量:<code>export REDYA_API_KEY=rk-你复制的key</code>(默认 base url 为 https://hy.ithinkai.cn,私有部署再设 <code>REDYA_BASE_URL</code>)</p>
+<p>配好后告诉我,我继续帮你生成。</p>
+</blockquote>
+<p>拿到 key 再进行后续流程;key 消耗的是该用户自己账号的积分。</p>
+<h4>根据用户的话选择操作</h4>
+<table>
+<thead>
+<tr>
+<th>用户的请求</th>
+<th>调用红鸦 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给一个主题写图文、普通图文</td>
+<td><code>POST /openapi/v1/outlines</code>，传 <code>creation_mode="normal"</code>。</td>
+</tr>
+<tr>
+<td>商品图文、用我的商品档案做种草笔记</td>
+<td>先匹配已有商品，或用商品照片建档。传 <code>creation_mode="product"</code> 和字符串形式的 <code>product_id</code>。缺档案或素材时询问用户。</td>
+</tr>
+<tr>
+<td>复刻爆文、爆文复刻、复刻这篇＋图文链接或分享口令</td>
+<td>整段口令原样发送到 <code>POST /openapi/v1/sources</code> 的 <code>url</code> 字段。轮询到 <code>ready</code>，再用 <code>creation_mode="viral_clone"</code>、<code>source_id</code>、<code>clone_mode</code> 创建大纲。换主题用 <code>new_topic</code>，保留主题用 <code>same_topic</code>。将新主题和画面要求写进 <code>topic</code>，保留原图顺序。</td>
+</tr>
+<tr>
+<td>用照片做实况图文、生成实拍图再转 Live</td>
+<td>传 <code>creation_mode="live_photo"</code> 和 <code>live_settings</code>，按下文「实况图文」创建整篇作品。</td>
+</tr>
+<tr>
+<td>查这段话的敏感词、检测这篇的大纲</td>
+<td>用 <code>POST /openapi/v1/content-review</code> 检查指定文字。对已有作品，先读标题、正文和页面文案。仅检测时到报告为止。</td>
+</tr>
+<tr>
+<td>发布或同步已有图文</td>
+<td>先确认用户选择的目标平台。没有指定时先询问，得到明确答复后按「发布到平台编辑器」操作。</td>
+</tr>
+</tbody>
+</table>
+<p>生成模式和创作方式分别选择。「一步出图」「直接出图」「一步出实况」均传 <code>auto:true</code>，自动衔接解析、检测、出图或转实况。分步创作传 <code>auto:false</code>，展示标题、正文与逐页大纲或保留的原图，等用户确认再继续。每次核对服务返回的 <code>creation_mode</code>。模式不符、原文解析失败或缺少素材时报告具体原因并停在当前记录。</p>
+<p>例如，用户说「复刻这篇，换成护肤主题，直接出图」并附口令，解析成功后直接提交 <code>{"creation_mode":"viral_clone","clone_mode":"new_topic","topic":"参考原图样式，换成护肤主题","source_id":"解析返回的 ID","auto":true}</code>。保存记录并轮询至拿到图片。用户只需表达创作意图。</p>
+<h4>核心交互原则(必读)</h4>
+<p>这一节决定了你作为 Agent 该怎么用这套 API,比接口细节更重要。</p>
+<h5>1. 默认走「分步模式」,别急着出图</h5>
+<p>一篇图文 = 一条 record。正确的默认流程:</p>
+<ol>
+<li><code>POST /openapi/v1/outlines</code>(<strong>不带</strong> <code>auto</code>)先生成大纲;</li>
+<li>把返回的<strong>标题、正文、每页图片说明</strong>用 markdown 排版展示给用户,征求意见;</li>
+<li>用户用自然语言提修改意见(如"第 3 页换成对比图"、"标题再抓人一点")时,<strong>由你自己改好 pages JSON</strong>,调 <code>PUT /openapi/v1/outlines/:record_id</code> 整组覆盖更新,再把改后的版本展示给用户;</li>
+<li>用户明确确认满意后,才调 <code>POST /openapi/v1/images</code> 出图。</li>
+</ol>
+<p>只有当用户<strong>明确说</strong>"直接出"、"一步到位"、"不用给我看大纲"之类时,才在 outlines 请求里带 <code>auto: true</code>,让大纲完成后立即整篇出图。</p>
+<h5>2. 出图是异步的,靠轮询拿结果</h5>
+<p>提交出图后拿到 <code>task_id</code>,接着<strong>每 15~30 秒</strong>调一次 <code>GET /openapi/v1/records/:record_id</code>,直到 <code>status</code> 进入终态之一:<code>completed</code> / <code>partial</code> / <code>error</code>。出图通常需要 1~5 分钟,轮询期间可以告知用户进度(已完成几页)。</p>
+<p>拿到结果后,把每页图片以 <strong>markdown 图片列表</strong>呈现给用户:</p>
+<pre><code>1. 封面
+   ![第1页](https://cos.../task_x/0.png)
+2. 内容页
+   ![第2页](https://cos.../task_x/1.png)
+</code></pre>
+<h5>3. <code>partial</code> 时主动兜底</h5>
+<p><code>status: partial</code> 表示部分页失败。查看 <code>pages</code> 里哪些页 <code>status</code> 为 <code>failed</code>,<strong>明确告诉用户是哪几页失败了</strong>,并询问是否要对失败页单页重生成(<code>POST /openapi/v1/images/regenerate</code>)。重生成同样是异步的,继续轮询同一条 record。</p>
+<h5>4. 链接解析与参考创作</h5>
+<p>用户提供图文、文章、视频链接或整段分享口令时，直接使用用户提供的内容。</p>
+<ol>
+<li><code>POST /openapi/v1/sources</code> 提交链接(<strong>扣 2 积分</strong>,解析失败不扣);</li>
+<li>每 5~10 秒轮询 <code>GET /openapi/v1/sources/:source_id</code>,直到 <code>status</code> 为 <code>ready</code> 或 <code>failed</code>;</li>
+<li>核对解析的标题、作者及原图数量。一条明确口令对应一步出图时，直接继续；解析到多条候选或用户要求先看时，再确认原文。</li>
+<li>用户说「复刻爆文」「爆文复刻」「按原图逐页复刻」时，使用已解析的带图图文笔记，调用 <code>POST /openapi/v1/outlines</code>，显式传入 <code>creation_mode: "viral_clone"</code>、<code>source_id</code> 和 <code>topic</code>。同主题用 <code>clone_mode: "same_topic"</code>，换主题用 <code>"new_topic"</code>。如果只有主题，先索取原笔记链接。需要替换主体时，在大纲请求的 <code>image_urls</code> 里提供自己的画面素材。默认原笔记 P1 对应新 P1，以此类推。</li>
+<li>分步验收时传 <code>auto: false</code>，展示 <code>record_id</code>、<code>creation_mode</code>、大纲和页数。只有响应明确返回 <code>creation_mode: "viral_clone"</code> 才能报告复刻大纲成功。等用户确认后，仅用该 <code>record_id</code> 调用 <code>POST /openapi/v1/images</code>。遇到错误或模式不符时停止，不要自动重试或改为普通出图。</li>
+<li>用户只想参考链接改写时，大纲请求仅需主题与 <code>source_id</code>。只给链接、用途不明时，先确认要改写文案还是逐页复刻。</li>
+</ol>
+<p>要点:</p>
+<ul>
+<li><strong>视频类</strong>(抖音/快手/B站,以及视频笔记)的价值在 <code>transcript</code>(口播文案)——阿里云语音识别转写的原视频人声。<code>content_text</code> 往往很短甚至是空的;</li>
+<li><strong>图文和文章</strong>主要读取 <code>content_text</code> 和 <code>images</code>。</li>
+<li><code>transcript</code> 为空且 <code>content_type</code> 是 <code>video</code> 时,多半是纯 BGM 没有人声,如实告诉用户,别硬编;</li>
+<li>解析结果<strong>保留 72 小时</strong>,过期后 <code>source_id</code> 失效,需要重新解析。</li>
+</ul>
+<h5>5. 知识库:先列出,再选用</h5>
+<p>用户说"参考我知识库里的资料"时:</p>
+<ol>
+<li><code>GET /openapi/v1/knowledge-bases</code> 列出他的知识库,让他挑(或按名字自动匹配);</li>
+<li><code>POST /openapi/v1/outlines</code> 带 <code>knowledge_base_ids</code>(数组,最多 5 个)。</li>
+</ol>
+<p>生成时会用用户的 topic 去这些知识库里检索最相关的片段注入提示词。<strong>用户没提知识库就别自作主张带上</strong>——检索出的资料会影响文案走向。</p>
+<h5>6. 商品带货:先建档,再创作</h5>
+<ul>
+<li>商品已有档案时复用其 ID。用户给本地照片时，用 multipart 提交到同一建档接口，<code>params</code> 填 JSON（含 <code>name</code>），<code>images</code> 逐张上传 1–9 张。用户给了<strong>商品图 URL</strong> → 先调 <code>POST /openapi/v1/products</code> 一键建档,拿到 <code>product_id</code>;</li>
+<li>然后 <code>POST /openapi/v1/outlines</code> 时带上 <code>product_id</code>(style 会自动用带货风格,无需手动指定);</li>
+<li>可选:先 <code>GET /openapi/v1/skills</code> 列出带货 Skill 让用户挑,outlines 时带 <code>skill_id</code>;</li>
+<li>用户想做商品带货但<strong>没给商品图</strong>时,提醒用户:可提供商品原图、图片直链，或者用 <code>GET /openapi/v1/products</code> 看看账号下是否已有建好档的商品可直接复用。</li>
+</ul>
+<h5>7. 中文请求使用 UTF-8,编辑后核对保存结果</h5>
+<p>中文 JSON 直接由程序序列化为 UTF-8 发送。用 curl 时,先把请求写入 UTF-8 文件,再用 <code>--data-binary @request.json</code>;不要经由系统默认编码或 ASCII 转码的命令行管道。仅设置请求头不能修复已变成问号的文字。</p>
+<p>例如,用 Python 保存请求文件:</p>
+<pre><code>import json
+from pathlib import Path
+payload = {&quot;topic&quot;: &quot;三伏天养生茶推荐&quot;}
+Path(&quot;request.json&quot;).write_text(json.dumps(payload, ensure_ascii=False), encoding=&quot;utf-8&quot;)
+</code></pre>
+<p>然后发送(Windows PowerShell 请把下方命令改为 <code>curl.exe</code>,使用自己的变量语法或填入完整 URL 和 Key):</p>
+<pre><code>curl -sS --max-time 360 &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/outlines&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+  --data-binary @request.json
+</code></pre>
+<p>编辑大纲后,先 <code>GET /openapi/v1/records/:record_id</code> 核对标题、正文和每页说明与用户确认版本一致,再提交生图。接口返回 <code>422 invalid_text_encoding</code> 表示检测到无效字符或大量替代问号:保留原稿、不扣费,从用户原文或正常备份重新构造 UTF-8 请求。不要猜字补回,不要切换模型或重复提交同一份乱码。</p>
+<hr>
+<h4>实况图文</h4>
+<p><code>POST /openapi/v1/outlines</code> 使用 <code>creation_mode:"live_photo"</code>。原照片保留时选 <code>live_settings:{"sourceMode":"upload","withCopy":true,"mode":"live"}</code>。需要 AI 先生成实拍风格配图时选 <code>sourceMode:"generate"</code>。两种来源均支持一步和分步。需要自然视频动效时先查 <code>live-photos/capabilities</code>（下节），确认报价后填 <code>mode:"ai"</code>、<code>modelCode</code>、<code>quality</code>、<code>expectedPoints</code>。本地照片用 multipart，<code>params</code> 填完整大纲 JSON，<code>images</code> 逐张上传。公网图片可以在 JSON 的 <code>image_urls</code> 提供。</p>
+<p>一步创建后保存 <code>record_id</code> 与 <code>live_url</code>。收到 <code>review_required</code> 时先处理文案。分步原图在 <code>ready_for_live</code> 等待确认；分步 AI 配图先等大纲确认，再调用 <code>POST /openapi/v1/images</code> 并等待所选静态图完成。两种分步流程均在用户确认后 <code>POST</code> 同一条 <code>live_url</code>。轮询 <code>GET live_url</code>，直到实况状态为 <code>completed</code>，携带同一 Key 下载其 <code>download</code> 指向的压缩包。若 <code>live_error</code> 或请求超时，先查原记录与已有实况任务。</p>
+<h4>发布到平台编辑器</h4>
+<ol>
+<li>用户已指定平台时，直接使用该平台。未指定时先问「你想把这篇图文同步到哪个平台？」等用户明确选择后再调用接口。不能从参考链接、示例、历史选择或作品类型推断发布平台。用户只问操作方法时，仅说明步骤。</li>
+<li>对已完成的作品请求 <code>POST /openapi/v1/records/{record_id}/publish</code>。必填字段 <code>platform</code> 使用用户所选平台的接口编码，例如公众号对应 <code>weixin</code>，微博对应 <code>weibo</code>。若平台不支持或名称含糊，先说明情况并询问，不自行改选。</li>
+<li>收到 <code>awaiting_browser</code> 后，用已登录同一红鸦账号并安装红鸦发布助手的浏览器打开同站点的 <code>editor_path</code>。点击「同步到发布页」，按用户指定的平台选择菜单项。用响应的 <code>menu_label</code> 和平台名称核对，无法确认时先询问用户。没有浏览器、缺少插件或需要登录时，说明当前进度并提供入口。</li>
+<li>在目标编辑页核对账号、标题、正文和图片顺序。确认填入后回复「已填入，待你确认发布」，由用户手动确认。仅收到跳转或请求回执时，不得报告已填入或已发布。</li>
+</ol>
+<h4>单独转换实况图与检测敏感词</h4>
+<p>仅转实况或检测文案时，直接使用下面的工具接口，不要先生成图文大纲。所有调用沿用用户自己的 API Key。以下接口无需先创建图文大纲。</p>
+<h5>图片转 Live 实况</h5>
+<ol>
+<li><code>GET /openapi/v1/live-photos/capabilities</code> 查询可用模式、AI 模型、清晰度和积分报价。<code>mode=live</code> 是免费镜头动效；<code>mode=ai</code> 是 AI 自然动态，先展示当前报价并取得用户对收费制作的授权。</li>
+<li>为每张图生成并保存一个 UUID <code>request_id</code>，以 <code>multipart/form-data</code> 调 <code>POST /openapi/v1/live-photos</code>：必填 <code>request_id</code>、图片文件 <code>image</code>；选填 <code>mode</code>（默认 live）、<code>effect</code>（0–12）。AI 再传 <code>model_code</code>、<code>quality</code>、当前报价 <code>expected_points</code>。</li>
+<li>默认 <code>action=natural</code>。只给有要求的图片设置 <code>action=custom</code> 和该图的 <code>prompt</code>；其他图保持自然微动。不要加入文章大纲、素材替换说明或商品用途作为动作指令。支持尾帧的 AI 模型可额外上传 <code>tail_image</code>。</li>
+<li>每 5–10 秒查询 <code>GET /openapi/v1/live-photos/:request_id</code>。同一请求重试沿用原 UUID 和参数，参数冲突返回 409；超时、断线、needs_review 时查原请求，不换编号重复提交。</li>
+<li>提交结果待核实或服务重启后，可 <code>POST /openapi/v1/live-photos/:request_id/recover</code> 恢复原任务；不会重新制作或再次扣视频积分。</li>
+<li>完成后 <code>GET /openapi/v1/live-photos/:request_id/content?format=pvt</code> 下载，格式还包括 <code>mp4</code>、<code>photo</code>、<code>ios</code>、<code>android</code>、<code>mac</code>、<code>windows</code>。返回的下载路径需要拼接 Base URL 并携带 Key；先保存本地再交付，不能当作匿名公开图片链接。</li>
+</ol>
+<pre><code>### REQUEST_ID 在首次制作前生成并保存，重试复用。
+curl --fail --max-time 120 &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/live-photos&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -F &quot;request_id=$REQUEST_ID&quot; -F 'mode=live' -F 'effect=0' -F 'image=@/absolute/path/photo.jpg'
+</code></pre>
+<p>批量处理时保存每张图片对应的 UUID。静置物品或场景识别不确定时，服务会使用整幅同步微动保护，不调用收费视频生成；最终费用查看 <code>video_points</code>。保存教程：https://hy.ithinkai.cn/tools/live-photo/save 。下载成功不能表述成已导入手机实况相册。</p>
+<h5>敏感词检测与修改</h5>
+<ul>
+<li><code>GET /openapi/v1/content-review/status</code> 查看配置及 <code>points_per_check</code>。费用与网页一致，先告知用户；失败不收费，缓存结果以 <code>charged_points</code> 为准。</li>
+<li><code>POST /openapi/v1/content-review</code>，JSON：<code>{"fields":[{"id":"title","label":"标题","text":"待检查标题"},{"id":"body","label":"正文","text":"待检查正文"}]}</code>。每次 1–64 段、共 1–30000 字，中文 JSON 必须 UTF-8。</li>
+<li>展示 <code>findings</code> 中的原词、原因和替换建议，让用户确认修改范围。检测不等于平台审核通过，不自动发布。</li>
+<li>用户确认后，<code>POST /openapi/v1/content-review/replace</code>，携带原样的 <code>fields</code>、完整原始检测结果 <code>review</code>、选中的 <code>finding_ids</code>、<code>action=replace</code> 或 <code>delete</code>，以及可选 <code>choices</code>（finding.id 到替换词）。服务校验签名、原文及账号，不自行拼造检测结果。</li>
+<li>用户明确要求管理个人词库时才使用：<code>GET /openapi/v1/sensitive-words</code>；<code>PUT</code> 提交 <code>{"words":[{"word":"词语","replacement":"替换词","level":"medium","reason":"说明"}]}</code>；<code>DELETE</code> 提交 <code>{"ids":[词条ID]}</code>。只操作本人词库，不扣检测积分。</li>
+</ul>
+<hr>
+<h4>接口速查</h4>
+<h5>POST /openapi/v1/outlines — 生成大纲(同步)</h5>
+<p>用途:根据主题生成图文大纲(标题 + 正文 + 每页图片说明)。同步接口,通常秒级~1 分钟返回,复杂内容可能更久。服务端总超时上限 <strong>5 分钟</strong>(包含渠道切换),<strong>curl 请带 <code>--max-time 360</code></strong>,为返回和保存结果留出余量。</p>
+<p>文本渠道按网页后台对应创作模式的当前配置调用。普通图文与商品图文分别使用各自的渠道列表,按配置顺序选择;遇到 503、额度不足等明确的渠道失败时切换下一项,单次大纲最多调用 3 个渠道。不会因格式检查失败反复重写或自动补全。旧版风格代码继续兼容。<code>style</code> 不用于指定文本渠道,默认输出上限为 16000 tokens(可由管理员按渠道配置覆盖)。</p>
+<pre><code>curl -sS --max-time 360 -X POST &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/outlines&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;topic&quot;: &quot;三伏天养生茶推荐&quot;,
+    &quot;prompt_length&quot;: &quot;short&quot;
+  }'
+</code></pre>
+<p>请求字段:</p>
+<ul>
+<li><code>topic</code>(必填)创作主题</li>
+<li><code>creation_mode</code> 可选 <code>normal</code>、<code>product</code> 或 <code>viral_clone</code>。逐页复刻须显式传 <code>viral_clone</code>。</li>
+<li><code>clone_mode</code> 仅用于复刻，同主题用 <code>same_topic</code>，换主题用 <code>new_topic</code>。</li>
+<li><code>style</code> 可选。未指定时省略，由服务端按创作模式选择默认配置。逐页复刻由服务端选择支持图片输入的模型。</li>
+<li><code>prompt_length</code>(可选)<code>short</code>|<code>long</code>,默认 <code>short</code></li>
+<li><code>product_id</code>(可选)商品图文模式必传(见 /products)</li>
+<li><code>skill_id</code>(可选)带货 Skill(见 /skills)</li>
+<li><code>image_urls</code> 可选。普通模式可提供参考图，复刻模式可提供最多 10 张自己的主体素材。</li>
+<li><code>source_id</code> 来自 <code>POST /sources</code>。逐页复刻必填，要求带原图的图文已解析完成。</li>
+<li><code>knowledge_base_ids</code>(可选)知识库 ID 数组,最多 5 个(见 /knowledge-bases)。用户没提就别带</li>
+<li><code>auto</code>(可选)<code>true</code> = 大纲完成后立即整篇出图</li>
+<li><code>callback_url</code>(可选)auto 时出图完成后 webhook 回调</li>
+</ul>
+<p>响应关键字段(auto=false):</p>
+<ul>
+<li><code>record_id</code> 本篇图文唯一标识,后续所有操作都用它</li>
+<li><code>title</code> / <code>content</code> 标题与正文</li>
+<li><code>pages[]</code> 每页说明:<code>index</code>、<code>type</code>(cover/content)、<code>content</code>(图片说明);商品模式还有 <code>matched_image_id</code>(配图 id)</li>
+<li><code>points_cost</code> 本次扣的积分</li>
+<li><code>status</code> 为 <code>draft</code></li>
+</ul>
+<p>auto=true 时额外返回 <code>task_id</code>、<code>pages_submitted</code>、<code>images_points_cost</code>,<code>status</code> 为 <code>generating_images</code>;若出图提交失败,大纲照常返回并附 <code>images_error</code>(此时可稍后手动调 /images)。</p>
+<h5>PUT /openapi/v1/outlines/:record_id — 编辑大纲</h5>
+<p>用途:按用户修改意见更新大纲。<code>pages</code> 是<strong>整组覆盖</strong>（爆文复刻 1~18 页，其他模式 1~15 页）,要把没改的页也原样带上。</p>
+<pre><code>curl -sS -X PUT &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/outlines/5fb16b40-xxxx&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;title&quot;: &quot;新标题&quot;,
+    &quot;content&quot;: &quot;新正文&quot;,
+    &quot;pages&quot;: [
+      {&quot;index&quot;: 0, &quot;type&quot;: &quot;cover&quot;, &quot;content&quot;: &quot;改后的封面说明&quot;},
+      {&quot;index&quot;: 1, &quot;type&quot;: &quot;content&quot;, &quot;content&quot;: &quot;第二页说明&quot;}
+    ]
+  }'
+</code></pre>
+<p>请求字段:<code>pages</code>(必填,整组覆盖)、<code>title</code>(可选)、<code>content</code>(可选)。</p>
+<p>响应:<code>{"record_id":"...","updated":true,"pages":5}</code>。图片生成中时返回 409,不可编辑。</p>
+<h5>POST /openapi/v1/images — 整篇出图(异步)</h5>
+<p>用途:对已确认的大纲整篇出图。积分在提交时按页数预扣,提交/生成失败自动退款。</p>
+<pre><code>curl -sS -X POST &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/images&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;record_id&quot;: &quot;5fb16b40-xxxx&quot;
+  }'
+</code></pre>
+<p>请求字段:</p>
+<ul>
+<li><code>record_id</code>(必填)</li>
+<li><code>product_id</code> 商品图文必传(记录若之前出过商品图会自动继承)</li>
+<li><code>skill_id</code>(可选)</li>
+<li><code>image_urls</code>(可选)参考图;缺省沿用大纲阶段的</li>
+<li><code>force</code>(可选)已完成的记录要整篇重出时传 <code>true</code></li>
+<li><code>callback_url</code>(可选)完成后 webhook</li>
+</ul>
+<p>响应:<code>{"record_id":"...","task_id":"task_ab12cd34","pages_submitted":5,"points_cost":25,"status":"generating_images"}</code></p>
+<h5>GET /openapi/v1/records/:record_id — 状态轮询</h5>
+<p>用途:查询生成进度与结果。建议轮询间隔 15~30 秒。</p>
+<pre><code>curl -sS &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/records/5fb16b40-xxxx&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot;
+</code></pre>
+<p>响应关键字段:</p>
+<ul>
+<li><code>status</code> 整篇状态:<code>draft</code> | <code>generating_outline</code> | <code>generating_images</code> | <code>completed</code> | <code>partial</code> | <code>error</code></li>
+<li><code>pages[]</code> 每页:<code>index</code>、<code>type</code>、<code>content</code>、<code>status</code>(not_generated/completed/generating/failed)、<code>image_url</code>(COS 直链,失败/未完成为空串)</li>
+<li><code>title</code> / <code>content</code> / <code>style</code> / <code>source</code>(api)/ <code>page_count</code> / <code>created_at</code></li>
+</ul>
+<p><code>partial</code> = 部分页失败,失败页可单独重生成。<strong>图片 URL 为 COS 直链,建议 7 天内转存</strong>。</p>
+<h5>POST /openapi/v1/images/regenerate — 单页重生成(异步)</h5>
+<p>用途:对 failed(或用户不满意)的单页重出图。商品图文自动继承原商品信息。</p>
+<pre><code>curl -sS -X POST &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/images/regenerate&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;record_id&quot;: &quot;5fb16b40-xxxx&quot;,
+    &quot;page_index&quot;: 2
+  }'
+</code></pre>
+<p>请求字段:<code>record_id</code>、<code>page_index</code>,可选 <code>callback_url</code>。</p>
+<p>响应:<code>{"record_id":"...","page_index":2,"next_filename":"2_1.png","points_cost":5,"status":"generating"}</code>。该页生成中时返回 409。完成与否继续轮询 <code>GET /records/:record_id</code>。</p>
+<h5>POST /openapi/v1/products — 商品建档(带货前置)</h5>
+<p>用途:用商品图片 URL 一键建立商品档案,拿 <code>product_id</code> 供 outlines/images 使用。</p>
+<pre><code>curl -sS -X POST &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/products&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;name&quot;: &quot;蓝金貔貅摆件&quot;,
+    &quot;image_urls&quot;: [&quot;https://example.com/1.jpg&quot;, &quot;https://example.com/2.jpg&quot;],
+    &quot;labels&quot;: [&quot;完整商品图&quot;, &quot;质地细节图&quot;]
+  }'
+</code></pre>
+<p>请求字段:</p>
+<ul>
+<li><code>name</code>(必填)商品名</li>
+<li><code>image_urls</code>(必填)1~30 张,必须 http(s) 直链</li>
+<li><code>labels</code>(可选)与图片一一对齐;缺省全部按"完整商品图"</li>
+<li><code>brand</code> / <code>category</code> / <code>selling_points</code>(数组)/ <code>source_ref</code> 均可选</li>
+</ul>
+<p>标签枚举:完整商品图/包装图/多角度图/套装组合图/质地细节图/其他细节图/工艺做工图/产品颜色图/尺寸规格图/模特上身图/使用对比图/使用步骤图/场景图/买家秀真实图/功能卖点图/成分配料图/资质认证图/其他</p>
+<p>响应:<code>{"product_id":36,"name":"...","material_count":2}</code>。注意 <code>product_id</code> 在 outlines/images 里以字符串传入(如 <code>"36"</code>)。</p>
+<h5>GET /openapi/v1/products — 我的商品档案</h5>
+<p>用途:列出账号下已建档商品,用户没给新图时可从中复用。</p>
+<pre><code>curl -sS &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/products&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot;
+</code></pre>
+<p>响应:<code>{"products":[{"product_id":36,"name":"...","cover_image":"...","material_count":2,...}]}</code></p>
+<h5>GET /openapi/v1/skills — 可用带货 Skill</h5>
+<p>用途:列出带货文案风格 Skill,可展示给用户挑选后在 outlines 里传 <code>skill_id</code>。</p>
+<pre><code>curl -sS &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/skills&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot;
+</code></pre>
+<p>响应:<code>{"skills":[{"skill_id":"real_exp","name":"真实体验种草","one_liner":"像自己用过的分享,不硬推"}]}</code></p>
+<h5>POST /openapi/v1/sources — 链接解析(异步)</h5>
+<p>把一条平台链接解析成可复用的文案素材。<strong>每次成功解析扣 2 积分,失败不扣。</strong></p>
+<p>请求:</p>
+<pre><code>{ &quot;url&quot;: &quot;https://v.douyin.com/xxxxx/&quot; }
+</code></pre>
+<p><code>url</code> 可以是纯链接,也可以直接把整段分享口令粘进来(如 <code>7.41 复制打开抖音,看看【...】 https://v.douyin.com/xxx/</code>),服务端会自己提取。</p>
+<p>支持图文分享链接、公众号文章，以及抖音、快手和 B 站等视频链接。具体可用内容以解析结果为准。</p>
+<p>响应:<code>{"source_id":"src_...","platform":"douyin","content_type":"video","status":"pending","points_cost":2}</code></p>
+<h5>GET /openapi/v1/sources/:source_id — 解析结果轮询</h5>
+<p><code>status</code>:<code>pending</code> → <code>processing</code> → <code>ready</code> / <code>failed</code>。<strong>每 5~10 秒轮一次</strong>,通常 20~60 秒完成(视频要下载+转写,可能到 2 分钟)。</p>
+<p><code>ready</code> 时的响应:</p>
+<pre><code>{
+  &quot;source_id&quot;: &quot;src_...&quot;,
+  &quot;platform&quot;: &quot;douyin&quot;,
+  &quot;content_type&quot;: &quot;video&quot;,
+  &quot;status&quot;: &quot;ready&quot;,
+  &quot;title&quot;: &quot;...&quot;,
+  &quot;author&quot;: &quot;...&quot;,
+  &quot;content_text&quot;: &quot;原文案(图文类是正文,视频类常常很短或为空)&quot;,
+  &quot;transcript&quot;: &quot;口播文案:视频人声的逐句转写&quot;,
+  &quot;images&quot;: [&quot;https://.../content-sources/src_x/media/0&quot;],
+  &quot;video_url&quot;: &quot;https://.../content-sources/src_x/video&quot;,
+  &quot;original_url&quot;: &quot;https://v.douyin.com/xxxxx/&quot;
+}
+</code></pre>
+<p><code>failed</code> 时看 <code>error</code> 字段,原样转述给用户。常见原因:链接失效、平台风控、视频没有人声。</p>
+<p><code>images</code> 和 <code>video_url</code> 是<strong>带鉴权的代理地址</strong>,直接展示给用户即可;平台原始 CDN 地址带签名且校验来源,拿到也用不了。</p>
+<h5>GET /openapi/v1/knowledge-bases — 我的知识库</h5>
+<p>响应:<code>{"list":[{"knowledge_base_id":"folder_xxx","name":"护肤材料"}]}</code></p>
+<p>拿到的 <code>knowledge_base_id</code> 用于 <code>POST /outlines</code> 的 <code>knowledge_base_ids</code>。</p>
+<h5>GET /openapi/v1/me — 账户信息</h5>
+<p>用途:查积分余额、key 信息与今日配额。402/429 时先调它再向用户说明。</p>
+<pre><code>curl -sS &quot;${REDYA_BASE_URL:-https://hy.ithinkai.cn}/openapi/v1/me&quot; \
+  -H &quot;Authorization: Bearer $REDYA_API_KEY&quot;
+</code></pre>
+<p>响应:<code>{"user_id":3528,"nickname":"...","points_balance":355,"key_name":"...","key_prefix":"rk-1a2b3c4d","daily_quota":100,"used_today":12}</code></p>
+<hr>
+<h4>错误处理</h4>
+<p>非 2xx 统一返回 <code>{"error":{"code":"...","message":"..."}}</code>。按状态码处置:</p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>code</th>
+<th>Agent 该怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td><code>missing_key</code>/<code>invalid_key</code>/<code>key_disabled</code>/<code>key_expired</code>/<code>user_disabled</code></td>
+<td>Key 缺失或无效。<strong>引导用户自助创建</strong>(见下方「没有 Key 怎么办」):访问 https://hy.ithinkai.cn/developer?skill_channel=github 微信登录 → 左栏「红鸦 Skills」→「生成 API Key」→ 复制后 <code>export REDYA_API_KEY=rk-xxx</code>。不要反复重试或猜测 key</td>
+</tr>
+<tr>
+<td>402</td>
+<td><code>insufficient_points</code></td>
+<td>积分不足。调 <code>GET /me</code> 拿 <code>points_balance</code> 告诉用户当前余额,引导用户去红鸦网页端充值后再继续</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>forbidden</code></td>
+<td>访问了他人资源,检查 record_id/product_id 是否属于当前 key 的账号</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>not_found</code></td>
+<td>资源不存在,检查 id 是否拼错</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>conflict</code></td>
+<td>生成中(或已完成)。不是错误——继续轮询 <code>GET /records/:id</code> 等终态;整篇重出已完成记录用 <code>force: true</code></td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>invalid_request</code></td>
+<td>参数错误,按 message 修正请求体</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>invalid_text_encoding</code></td>
+<td>中文编码疑似损坏。原稿不覆盖、不扣费;按上面的 UTF-8 说明从正常原文重新发送,不要继续生图</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>quota_exceeded</code></td>
+<td>今日配额用尽。告诉用户该 key 的日生成配额已用完(可用 <code>GET /me</code> 看 <code>daily_quota</code>/<code>used_today</code>),明天再试或找管理员调额</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>—</td>
+<td>大纲服务已按配置尝试渠道切换。仍失败时报告具体原因,不要自动连续重提;已有 <code>record_id</code> 的请求先查记录状态,避免结果未确认就重复出图</td>
+</tr>
+</tbody>
+</table>
+<h4>注意事项</h4>
+<ul>
+<li>爆文复刻最多 <strong>18 张原图、18 页</strong>，其他模式最多 <strong>15 页</strong>。编辑大纲和整篇出图使用相同的页数上限。</li>
+<li>大纲接口是同步的,服务端总超时上限 <strong>5 分钟</strong>,包含渠道切换;curl 请带 <strong><code>--max-time 360</code></strong>。5 分钟是最长等待时间,不是每次都要等满。</li>
+<li>图片 URL 是 COS 直链,<strong>建议 7 天内转存</strong>到用户自己的存储,长期引用别依赖原链接。</li>
+<li>请勿并发对同一 record 提交出图(有 409 保护)。</li>
+<li>生成内容的归属与合规责任由调用方承担,平台保留全部生成记录;涉及功效宣称、医疗等敏感品类时提醒用户自行把关文案合规。</li>
+</ul>

@@ -510,18 +510,7 @@ egresses from an IP you choose, and successive calls can egress from different
 ones. It also tunnels the collector's raw-socket TLS cert probe (<code>/cert-pivot</code>
 leaf fingerprint) via CONNECT, <strong>failing closed</strong> rather than dialling direct.</p>
 <blockquote>
-<p><strong>Raw-socket TLS probes are handled too — nothing dials the target directly
-behind a proxy.</strong> The cert-SHA probes (<code>wp_pssl.py</code>, <code>wp_recon.py</code>) and JARM
-(<code>jarm.py</code>) all take their socket from <code>cti_proxy.proxied_connection</code>: under an
-HTTP pool it is <strong>CONNECT-tunnelled and fails closed</strong> (never a direct dial);
-under a SOCKS pool the in-process socket hook carries it (installed at import via
-<code>wp_common</code>, and <code>jarm.py</code>'s own bootstrap) <strong>when PySocks is present in that
-interpreter</strong> — if it is not (e.g. the <code>intel.py</code> pipeline runs tools under
-<code>$INTEL_PY</code>), the hook is absent and these probes <strong>fail closed instead of
-leaking</strong>, so install <code>pysocks</code> there; with no proxy it dials direct. As a
-policy choice the <code>/webpivot</code> analyze path additionally <strong>skips JARM under an
-HTTP pool</strong> (ten tunnelled handshakes are slow) and runs it under SOCKS / no
-proxy — that gate honors the env/pool proxy, not just an explicit <code>--proxy</code>.</p>
+<p><strong>Raw-socket TLS probes stay behind the proxy too</strong> — <code>wp_pssl</code>, <code>wp_recon</code> and JARM tunnel via CONNECT and fail closed under an HTTP pool; details in <code>/cti-proxy</code> (PySocks under <code>$INTEL_PY</code>, JARM skip under an HTTP pool).</p>
 </blockquote>
 <pre><code>uv run scripts/proxy/proxy.py add http://user:pass@host:3128 --label res-1
 uv run scripts/proxy/proxy.py add 1.2.3.4:8080        # bare host:port -&gt; http://
@@ -548,6 +537,9 @@ uv run scripts/proxy/proxy.py disable                 # back to the real IP
   behavior; <code>socks5://</code>/<code>socks5h://</code> auto-install PySocks on <code>add</code> but rotate only
   per run — no in-process failover, and <code>no_proxy</code> is not enforced (the global
   socket hook routes everything).</li>
+<li><strong>DNS and redirects.</strong> With a proxy configured, the skill's own DNS lookups go through it
+  (DNS-over-HTTPS, <code>wp_dns</code>); no answer reads as "unknown", never "dead". A page cannot steer
+  the fetcher into a private or cloud-metadata address (<code>wp_netguard</code>).</li>
 <li>Full reference: <code>/cti-proxy</code> (<code>commands/cti-proxy.md</code>).</li>
 </ul>
 <hr>
@@ -713,7 +705,7 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/google-account [email\|gaia-id]</code></td>
-<td>Google-account leads through an installed GHunt</td>
+<td>Google-account leads via GHunt</td>
 </tr>
 <tr>
 <td><code>/telegram [phone\|@user\|t.me link]</code></td>
@@ -745,11 +737,11 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/traffic [domain]</code></td>
-<td>Traffic estimation, ranking, audience data</td>
+<td>Traffic rank (Tranco; <code>--netapi</code> adds NetAPI Top 1M)</td>
 </tr>
 <tr>
 <td><code>/visitors [domain]</code></td>
-<td>Full visitor intelligence: tech, geo, sources, analytics</td>
+<td>Visitor tech, geo, sources, analytics</td>
 </tr>
 <tr>
 <td><code>/techstack [domain]</code></td>
@@ -784,8 +776,24 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 <td>Phishing/scam/malicious domain check</td>
 </tr>
 <tr>
+<td><code>/tor-history [ip]</code></td>
+<td>Was this IP a Tor relay on a date (ExoneraTor / Onionoo)?</td>
+</tr>
+<tr>
+<td><code>/breach-names [email]</code></td>
+<td>Breach names and dates from XposedOrNot; sends the address to a third party</td>
+</tr>
+<tr>
+<td><code>/c2pa [file]</code></td>
+<td>Content Credentials (C2PA) of an image or video, read locally</td>
+</tr>
+<tr>
+<td><code>/free-feeds [target]</code></td>
+<td>Local OpenPhish (opt-in) and Feodo Tracker feeds only</td>
+</tr>
+<tr>
 <td><code>/webpivot [url]</code></td>
-<td>Web-infra pivoting — extract page artifacts</td>
+<td>Extract page artifacts</td>
 </tr>
 <tr>
 <td><em>(automatic — no flag)</em></td>
@@ -809,15 +817,27 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/intelx [selector]</code></td>
-<td>Intelligence X — search ONE strong selector</td>
+<td>Intelligence X, ONE strong selector</td>
 </tr>
 <tr>
 <td><code>/osint-industries [type] [selector]</code></td>
-<td>OSINT Industries account existence for ONE selector</td>
+<td>Account existence for ONE selector</td>
 </tr>
 <tr>
 <td><code>/filmot [mode] [query]</code></td>
-<td>Filmot — search YouTube subtitles, titles, channel history</td>
+<td>Search YouTube subtitles, titles, channel history</td>
+</tr>
+<tr>
+<td><code>/social-search [text]</code></td>
+<td>Social posts carrying a selector; free sources first</td>
+</tr>
+<tr>
+<td><code>/discord [id\|invite\|text]</code></td>
+<td>Discord account, invite or server lookup</td>
+</tr>
+<tr>
+<td><code>/api-map [url]</code></td>
+<td>Backends a page calls while loading</td>
 </tr>
 <tr>
 <td><code>/anyrun [indicator]</code></td>
@@ -829,7 +849,7 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/cert-pivot [domain]</code></td>
-<td>Cert-fingerprint pivot — hosts serving the same cert</td>
+<td>Hosts serving the same cert</td>
 </tr>
 <tr>
 <td><code>/sensitive-paths [list]</code></td>
@@ -905,11 +925,11 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/dork-sweep [target] [--telegram\|--docs\|--filetype\|--all] [--after DATE] [--clean]</code></td>
-<td>Dork sweep: Telegram ecosystem, doc-hosts, filetype families</td>
+<td>Telegram, doc-host and filetype dorks</td>
 </tr>
 <tr>
 <td><code>/docleak [target] [--platform list] [--severity high]</code></td>
-<td>18-platform document leak hunt with severity classification</td>
+<td>18-platform document leak hunt</td>
 </tr>
 <tr>
 <td><code>/dns-history [domain]</code></td>
@@ -1440,7 +1460,7 @@ backing <strong>T2:</strong> op / <strong>T1:</strong> tool or marker, the rails
 </tr>
 <tr>
 <td><code>/engage [url]</code></td>
-<td>GATED — synthetic-persona account in the members area</td>
+<td>GATED — synthetic-persona account in the members area (CAPTCHA and temporary e-mail / phone on a confirmed run)</td>
 </tr>
 </tbody>
 </table>

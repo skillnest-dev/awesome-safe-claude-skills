@@ -1,0 +1,23 @@
+<h3>Agentkit management</h3>
+<ol>
+<li>Run <code>agentkit --version</code> and the relevant command's <code>--help</code>. Use <code>agentkit capabilities</code> to distinguish supported management from dashboard-only features.</li>
+<li>Resolve the target with <code>agentkit agents list --json</code>; use its UUID or an existing user alias. Health is unauthenticated and does not establish account access. With only a user session, use the exact agent UUID from the user or dashboard URL.</li>
+<li>Read the current agent with <code>agentkit agents info &lt;id&gt; --json</code>. Save the fields the requested change affects, then apply the smallest patch that accomplishes it.</li>
+<li>Read the changed setting again. Report the agent ID, changed fields, confirmed state and any unresolved outcome. A successful write response alone is not runtime verification.</li>
+</ol>
+<p>Use <code>agentkit auth status</code> to check the workspace, credential source and scopes.
+For manual input, use <code>agentkit auth login</code>. For browser approval, use
+<code>agentkit auth login --browser</code>. In scripts, set <code>AGENTKIT_API_KEY</code> or pass a key
+on stdin with <code>agentkit auth login --with-token</code>. For session-only management,
+set <code>AGENTKIT_SESSION_TOKEN</code> or store a short-lived user token on stdin with
+<code>agentkit auth login --with-session-token</code>. Keep credentials out of browser
+bundles, command examples, reports and repositories. Select the API origin
+through trusted user config or <code>--url</code>. Prefer an explicit project on writes
+when a script might run under a different default agent.</p>
+<p>For write recovery and settings examples, read <a href="https://github.com/agikits/agentkit-cli/blob/main/skills/agentkit/references/operations.md" rel="nofollow noopener">operations</a>. Honor the user's authorized scope; this skill does not grant permission to publish channels, delete agents or message their customers. Deletion cascades and requires <code>--yes</code>.</p>
+<p>Custom API actions use <code>actions list|get|create|update|enable|disable|delete</code>.
+Create actions disabled. Before enabling, verify the destination, variables,
+named secret references and saved sample response. Pass the loaded <code>updatedAt</code>
+to update, enable, disable and delete. Use <code>secrets set</code> with stdin or <code>--env</code>.
+Never put a secret value in an argument, file, transcript or report.</p>
+<p>For feature workflows, read the knowledge, conversations or channels skill.</p>

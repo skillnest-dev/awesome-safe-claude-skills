@@ -76,6 +76,11 @@ those only as part of a workflow below.</p>
    <code>explain --json</code> and propose a per-rule policy override (see configure the policy). Otherwise
    explain the risk the rule guards against and suggest reporting the case at
    https://github.com/kenryu42/cc-safety-net/issues.</li>
+<li>Before writing that report, read
+   https://github.com/kenryu42/cc-safety-net/blob/main/CONTRIBUTING.md#reporting-a-bug. Attach
+   <code>npx -y cc-safety-net logs --id &lt;id&gt; --json</code> for the block that happened during the user's
+   work, with private path names replaced. Do not report a command you wrote only to reproduce
+   the block.</li>
 </ol>
 <h4>Configure rules</h4>
 <p>Use information already provided in the user's prompt. Ask only when the scope, action, rule

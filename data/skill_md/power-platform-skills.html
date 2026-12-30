@@ -106,10 +106,9 @@ node &quot;${PLUGIN_ROOT}/scripts/lint-pcf.js&quot; --manifest &lt;current manif
 <p>For model-driven targets and Power Pages form-field journeys, follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/bind-flow.md" rel="nofollow noopener">bind-flow.md</a>. Use Maker for binding unless the user explicitly brought their own binding automation. Publish after binding before claiming a published level. For canvas-only targets, skip model-driven form binding and follow the canvas setup below.</p>
 <h4>Phase 8 — verify and optional runtime check</h4>
 <p>For canvas-only targets, use the push registration read-back or <code>pcf-inventory.js</code> for registration evidence, not FormXML verification. For model-driven targets and Power Pages form-field journeys, verify metadata:</p>
-<pre><code>node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --table &lt;logical&gt; --form &lt;name|guid&gt; (--column &lt;col&gt;|--control-id &lt;id&gt;) [--clients web,phone,tablet] [--param name=column:&lt;col&gt;] [--param name=static:&lt;value&gt;[:&lt;type&gt;]] [--workspace &lt;dir&gt;]
-node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --intent @pcf-intent.json [--workspace &lt;dir&gt;]
+<pre><code>node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --table &lt;logical&gt; --form &lt;name|guid&gt; (--column &lt;col&gt;|--control-id &lt;id&gt;) [--clients web,phone,tablet] [--param name=column:&lt;col&gt;] [--param name=static:&lt;value&gt;[:&lt;type&gt;]]
+node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --control &lt;prefix_ns.ctor&gt; [--version &lt;x.y.z&gt;] --intent @pcf-intent.json
 </code></pre>
-<p><code>--workspace</code> is accepted and ignored: pcf writes no SDK metadata cache and creates no <code>.maker-workspace</code> folder.</p>
 <p>For model-driven apps and Pages sites, offer a browser runtime check with Playwright MCP when a reachable target exists. If skipped or unavailable, report <code>runtime-not-checked</code> honestly. Canvas runtime checks are manual in Power Apps Studio.</p>
 <h4>Phase 9 — Pages site configuration and canvas setup</h4>
 <p>For Power Pages targets after deployment, follow <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/pages-flow.md" rel="nofollow noopener">pages-flow.md</a>, <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/references/pcf-power-pages.md" rel="nofollow noopener">../../references/pcf-power-pages.md</a>, and the host matrix to guide site configuration. This release supports Power Pages only for standard field controls: the form-field journey and the standalone Liquid journey (<code>{% codecomponent %}</code>), both guided. Dataset controls on Pages (form sub-grid and list) are not supported in this release. Do not claim Pages runtime certification without opening the site and recording behavior.</p>
@@ -119,8 +118,7 @@ node &quot;${PLUGIN_ROOT}/scripts/verify-pcf.js&quot; --env &lt;url&gt; --contro
 <li>Upgrade: <a href="https://github.com/microsoft/power-platform-skills/blob/HEAD/plugins/pcf/skills/pcf/upgrade-flow.md" rel="nofollow noopener">upgrade-flow.md</a>, then gates, redeploy and verify.</li>
 <li>Inventory:
   <code>powershell
-  node "${PLUGIN_ROOT}/scripts/pcf-inventory.js" --env &lt;url&gt; [--control &lt;name&gt;] [--include-managed] [--where-used] [--workspace &lt;dir&gt;]</code>
-  <code>--workspace</code> is accepted and ignored: pcf writes no SDK metadata cache and creates no <code>.maker-workspace</code> folder.</li>
+  node "${PLUGIN_ROOT}/scripts/pcf-inventory.js" --env &lt;url&gt; [--control &lt;name&gt;] [--include-managed] [--where-used]</code></li>
 <li>Lint a manifest directly:
   <code>powershell
   node "${PLUGIN_ROOT}/scripts/lint-pcf.js" (--manifest &lt;file&gt; | --project &lt;dir&gt;) [--hosts model,pages] [--against &lt;old manifest&gt;] [--strict]</code></li>

@@ -90,9 +90,9 @@ paseo script stop &lt;name&gt; [--cwd &lt;path&gt; | --workspace &lt;workspace-i
 <p><strong><code>delete_heartbeat</code></strong> stops it. MCP intentionally exposes no heartbeat update tool; delete and recreate when its task or cadence changes.</p>
 <p>Schedules have the full list/inspect/update/pause/resume/run-once/log/delete surface. Heartbeats deliberately do not.</p>
 <h4>Waiting</h4>
-<p>Attached subagents created with <code>create_agent</code> start with a durable subscription (<code>subscribe: true</code>) that notifies you when they settle (idle with no active work or PR watches), error, need input, or close while active — including across hosts.
-<code>send_agent_prompt</code> never changes subscriptions and returns <code>subscribed: true | false</code>; call <code>subscribe_agent</code> if you want updates from an unsubscribed agent, and <code>unsubscribe_agent</code> to stop receiving them.
-Finish your turn and wait for notifications instead of polling.</p>
+<p><code>create_agent</code> subscribes you to attached agents by default (<code>subscribe: true</code>). Durable notifications arrive across hosts when agents settle (idle with no active work or PR watches), error, need input or close while active.
+<code>send_agent_prompt</code> reports <code>subscribed: true | false</code> without changing it. Use <code>subscribe_agent</code> or <code>unsubscribe_agent</code>.
+End your turn instead of polling. <code>paseo wait</code> and <code>paseo agent wait</code> hold the calling shell and can delay replies.</p>
 <h4>CLI semantics</h4>
 <p>The CLI and tools use the same ownership semantics even where their syntax differs:</p>
 <pre><code>paseo workspace create --isolation worktree --mode branch-off --new-branch fix-x --base origin/main

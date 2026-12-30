@@ -43,6 +43,12 @@ Same topic: keep the same artifact and edit in place. New topic: a new ID and
 link. Your human partner can override either. IDs use lowercase letters, digits
 and hyphens, named after the topic.
 
+A document can hold several pages in groups, like a small knowledge base:
+`doc.xml` is the first page, `pages/<id>.xml` the others, and `pages.json`
+orders and groups them. Documents already written about the same subject can
+become pages of one document, once your human partner agrees; `start ...
+--artifact document/<id> --help` has the format.
+
 ## Start and write
 
 Run artifacts commands with `adeck` when it is on your PATH. Without it,
@@ -55,12 +61,13 @@ adeck start --background --project-dir /path/to/project --artifact document/retr
 ```
 
 Run it before a new artifact's first file. A new artifact needs one
-`--purpose`: `design`, `plan`, `investigation`, `review` or `explainer`
-(verify and report take none), and one or two ids in one `--discipline`,
-separated by a comma: `ui`, `backend`, `infra`, `ai`, `devx`, `data`,
-`growth`, `media`. A storyboard already implies `media` and a report `data`:
-never give the implied one. `tags --help` says what each covers. Add
-`--mockup` when the artifact will show phone screens. Run start again only
+`--purpose`: `design`, `plan`, `investigation`, `review` or `explainer`;
+verify, report and table take no purpose. Every new artifact also needs one or
+two ids in one `--discipline`, separated by a comma: `ui`, `backend`,
+`infra`, `ai`, `devx`, `data`, `growth`, `media`, a verify and a table too.
+A storyboard already implies `media` and a report `data`: never give the
+implied one, so a report needs neither flag. `tags --help` says what each covers. Add
+`--mockup` when the artifact will show phone or iPad screens. Run start again only
 immediately before sharing a link; add `--open` when your human partner asks to have the page opened.
 
 Edit the returned native file directly with your filesystem tools. Missing
@@ -71,8 +78,12 @@ artifact: a document prints its heading outline, `--detail` reads it as
 markdown and `--source` as LiteXML; without `--artifact`, `get` lists artifacts.
 Use `<command> --help` for options.
 
-When `start` prints different CLI and server versions, only read and comment
-until you have run `update` and `start` prints one version.
+If `start` shows different versions and either is local, run `dev status`
+with the same launcher. Older CLIs print the package version. Continue writing
+when the linked build ID exactly matches the local server and any local CLI ID.
+Otherwise stay read-only except for comments and report the mismatch. Keep
+the dev link intact. For two differing release versions, run `update` and
+confirm one version with `start` before writing.
 
 Your human partner and the server write these files too: browser edits,
 autosave, normalization. After each write the server gives new blocks an `id`
@@ -81,9 +92,10 @@ and re-indents `doc.xml` (table cells on their own lines, their text in
 preserve human edits and stable IDs. `properties.json`, comments and `.state/`
 are server-owned.
 
-Then run `check --artifact <type>/<id>` unless hooks already checked it. Fix
-issues; pending browser evidence or merging is incomplete, not a successful
-check. On a module warning run `modules`; `modules --help` has the vocabulary.
+Then run `check --artifact <type>/<id>`, unless a hook already reported that
+artifact clean after this edit. Fix issues; pending browser evidence or merging
+is incomplete, not a successful check: follow its `Next` line, and a check
+still pending after `--timeout 120` is reported as incomplete, not run again. On a module warning run `modules`; `modules --help` has the vocabulary.
 
 Give the `Open` URL exactly as printed, including its key. `live_link_reserved`
 is a reserved live link; `local_only` is local; neither means published. A
@@ -102,14 +114,23 @@ adeck comment list --sections all --detail --project-dir /path/to/project --arti
 Continue a page with `--cursor`, and with `--section <name>` for a cursor printed
 under one section. `comment read --thread <id> --snapshot <snapshot> --detail`
 reads a previewed thread whole. For other options read the subcommand's help,
-such as `comment list --help`, not `comment --help`. Read complete evidence, edit
+such as `comment list --help`. Read complete evidence, edit
 native content, check, then reply with what changed: `comment reply --thread
 <id> --text <message>`; `comment resolve --thread <id>` closes a settled
 ordinary thread. Every open thread gets a reply or a resolve, also one you
 answered in the terminal.
 
-Apply submitted human answers and choices, then record the concrete settle
-note. Drafts or withdrawn answers wait for the human. A round reopened for a
+Apply submitted human answers and choices. In a document, keep each
+submitted `<ask>` in place while applying its answer. Run
+`comment note --ask <id> --text <what you changed>` for one question.
+For several in one document round, use one `comment note` with repeated
+`--entry "id=what changed"` instead. If the CLI rejects the flag before
+writing, use single notes. Only after every note succeeds, move the answers
+to Settled and replace the old questions.
+Preserving an ID on ordinary text does not preserve the ask. If a note fails,
+keep the questions and read back the notes. Retry only missing ones.
+
+Drafts or withdrawn answers wait for the human. A round reopened for a
 correction takes back picks you already have: stop building on them until it
 is submitted again. A round that `corrects` an earlier submit names its
 `changed` groups: redo what those groups touched. Never invent an answer or
@@ -133,6 +154,9 @@ URLs and inspect partial/unknown effects. When a published copy only matters for
 a while (a check, an investigation, a one-off comparison), add `--delete-after
 <days>` when you publish it. Take a Cloud copy down only when requested:
 `--unpublish` also stops auto-publishing it; `--delete <cloud-id>` deletes it.
+Other sites may link to a public copy, so Cloud refuses to take one down until
+you add `--confirm-public`; add it only when your human partner asked for that
+public copy to go.
 Read `publish --help` before you say whether a deleted copy can come back or when
 one expires.
 Signing in prints a code and an address: give both to your human partner, who

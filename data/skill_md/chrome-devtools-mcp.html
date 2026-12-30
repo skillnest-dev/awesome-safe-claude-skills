@@ -13,7 +13,7 @@
 </li>
 <li><strong>Analyze the Summary</strong>:<ul>
 <li>In the default text output, category scores use a 0-100 scale (100 is a perfect score), followed by <code>Passed: N</code> and <code>Failed: N</code> audit counts.</li>
-<li>If the server was started with <code>--experimentalStructuredContent</code>, inspect <code>summary.scores[].score</code> (0-1 scale) and <code>summary.audits.failed</code> in the structured content instead.</li>
+<li>If the server was started with <code>--experimentalStructuredContent</code>, read <code>lighthouseResult.summary.scores[].score</code> (0-1 or <code>null</code> for unscored categories) and <code>lighthouseResult.summary.audits.failed</code> from <code>structuredContent</code>.</li>
 </ul>
 </li>
 <li><strong>Review the Report (CRITICAL)</strong>:<ul>

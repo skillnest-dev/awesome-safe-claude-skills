@@ -1,30 +1,32 @@
-<h3>HotClip v0.40.0 — Local AI Clipping Pipeline &amp; 12-Tool MCP Server</h3>
-<p>HotClip (AGPL-3.0) turns multi-hour livestream replays, podcasts, and long-form videos into publish-ready vertical shorts, editable Jianying/CapCut drafts, FCPXML v1.10 timelines, offline phone-frame <code>review.html</code> pages, or unified <code>shot-manifest.json</code> handoffs — running 100% locally on the user's machine.</p>
+<h3>HotClip v0.43.0 — Local AI Clipping Pipeline &amp; 16-Tool MCP Server</h3>
+<p>HotClip (AGPL-3.0) turns multi-hour livestream replays, podcasts, and long-form videos into publish-ready vertical shorts, editable Jianying/CapCut drafts, FCPXML v1.10 timelines, offline phone-frame <code>review.html</code> pages, or unified <code>shot-manifest.json</code> handoffs. Local media, an existing SRT and manual selections can be processed offline.</p>
 <blockquote>
-<p>中文速览：HotClip 本地长视频/直播回放/播客切片管线。按下方安装步骤使用 GitHub Release 压缩包即可接入 12 个可组合 MCP 工具（公网链接/播客抓取、端侧转写、证据检索、AI 爆点检测与风格克隆、多机位播客自动切镜头、一键出片与质检自修复、多段拼接、剪映草稿导出、FCPXML v1.10 专业后期导出、离线手机框 <code>review.html</code> 审片页、<code>shot-manifest.json</code> 跨仓交接给 <code>clipforge</code> / <code>dramake</code>、反搬运变形度评分、平台表现反馈闭环）。原片全程不出本机。</p>
+<p>中文速览：HotClip 本地长视频/直播回放/播客切片管线。按下方安装步骤使用 GitHub Release 压缩包即可接入 16 个可组合 MCP 工具（公网链接/播客抓取、端侧转写、证据检索、AI 爆点检测与风格克隆、多机位播客自动切镜头、双语字幕光学断行与 CPS 校对、广播级两遍 EBU R128 响度母带与 BGM 自动避让、一键出片与质检自修复、多段拼接、剪映草稿导出、FCPXML v1.10 专业后期导出、离线手机框 <code>review.html</code> 审片页、<code>shot-manifest.json</code> 跨仓交接给 <code>clipforge</code> / <code>dramake</code>、反搬运变形度评分、平台表现反馈闭环）。本地素材和已有字幕可离线剪辑。云端转写发送音频，云端视觉发送抽帧 JPEG 拼图，云端文本模型接收文字稿和简要元数据。</p>
 </blockquote>
 <h4>Zero-Clone Setup (Preferred: GitHub Release Tarball)</h4>
 <p>Register the standalone MCP server using the versioned GitHub Release tarball. No repository checkout is required.</p>
 <pre><code>### Claude Code
-claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz
+claude mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.43.0/hotclip-mcp-0.43.0.tgz
 
 ### OpenAI Codex CLI
-codex mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz
+codex mcp add hotclip -- npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.43.0/hotclip-mcp-0.43.0.tgz
 
 ### Print ready-to-paste JSON for Cursor / Claude Desktop, or run diagnostics
-npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz --print-config
-npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.40.0/hotclip-mcp-0.40.0.tgz --doctor
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.43.0/hotclip-mcp-0.43.0.tgz --print-config
+npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.43.0/hotclip-mcp-0.43.0.tgz --doctor
 </code></pre>
-<h5>LLM Configuration (only required for <code>detect_highlights</code> and <code>clip_video</code>)</h5>
-<p>Any OpenAI-compatible endpoint works; only transcript text is sent, never video:</p>
+<h5>Offline first run</h5>
+<p>Use the companion CLI from the same package to verify a workstation. Run <code>hotclip doctor --out exports --json</code> and add <code>--windows</code> for Windows guidance. The <a href="https://github.com/xixihhhh/hotclip/blob/v0.43.0/docs/offline-demo.md" rel="nofollow noopener">included 60-second synthetic interview</a> needs no model or key. Run <code>hotclip demo-export --out first</code>, then <code>hotclip demo-export --captions-only --clips first/clips.json --out revised</code>. Keep the working directories private and share only the new review folder. For production use the creator's authorized source. The <a href="https://github.com/xixihhhh/hotclip/tree/v0.43.0/docs/brand-style" rel="nofollow noopener">shared title contract</a> accepts a preset ID or v1 object in <code>brand.titleDesign</code> inside a recipe.</p>
+<h5>LLM configuration for automatic highlight selection</h5>
+<p>Choose an OpenAI-compatible endpoint. Cloud text models receive transcripts and compact metadata. For local processing use Ollama on this machine.</p>
 <pre><code>export HOTCLIP_LLM_BASE_URL=http://localhost:11434/v1   # local Ollama (no key needed)
 export HOTCLIP_LLM_MODEL=qwen3:8b
 ### Cloud endpoints additionally need:
 export HOTCLIP_LLM_API_KEY=sk-...
 </code></pre>
-<p>If missing when calling <code>detect_highlights</code> or <code>clip_video</code>, ask the user which endpoint/model to use — never guess API keys. The other 10 tools work without any LLM configuration.</p>
+<p>If missing when calling <code>detect_highlights</code> or <code>clip_video</code>, ask the user which endpoint/model to use — never guess API keys. The other 14 tools work without any LLM configuration.</p>
 <p>First <code>transcribe_video</code> / <code>clip_video</code> run auto-downloads the default int8 SenseVoice ASR model (~158 MiB, CN mirror first). Warn the user once that initial model download may take a minute.</p>
-<h4>12 Composable MCP Tools</h4>
+<h4>16 Composable MCP Tools</h4>
 <ol>
 <li><strong><code>ingest_url</code></strong> — Download a public HTTP(S) video, livestream replay, or podcast URL (YouTube, Bilibili, Twitch, X, RSS audio, etc.) into the local workspace via SHA-256-verified <code>yt-dlp</code>. Returns <code>{ filePath, media }</code>.</li>
 <li><strong><code>transcribe_video</code></strong> — On-device word-aligned ASR (<code>sensevoice</code> / <code>paraformer</code> / <code>fireredasr</code> / <code>qwen3</code>, cached by file fingerprint) or SRT/WebVTT subtitle import. Supports <code>format: "text" | "json"</code>.</li>
@@ -36,9 +38,14 @@ export HOTCLIP_LLM_API_KEY=sk-...
 <li><strong><code>export_shot_manifest</code></strong> — Serialize clips/segments (with optional <code>title</code>, <code>hook</code>, <code>score</code>, <code>reason</code>, <code>subtitles</code>) into the unified cross-repo <code>shot-manifest.json</code> (<code>schema_version: "1.0"</code>, <code>source_tool: "hotclip"</code>).</li>
 <li><strong><code>score_deformation</code></strong> — Compute HotClip's anti-repost transformation score (<code>0–100</code>) across 11 edit signals (9:16 reframe, captions, jump-cuts, cold open, title overlay, auto-zoom, BGM, multi-segment stitch, SFX, translation, watermark) and return top upgrades when below <code>40</code>.</li>
 <li><strong><code>ingest_feedback</code></strong> — Import real platform post-performance metrics (CSV/JSON file or inline <code>metrics</code> array) into local performance memory so future highlight detection learns what audiences actually watched.</li>
-<li><strong><code>export_fcpxml</code></strong> — Export single-span or multi-segment stitched/jump-cut clips with rational frame math, <code>CropPlan</code> reframe transforms, hook/score/reason markers, and connected editable caption lanes into Final Cut Pro XML v1.10 (<code>.fcpxml</code>) compatible with DaVinci Resolve, Final Cut Pro, and Adobe Premiere Pro.</li>
+<li><strong><code>export_fcpxml</code></strong> — Export single-span or multi-segment stitched/jump-cut clips with rational frame math, <code>CropPlan</code> reframe transforms, hook/score/reason markers, and connected editable caption lanes into Final Cut Pro XML v1.10 (<code>.fcpxml</code>) for direct import in Final Cut Pro and DaVinci Resolve. For Premiere Pro, convert with CutBridge to FCP7 XML (xmeml) or use OTIO with a compatible importer. Check fallback and rework markers.</li>
 <li><strong><code>export_review_page</code></strong> uses <code>clipsDir</code> with <code>portable: true</code> to create a share-only folder. Give the recipient only that folder. Reopen the same delivery with <code>feedbackPath</code> to verify returned feedback before proposing any change. A matching hash checks content and cannot authenticate the reviewer.</li>
+<li><strong><code>inspect_recipe</code></strong> checks the public fields of one local <code>recipePath</code> or an official ID. Read <code>removed</code> and <code>replaced</code> before sharing.</li>
+<li><strong><code>sanitize_recipe</code></strong> returns a clean recipe and optionally writes a new JSON file at <code>outputPath</code>. Share only the clean output.</li>
+<li><strong><code>format_bilingual_subtitles</code></strong> aligns primary and secondary tracks (JSON/SRT/WebVTT), applies CJK/Latin optical line wrapping (kinsoku line-start/line-end rules, anti-orphan, two-line balance), computes script-aware CPS heat alerts, and exports dual-style ASS, bilingual SRT, or bilingual WebVTT locally with zero external APIs.</li>
+<li><strong><code>master_audio_track</code></strong> runs broadcast-grade two-pass FFmpeg EBU R128 loudness mastering (<code>youtube</code> -14 LUFS / <code>bilibili</code> &amp; <code>podcast</code> -16 LUFS / <code>broadcast</code> -23 LUFS) with optional vocal-envelope BGM auto-ducking (<code>sidechaincompress</code>), lossless <code>-c:v copy</code> video passthrough, and before/after measured LUFS/True Peak QC telemetry.</li>
 </ol>
+<p>For a caption correction, use <code>clip_video</code> with <code>captionsOnly: true</code>, <code>videoPath</code>, the prior <code>clipsPath</code>, a corrected <code>subtitlePath</code> and a fresh <code>outDir</code>. Use source time or <code>subtitleTime: "clip"</code> for one finished clip. Keep old approvals with their original delivery. The official <code>recipe</code> IDs are <code>weekly-recap</code>, <code>podcast-dual-speaker</code>, <code>gaming-facecam-pip</code>, and <code>course-chapter-reel</code>.</p>
 <h4>Key Capabilities &amp; Composable Workflows</h4>
 <h5>1. Review-First Clipping (Default for Interactive Sessions)</h5>
 <ol>
@@ -80,7 +87,7 @@ pnpm cli clip &lt;video&gt; [--recipe FILE] [--music PATH] [--logo PATH] [--max-
 <h4>Hard Rules</h4>
 <ul>
 <li><strong>Never guess timestamps.</strong> Cut boundaries must come from <code>transcribe_video</code>, <code>search_evidence</code>, or <code>detect_highlights</code> — never invent <code>startSec</code>/<code>endSec</code> or hand-roll raw ffmpeg commands when the MCP tools cover it.</li>
-<li><strong>Local-first privacy.</strong> Never upload raw footage or full audio to any third-party service; only transcript text reaches the user's configured LLM endpoint.</li>
+<li><strong>Local-first privacy.</strong> Use local media, existing SRT and manual or recipe-based cuts to keep project data offline. Cloud features are opt-in. ElevenLabs receives extracted audio, cloud vision receives JPEG contact sheets and cloud text models receive transcripts and compact metadata. Confirm the intended mode before sending data.</li>
 <li><strong>Never silently ship warned clips.</strong> Always report <code>qa.status === "warn"</code> and <code>score_deformation.level === "warn"</code> with concrete fixes.</li>
 <li><strong>Report absolute output paths</strong> whenever clips, Jianying drafts, FCPXML timelines, <code>review.html</code> pages, stitched MP4s, or <code>shot-manifest.json</code> files are created.</li>
 </ul>

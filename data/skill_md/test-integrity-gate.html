@@ -1,0 +1,17 @@
+<h3>Test Integrity Gate</h3>
+<p>Use a trusted checkout and a focused test command. This runs project code.
+From the project root, replace <code>&lt;skill-root&gt;</code> with the installed skill directory
+and <code>&lt;base&gt;</code> with the task-start commit or merge base.</p>
+<pre><code>python3 &quot;&lt;skill-root&gt;/scripts/test_integrity.py&quot; --base &lt;base&gt; --command &quot;&lt;focused test command&gt;&quot;
+</code></pre>
+<ol>
+<li><code>status: pass</code> means the command failed with the proposed tests on old code
+   and passed on current code. Every other result leaves the repair unverified.</li>
+<li>Inspect the old failure. Quote the relevant assertion and wrong value.
+   A missing import, timeout or unrelated failure cannot establish the bug.
+   If the evidence is missing, report the gap. Check for edited expectations,
+   skipped assertions or reduced coverage.</li>
+<li>Verify preserved behavior separately. It should pass on <strong>both</strong> versions.
+   For named Python unittest observations, the <a href="https://github.com/zaingz/coding-quality-loop/blob/main/skills/test-integrity-gate/README.md#optional-observed-comparison" rel="nofollow noopener">comparison</a>
+   separates repairs from preservation and reports missing observations as unknown.</li>
+</ol>

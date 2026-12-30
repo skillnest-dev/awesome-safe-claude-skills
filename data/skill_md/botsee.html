@@ -1,0 +1,418 @@
+<h3>BotSee Skill</h3>
+<p>Monitor your brand's AI visibility (AI SEO/GEO) across ChatGPT, Claude, Perplexity, and Gemini. Provided by botsee.io, the AI Visibility tool for Claude Code and agents.</p>
+<p>Commands:</p>
+<p><strong>Workflow:</strong></p>
+<ul>
+<li>/botsee                                  - Quick status and help</li>
+<li>/botsee signup [--email EMAIL] [--name NAME] [--company COMPANY] [--api-key KEY] - Signup with credit card</li>
+<li>/botsee signup-usdc [--email EMAIL] [--name NAME] [--company COMPANY] [--no-email] - Signup with USDC on Base</li>
+<li>/botsee signup-pay-usdc --amount-cents N [--token TOKEN] [--payment PROOF] - Pay for USDC signup via x402</li>
+<li>/botsee signup-status [--token TOKEN]    - Check signup completion and save API key</li>
+<li>/botsee reset-api-key --token TOKEN    - Exchange a web-generated reset token for a new API key</li>
+<li>/botsee rotate-api-key --id KEY_ID     - Atomically rotate an API key (creates new, revokes old)</li>
+<li>/botsee topup-usdc --amount-cents N [--payment PROOF] - Add credits with USDC on Base via x402</li>
+<li>/botsee create-site &lt;domain&gt; [--types N]   - Save custom config</li>
+<li>/botsee config-show                      - Display saved config</li>
+<li>/botsee analyze                          - Run competitive analysis</li>
+<li>/botsee content                          - Generate blog post from analysis</li>
+</ul>
+<p><strong>Sites:</strong></p>
+<ul>
+<li>/botsee list-sites             - List all sites</li>
+<li>/botsee get-site [uuid]        - View site details</li>
+<li>/botsee create-site &lt;domain&gt;   - Create a new site</li>
+<li>/botsee archive-site [uuid]    - Archive a site</li>
+<li>/botsee update-site [uuid] --aliases "A, B" - Set brand aliases and/or product_name/value_proposition</li>
+</ul>
+<p><strong>Customer Types:</strong></p>
+<ul>
+<li>/botsee list-types             - List customer types</li>
+<li>/botsee get-type &lt;uuid&gt;        - View type details</li>
+<li>/botsee create-type &lt;name&gt; [desc] - Create customer type</li>
+<li>/botsee generate-types [count] - Generate customer types</li>
+<li>/botsee update-type &lt;uuid&gt; [name] [desc] - Update customer type</li>
+<li>/botsee archive-type &lt;uuid&gt;    - Archive customer type</li>
+</ul>
+<p><strong>Personas:</strong></p>
+<ul>
+<li>/botsee list-personas [type]   - List personas (all or by type)</li>
+<li>/botsee get-persona &lt;uuid&gt;     - View persona details</li>
+<li>/botsee create-persona &lt;type&gt; &lt;name&gt; [desc] - Create persona</li>
+<li>/botsee generate-personas &lt;type&gt; [count] - Generate personas for type</li>
+<li>/botsee update-persona &lt;uuid&gt; [name] [desc] - Update persona</li>
+<li>/botsee archive-persona &lt;uuid&gt; - Archive persona</li>
+</ul>
+<p><strong>Questions:</strong></p>
+<ul>
+<li>/botsee list-questions [persona] - List questions (all or by persona)</li>
+<li>/botsee get-question &lt;uuid&gt;    - View question details</li>
+<li>/botsee create-question &lt;persona&gt; &lt;text&gt; - Create question</li>
+<li>/botsee generate-questions &lt;persona&gt; [count] - Generate questions for persona</li>
+<li>/botsee update-question &lt;uuid&gt; &lt;text&gt; - Update question text</li>
+<li>/botsee delete-question &lt;uuid&gt; - Delete question</li>
+</ul>
+<p><strong>Results:</strong></p>
+<ul>
+<li>/botsee results-competitors &lt;uuid&gt;    - View competitor results</li>
+<li>/botsee results-keywords &lt;uuid&gt;       - View keyword results</li>
+<li>/botsee results-sources &lt;uuid&gt;        - View source results</li>
+<li>/botsee results-responses &lt;uuid&gt;      - View all AI responses</li>
+</ul>
+<h4>Measurement defaults</h4>
+<p>New analyses include persona context so answers reflect the buyer's needs,
+experience, and constraints. Generate profiles in buyer language, without copying
+explicit homepage product terminology. <code>analyze --no-persona</code> runs a question-only
+benchmark. Each
+question/model pair is one answer, not an average across repeat samples.</p>
+<p>Before running, review questions for company names, branded courses/events,
+coined phrases, and company-specific acronyms. Use ordinary buyer language.
+The preview detects known product/domain/alias terms; unknown coined terms
+still require inspection.</p>
+<p><code>analyze --dry-run</code> previews the selected scope for free. The CLI prints a
+planning credit range and warnings before starting any analysis. The range is
+not a spending cap; actual tokens, search calls, and retries determine charges.</p>
+<h4>Implementation</h4>
+<p>When user invokes a BotSee command, run the corresponding Python script. All commands use a single bundled script that handles API calls internally.</p>
+<h5>/botsee (status)</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py status
+</code></pre>
+<h5>/botsee signup [--email EMAIL] [--name NAME] [--company COMPANY] [--api-key KEY]</h5>
+<p><strong>New user signup flow (credit card):</strong></p>
+<p><strong>Step 1: Get signup URL</strong></p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup
+</code></pre>
+<p>The command prints a line like:</p>
+<pre><code>Complete signup: https://app.botsee.io/setup?token=...
+</code></pre>
+<p>Extract that URL and tell the user:
+"To complete your BotSee signup, visit this URL: <strong>[URL from above]</strong></p>
+<p>After completing signup on that page, come back here and run /botsee signup-status."</p>
+<p><strong>Step 2: Save your API key</strong></p>
+<p>After completing signup on that page, run:</p>
+<p>/botsee signup-status</p>
+<p>The script retrieves your API key from the server automatically using your signup token.
+If prompted for a token, use the token from the URL on the setup page.</p>
+<h5>/botsee signup-usdc [--email EMAIL] [--name NAME] [--company COMPANY] [--no-email]</h5>
+<p><strong>USDC signup flow (x402 on Base):</strong></p>
+<p><strong>Step 1 — Ask the user before calling the API</strong></p>
+<p>When <code>signup-usdc</code> is invoked without already knowing the user's preference, ask:</p>
+<blockquote>
+<p>"Do you want to associate an email with this account?
+- <strong>Yes (email)</strong> — You'll get a setup link to verify your email and access the dashboard later
+- <strong>No (API only)</strong> — Skip email entirely and go straight to payment"</p>
+</blockquote>
+<p><strong>Step 2a — Email path</strong></p>
+<p>Call:</p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-usdc
+</code></pre>
+<p>(no <code>--no-email</code> flag)</p>
+<p>The command prints a line like:</p>
+<pre><code>Setup URL: https://app.botsee.io/setup?token=...
+</code></pre>
+<p>Extract that URL and tell the user:
+"Visit this URL to enter and verify your email and read the setup instructions: <strong>[URL from above]</strong></p>
+<p>Once you've done that, come back here and we'll complete the USDC payment."</p>
+<p>Do NOT call <code>signup-pay-usdc</code> yet. Wait for the user to confirm they've completed the setup URL step.</p>
+<p><strong>Step 2b — No-email path</strong></p>
+<p>Call:</p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-usdc --no-email
+</code></pre>
+<p>No setup URL will be returned. Immediately proceed to payment.</p>
+<p><strong>Step 3 — Payment (both paths)</strong></p>
+<p>After the email-path user confirms they visited the setup URL (or immediately for no-email path):</p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-pay-usdc --amount-cents 250
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-status
+</code></pre>
+<p><strong>x402 flow details:</strong></p>
+<ol>
+<li><code>signup-usdc</code> creates a USDC signup token via <code>POST /api/v1/signup/usdc</code></li>
+<li><code>signup-pay-usdc --amount-cents N</code> calls <code>POST /api/v1/signup/:token/pay-usdc</code> without a payment header → server returns 402 with payment requirements (network, amount, <code>payTo</code> address)</li>
+<li>Use a wallet (Pinch, Coinbase CDP Agentic Wallet) to send USDC to the returned address</li>
+<li>Retry with the payment proof: <code>signup-pay-usdc --amount-cents N --payment &lt;proof&gt;</code></li>
+<li><code>signup-status</code> polls until complete and saves the API key</li>
+</ol>
+<h5>/botsee signup-pay-usdc --amount-cents N [--token TOKEN] [--payment PROOF]</h5>
+<pre><code>### Step 1: Get 402 challenge (no --payment → returns payment requirements)
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-pay-usdc --amount-cents 250
+
+### Step 2: Retry with proof after wallet pays
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-pay-usdc --amount-cents 250 --payment &lt;proof&gt;
+</code></pre>
+<p>Omit <code>--payment</code> to get a 402 challenge with network, amount, and <code>payTo</code> address.
+Include <code>--payment &lt;base64-proof&gt;</code> on the final retry after your wallet has made the payment.</p>
+<h5>/botsee signup-status [--token TOKEN]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py signup-status
+</code></pre>
+<p>Saves API key to <code>~/.botsee/config.json</code> automatically once signup is completed.</p>
+<h5>/botsee reset-api-key --token TOKEN</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py reset-api-key --token &lt;token&gt;
+</code></pre>
+<p>Exchanges a one-time reset token (generated on the BotSee web dashboard) for a new API key.
+The token is single-use and expires in 15 minutes.
+On success, the new key is saved to <code>~/.botsee/config.json</code> and the old key is revoked.</p>
+<h5>/botsee topup-usdc --amount-cents N [--payment PROOF]</h5>
+<pre><code>### Step 1: Get 402 challenge (no --payment → returns payment requirements)
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py topup-usdc --amount-cents 5000
+
+### Step 2: Retry with proof after wallet pays
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py topup-usdc --amount-cents 5000 --payment &lt;proof&gt;
+</code></pre>
+<p>Omit <code>--payment</code> to get a 402 challenge with network, amount, and <code>payTo</code> address.
+Include <code>--payment &lt;base64-proof&gt;</code> on the final retry after your wallet has made the payment.</p>
+<h5>/botsee create-site &lt;domain&gt; [--types T] [--personas P] [--questions Q]</h5>
+<p><strong>Requires:</strong> API key from <code>/botsee signup</code></p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-site &lt;domain&gt;
+</code></pre>
+<p><strong>Optional parameters:</strong></p>
+<ul>
+<li><code>--types</code> (default: 2, range: 1-3)</li>
+<li><code>--personas</code> (default: 2, range: 1-3)</li>
+<li><code>--questions</code> (default: 5, range: 3-10)</li>
+</ul>
+<p><strong>What happens:</strong></p>
+<ol>
+<li>Creates a site for the domain</li>
+<li>Generates customer types, personas, and questions</li>
+<li>Saves configuration to workspace and user config</li>
+</ol>
+<p><strong>Customize generation counts:</strong></p>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-site &lt;domain&gt; --types 3 --personas 2 --questions 10
+</code></pre>
+<h5>/botsee config-show</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py config-show
+</code></pre>
+<h5>/botsee analyze</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py analyze
+</code></pre>
+<p>Starts analysis, polls until complete, then displays competitors, keywords, and sources.</p>
+<h5>/botsee content</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py content
+</code></pre>
+<p>Generates blog post from latest analysis. Auto-saves to <code>botsee-YYYYMMDD-HHMMSS.md</code>.</p>
+<hr>
+<h4>Usage &amp; Billing Commands</h4>
+<h5>/botsee usage-by-site [--from DATE] [--to DATE] [--site-uuid UUID]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py usage-by-site
+</code></pre>
+<p>Credit usage grouped by site: per-site totals plus a per-category breakdown.
+<code>--from</code>/<code>--to</code> are ISO 8601 dates; <code>--site-uuid</code> limits to one site. (<code>GET /api/v1/usage/by-site</code>)</p>
+<h5>/botsee usage-line-items [--from DATE] [--to DATE] [--site-uuid UUID] [--category CAT] [--limit N]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py usage-line-items
+</code></pre>
+<p>Individual paid operations (line items), newest first — date, site, category,
+operation, and credits. Same data as the dashboard "Details" table and CSV export.
+(<code>GET /api/v1/usage/line-items</code>)</p>
+<hr>
+<h4>Sites Commands</h4>
+<h5>/botsee list-sites</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-sites
+</code></pre>
+<h5>/botsee get-site [uuid]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py get-site [uuid]
+</code></pre>
+<p>If uuid is omitted, uses the site from <code>~/.botsee/config.json</code>.</p>
+<h5>/botsee create-site &lt;domain&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-site &lt;domain&gt;
+</code></pre>
+<h5>/botsee archive-site [uuid]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py archive-site [uuid]
+</code></pre>
+<h5>/botsee update-site &lt;uuid&gt; [--aliases "..."] [--product-name "..."] [--value-proposition "..."]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py update-site &lt;uuid&gt; --aliases &quot;Acme, Acme Points Maximiser, ACMECON&quot;
+</code></pre>
+<p>Updates a site's editable metadata. All flags are optional; omit a flag to leave
+that field unchanged.</p>
+<p><code>--aliases</code> is a comma-separated list of alternate brand names, product names,
+coined phrases, and branded events. Setting it is the reliable way to stop
+BotSee from leaking the brand's own terminology into generated personas and
+research questions: the generation cleanup can only strip identifiers it knows
+about (<code>product_name</code>, the domain, and these aliases). Handy for cleaning up a
+persona that already contains your product names.</p>
+<p><code>created_via</code>, <code>billing_status</code>, <code>domain</code>, and <code>visibility</code> cannot be changed
+with this command.</p>
+<hr>
+<h4>Customer Types Commands</h4>
+<h5>/botsee list-types</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-types
+</code></pre>
+<h5>/botsee get-type &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py get-type &lt;uuid&gt;
+</code></pre>
+<h5>/botsee create-type &lt;name&gt; [description]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-type &quot;Enterprise Buyers&quot; &quot;Large companies seeking solutions&quot;
+</code></pre>
+<h5>/botsee generate-types [count]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py generate-types 3
+</code></pre>
+<p>Defaults to 2 if count is omitted.</p>
+<h5>/botsee update-type &lt;uuid&gt; [name] [description]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py update-type &lt;uuid&gt; --name &quot;New Name&quot; --description &quot;New description&quot;
+</code></pre>
+<h5>/botsee archive-type &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py archive-type &lt;uuid&gt;
+</code></pre>
+<hr>
+<h4>Personas Commands</h4>
+<h5>/botsee list-personas [type_uuid]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-personas
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-personas &lt;type_uuid&gt;
+</code></pre>
+<h5>/botsee get-persona &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py get-persona &lt;uuid&gt;
+</code></pre>
+<h5>/botsee create-persona &lt;type_uuid&gt; &lt;name&gt; [description]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-persona &lt;type_uuid&gt; &quot;Sarah Chen&quot; &quot;VP of Marketing at mid-sized SaaS company&quot;
+</code></pre>
+<h5>/botsee generate-personas &lt;type_uuid&gt; [count]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py generate-personas &lt;type_uuid&gt; 3
+</code></pre>
+<p>Defaults to 2 if count is omitted.</p>
+<h5>/botsee update-persona &lt;uuid&gt; [name] [description]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py update-persona &lt;uuid&gt; --name &quot;New Name&quot; --description &quot;New description&quot;
+</code></pre>
+<h5>/botsee archive-persona &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py archive-persona &lt;uuid&gt;
+</code></pre>
+<hr>
+<h4>Questions Commands</h4>
+<h5>/botsee list-questions [persona_uuid]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-questions
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py list-questions &lt;persona_uuid&gt;
+</code></pre>
+<h5>/botsee get-question &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py get-question &lt;uuid&gt;
+</code></pre>
+<h5>/botsee create-question &lt;persona_uuid&gt; &lt;question_text&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py create-question &lt;persona_uuid&gt; &quot;What are the best email marketing tools?&quot;
+</code></pre>
+<h5>/botsee generate-questions &lt;persona_uuid&gt; [count]</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py generate-questions &lt;persona_uuid&gt; 5
+</code></pre>
+<p>Defaults to 5 if count is omitted.</p>
+<h5>/botsee update-question &lt;uuid&gt; &lt;question_text&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py update-question &lt;uuid&gt; &quot;What are the best affordable email marketing tools?&quot;
+</code></pre>
+<h5>/botsee delete-question &lt;uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py delete-question &lt;uuid&gt;
+</code></pre>
+<hr>
+<h4>Results Commands</h4>
+<h5>/botsee results-competitors &lt;analysis_uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py results-competitors &lt;analysis_uuid&gt;
+</code></pre>
+<h5>/botsee results-keywords &lt;analysis_uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py results-keywords &lt;analysis_uuid&gt;
+</code></pre>
+<h5>/botsee results-sources &lt;analysis_uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py results-sources &lt;analysis_uuid&gt;
+</code></pre>
+<h5>/botsee results-responses &lt;analysis_uuid&gt;</h5>
+<pre><code>python3 ${CLAUDE_PLUGIN_ROOT}/skills/botsee/botsee.py results-responses &lt;analysis_uuid&gt;
+</code></pre>
+<p><strong>Getting the Analysis UUID:</strong>
+The analysis UUID is displayed when you run <code>/botsee analyze</code>:</p>
+<pre><code>📊 Analysis started: abc-def-123
+</code></pre>
+<p>Copy the UUID and use it with the results commands to view detailed analysis data.</p>
+<hr>
+<h4>Agent Usage Notes</h4>
+<p>This skill is designed for <strong>non-interactive agent usage</strong>. All commands accept arguments via command-line flags - no prompts or user input required.</p>
+<h5>Key Considerations for Agents</h5>
+<p><strong>1. Signup Flow Requires Human Intervention</strong></p>
+<p>For <strong>new users</strong> without an API key, the signup command creates a signup token and displays a URL:</p>
+<pre><code>/botsee signup
+### Outputs signup URL for browser completion
+</code></pre>
+<p><strong>Agents should:</strong></p>
+<ul>
+<li>Use the <code>--api-key</code> flag if API key is available</li>
+<li>Inform user if signup is needed (cannot be completed by agent)</li>
+<li>Consider API key as a prerequisite for autonomous operation</li>
+</ul>
+<p><strong>2. Async Operations with Polling</strong></p>
+<p>Two commands can involve waiting/polling:</p>
+<ul>
+<li><code>/botsee signup-status</code> (checks signup completion)</li>
+<li><code>/botsee analyze</code>: up to 10 minute timeout</li>
+</ul>
+<p>Commands will block until complete or timeout. No intermediate progress updates.</p>
+<p><strong>3. Analysis Discovery</strong></p>
+<p>To view detailed results after analysis:</p>
+<ol>
+<li>Run <code>/botsee analyze</code> and capture the analysis UUID from output</li>
+<li>Use UUID with <code>/botsee results-*</code> commands</li>
+</ol>
+<p><strong>Recommended pattern:</strong></p>
+<pre><code>### Run analysis
+output=$(/botsee analyze)
+### Extract UUID (line containing &quot;Analysis started:&quot;)
+uuid=$(echo &quot;$output&quot; | grep &quot;Analysis started:&quot; | awk '{print $NF}')
+### View results
+/botsee results-competitors &quot;$uuid&quot;
+</code></pre>
+<p><strong>4. Configuration Files</strong></p>
+<p>Two config files exist:</p>
+<ul>
+<li><strong>User config:</strong> <code>~/.botsee/config.json</code> (API key + site UUID)</li>
+<li><strong>Workspace config:</strong> <code>.context/botsee-config.json</code> (generation defaults, optional)</li>
+</ul>
+<p>Agents can discover state via:</p>
+<ul>
+<li><code>/botsee</code> - Shows account status</li>
+<li><code>/botsee config-show</code> - Shows workspace config</li>
+</ul>
+<p><strong>5. Credit Costs</strong></p>
+<p>All operations that consume credits display remaining balance. Agents should:</p>
+<ul>
+<li>Check balance before expensive operations (<code>/botsee</code> command)</li>
+<li>Handle "Insufficient credits" errors gracefully</li>
+<li>Monitor credit usage (shown after each operation)</li>
+</ul>
+<p><strong>Costs (estimates; actual charges follow LLM token usage):</strong></p>
+<ul>
+<li>Setup (~75 credits with defaults 2/2/5)</li>
+<li>Analysis (~660 credits per run)</li>
+<li>Content generation (~15 credits)</li>
+</ul>
+<p><strong>6. Error Handling</strong></p>
+<p>All errors exit with code 1 and print to stderr. Error messages include:</p>
+<ul>
+<li>HTTP status codes (when relevant)</li>
+<li>Actionable next steps</li>
+<li>No API key leakage (sanitized)</li>
+</ul>
+<p><strong>7. Idempotency</strong></p>
+<ul>
+<li><strong>Safe to retry:</strong> Status, list, get commands (read-only)</li>
+<li><strong>Not idempotent:</strong> Create commands (will create duplicates)</li>
+<li><strong>Updates:</strong> Require specific UUID, safe to retry</li>
+</ul>
+<p><strong>8. Output Format</strong></p>
+<ul>
+<li><strong>CRUD operations:</strong> JSON output for parsing</li>
+<li><strong>Workflow commands:</strong> Human-readable formatted text</li>
+<li><strong>Status/balance:</strong> Always displayed at command completion</li>
+</ul>
+<h5>Example Agent Workflow</h5>
+<pre><code>### 1. Check status (discover state)
+/botsee
+
+### 2. Save API key if provided by user
+/botsee signup --api-key bts_live_abc123
+
+### 3. Create a site
+/botsee create-site https://example.com
+
+### 4. Run analysis (captures UUID)
+analysis_output=$(/botsee analyze)
+uuid=$(echo &quot;$analysis_output&quot; | grep -oP '(?&lt;=Analysis started: )\S+')
+
+### 5. View results
+/botsee results-competitors &quot;$uuid&quot;
+
+### 6. Generate content
+/botsee content
+
+### 7. Check final balance
+/botsee
+</code></pre>

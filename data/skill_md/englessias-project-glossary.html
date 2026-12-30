@@ -1,0 +1,27 @@
+<h3>Resolve project names with englessias</h3>
+<p>Start with the smallest example that answers the request. A demo needs only a sample name and a prompt. It does not require access to chat history or changes to agent settings.</p>
+<p>Use an available <code>englessias</code> executable. If missing, reference the <a href="https://github.com/rfc1180/englessias/releases/tag/v0.8.0" rel="nofollow noopener">versioned release</a> or, for an authorized install with Go 1.22+, <code>go install github.com/rfc1180/englessias/cmd/englessias@v0.8.0</code>. Check that the installed executable supports the requested commands with <code>englessias --help</code>. The skill supplies instructions and the CLI runs separately.</p>
+<h4>Try a known example</h4>
+<p>On macOS or Linux run this in a subshell. On Windows set <code>ENGLESSIAS_HOME</code> to a new temporary directory for the child process and run the same CLI commands.</p>
+<pre><code>(
+  set -eu
+  demo_dir=$(mktemp -d)
+  trap 'rm -rf -- &quot;$demo_dir&quot;' EXIT
+  export ENGLESSIAS_HOME=&quot;$demo_dir&quot;
+  englessias init
+  englessias remember PostHog --ref https://posthog.com/docs &quot;Product analytics&quot;
+  englessias resolve &quot;check the post hog events&quot; --no-metrics
+  englessias resolve &quot;события в постхоге&quot; --no-metrics
+  englessias resolve &quot;post hoc analysis&quot; --no-metrics
+)
+</code></pre>
+<p>Both prompts about events should return PostHog with its documentation link. The last prompt should return zero hints. If results differ, inspect the match with <code>resolve --explain --no-metrics</code> and report the discrepancy.</p>
+<h4>Russian dictation and keyboard layout</h4>
+<p>For a Russian request such as “кэш в редисе”, use the <a href="https://github.com/rfc1180/englessias/releases/download/v0.8.0/ru-it.tsv" rel="nofollow noopener">Russian dictionary</a> and <a href="https://github.com/rfc1180/englessias/releases/download/v0.8.0/checks.txt" rel="nofollow noopener">test phrases</a> in a temporary directory. Run <code>englessias verify checks.txt --lexicon ru-it.tsv</code>. Compare a technical phrase and a look-alike such as “салат с редисом”. Keep imports separate from testing because importing can overwrite existing definitions and references.</p>
+<h4>Test a project term</h4>
+<p>Use a fresh temporary glossary as above. Add the intended spelling and a short definition. Use <code>--aliases</code> for project-specific names and <code>--ref</code> for an existing file or public documentation URL. Verify the path from the directory where the agent runs. Never put credentials or identifying user data into examples. Test a real variant and a similar expression with a different meaning. Try <code>--when</code> or <code>--not-when</code> with surrounding words for ambiguous terms and retest both.</p>
+<p>For a hook preview, place this command before the closing parenthesis of the temporary example above.</p>
+<pre><code>printf '%s\n' '{&quot;hook_event_name&quot;:&quot;UserPromptSubmit&quot;,&quot;prompt&quot;:&quot;check the post hog events&quot;}' | englessias hook --format wrapped
+</code></pre>
+<p>Look for the name and link in <code>hookSpecificOutput.additionalContext</code>. Expect <code>{}</code> for unrelated text. Distinguish this local output from a live agent receiving it. The CLI adds a hint and leaves the submitted text intact. A connected agent may send that hint to its model.</p>
+<p>For a requested persistent setup or chat audit, use the <a href="https://github.com/rfc1180/englessias/blob/v0.8.0/skills/englessias/SKILL.md" rel="nofollow noopener">setup guide for v0.8.0</a> with that release. Limit transcript access to authorized sources, preview proposed changes and preserve existing configuration. Report what was tried, what matched and whether anything was installed or enabled.</p>

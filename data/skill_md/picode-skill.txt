@@ -1,0 +1,24 @@
+---
+name: picode-skill
+description: Use PiCode AI unified API for Claude, GPT, Gemini and other models in AI coding tools like Claude Code and Codex. Covers API key setup, base URL configuration, and troubleshooting.
+---
+
+# PiCode AI API
+
+PiCode AI provides a unified API for Claude, GPT, Gemini and other models, built for AI coding tools such as Claude Code and Codex, with API key, usage and cost management.
+
+- Website: https://picode.ai
+- API endpoint: https://api.picode.ai/v1
+- Guides (Chinese): https://news.picode.ai
+
+## Setup
+
+1. Create an account at https://picode.ai and generate an API key.
+2. Point your tool's base URL to https://api.picode.ai/v1 (for Claude Code, set ANTHROPIC_BASE_URL accordingly).
+3. Use your PiCode API key as the tool's API key.
+
+## Troubleshooting
+
+See the Chinese guides at https://news.picode.ai for configuration, error handling (e.g. 429 limits), and model cost comparisons.
+
+Maintained by the PiCode AI team. Pay-as-you-go / prepaid usage-based billing; payment methods include WeChat Pay and Alipay.

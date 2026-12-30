@@ -468,7 +468,10 @@ It merges only the head the pull request had when it started, so a push while it
 nothing (exit 8): look at the new head, then run it again. <code>--follow-head</code> merges whatever head is
 green at the end. Read its exit code: 0 merged, 2 still running or no checks, 3 a check failed (its
 names are printed), 4 the merge was refused, 5 not open, 6 not the dependency update asked for,
-8 the head moved while it waited.</p>
+8 the head moved while it waited, 9 it conflicts with its base (merge the base in, then run it again). A pull request
+that is only behind its base is brought up to date by the command itself. Write the wait with its unit, <code>--timeout 40m</code>,
+since a bare number is minutes here and seconds for <code>claude-ops checks</code>, whose exit 9 means that no test ran because
+of a conflict.</p>
 <p>When a check that did not pass is a neutral run whose title says the app could not complete its scan
 (a scanner that timed out, say), it is no finding, and GitHub lets only the app run it again. A chat
 runs <code>claude-ops rescan &lt;number&gt; --head &lt;sha&gt;</code>, which closes and reopens the pull request once, waits

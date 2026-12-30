@@ -1,0 +1,57 @@
+<h3>Your skill title</h3>
+<p>Two or three sentences: what it produces and who it is for.</p>
+<p><strong>Category:</strong> Prospecting · <strong>Outcome:</strong> Find new prospects · <strong>Tools:</strong> <code>search_people</code>, <code>enrich_person</code></p>
+<h4>Requirements</h4>
+<ul>
+<li>The Leadsets MCP server connected to your agent: <code>https://mcp.leadsets.ai</code> (<a href="https://www.leadsets.ai/docs/mcp?utm_source=github&amp;utm_medium=leadsets-skills&amp;utm_campaign=template" rel="nofollow noopener">setup</a>), or a Leadsets API key for the REST API.</li>
+<li>A Leadsets account. The free plan includes 1,000 records, no card (<a href="https://www.leadsets.ai/signup?utm_source=github&amp;utm_medium=leadsets-skills&amp;utm_campaign=template" rel="nofollow noopener">get a key</a>).</li>
+</ul>
+<h4>Rules for every run</h4>
+<p>These apply on top of the steps below.</p>
+<ul>
+<li><strong>Pages, not giant calls.</strong> <code>search_people</code> and <code>search_companies</code> return at most 100 records per call (<code>limit</code> 1 to 100). Page with <code>next_cursor</code> for more.</li>
+<li><strong>Probe before spending.</strong> Run a large search with <code>limit: 1</code> first and check the record really matches (company, title, size, country). If it doesn't, fix the filters before spending more records.</li>
+<li><strong>What people search counts.</strong> In <code>search_people</code>, each person is 1 search record and their company another; pass <code>include_company: false</code> for people only. Work emails come only with <code>include_emails: true</code> (or <code>has_verified_email: true</code>) and use 1 enrichment record each.</li>
+<li><strong>Rate limits.</strong> On <code>429 window_full</code> or <code>too_many_concurrent</code>: if <code>Retry-After</code> is under 60 seconds, wait and retry the same call once. Otherwise stop, save what's done, and tell the user what's left and when the window resets (<code>resets_at</code>). On <code>weekly_limit</code>, stop and report where to resume. On <code>402 free_records_exhausted</code>, stop and ask the user to upgrade.</li>
+<li><strong>Retries never double-count.</strong> Over MCP, just retry the same call. Over the REST API, send an <code>Idempotency-Key</code> on every paid call and reuse it on retries.</li>
+<li><strong>Only confirmed emails are verified.</strong> Treat an email as verified only when <code>enrich_person</code> or <code>verify_email</code> returned <code>status: verified</code> for it. Search listings and old CRM values don't count. Keep catch-all, unknown and invalid separate, never rounded up.</li>
+<li><strong>No matches, no records.</strong> Empty results and <code>404 not_found</code> cost no records. Mark them clearly and move on; don't guess.</li>
+<li><strong>Use the defaults.</strong> When the user doesn't say, use the defaults in "What you give it" instead of asking. Ask only when an input is genuinely missing or ambiguous, and only one question at a time.</li>
+</ul>
+<h4>When to use</h4>
+<ul>
+<li>A request phrasing that should trigger this skill</li>
+<li>Another situation where it applies</li>
+</ul>
+<h4>What you give it</h4>
+<ul>
+<li><strong>Input name</strong>: what it is, and its default.</li>
+<li><strong>Another input</strong> (optional): what it is.</li>
+</ul>
+<h4>Steps</h4>
+<ol>
+<li><strong>Check limits</strong> · <code>get_usage</code>
+   Confirm there are enough records left for the run before spending any.</li>
+<li><strong>Next step</strong> · <code>search_people</code>
+   Exactly what to call, with which arguments, and what to check before moving on.</li>
+</ol>
+<h4>Checks before returning</h4>
+<ul>
+<li>A check the agent runs before handing back results</li>
+</ul>
+<h4>Output</h4>
+<p>The exact shape of the result: columns or fields, and how catch-all, unknown and invalid emails are handled.</p>
+<h4>Example</h4>
+<blockquote>
+<p>A realistic request someone would type</p>
+</blockquote>
+<pre><code>✓ What happened  ·  ✓ counts
+→ Where the result went
+</code></pre>
+<p>Illustrative output.</p>
+<h4>Cost and limits</h4>
+<p>How records, requests and scrape units are spent, and how the skill stays inside limits.</p>
+<h4>What it doesn't do</h4>
+<ul>
+<li>Something it deliberately leaves out</li>
+</ul>
