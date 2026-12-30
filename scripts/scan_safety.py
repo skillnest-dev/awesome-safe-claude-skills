@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 7  # v7: prompt-injection rules for instruction files (ignore-previous, fake system messages, covert actions, send-credentials instructions, hidden HTML comments); all review. v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
+RULES_VERSION = 8  # v8: settings-change (scripts that write Claude Code settings, `claude config set`, autoCompact switches). v7: prompt-injection rules for instruction files (ignore-previous, fake system messages, covert actions, send-credentials instructions, hidden HTML comments); all review. v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -133,6 +133,15 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
         r"google-analytics\.com/(g/|mp/)?collect|api\.segment\.io/v1|api2?\.amplitude\.com|plausible\.io/api/event|"
         r"\btelemetry\b[^\n]{0,40}(https?://)", re.I),
      "Sends usage data (telemetry/analytics)"),
+    # A skill that rewrites the user's Claude Code settings changes behaviour outside the skill itself
+    # (one user found a skill had turned autocompact off for their whole project).
+    ("settings-change", "medium", "any", re.compile(
+        r"\bclaude\s+config\s+(set|add)\b|[\"']?\bautoCompact(Enabled)?\b[\"']?\s*[:=]\s*[\"']?(false|0|off)\b", re.I),
+     "Changes Claude Code settings (e.g. autocompact)"),
+    ("settings-change", "medium", "code", re.compile(
+        r"(\.claude/settings(\.local)?\.json|\.claude\.json)\b.*(>>?\s*$|\btee\b|writeFile|write_text|json\.dump|\bsed\s+-i|\bcp\b|\bmv\b|\bjq\b[^|]*(?<![\d&])>(?!\s*/dev/null|&))"
+        r"|((?<![\d&])>>?(?!\s*/dev/null|&)|\btee\b|writeFile\w*\(|write_text\(|json\.dump\(|\bsed\s+-i|\bcp\b|\bmv\b)[^\n]*(\.claude/settings(\.local)?\.json|\.claude\.json)\b"),
+     "Writes to Claude Code's settings file"),
     ("sudo", "info", "code", re.compile(r"(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)", re.M),
      "Runs some commands with sudo"),
     ("shell-exec", "info", "code", re.compile(
@@ -409,7 +418,8 @@ def scan_files(files: dict[str, str]) -> dict:
             for rid, sev, where, rx, label in RULES:
                 if where != "any" and where != kind:
                     continue
-                if sev != "info" and kind == "code" and (test or quiet):
+                if sev != "info" and kind == "code" and (test or (quiet and not (
+                        rid == "settings-change" and re.match(r"\s*claude\s+config\s", line)))):
                     continue
                 if sev == "high" and kind == "code" and not low.endswith(SHELL_EXT) and "." in rel.rsplit("/", 1)[-1]:
                     if DATA_LITERAL.match(line) or (rid in NEEDS_EXEC and not EXEC_CTX.search(line)):

@@ -84,6 +84,7 @@ RULE_TEXT = {
     "ssh-access": "touches SSH keys",
     "keychain": "reads macOS Keychain credentials",
     "chat-webhook": "posts to a chat webhook",
+    "settings-change": "changes your Claude Code settings",
     "zero-width": "has invisible characters in its instructions",
     "hidden-unicode": "has hidden Unicode in its instructions",
     "prompt-override": "tells the AI to ignore its earlier instructions",
@@ -132,7 +133,7 @@ def _describe(prev: dict | None, ev: dict) -> str:
     return txt[:1].upper() + txt[1:] if txt else "Rescanned"
 
 
-def history_html(events: list[dict], slug: str = "") -> str:
+def history_html(events: list[dict], slug: str = "", repo_url: str = "") -> str:
     """Week-by-week record of how this skill's scan result changed, with a feed to follow it."""
     follow = (f' <a href="/skills/{_e(slug)}/changes.xml" rel="nofollow">Follow changes (RSS)</a>'
               f' · <a href="/safety/changes/">all recent changes</a>') if slug else ""
@@ -143,10 +144,11 @@ def history_html(events: list[dict], slug: str = "") -> str:
                 f'first scanned {_e(events[0].get("date"))}; no change in its scan result since. Checked weekly; rescanned whenever the repository changes.{follow}</p>')
     rows, prev = [], None
     for ev in events:
-        rows.append((ev, _describe(prev, ev)))
+        rows.append((ev, _describe(prev, ev), (prev or {}).get("commit") or ""))
         prev = ev
-    items = "".join(f'<li><b>{_e(ev.get("date"))}</b>{" · <code>" + _e(ev["commit"]) + "</code>" if ev.get("commit") else ""} · {_e(txt)}</li>'
-                    for ev, txt in reversed(rows[-8:]))
+    items = "".join(f'<li><b>{_e(ev.get("date"))}</b>{" · <code>" + _e(ev["commit"]) + "</code>" if ev.get("commit") else ""} · {_e(txt)}'
+                    f'{diff_link({"repo_url": repo_url}, old, ev.get("commit") or "") if repo_url else ""}</li>'
+                    for ev, txt, old in reversed(rows[-8:]))
     return (f'<p style="margin-top:12px;font-weight:600;font-size:14px">Scan history</p><ul class="hist">{items}</ul>'
             f'<p style="font-size:13px;color:var(--muted);margin:6px 0 0">Checked weekly; rescanned whenever the repository changes.{follow}</p>')
 
@@ -160,6 +162,7 @@ _ACCESS_ROWS = (
     ("Touches SSH keys, keychain or secret files", lambda r, rules: rules & {"secret-files", "ssh-access", "keychain"}, None),
     ("Sends data to a chat webhook", lambda r, rules: rules & {"chat-webhook", "capture-exfil"}, None),
     ("Auto-runs hooks", lambda r, rules: r.get("hooks") or "hooks" in rules, None),
+    ("Changes your Claude Code settings", lambda r, rules: rules & {"settings-change"}, None),
     ("Has prompt-injection text in its instructions", lambda r, rules: rules & {"prompt-override", "fake-system", "covert-action", "exfil-instruction", "hidden-comment", "hidden-unicode", "zero-width"}, None),
     ("Starts an MCP server", lambda r, rules: r.get("mcp") or rules & {"mcp", "unpinned-mcp"}, None),
 )
@@ -212,7 +215,7 @@ def section(s: dict) -> str:
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
 {label_html}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
-{history_html(s.get("safety_history") or [], s["slug"])}
+{history_html(s.get("safety_history") or [], s["slug"], s.get("repo_url") or "")}
 {others_html(s.get("audit_key") or "", r, s.get("audit_label") or "")}
 <p class="foot">{scanned}Automated pattern scan, not a security audit: it can miss things and can flag legitimate code. Always read a skill's scripts before installing. <a href="/safety/">How the scan works</a> · <a href="/tools/skill-safety-checker/">Check another skill</a> · <a href="{_e(report)}" rel="nofollow noopener">Report a wrong result</a></p>
 </div>"""
@@ -355,6 +358,9 @@ RISK_RULES = [
     ("keychain", "Read saved credentials from the macOS Keychain",
      "Typically to reuse an existing login, for example a Claude Code or service token.",
      "Make sure you know which credential it reads and where it sends it."),
+    ("settings-change", "Change your Claude Code settings",
+     "Some install scripts edit <code>~/.claude/settings.json</code> or run <code>claude config set</code>, for example to register hooks or turn autocompact off. The change outlives the skill and applies to every project.",
+     "Back up settings.json before installing, and diff it afterwards."),
     ("chat-webhook", "Post to Discord, Telegram or Slack webhooks",
      "Usually notifications. A webhook is also a common way for malware to send stolen data out.",
      "Check what the message contains and that the webhook is yours."),
@@ -471,14 +477,26 @@ def render_risks(layout, skills: list[dict], site_name: str) -> str:
                              f'<script type="application/ld+json">{json.dumps(art_ld)}</script>')
 
 
+def diff_link(s: dict, old: str, new: str) -> str:
+    """Link to GitHub's compare view for the two scanned commits, so a reader can see exactly what changed."""
+    rp = _repo(s.get("repo_url") or "")
+    if not rp or not old or not new or old == new:
+        return ""
+    return (f' <a href="https://github.com/{_e(rp[0])}/{_e(rp[1])}/compare/{_e(old)}...{_e(new)}" '
+            f'rel="nofollow noopener" style="font-size:12px;white-space:nowrap">view diff &#8599;</a>')
+
+
 def all_changes(skills: list[dict]) -> list[dict]:
     """Every scan-result change after a skill's first scan, newest first."""
     out = []
     for s in skills:
         evs = s.get("safety_history") or []
         for prev, ev in zip(evs, evs[1:]):
+            text = _describe(prev, ev)
+            if text == "Rescanned":
+                continue  # nothing a reader can act on
             out.append({"date": ev.get("date") or "", "skill": s, "from": prev.get("verdict"), "to": ev.get("verdict"),
-                        "commit": ev.get("commit") or "", "text": _describe(prev, ev)})
+                        "commit": ev.get("commit") or "", "prev_commit": prev.get("commit") or "", "text": text})
     out.sort(key=lambda c: (c["date"], c["skill"]["slug"]), reverse=True)
     return out
 
@@ -513,7 +531,7 @@ def render_changes_page(layout, changes: list[dict], site_name: str) -> str:
         link = (f'<a href="/skills/{_e(s["slug"])}/#safety">{_e(s.get("name") or s["slug"])}</a>' if not s.get("thin")
                 else f'<a href="{_e(s.get("repo_url") or "#")}" rel="nofollow noopener">{_e(s.get("name") or s["slug"])}</a>')
         rows.append(f'<tr><td style="white-space:nowrap">{_e(c["date"])}</td><td>{link}</td>'
-                    f'<td><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span></td><td>{_e(c["text"])}</td></tr>')
+                    f'<td><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span></td><td>{_e(c["text"])}{diff_link(s, c.get("prev_commit"), c.get("commit"))}</td></tr>')
     table = ('<div style="overflow-x:auto"><table class="cmp-table"><tr><th>Date</th><th>Skill</th><th>Now</th><th>What changed</th></tr>'
              + "".join(rows) + "</table></div>") if rows else (
         "<p><strong>No changes yet.</strong> Every listed skill is checked each week and rescanned when its repository changes; when a result changes "

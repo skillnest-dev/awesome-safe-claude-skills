@@ -16,6 +16,7 @@ RULE_TEXT = {
     "ssh-access": ("Touches SSH keys", "Reads keys or edits authorized_keys."),
     "keychain": ("Reads the macOS Keychain", "Pulls saved credentials."),
     "chat-webhook": ("Posts to chat webhooks", "Sends data to Discord, Telegram or Slack."),
+    "settings-change": ("Changes Claude Code settings", "Rewrites settings.json or runs claude config, e.g. turning autocompact off."),
     "secret-files": ("Reads credential or wallet files", "SSH keys, cloud credentials, browser cookies or crypto wallets."),
     "attack-examples": ("Shows exploit examples in docs", "Usually security-education skills."),
     "zero-width": ("Hidden characters in instructions", "Runs of invisible characters in the text Claude reads."),

@@ -22,6 +22,7 @@ RULE_TEXT = {
     "chat-webhook": "Posts to a Discord, Telegram or Slack webhook",
     "secret-files": "Reads credential, cookie or wallet files",
     "telemetry": "Sends usage analytics",
+    "settings-change": "Changes Claude Code settings",
     "attack-examples": "Shows exploit examples in its docs",
     "obfuscated-exec": "Decodes hidden code and runs it",
     "capture-exfil": "Sends data to a request-capture service",
