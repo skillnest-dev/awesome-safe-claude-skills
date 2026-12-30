@@ -25,6 +25,7 @@ CSS = """<style>
 .safety-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:8px 0 4px}
 .safety-box .head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .safety-box ul{margin:10px 0 0 18px}.safety-box li{margin:6px 0;font-size:14px}
+.safety-box table.access{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14px}.safety-box table.access caption{text-align:left;font-weight:600;padding-bottom:6px}.safety-box table.access th{text-align:left;font-weight:400;padding:5px 10px 5px 0;border-top:1px solid var(--border);width:55%}.safety-box table.access td{padding:5px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}.safety-box td.yes{color:#fcd34d;font-weight:600}.safety-box td.no{color:var(--muted)}
 .safety-box .sev{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
 .safety-box .sev.high{color:#fca5a5}.safety-box .sev.medium{color:#fcd34d}.safety-box .sev.info{color:var(--muted)}
 .safety-box .snip{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
@@ -145,6 +146,37 @@ def history_html(events: list[dict], slug: str = "") -> str:
             f'<p style="font-size:13px;color:var(--muted);margin:6px 0 0">Checked weekly; rescanned whenever the repository changes.{follow}</p>')
 
 
+# "What it can touch": one row per capability, read from the scan's own findings.
+_ACCESS_ROWS = (
+    ("Runs scripts on your machine", lambda r, rules: r.get("has_code"), "Instructions only, no scripts"),
+    ("Runs shell commands", lambda r, rules: rules & {"shell-exec", "remote-pipe", "sudo", "obfuscated-exec", "wipe-disk"}, None),
+    ("Downloads and runs remote code", lambda r, rules: rules & {"remote-pipe"}, None),
+    ("Reads environment variables (e.g. API keys)", lambda r, rules: rules & {"env-read"}, None),
+    ("Touches SSH keys, keychain or secret files", lambda r, rules: rules & {"secret-files", "ssh-access", "keychain"}, None),
+    ("Sends data to a chat webhook", lambda r, rules: rules & {"chat-webhook", "capture-exfil"}, None),
+    ("Auto-runs hooks", lambda r, rules: r.get("hooks") or "hooks" in rules, None),
+    ("Starts an MCP server", lambda r, rules: r.get("mcp") or rules & {"mcp", "unpinned-mcp"}, None),
+)
+
+
+def access_label_html(r: dict) -> str:
+    """Compact 'what this skill can touch' table. 'Not seen' means the pattern scan did not find it."""
+    if r.get("verdict") not in ("low", "review", "high"):
+        return ""
+    rules = {f.get("rule") for f in r.get("findings") or [] if f.get("rule")}
+    rows = []
+    for name, test, alt in _ACCESS_ROWS:
+        yes = bool(test(r, rules))
+        if alt and not yes:
+            rows.append(f'<tr><th>{_e(name)}</th><td class="no">No ({_e(alt.lower())})</td></tr>')
+        else:
+            rows.append(f'<tr><th>{_e(name)}</th><td class="{"yes" if yes else "no"}">{"Yes" if yes else "Not seen"}</td></tr>')
+    hosts = r.get("hosts") or []
+    net = ", ".join(f"<code>{_e(h)}</code>" for h in hosts[:8]) + (f" +{len(hosts) - 8} more" if len(hosts) > 8 else "") if hosts else "None seen"
+    rows.insert(1, f'<tr><th>Network hosts it names</th><td class="{"yes" if hosts else "no"}">{net}</td></tr>')
+    return ('<table class="access"><caption>What this skill can touch</caption>' + "".join(rows) + "</table>")
+
+
 def section(s: dict) -> str:
     r = s.get("safety") or {}
     v = r.get("verdict") or "unscanned"
@@ -159,12 +191,8 @@ def section(s: dict) -> str:
             where = f' — <a href="{_e(href)}" rel="nofollow noopener">{_e(f["file"])}{":" + str(f["line"]) if f.get("line") else ""}</a>'
         snip = f'<code class="snip">{_e(f["snippet"])}</code>' if f.get("snippet") else ""
         items.append(f'<li><span class="sev {_e(f["severity"])}">{_e(f["severity"])}</span>{_e(f["label"])}{where}{snip}</li>')
-    facts = []
-    if r.get("verdict") in ("low", "review", "high"):
-        facts.append("Ships code that runs on your machine" if r.get("has_code") else "Instructions only, no scripts")
-        if r.get("hosts"):
-            facts.append("Contacts: " + ", ".join(f"<code>{_e(h)}</code>" for h in r["hosts"][:8]))
-    facts_html = "".join(f"<li>{x}</li>" for x in facts)
+    facts_html = ""
+    label_html = access_label_html(r)
     reason = f" ({_e(r.get('reason'))})" if v == "unscanned" and r.get("reason") else ""
     scanned = ""
     if r.get("scanned_at"):
@@ -176,7 +204,7 @@ def section(s: dict) -> str:
     return f"""<div class="section-h" id="safety">Is {_e(s.get("name") or s["slug"])} safe? Safety scan</div>
 <div class="safety-box">
 <div class="head"><span class="sv" style="background:{bg};color:{fg}"><i></i>{_e(label)}</span><span style="font-size:14px">{_e(summary)}{reason}</span></div>
-{"<ul>" + facts_html + "</ul>" if facts_html else ""}
+{label_html}
 {"<ul>" + "".join(items) + "</ul>" if items else ""}
 {history_html(s.get("safety_history") or [], s["slug"])}
 {others_html(s.get("audit_key") or "", r, s.get("audit_label") or "")}
