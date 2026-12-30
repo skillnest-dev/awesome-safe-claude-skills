@@ -3825,7 +3825,24 @@ def main() -> int:
             urls.append(_u)
     _bing_guides = {"/" + r[: -len("index.html")] for r, g in _GUIDES.items() if g.get("index") == "bing"}
     urls = [u for u in urls if u not in _bing_guides]  # Bing-only guides go in sitemap-bing.xml, not Google's sitemap
-    write_sitemap(urls, {f"/skills/{s['slug']}/": (s.get("updated_at") or "")[:10] for s in skills})
+    # <lastmod> = the day this page's own content last changed significantly (Google trusts lastmod only when
+    # it is consistently accurate). Not the GitHub repo's push date: a repo push doesn't change our page.
+    # Sources: the hand-written guide's last edit (git), a change in the skill's safety scan result (shown on
+    # the page), or the day the skill was added. Pages with none of these get no <lastmod> at all.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("page_lastmod", PROJECT / "scripts" / "page_lastmod.py")
+    _plm = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_plm)
+    _lastmods = dict(_plm.refresh())
+    for s in skills:
+        _u = f"/skills/{s['slug']}/"
+        _cands = [_lastmods.get(_u, ""), (s.get("added_at") or "")[:10]]
+        _hist = s.get("safety_history") or []
+        if len(_hist) > 1:
+            _cands.append((_hist[-1].get("date") or "")[:10])
+        _best = max(c for c in _cands if c) if any(_cands) else ""
+        if _best:
+            _lastmods[_u] = _best
+    write_sitemap(urls, _lastmods)
     write_robots()
     write_rss(skills)
     write_llms(skills, bests)
