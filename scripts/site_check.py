@@ -6,7 +6,8 @@ Checks:
   2. Every internal link on the key pages (home, tools, report) answers 200.
   3. Every skillnest.dev link in README.md answers 200.
   4. Each tool page still contains the text that proves it rendered.
-  5. LLM prices were checked against the official pages in the last 30 days.
+  5. Every accepted author submission (data/submitted.json) has a live page and badge.
+  6. LLM prices were checked against the official pages in the last 30 days.
 
 Prints a Markdown report. Exits 1 if anything failed, so the workflow can open an issue.
 Standard library only.
@@ -81,8 +82,14 @@ def main() -> int:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     readme_links = {u.rstrip(".,") for u in re.findall(r"\((https://skillnest\.dev/[^)\s]*)\)", readme)}
 
-    checked = status_all(locs | internal | readme_links)
-    for label, group in (("Sitemap", locs), ("Internal link", internal), ("README link", readme_links)):
+    # Every accepted author submission must keep a live page and badge: the reply on their issue links to both.
+    sub_path = ROOT / "data" / "submitted.json"
+    submitted = set(json.loads(sub_path.read_text(encoding="utf-8")).get("skills", {})) if sub_path.exists() else set()
+    sub_urls = {f"{SITE}/skills/{sl}/" for sl in submitted} | {f"{SITE}/badge/{sl}.svg" for sl in submitted}
+
+    checked = status_all(locs | internal | readme_links | sub_urls)
+    for label, group in (("Sitemap", locs), ("Internal link", internal), ("README link", readme_links),
+                         ("Accepted submission URL", sub_urls)):
         bad = sorted(u for u in group if checked.get(u) != 200)
         if bad:
             problems.append(f"{label}s not answering 200 ({len(bad)} of {len(group)}):\n" +
@@ -96,7 +103,7 @@ def main() -> int:
             problems.append(f"LLM prices were last checked {age} days ago. Compare `data/llm_prices.json` with the "
                             "official pricing pages and update `checked`.")
 
-    total = len(locs | internal | readme_links)
+    total = len(locs | internal | readme_links | sub_urls)
     if problems:
         print(f"Checked {total} URLs on {dt.date.today()}. Found {len(problems)} problem(s):\n")
         print("\n".join(f"- {p}" for p in problems))

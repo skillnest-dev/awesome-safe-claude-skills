@@ -1784,6 +1784,21 @@ def guess_category(s: dict) -> str | None:
 DUP_SLUGS: dict[str, str] = {}  # dropped duplicate slug -> kept slug
 
 
+# Accepted author submissions (data/submitted.json) are checked by hand, so the keyword filter below
+# never drops them, and the build fails if one ends up without a page (see check_submitted_pages).
+try:
+    _SUBMITTED_SLUGS = set(json.loads((Path(__file__).resolve().parent.parent / "data" / "submitted.json")
+                                      .read_text(encoding="utf-8")).get("skills", {}))
+except (OSError, ValueError):
+    _SUBMITTED_SLUGS = set()
+
+
+def check_submitted_pages(out_dir) -> list[str]:
+    """Accepted submissions whose skill page or badge was not written."""
+    return sorted(sl for sl in _SUBMITTED_SLUGS
+                  if not (out_dir / "skills" / sl / "index.html").exists() or not (out_dir / "badge" / f"{sl}.svg").exists())
+
+
 def clean_skills(raw: list[dict]) -> list[dict]:
     out: list[dict] = []
     seen: set[str] = set()
@@ -1803,7 +1818,7 @@ def clean_skills(raw: list[dict]) -> list[dict]:
                          " ".join(s.get("tags") or [])]).lower()
         if slug in SEED_URLS:
             s["repo_url"] = s["author_url"] = SEED_URLS[slug]
-        elif not SKILL_RX.search(text):
+        elif not SKILL_RX.search(text) and slug not in _SUBMITTED_SLUGS:
             continue  # not a Claude skill (generic awesome-lists etc.)
         tidy_skill(s)
         if slug in CATEGORY_OVERRIDES:
@@ -3881,6 +3896,7 @@ def main() -> int:
     _audit = _ilu.module_from_spec(_spec)
     _spec.loader.exec_module(_audit)
     _errs, _warns = _audit.audit(OUT)
+    _errs += [f"accepted submission {sl} has no skill page or badge (data/submitted.json)" for sl in check_submitted_pages(OUT)]
     for _w in _warns:
         print(f"[seo-audit] warning: {_w}")
     for _e in _errs:
