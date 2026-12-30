@@ -148588,30 +148588,29 @@
   },
   {
     "slug": "observability",
-    "name": "Observability",
+    "name": "LogBrew Observability",
     "author": "LogBrewCo",
     "author_url": "https://github.com/LogBrewCo",
     "repo_url": "https://github.com/LogBrewCo/observability",
-    "category": "other",
+    "category": "development",
     "tags": [
-      "agent-skills",
-      "claude-code",
-      "claude-code-plugin",
-      "cursor-plugin",
+      "observability",
       "debugging",
       "error-tracking",
-      "gemini-cli-extension",
-      "kiro-power",
-      "logging",
+      "logs",
       "mcp",
-      "observability"
+      "agent-skill"
     ],
-    "short_description": "Agent skills for debugging production errors, adding error tracking, and checking releases with LogBrew.",
-    "long_description": "Agent skills that debug production errors, add error tracking to an app, read product analytics, and check a release after a deploy. They use the Agent Skills format, so they work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and other agents that read skills. Each skill reads LogBrew through the hosted MCP server or the `logbrew` CLI. With no tool connected, each skill follows the same",
-    "triggers": [],
+    "short_description": "4 skills for production debugging, SDK setup, release checks and product analytics through LogBrew's hosted MCP server (free tier, no card).",
+    "long_description": "LogBrew's open-source skills let an agent investigate production errors and logs, add the LogBrew SDK to an app, verify a release after deploy, and answer product-analytics questions. They work through LogBrew's hosted MCP server at logbrew.co/mcp in Claude Code, Cursor, Codex, Windsurf, Gemini CLI and other agents. You need a LogBrew account; the free tier covers 100,000 errors and 50 GB of logs a month without a card.",
+    "triggers": [
+      "debug this production error",
+      "set up LogBrew in my app",
+      "check the release after deploy"
+    ],
     "price": "free",
     "stars": 5,
-    "updated_at": "2026-12-07",
+    "updated_at": "2026-12-30",
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-12-12"
