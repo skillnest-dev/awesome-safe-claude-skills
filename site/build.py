@@ -3404,6 +3404,11 @@ def main() -> int:
 <li><strong>{_sp_n} safety-scanned skills</strong> sorted by job (coding habits, UI design, documents and diagrams, writing, product and marketing, mobile, notes, making your own skills), each with its install command, what it can touch, and a link to its live scan result.</li>
 <li><strong>A ten-minute checklist</strong> to run before installing any skill, built from how real malicious skills worked in 2025–2026: fake setup steps, payloads in linked files, invisible characters, hooks, look-alike MCP packages and updates that change a skill after you installed it.</li>
 </ul>
+<div style="margin:24px 0;padding:16px 18px;border:1px solid #22c55e;border-radius:10px;background:rgba(34,197,94,.07)">
+<p style="margin:0 0 6px;font-weight:700">Want Claude Code to stop dangerous commands on its own?</p>
+<p style="margin:0 0 10px"><strong>SkillNest Pro ($19)</strong> adds a guard hook that blocks <code>rm -rf ~</code>, reading <code>.env</code> or SSH keys, and asks before <code>curl | sh</code> or <code>git push --force</code>. It also has ready setups for Next.js, Python APIs and Expo with <code>/check</code>, <code>/review</code> and <code>/ship</code> commands. One-command install, tested with real Claude Code.</p>
+<a href="https://skillnestdev.gumroad.com/l/nkqxpa" rel="noopener" style="font-weight:600">See SkillNest Pro on Gumroad →</a>
+</div>
 <h2>Why a safety-scanned list</h2>
 <p>A skill is a folder of instructions, and often scripts, that Claude can run with your permissions. In the <a href="/reports/">monthly security report</a>, about 1 in 4 public skills does something worth reading first. Every skill in this pack scanned as low risk, and its SkillNest page shows the result again every week, because skills change after they're listed.</p>
 <h2>Before you rely on it</h2>
