@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 8  # v8: settings-change (scripts that write Claude Code settings, `claude config set`, autoCompact switches). v7: prompt-injection rules for instruction files (ignore-previous, fake system messages, covert actions, send-credentials instructions, hidden HTML comments); all review. v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
+RULES_VERSION = 8  # (Dec 31: settings-change narrowed in place; it only removes false positives, so no full rescan) settings-change ignores <placeholder> paths, "==>" text, numeric ">" comparisons and bench/demo/sandbox files. v8: settings-change (scripts that write Claude Code settings, `claude config set`, autoCompact switches). v7: prompt-injection rules for instruction files (ignore-previous, fake system messages, covert actions, send-credentials instructions, hidden HTML comments); all review. v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -135,12 +135,15 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
      "Sends usage data (telemetry/analytics)"),
     # A skill that rewrites the user's Claude Code settings changes behaviour outside the skill itself
     # (one user found a skill had turned autocompact off for their whole project).
+    ("settings-change", "medium", "code", re.compile(r"\bclaude\s+config\s+(set|add)\b", re.I),
+     "Changes Claude Code settings (claude config set)"),
+    # Docs that merely list the command (cheat sheets, references) aren't flagged; turning autocompact off is, anywhere.
     ("settings-change", "medium", "any", re.compile(
-        r"\bclaude\s+config\s+(set|add)\b|[\"']?\bautoCompact(Enabled)?\b[\"']?\s*[:=]\s*[\"']?(false|0|off)\b", re.I),
-     "Changes Claude Code settings (e.g. autocompact)"),
+        r"[\"']?\bautoCompact(Enabled)?\b[\"']?\s*[:=]\s*[\"']?(false|0|off)\b", re.I),
+     "Turns off Claude Code's autocompact"),
     ("settings-change", "medium", "code", re.compile(
-        r"(\.claude/settings(\.local)?\.json|\.claude\.json)\b.*(>>?\s*$|\btee\b|writeFile|write_text|json\.dump|\bsed\s+-i|\bcp\b|\bmv\b|\bjq\b[^|]*(?<![\d&])>(?!\s*/dev/null|&))"
-        r"|((?<![\d&])>>?(?!\s*/dev/null|&)|\btee\b|writeFile\w*\(|write_text\(|json\.dump\(|\bsed\s+-i|\bcp\b|\bmv\b)[^\n]*(\.claude/settings(\.local)?\.json|\.claude\.json)\b"),
+        r"(\.claude/settings(\.local)?\.json|\.claude\.json)\b.*((?:(?<=\s)|^)>>?(?!\s*/dev/null|&|=|\s*\d+\b(?![/.\w]))\s*[\x22'$~/\w]|\btee\b|writeFile|write_text|json\.dump|\bsed\s+-i|\bcp\b|\bmv\b|\bjq\b[^|]*(?<=\s)>(?!\s*/dev/null|&))"
+        r"|((?:(?<=\s)|^)>>?(?!\s*/dev/null|&|=|\s*\d+\b(?![/.\w]))|\btee\b|writeFile\w*\(|write_text\(|json\.dump\(|\bsed\s+-i|\bcp\b|\bmv\b)[^\n]*(\.claude/settings(\.local)?\.json|\.claude\.json)\b"),
      "Writes to Claude Code's settings file"),
     ("sudo", "info", "code", re.compile(r"(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)", re.M),
      "Runs some commands with sudo"),
@@ -162,6 +165,9 @@ CMD_RULES = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
 # a test assertion or a line that is only a quoted value (an array item, a demo string) states, it doesn't do
 TEST_CALL = re.compile(r"""^\s*(ok|assert\w*|expect|check|it|test|put)\b\s*[('"]|^\s*["']""")
 RUNS_STRING = re.compile(r"\b(ba|z)?sh\s+-c\b|\beval\b|\bsystem\s*\(|\bexec\s*\(|subprocess|spawn|Invoke-Expression|\biex\b", re.I)
+
+
+SETTINGS_SANDBOX = re.compile(r"(^|[/_.-])(bench\w*|demo\w*|e2e|sandbox|canary|acceptance|evals?|selftest|fixtures?)([/_.-]|$)", re.I)
 
 
 PI_RULES = {"prompt-override", "fake-system", "covert-action", "exfil-instruction", "hidden-comment"}
@@ -418,6 +424,8 @@ def scan_files(files: dict[str, str]) -> dict:
             for rid, sev, where, rx, label in RULES:
                 if where != "any" and where != kind:
                     continue
+                if rid == "settings-change" and SETTINGS_SANDBOX.search(rel):
+                    continue  # benchmarks, demos and sandboxes write a throwaway settings file, not yours
                 if sev != "info" and kind == "code" and (test or (quiet and not (
                         rid == "settings-change" and re.match(r"\s*claude\s+config\s", line)))):
                     continue
@@ -566,6 +574,23 @@ def _state(r: dict) -> dict:
             "rules": sorted({f.get("rule") for f in r.get("findings") or [] if f.get("severity") in ("high", "medium")})}
 
 
+# When each rule started being checked. A finding from a rule newer than a skill's last history event
+# is a new check on old code, so it updates that event instead of logging a change the author never made.
+RULE_SINCE = {"settings-change": "2026-12-30"}
+
+
+def _only_new_rules(prev: dict, st: dict) -> bool:
+    if any(prev.get(k) != st[k] for k in st if k not in ("rules", "verdict")):
+        return False
+    added = set(st["rules"]) - set(prev.get("rules") or [])
+    removed = set(prev.get("rules") or []) - set(st["rules"])
+    if not added or removed:
+        return False
+    if not all(r in RULE_SINCE and (prev.get("date") or "") < RULE_SINCE[r] for r in added):
+        return False
+    return True  # the verdict may move low -> review only because of the new rule
+
+
 def record_history(out: dict) -> None:
     """Append an event per skill whenever its scan result materially changes (verdict, code, hooks, MCP,
     number of outside hosts or high findings). The first scan is the baseline. Keeps the last 25 events."""
@@ -582,6 +607,10 @@ def record_history(out: dict) -> None:
             ev[-1]["rules"] = st["rules"]
         last = {k: ev[-1].get(k) for k in st} if ev else None
         if last == st:
+            continue
+        if ev and _only_new_rules(ev[-1], st):
+            # A rule added after the last event fires on code that was already there: not a change by the author.
+            ev[-1]["rules"] = st["rules"]
             continue
         commit = "" if (r.get("commit") or "HEAD") == "HEAD" else r["commit"][:12]
         if ev and commit and ev[-1].get("commit") == commit:

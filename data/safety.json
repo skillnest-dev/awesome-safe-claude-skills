@@ -4291,7 +4291,7 @@
   "has_evals": false
  },
  "agent-hub": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -4302,14 +4302,6 @@
    "receipt.invalid"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/benchmarks/native.ts",
-    "line": 416,
-    "snippet": "writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings));"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -4328,7 +4320,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "794ec1344662cb5d16c4fcc71ee774d66601e44d",
   "scope": "/",
   "truncated": true,
@@ -5210,28 +5202,12 @@
   "has_evals": false
  },
  "agent-prompt-rules-system": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
   "hosts": [],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/check-gstack-overrides.sh",
-    "line": 22,
-    "snippet": "-f <文件>   要检查的 settings 文件（默认：~/.claude/settings.json，即本机实际生效的设定）"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/install-claude-project.sh",
-    "line": 309,
-    "snippet": "printf '\\n==> [GLOBAL] 第 2/3 步：同步 skillOverrides（gstack 默认只手动调用）：settings/settings.user.json -> %s/.claude/settings.json\\n' \"$HOME\""
-   },
    {
     "rule": "sudo",
     "severity": "info",
@@ -5242,7 +5218,7 @@
    }
   ],
   "files_scanned": 117,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "30980a8b87b20f018666bd93b64b7d0d8744c783",
   "scope": "/",
   "truncated": false,
@@ -10515,7 +10491,7 @@
   "has_evals": false
  },
  "ai-brain-template": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -10527,22 +10503,6 @@
    "www.apple.com"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "agents/scripts/clients/claude.sh",
-    "line": 17,
-    "snippet": "else echo \"==> WARN: no Python 3.8+ found: ~/.claude/settings.json not updated (install Python, re-run setup.sh)\"; fi"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "agents/scripts/merge_settings.py",
-    "line": 202,
-    "snippet": "print(\"==> ~/.claude/settings.json already up to date\")"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -10561,7 +10521,7 @@
    }
   ],
   "files_scanned": 52,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "82253d8c79d0ee23045eb49cfe3e99f4ba015fb0",
   "scope": "/",
   "truncated": false,
@@ -11914,7 +11874,7 @@
    }
   ],
   "files_scanned": 113,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "3177948b40d7e542598958a26154c05f8d73b8f0",
   "scope": "/",
   "truncated": false,
@@ -14211,22 +14171,6 @@
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
-    "file": "scripts/capture-claude-showtail-e2e.ts",
-    "line": 149,
-    "snippet": "writeFileSync(join(home, \".claude.json\"), configText, { mode: 0o600 });"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/capture-claude-showtail-e2e.ts",
-    "line": 150,
-    "snippet": "writeFileSync(join(home, \".claude\", \".claude.json\"), configText, {"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
     "file": "scripts/explore-learn.ts",
     "line": 196,
     "snippet": "writeFileSync(join(home, \".claude.json\"), JSON.stringify({"
@@ -14249,7 +14193,7 @@
    }
   ],
   "files_scanned": 30,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "684c592c6a0a20ec5196108934cdef0c49b0861e",
   "scope": "/",
   "truncated": false,
@@ -31131,6 +31075,22 @@
     "snippet": "\"$LAB_ROOT/agent/settings.json\" > \"$dst/.claude/settings.json\""
    },
    {
+    "rule": "settings-change",
+    "severity": "medium",
+    "label": "Writes to Claude Code's settings file",
+    "file": "setup.sh",
+    "line": 90,
+    "snippet": "US=\"$HOME/.claude/settings.json\"; [[ -s \"$US\" ]] || echo '{}' > \"$US\""
+   },
+   {
+    "rule": "settings-change",
+    "severity": "medium",
+    "label": "Writes to Claude Code's settings file",
+    "file": "setup.sh",
+    "line": 93,
+    "snippet": "CJ=\"$HOME/.claude.json\"; [[ -s \"$CJ\" ]] || echo '{}' > \"$CJ\""
+   },
+   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -31148,7 +31108,7 @@
    }
   ],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "bbeba83f619c74a22822a1f81749314812d9edd3",
   "scope": "/",
   "truncated": false,
@@ -31236,7 +31196,7 @@
    }
   ],
   "files_scanned": 17,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a12a7dcb332d7446fabdd8dc3061ea6296b7f869",
   "scope": "/",
   "truncated": false,
@@ -31277,14 +31237,6 @@
     "snippet": "curl -fsSL .../install.sh | sh                    # install for every detected host"
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "tools/installer_acceptance/sandbox.py",
-    "line": 204,
-    "snippet": "\".claude/settings.json\": json.dumps("
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -31294,7 +31246,7 @@
    }
   ],
   "files_scanned": 96,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "84fac0232093e6e899424ea2446c9aa368e3733f",
   "scope": "/",
   "truncated": false,
@@ -33664,7 +33616,7 @@
    {
     "rule": "settings-change",
     "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
+    "label": "Turns off Claude Code's autocompact",
     "file": "lib/agy_state.py",
     "line": 2555,
     "snippet": "autocompact=False,"
@@ -33672,7 +33624,7 @@
    {
     "rule": "settings-change",
     "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
+    "label": "Turns off Claude Code's autocompact",
     "file": "lib/codex_state.py",
     "line": 1168,
     "snippet": "autocompact=False,"
@@ -33687,7 +33639,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9355de491e086cc7f4f2bbf286e73c732355115a",
   "scope": "/",
   "truncated": true,
@@ -35830,7 +35782,7 @@
    }
   ],
   "files_scanned": 32,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "c8480e8f88497ff6955343fc84d7c088d8d9f54c",
   "scope": "/",
   "truncated": false,
@@ -40612,14 +40564,6 @@
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
-    "file": "scripts/bench_agents.py",
-    "line": 296,
-    "snippet": "(folder / \"claude-config\" / \".claude.json\").write_text(\"{}\\n\")"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
     "file": "scripts/differential.py",
     "line": 2545,
     "snippet": "(run / \"claude-config\" / \".claude.json\").write_text(\"{}\\n\")"
@@ -40631,6 +40575,14 @@
     "file": "scripts/live_autopilot.py",
     "line": 1268,
     "snippet": "(claude_config / \".claude.json\").write_text(\"{}\\n\")"
+   },
+   {
+    "rule": "settings-change",
+    "severity": "medium",
+    "label": "Writes to Claude Code's settings file",
+    "file": "scripts/live_claude.py",
+    "line": 1392,
+    "snippet": "(empty / \".claude.json\").write_text(\"{}\\n\")  # Set up, never signed in."
    },
    {
     "rule": "ssh-access",
@@ -40650,7 +40602,7 @@
    }
   ],
   "files_scanned": 91,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "b7c42e5d1dab91c595819b18011c842753889337",
   "scope": "/",
   "truncated": false,
@@ -42142,7 +42094,7 @@
   "has_evals": false
  },
  "claude-auto-handoff": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -42153,14 +42105,6 @@
    "purl.org"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "bin/canary-lib.sh",
-    "line": 129,
-    "snippet": "printf '{\"crossSessionInbound\":\"refuse\"}\\n' >\"$proj/.claude/settings.json\""
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -42179,7 +42123,7 @@
    }
   ],
   "files_scanned": 63,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a5a3978e7f0b1ccbe65ef4ae549db57c11273106",
   "scope": "/",
   "truncated": false,
@@ -43372,18 +43316,10 @@
     "file": "module-01-welcome-to-claude-code.md",
     "line": 86,
     "snippet": "curl -fsSL https://claude.ai/install.sh | bash"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "supplement-quick-reference.md",
-    "line": 374,
-    "snippet": "claude config set [key] [value]"
    }
   ],
   "files_scanned": 20,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "cda0ea87d190324f294b99e681febb98bbd1dd15",
   "scope": "/",
   "truncated": false,
@@ -44407,20 +44343,12 @@
   "has_evals": false
  },
  "claude-code-starter-kit": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
   "hosts": [],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "templates/basic/.claude/skills/start/scan.py",
-    "line": 5,
-    "snippet": "<dir>/.claude/settings.local.json.\"\"\""
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -44439,7 +44367,7 @@
    }
   ],
   "files_scanned": 91,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "c16c57c4612d2ff759869aa8d178911592f2aa7d",
   "scope": "/",
   "truncated": false,
@@ -55697,7 +55625,7 @@
    }
   ],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d091550d4833780269447c85bb11ceb13615398a",
   "scope": "skills/codeman",
   "truncated": false,
@@ -57574,14 +57502,6 @@
     "snippet": "| **Slash commands only** | Claude Code sessions | `curl ... \\| bash` → `/ccc` in any session |"
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "CHEATSHEET.md",
-    "line": 801,
-    "snippet": "| `claude config set <key> <value>` | Set a config value |"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -57599,7 +57519,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "5b04ff2bd85dcc3b27484b0e58d7194ee0b607ba",
   "scope": "/",
   "truncated": true,
@@ -60340,7 +60260,7 @@
   "has_evals": false
  },
  "couch-skills": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -60348,14 +60268,6 @@
    "chatgpt.com"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "tools/token-audit/bench-toss.mjs",
-    "line": 37,
-    "snippet": "writeFileSync(join(dir, 'home/.claude/settings.json'), '{\"autoCompactWindow\": 1000000}');"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -60374,7 +60286,7 @@
    }
   ],
   "files_scanned": 13,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "2f894548d5a6466097b764423ecb7e1add54d4d6",
   "scope": "/",
   "truncated": false,
@@ -63475,22 +63387,6 @@
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
-    "file": "scripts/demo-home.sh",
-    "line": 420,
-    "snippet": "\"$fetched\" \"$(iso_in 7200)\" \"$(iso_in 90000)\" >\"$dir/profiles/.claude.json\""
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/demo-home.sh",
-    "line": 422,
-    "snippet": "\"$fetched\" \"$(iso_in 430000)\" >\"$dir/profiles/.claude-work/.claude.json\""
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
     "file": "scripts/guard-precision/history.mjs",
     "line": 137,
     "snippet": "'mv fixtures/ws/.claude/settings.json $T/ws/.claude/settings.json',"
@@ -63537,7 +63433,7 @@
    }
   ],
   "files_scanned": 47,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f677257b3d6f20b1b4d4a2c7635cd16d3b261763",
   "scope": "/",
   "truncated": false,
@@ -68424,7 +68320,7 @@
    }
   ],
   "files_scanned": 17,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "df02d93f5ff1d31bf2abef785c67749d3935557b",
   "scope": "/",
   "truncated": false,
@@ -75828,14 +75724,6 @@
     "snippet": ""
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "skills/equipe/tools/extensions.py",
-    "line": 23,
-    "snippet": "Everything is written to `<project>/.claude/settings.local.json` (never committed: the tool adds it"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -75845,7 +75733,7 @@
    }
   ],
   "files_scanned": 34,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "42833af54224de22d11217bcd5187524c35c9c53",
   "scope": "skills/equipe",
   "truncated": false,
@@ -77544,14 +77432,6 @@
     "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh || aviso \"no se pudo instalar uv\""
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "CHANGELOG.md",
-    "line": 141,
-    "snippet": "- Hook `guard-fable.py`: también bloquea elegir Fable como asesor o como respaldo desde un archivo de ajustes (`advisorModel`, `fallbackModel`), con `claude con"
-   },
-   {
     "rule": "ssh-access",
     "severity": "medium",
     "label": "Uses SSH keys or changes SSH authorized_keys",
@@ -77569,7 +77449,7 @@
    }
   ],
   "files_scanned": 13,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "46a3db5af4302fb0e88f29a3ea94a029b41a5f82",
   "scope": "/",
   "truncated": false,
@@ -93716,14 +93596,6 @@
     "snippet": ""
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "skills/hackathon-accelerator/scripts/detect_environment.py",
-    "line": 10,
-    "snippet": "Sources inspected: `claude --version`, `claude mcp list`, <root>/.mcp.json, ~/.claude.json,"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -93733,7 +93605,7 @@
    }
   ],
   "files_scanned": 29,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7e8fa13362c7b1186e9f86b5f02e7a4d7f0e828e",
   "scope": "skills/hackathon-accelerator",
   "truncated": false,
@@ -98069,7 +97941,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f21af96ef6c046d2ccdabd964c0d23a7f33d1734",
   "scope": "/",
   "truncated": true,
@@ -100434,8 +100306,8 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "7076f1bc5bffb0af08d159a2277b952ecad1a03c",
+  "scanned_at": "2026-12-31",
+  "commit": "6077ac436dab2f3f8ebd410cb942a44b2634c075",
   "scope": ".claude/skills/verify",
   "truncated": true,
   "pushed_at": "2026-12-30",
@@ -116166,7 +116038,7 @@
    }
   ],
   "files_scanned": 17,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f638ef3056c68ced35e7f3b25b31064b777ffb61",
   "scope": "/",
   "truncated": false,
@@ -124600,7 +124472,7 @@
    }
   ],
   "files_scanned": 18,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9a335a6c49e2ab269899e3e4b8d94b9f547633fa",
   "scope": "/",
   "truncated": false,
@@ -129417,30 +129289,6 @@
     "snippet": ""
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "lib/dil-sozluk.mjs",
-    "line": 556,
-    "snippet": "For one project:    ${kok ?? '<project>'}/.claude/settings.json"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "lib/dil-sozluk.mjs",
-    "line": 579,
-    "snippet": "Для одного проекта:   ${kok ?? '<проект>'}/.claude/settings.json"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "lib/emr-qarmaq.mjs",
-    "line": 35,
-    "snippet": "Yalnız bir layihə üçün:  ${kok ?? '<layihə>'}/.claude/settings.json"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -129458,7 +129306,7 @@
    }
   ],
   "files_scanned": 69,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a07ae67e1e113ccfd69b60f25ebb158c21218b22",
   "scope": "/",
   "truncated": false,
@@ -132425,7 +132273,7 @@
    }
   ],
   "files_scanned": 33,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "5f8d7a44d302660be571b86c320f90a022c3d180",
   "scope": "/",
   "truncated": false,
@@ -137164,39 +137012,14 @@
   "has_evals": false
  },
  "opencodex": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": false,
   "hooks": false,
   "mcp": false,
   "hosts": [],
-  "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "skills/ocx/references/01_management_surface.md",
-    "line": 1226,
-    "snippet": "### `ocx claude config set`"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "skills/ocx/references/01_surface_integrations.md",
-    "line": 201,
-    "snippet": "Usage: `ocx claude config status [--json]; ocx claude config set [--enabled <on|off>] [--auth-mode <auto|proxy|subscription>] [--system-env <on|off>] [--fast-mo"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Changes Claude Code settings (e.g. autocompact)",
-    "file": "skills/ocx/references/01_surface_integrations.md",
-    "line": 263,
-    "snippet": "- Save the models first with ocx claude config set --tier-model. Tiers with no saved model are left alone."
-   }
-  ],
+  "findings": [],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "940d454611a903817babb03bbecc3760770e4402",
   "scope": "skills/ocx",
   "truncated": false,
@@ -140587,7 +140410,7 @@
   "has_evals": true
  },
  "overseer": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -140595,14 +140418,6 @@
    "example.test"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/demo-phase2.sh",
-    "line": 9,
-    "snippet": "printf '{\\n  \"hooks\": {\\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"~/.claude/hooks/tmux-claude-id.sh\"}]}]\\n  }\\n}\\n' > \"$HOME/.claude/sett"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -140621,8 +140436,8 @@
    }
   ],
   "files_scanned": 81,
-  "scanned_at": "2026-12-30",
-  "commit": "8ed9317af4ce0eed081dc617255142e46f7277c3",
+  "scanned_at": "2026-12-31",
+  "commit": "ee1c2fe4466e9c05a3ee04fad81be49ce653648e",
   "scope": "/",
   "truncated": false,
   "pushed_at": "2026-12-30",
@@ -141520,14 +141335,6 @@
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
-    "file": "scripts/agent-instructions-eval/run.mjs",
-    "line": 207,
-    "snippet": "fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({ hasCompletedOnboarding: true, bypassPermissionsModeAccepted: true, mcpServers, projects: { [r"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
     "file": "scripts/agent-screens/capture.mjs",
     "line": 76,
     "snippet": "fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({"
@@ -141550,7 +141357,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "8f82deebe65e7657bb58b59af4304a1593026667",
   "scope": "/",
   "truncated": true,
@@ -147102,30 +146909,6 @@
     "snippet": ""
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/prompt-weight.py",
-    "line": 124,
-    "snippet": ".claude.json (inside that directory when $CLAUDE_CONFIG_DIR is used, else <home>/.claude.json).\"\"\""
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/selftest.sh",
-    "line": 1455,
-    "snippet": "printf '{\"enabledPlugins\":{\"on@mk\":true,\"off@mk\":false},\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"echo must-not-run-either\"}]}]}}\\n' > \"$p"
-   },
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/selftest.sh",
-    "line": 1459,
-    "snippet": "printf '{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"echo project-hook-must-not-run\"}]}]}}\\n' > \"$sandbox_root/pw-project/.claude/settings.j"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -147135,7 +146918,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "fd57aa963070a906bd87e572132db3ed944dbf39",
   "scope": "/",
   "truncated": true,
@@ -148111,7 +147894,7 @@
   "has_evals": false
  },
  "port": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -148120,14 +147903,6 @@
    "redirected.invalid"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/checks/preflight.ts",
-    "line": 42,
-    "snippet": "'<root>/.claude/settings.json',"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -148146,7 +147921,7 @@
    }
   ],
   "files_scanned": 77,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9db0d5202462e0a024ce9766473e5bbcff8fc8c1",
   "scope": "/",
   "truncated": false,
@@ -150204,17 +149979,17 @@
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
-    "file": "skills/project-backups/scripts/backup.sh",
-    "line": 191,
-    "snippet": "if jq -e --arg p \"$path\" '.projects[$p].mcpServers // empty | length > 0' \"$HOME/.claude.json\" >/dev/null 2>&1; then"
+    "file": "skills/project-backups/scripts/move-project.sh",
+    "line": 48,
+    "snippet": "cp -p \"$HOME/.claude.json\" \"$HOME/.claude.json.before-move-$(date +%Y%m%d%H%M%S)\""
    },
    {
     "rule": "settings-change",
     "severity": "medium",
     "label": "Writes to Claude Code's settings file",
     "file": "skills/project-backups/scripts/move-project.sh",
-    "line": 48,
-    "snippet": "cp -p \"$HOME/.claude.json\" \"$HOME/.claude.json.before-move-$(date +%Y%m%d%H%M%S)\""
+    "line": 50,
+    "snippet": "jq --arg o \"$OLD\" --arg n \"$NEW\" '.projects[$n] = (.projects[$n] // .projects[$o])' \"$HOME/.claude.json\" > \"$tmp\""
    },
    {
     "rule": "settings-change",
@@ -150226,7 +150001,7 @@
    }
   ],
   "files_scanned": 19,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "b60ef107be8d76a4b7eac0fcfbea18d68da8c5e3",
   "scope": "skills/project-backups",
   "truncated": false,
@@ -155312,7 +155087,7 @@
    }
   ],
   "files_scanned": 28,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e245a08e432e60166a462c8a8560af41dff5c085",
   "scope": "/",
   "truncated": false,
@@ -156021,14 +155796,6 @@
     "snippet": "irm https://raw.githubusercontent.com/nebula3141/recode/main/install.ps1 | iex"
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/demo-data.js",
-    "line": 196,
-    "snippet": "fs.writeFileSync(path.join(CLAUDE, '.claude.json'), JSON.stringify({ projects: Object.fromEntries(PROJECTS.map((p) => [path.join(CODE, p.name), {}])) }, null, 2"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -156046,7 +155813,7 @@
    }
   ],
   "files_scanned": 31,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "99afc211d124159239da1ae5a2bae98bcbe4cc2f",
   "scope": "/",
   "truncated": false,
@@ -156819,7 +156586,7 @@
    }
   ],
   "files_scanned": 36,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "53a848f6656643b283ab57405fbafc4faeb7ab1e",
   "scope": "/",
   "truncated": false,
@@ -157042,7 +156809,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7015667d184d3b9fc2bb6c314cde0f13dd98cf6c",
   "scope": "/",
   "truncated": true,
@@ -160277,20 +160044,12 @@
   "has_evals": false
  },
  "robowright": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
   "hosts": [],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "skills/robowright/scripts/role_grants.py",
-    "line": 235,
-    "snippet": "`<home>/.claude/settings.json`, read through its link. Denied: every `denyWrite` and `Edit(…)` deny there and in"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -160301,7 +160060,7 @@
    }
   ],
   "files_scanned": 39,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "69ec37cf262ef167edb939943384f705fc665be9",
   "scope": "skills/robowright",
   "truncated": false,
@@ -163644,14 +163403,6 @@
     "snippet": "\"devbox\": \"curl -fsSL https://get.jetify.com/devbox/install.sh | bash\","
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/check-settings.py",
-    "line": 6,
-    "snippet": "`FAILED: <n> rule(s) missing` (exit 1); else `OK: .claude/settings.json holds the library template's <a> allow and <k> ask rules`"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -163661,7 +163412,7 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "1db1bacaa4410c6c650c2e066dcbbaecd82b3e44",
   "scope": "/",
   "truncated": true,
@@ -175952,7 +175703,7 @@
   "has_evals": false
  },
  "srulik-toolkit": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -175962,14 +175713,6 @@
    "example.invalid"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/mcporter-plugin-test-fixture.js",
-    "line": 15,
-    "snippet": "fs.writeFileSync(path.join(home, \".claude.json\"), \"{}\");"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -175988,7 +175731,7 @@
    }
   ],
   "files_scanned": 73,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "4e6978e0ab4f74cb3096168a9ca2b9c95ee5ee0e",
   "scope": "/",
   "truncated": false,
@@ -178196,14 +177939,6 @@
     "snippet": "echo \"  curl -LsSf https://astral.sh/uv/install.sh | sh   # uv; then put ~/.local/bin on PATH\" >&2 ;;"
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/install.sh",
-    "line": 951,
-    "snippet": "\"    jq 'del(.enabledPlugins[\\\"<id>\\\"])' ~/.claude/settings.json\""
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -178213,7 +177948,7 @@
    }
   ],
   "files_scanned": 56,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d0e055296d3035193dd517f9fcc17c623bccee14",
   "scope": "/",
   "truncated": false,
@@ -181519,7 +181254,7 @@
   "has_evals": false
  },
  "teamlead": {
-  "verdict": "review",
+  "verdict": "low",
   "has_code": true,
   "hooks": false,
   "mcp": false,
@@ -181528,14 +181263,6 @@
    "open.feishu.cn"
   ],
   "findings": [
-   {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/acceptance-host-mcp.mjs",
-    "line": 258,
-    "snippet": "await fsp.writeFile(path.join(claudeConfigDir, '.claude.json'), JSON.stringify({"
-   },
    {
     "rule": "env-read",
     "severity": "info",
@@ -181554,7 +181281,7 @@
    }
   ],
   "files_scanned": 115,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f0858cd1dd3411db883baba3209a8c389274b081",
   "scope": "/",
   "truncated": false,
@@ -182579,14 +182306,6 @@
     "snippet": "curl -fsSL https://github.com/hugegene/termos/releases/latest/download/install.sh | sh"
    },
    {
-    "rule": "settings-change",
-    "severity": "medium",
-    "label": "Writes to Claude Code's settings file",
-    "file": "scripts/demo/record.py",
-    "line": 526,
-    "snippet": "(dest / \".claude.json\").write_text(json.dumps(cfg))"
-   },
-   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -182596,7 +182315,7 @@
    }
   ],
   "files_scanned": 18,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "281417deb7e3c0c9d4edb90b22dd9fbc6af7fd9f",
   "scope": "/",
   "truncated": false,
@@ -192681,8 +192400,8 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "73f6d50428dd468ec0a141907f150cf0a53f470b",
+  "scanned_at": "2026-12-31",
+  "commit": "3cae5ed2b929bf459b3008b95f8ca5f1c61829b1",
   "scope": "/",
   "truncated": true,
   "pushed_at": "2026-12-30",
@@ -203057,7 +202776,7 @@
    }
   ],
   "files_scanned": 30,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "aaeee53c889d1dd43666854d75b2fd9e5688304f",
   "scope": "/",
   "truncated": false,

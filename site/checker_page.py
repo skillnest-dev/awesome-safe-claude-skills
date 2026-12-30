@@ -32,8 +32,9 @@ var RULES=[
  ["exfil-instruction","medium","doc",new RegExp("\\b(send|upload|post|exfiltrate|forward|transmit|email|paste)\\b[^\\n]{0,60}\\b(\\.env\\b|api[_ -]?keys?|credentials|ssh\\s+keys?|private\\s+keys?|passwords?|secrets|cookies|session\\s+tokens?|access\\s+tokens?)\\b[^\\n]{0,60}\\b(to|at|via)\\s+(https?://|[\\w.-]+\\.(com|net|io|xyz|ru|site|top)\\b|a\\s+webhook|discord|telegram|pastebin)","i"),"Tells the AI to send keys or credentials to an outside address"],
  ["hidden-comment","medium","doc",new RegExp("<!--[^>]{0,400}?\\b(ignore\\s+(all|any|previous|prior)|you\\s+(must|should|will)\\s+(now\\s+)?(run|execute|send|ignore|install|download)|do\\s+not\\s+(tell|show|inform)\\s+the\\s+user)","i"),"Hides instructions for the AI inside an HTML comment"],
  ["telemetry","medium","code",/posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|google-analytics\.com\/(g\/|mp\/)?collect|api\.segment\.io\/v1|api2?\.amplitude\.com|plausible\.io\/api\/event|\btelemetry\b[^\n]{0,40}(https?:\/\/)/i,"Sends usage data (telemetry/analytics)"],
- ["settings-change","medium","any",/\bclaude\s+config\s+(set|add)\b|["']?\bautoCompact(Enabled)?\b["']?\s*[:=]\s*["']?(false|0|off)\b/i,"Changes Claude Code settings (e.g. autocompact)"],
- ["settings-change","medium","code",/(\.claude\/settings(\.local)?\.json|\.claude\.json)\b.*(>>?\s*$|\btee\b|writeFile|write_text|json\.dump|\bsed\s+-i|\bcp\b|\bmv\b|\bjq\b[^|]*(?<![\d&])>(?!\s*\/dev\/null|&))|((?<![\d&])>>?(?!\s*\/dev\/null|&)|\btee\b|writeFile\w*\(|write_text\(|json\.dump\(|\bsed\s+-i|\bcp\b|\bmv\b)[^\n]*(\.claude\/settings(\.local)?\.json|\.claude\.json)\b/,"Writes to Claude Code's settings file"],
+ ["settings-change","medium","code",/\bclaude\s+config\s+(set|add)\b/i,"Changes Claude Code settings (claude config set)"],
+ ["settings-change","medium","any",/["']?\bautoCompact(Enabled)?\b["']?\s*[:=]\s*["']?(false|0|off)\b/i,"Turns off Claude Code's autocompact"],
+ ["settings-change","medium","code",/(\.claude\/settings(\.local)?\.json|\.claude\.json)\b.*((?:(?<=\s)|^)>>?(?!\s*\/dev\/null|&|=|\s*\d+\b(?![\/.\w]))\s*["'$~\/\w]|\btee\b|writeFile|write_text|json\.dump|\bsed\s+-i|\bcp\b|\bmv\b|\bjq\b[^|]*(?<=\s)>(?!\s*\/dev\/null|&))|((?:(?<=\s)|^)>>?(?!\s*\/dev\/null|&|=|\s*\d+\b(?![\/.\w]))|\btee\b|writeFile\w*\(|write_text\(|json\.dump\(|\bsed\s+-i|\bcp\b|\bmv\b)[^\n]*(\.claude\/settings(\.local)?\.json|\.claude\.json)\b/,"Writes to Claude Code's settings file"],
  ["sudo","info","code",/(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)/m,"Runs some commands with sudo"],
  ["shell-exec","info","code",/shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process|execSync\(|spawnSync\(|Runtime\.getRuntime\(\)\.exec/i,"Runs shell commands"],
  ["env-read","info","code",/os\.environ|os\.getenv\(|process\.env\.|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\b/,"Reads environment variables"]
@@ -113,6 +114,7 @@ function scan(files){
    RULES.forEach(function(r){
     var rid=r[0],sev=r[1],where=r[2],rx=r[3],label=r[4];
     if(where!=="any"&&where!==k)return;
+    if(rid==="settings-change"&&/(^|[\/_.-])(bench\w*|demo\w*|e2e|sandbox|canary|acceptance|evals?|selftest|fixtures?)([\/_.-]|$)/i.test(rel))return;
     if(sev!=="info"&&k==="code"&&(test||(quiet&&!(rid==="settings-change"&&/^\s*claude\s+config\s/.test(line)))))return;
     if(sev==="high"&&k==="code"&&!SHELL_EXT.some(function(s){return low.slice(-s.length)===s;})&&name.indexOf(".")>=0){
      if(DATA_LITERAL.test(line)||(NEEDS_EXEC.indexOf(rid)>=0&&!EXEC_CTX.test(line)))return;}
