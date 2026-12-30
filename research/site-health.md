@@ -19,3 +19,9 @@ Flaky on 8 tries each: video-fetcher-to-markdown 6/8 404, clean-your-phone 3/8 4
 - Pattern: every 404 came from colo CMH (cf-cache-status DYNAMIC, no age, cache-control no-store, 404 page). The 200s for these five came only from ORD and carried an age header of 212,093–288,188 s (2.5–3.3 days old copies). Other pages on ORD have no age header. So the current deploy has no page for these slugs (in site/build.py thin skills get a page only if their repo is in badge-outreach contacted/proposed; none of the five is), and ORD still serves stale copies. Not a random origin fault.
 - Latest Actions runs: Build check + Site check 2026-12-29 00:40 UTC (deploy ~1 min before the first check), Daily rescan 2026-12-28 16:48 UTC, Build check 2026-12-28 10:27 and 07:23 UTC. Weekly scrape not in the last 8 runs.
 - Note: the 5 proposals from 2026-12-23 dropped today will lose their pages at the next build for the same reason (fine, no issue was opened).
+
+## 2026-12-30
+- 00:40–00:41 UTC: 97 slugs × 10 = 970 requests (75 slugs of contacted/proposed badge repos incl. the 5 proposals expired today, the six retired slugs, 20 random from sitemap-skills.xml). 910×200, 60×301, 0×404, 0 flaky.
+- Six retired slugs (sprite-gen, blender-anything, clean-your-phone, video-fetcher-to-markdown, wifi-optimizer, delegate-skills): 10/10 301 each, Location = own GitHub repo (cf-cache-status DYNAMIC). All other 91 slugs 10/10 200. Colos CMH 775, ORD 117, ATL 78.
+- Side note: the same retired URL without the trailing slash (/skills/sprite-gen) answers 404; the 301 rule only covers /skills/SLUG/.
+- Latest Actions runs: Build check 2026-12-30 00:38, 00:27 and 2026-12-29 23:55 UTC; Daily rescan 2026-12-29 15:06 UTC; Site check 2026-12-29 13:44 UTC. Weekly scrape not in the last 8 runs. Checked ~2 min after a deploy and still clean.
