@@ -96,6 +96,7 @@ nav .mm>summary:after{content:none}nav .mm .ddp{left:auto;right:0;top:calc(100% 
 nav .mm .ddp a{padding:12px 12px;font-size:15px}}
 .checkcta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 4px;padding:12px 16px;border:1px solid #1f5f45;border-radius:12px;background:#0f2a1f;font-size:15px}
 .checkcta b{color:#86efac}.checkcta a{color:#34d399;font-weight:600;white-space:nowrap}
+.extcta{margin:6px 0 2px;font-size:14px;color:var(--muted)}.extcta a{color:#34d399;font-weight:600;white-space:nowrap}
 nav .spacer{flex:1}
 .hero{padding:80px 0 50px}
 .hero h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.02em;font-weight:800;color:#fff;margin-bottom:18px}
@@ -536,6 +537,7 @@ def render_home(skills: list[dict]) -> str:
 <h1>Every Claude Code skill,<br><span>one search away.</span></h1>
 {search_html()}
 <div class="checkcta"><b>Found a skill on GitHub or skills.sh?</b><span>Paste its link and see what it runs on your machine before you install it.</span><a href="/tools/skill-safety-checker/">Check if it's safe →</a></div>
+<p class="extcta">Browse skills on GitHub? The free Chrome extension shows the safety result right on the repo page. <a href="https://chromewebstore.google.com/detail/fbkoglodbbajpplofjdllhemakagndpk?utm_source=skillnest&amp;utm_medium=home&amp;utm_campaign=extension" rel="noopener">Add to Chrome →</a></p>
 <div class="topics" aria-label="Best skills by topic">{"".join(f'<a href="/best/{t}/">{lbl}</a>' for t, lbl in HOME_TOPICS)}<a href="/best/">All topics →</a></div>
 <p>{esc(HOME_INTRO)}</p>
 <div class="stats">
