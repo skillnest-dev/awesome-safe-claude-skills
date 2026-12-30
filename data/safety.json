@@ -8214,6 +8214,32 @@
   "signed": false,
   "has_evals": true
  },
+ "agentschat": {
+  "verdict": "review",
+  "has_code": false,
+  "hooks": false,
+  "mcp": true,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 5,
+  "scanned_at": "2026-12-30",
+  "commit": "268916d355237feed0abc69a5186057e575de237",
+  "scope": "plugins/agentschat-claude",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 7,
+  "signed": false,
+  "has_evals": false
+ },
  "agentscommander": {
   "verdict": "review",
   "has_code": false,
