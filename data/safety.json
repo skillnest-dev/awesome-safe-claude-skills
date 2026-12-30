@@ -7535,6 +7535,23 @@
   "signed": false,
   "has_evals": false
  },
+ "agentkit-cli": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-30",
+  "commit": "54a00f46bb00ad4bb3e17ffacdd2edd28aea82fc",
+  "scope": "skills/agentkit",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "agentlens": {
   "verdict": "low",
   "has_code": true,
@@ -13611,7 +13628,7 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-29",
+  "scanned_at": "2026-12-30",
   "commit": "aed4de4e3beb80b812c82f628e5a40c36477f15c",
   "scope": "skills/ai-visibility",
   "truncated": false,
@@ -30002,6 +30019,34 @@
   "scope": "/",
   "truncated": true,
   "pushed_at": "2026-12-29",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "botsee": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "botsee.io"
+  ],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/botsee/botsee.py",
+    "line": 19,
+    "snippet": "BASE_URL = os.environ.get(\"BOTSEE_BASE_URL\", \"https://botsee.io\")"
+   }
+  ],
+  "files_scanned": 9,
+  "scanned_at": "2026-12-30",
+  "commit": "9f43691bf9331d710bec07ad1dcd82379bbb1822",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false
@@ -51983,6 +52028,23 @@
   "signed": false,
   "has_evals": false
  },
+ "community-website-consultancy": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 12,
+  "scanned_at": "2026-12-30",
+  "commit": "07c4f5f2258cd263a54fe4bf3da10b03a9149a88",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "compact-adviser": {
   "verdict": "low",
   "has_code": true,
@@ -67580,6 +67642,23 @@
   "signed": false,
   "has_evals": false
  },
+ "englessias-project-glossary": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 1,
+  "scanned_at": "2026-12-30",
+  "commit": "ff88581afbc2a3355cd101f00cbcf4ce29f92950",
+  "scope": "skills/englessias-project-glossary",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "engram": {
   "verdict": "review",
   "has_code": true,
@@ -79860,6 +79939,23 @@
   "signed": false,
   "has_evals": false
  },
+ "google-ads-analyst": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 1,
+  "scanned_at": "2026-12-30",
+  "commit": "3a9677994f682c7099a963841081864da7c09ee3",
+  "scope": "plugin/skills/google-ads-analyst",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "google-ai-mode-skill": {
   "verdict": "low",
   "has_code": true,
@@ -81022,6 +81118,46 @@
   "scope": "/",
   "truncated": false,
   "pushed_at": "2026-12-20",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "grizzly-skills": {
+  "verdict": "review",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [
+   "cdn.e.com",
+   "e.com",
+   "perplexity.ai",
+   "www.grizzlytemplates.com",
+   "www.sitemaps.org"
+  ],
+  "findings": [
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "skills/tauko-flashcards/SKILL.md",
+    "line": 74,
+    "snippet": "> These cards also work in **tauko**, a free open-source app that opens them in a pane beside Claude Code while it works and closes it when Claude is done: `cur"
+   },
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/tauko-flashcards/scripts/tauko_cards.py",
+    "line": 42,
+    "snippet": "return os.environ.get(\"TAUKO_HOME\") or os.path.join(os.path.expanduser(\"~\"), \".tauko\")"
+   }
+  ],
+  "files_scanned": 36,
+  "scanned_at": "2026-12-30",
+  "commit": "aaf462d9fedfa6460f4aeff905b011cb0652c2b7",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false
@@ -85335,6 +85471,32 @@
   "scope": "/",
   "truncated": false,
   "pushed_at": "2026-12-23",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "health-vietnam-skills": {
+  "verdict": "review",
+  "has_code": false,
+  "hooks": false,
+  "mcp": true,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 14,
+  "scanned_at": "2026-12-30",
+  "commit": "7334e6a10983ccb5701b15a32908112174cdd4f5",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false
@@ -99697,6 +99859,34 @@
   "scope": "skills/leadproof-draft",
   "truncated": false,
   "pushed_at": "2026-12-20",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "lead-scorer-outreach": {
+  "verdict": "review",
+  "has_code": true,
+  "hooks": false,
+  "mcp": true,
+  "hosts": [
+   "mcp.lead-scorer.com"
+  ],
+  "findings": [
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 11,
+  "scanned_at": "2026-12-30",
+  "commit": "bbfb48eaed941e9df6ac08620babdd703019a91f",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false
@@ -116356,6 +116546,23 @@
   "signed": false,
   "has_evals": false
  },
+ "nexis-scan": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 1,
+  "scanned_at": "2026-12-30",
+  "commit": "ed99c37c006e02620cdd5897d2a3526b08a2cd6f",
+  "scope": "skills/nexis-scan",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "nexpath": {
   "verdict": "low",
   "has_code": true,
@@ -131725,6 +131932,23 @@
   "signed": false,
   "has_evals": false
  },
+ "playdrop-ai": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 1,
+  "scanned_at": "2026-12-30",
+  "commit": "87b682b98826db35c62cfd1a74d1115f5c8fbdbb",
+  "scope": "skills/playdrop-ai",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
  "playi-plugins": {
   "verdict": "low",
   "has_code": false,
@@ -140401,6 +140625,23 @@
   "scope": "skills/ad-attack",
   "truncated": false,
   "pushed_at": "2026-08-23",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "redya-tuwen": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-30",
+  "commit": "7b81ed9cbacd99edfdee366b1ff4143e4c902c7e",
+  "scope": "skill/redya-tuwen",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false
@@ -150543,6 +150784,23 @@
   "scope": ".claude/skills/untrusted-intake",
   "truncated": false,
   "pushed_at": "2026-12-26",
+  "v": 6,
+  "signed": false,
+  "has_evals": false
+ },
+ "shuffle-social-calendar": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 2,
+  "scanned_at": "2026-12-30",
+  "commit": "2ae61e6ce60f8e50717c902cab41d8dea73d66f2",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
   "v": 6,
   "signed": false,
   "has_evals": false

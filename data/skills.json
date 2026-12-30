@@ -211651,5 +211651,346 @@
     "difficulty": "beginner",
     "featured": false,
     "added_at": "2026-12-30"
+  },
+  {
+    "slug": "redya-tuwen",
+    "name": "RedYA Xiaohongshu posts",
+    "author": "rnthking",
+    "repo_url": "https://github.com/rnthking/redya-skills/tree/main/skill/redya-tuwen",
+    "category": "content-creation",
+    "tags": [
+      "xiaohongshu",
+      "social-media",
+      "image-posts",
+      "chinese",
+      "marketing",
+      "agent-skill"
+    ],
+    "short_description": "Creates Xiaohongshu (RedNote) image posts, product posts and Live Photo posts with RedYA AI. Instructions are in Chinese; needs a RedYA API key.",
+    "long_description": "This skill drives RedYA AI to plan and generate Xiaohongshu (RedNote) image-and-text posts: ordinary posts, product posts, remakes of popular posts and Live Photo posts. It can work from a topic, a product, your photos or a reference link, revise the outline, generate images in batches, check the copy, and sync a finished post to the publishing editor when you choose. The SKILL.md is written in Chinese and every step calls RedYA's service, so you need a RedYA account and API key.",
+    "triggers": [
+      "make a Xiaohongshu post",
+      "RedNote product post",
+      "Live Photo post for Xiaohongshu"
+    ],
+    "author_url": "https://github.com/rnthking",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-15",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "google-ads-analyst",
+    "name": "Google Ads Analyst (Pipeyield)",
+    "author": "Pipeyield",
+    "repo_url": "https://github.com/Pipeyield/pipeyield-review/tree/main/plugin/skills/google-ads-analyst",
+    "category": "automation",
+    "tags": [
+      "google-ads",
+      "ppc",
+      "advertising",
+      "marketing",
+      "analytics"
+    ],
+    "short_description": "Starter skill for Pipeyield, an AI agent for Google Ads: connect an account, pick between accounts, run the saved weekly review. Needs a Pipeyield account.",
+    "long_description": "google-ads-analyst is the entry point of the Pipeyield plugin. It explains what Pipeyield can do in the chat, walks you through connecting Google Ads, choosing between several ad accounts and setting up a saved weekly review, and answers questions about your Pipeyield plan. The work itself runs through Pipeyield's hosted service (free trial, then a paid plan), so you need a Pipeyield account.",
+    "triggers": [
+      "review my Google Ads account",
+      "connect Google Ads",
+      "weekly Google Ads review"
+    ],
+    "author_url": "https://github.com/Pipeyield",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-28",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "botsee",
+    "name": "BotSee",
+    "author": "RivalSee",
+    "repo_url": "https://github.com/RivalSee/botsee-skill",
+    "category": "research",
+    "tags": [
+      "ai-visibility",
+      "geo",
+      "brand-monitoring",
+      "seo",
+      "llm-answers",
+      "agent-skill"
+    ],
+    "short_description": "Measures how often AI assistants mention your brand, with repeatable question sets and competitor comparison through the BotSee API (credit-based).",
+    "long_description": "BotSee lets an agent run the same set of buyer questions against AI assistants over time and report how often your brand and competitors appear in the answers. The repo includes the main botsee skill plus an AI-visibility audit and a Search Console harvest skill. Calls go to the BotSee API and use credits, so you need a BotSee API key.",
+    "triggers": [
+      "check our AI visibility",
+      "does ChatGPT mention our brand",
+      "track brand mentions in AI answers"
+    ],
+    "author_url": "https://github.com/RivalSee",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-14",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "playdrop-ai",
+    "name": "PlayDrop",
+    "author": "playdrop-ai",
+    "repo_url": "https://github.com/playdrop-ai/playdrop-plugin/tree/main/skills/playdrop-ai",
+    "category": "development",
+    "tags": [
+      "game-dev",
+      "html5-games",
+      "publishing",
+      "multiplayer",
+      "playtesting"
+    ],
+    "short_description": "Make a browser game with Claude, test it privately on your phone, then publish a playable link on PlayDrop. Never uploads a game unless you ask.",
+    "long_description": "PlayDrop helps an agent build HTML5 games (including React artifacts, engine builds and ZIPs), playtest them privately on a phone or computer, and publish or share a playable link on PlayDrop. It also covers PlayDrop features such as cloud saves, leaderboards, achievements, online multiplayer and hosted game servers. For local-only work it keeps files local, and it treats uploading as a separate step that needs your go-ahead.",
+    "triggers": [
+      "make a browser game",
+      "share my game as a link",
+      "add a leaderboard to my game"
+    ],
+    "author_url": "https://github.com/playdrop-ai",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-18",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "community-website-consultancy",
+    "name": "Website Consultancy",
+    "author": "biju001",
+    "repo_url": "https://github.com/biju001/website-consultancy-skills",
+    "category": "research",
+    "tags": [
+      "ux",
+      "website-audit",
+      "consulting",
+      "competitor-research",
+      "content-strategy",
+      "agent-skill"
+    ],
+    "short_description": "Turns a product brief into a focused consultancy assessment: competitor review, scoped UX, content, navigation or search questions, and task prompts.",
+    "long_description": "This skill works document-first: you give it a brief for a website, app, SaaS, store or marketplace, and it produces a scoped consultancy assessment with competitor review, workflows and follow-up task prompts for UX, content, navigation or search questions. It runs on instructions only, with no scripts or external service.",
+    "triggers": [
+      "review my website like a consultant",
+      "UX assessment from a brief",
+      "competitor review for my site"
+    ],
+    "author_url": "https://github.com/biju001",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-12",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "lead-scorer-outreach",
+    "name": "Lead Scorer Outreach",
+    "author": "nymphar-ai",
+    "repo_url": "https://github.com/nymphar-ai/lead-scorer-plugin",
+    "category": "automation",
+    "tags": [
+      "sales",
+      "lead-scoring",
+      "linkedin",
+      "outreach",
+      "b2b"
+    ],
+    "short_description": "32 skills for B2B prospecting, lead scoring, LinkedIn content and outreach. Runs through Lead Scorer's hosted MCP server; needs a Lead Scorer account.",
+    "long_description": "The Lead Scorer Outreach plugin bundles 32 skills for following market conversations on LinkedIn, X and Reddit, turning them into posts, scoring prospects against your ideal-customer criteria, and preparing outreach and follow-ups for you to review. Everything runs through Lead Scorer's hosted OAuth MCP server (mcp.lead-scorer.com), which includes a Pro subscription and credit top-ups, so you need a Lead Scorer account.",
+    "triggers": [
+      "score these leads",
+      "find prospects like my best customers",
+      "draft LinkedIn outreach"
+    ],
+    "author_url": "https://github.com/nymphar-ai",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-28",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "agentkit-cli",
+    "name": "Agentkit CLI",
+    "author": "agikits",
+    "repo_url": "https://github.com/agikits/agentkit-cli/tree/main/skills/agentkit",
+    "category": "integrations",
+    "tags": [
+      "agentkit",
+      "cli",
+      "chatbots",
+      "agent-admin",
+      "configuration"
+    ],
+    "short_description": "Manage Agentkit agents from Claude: inspect instructions, models and settings, review conversations and test replies through the Agentkit CLI.",
+    "long_description": "This skill lets an agent administer Agentkit agents through the Agentkit CLI: read and change instructions, models and settings, inspect conversations, test replies and continue pending actions. It is for managing an existing Agentkit account, not for building a new agent framework, and it needs an Agentkit API key.",
+    "triggers": [
+      "check my Agentkit agent's replies",
+      "update Agentkit instructions",
+      "inspect Agentkit conversations"
+    ],
+    "author_url": "https://github.com/agikits",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-19",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "grizzly-skills",
+    "name": "Grizzly Skills",
+    "author": "ralihachev",
+    "repo_url": "https://github.com/ralihachev/grizzly-skills",
+    "category": "other",
+    "tags": [
+      "productivity",
+      "notion",
+      "flashcards",
+      "writing",
+      "weekly-review"
+    ],
+    "short_description": "11 free productivity skills: Notion template builder, flashcards with spaced repetition, weekly review, write-like-me, meeting notes to Notion and more.",
+    "long_description": "Grizzly Skills is a set of 11 free skills for everyday productivity, including a Notion template builder, meeting notes to Notion, flashcard courses with spaced repetition and Anki export, a weekly review, content repurposing, an ops inbox and a write-like-me skill. One SKILL.md suggests installing a separate app with a curl | sh command; that step is optional and is why the scan asks you to review it.",
+    "triggers": [
+      "build a Notion template",
+      "make flashcards and quiz me",
+      "do my weekly review"
+    ],
+    "author_url": "https://github.com/ralihachev",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-28",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "nexis-scan",
+    "name": "Nexis Scan",
+    "author": "Nexis-ai-tech",
+    "repo_url": "https://github.com/Nexis-ai-tech/nexis-scan-skill/tree/main/skills/nexis-scan",
+    "category": "research",
+    "tags": [
+      "seo",
+      "ai-visibility",
+      "geo",
+      "site-audit",
+      "qa",
+      "agent-skill"
+    ],
+    "short_description": "Runs the Nexis AI Readiness Scan on a public website: SEO, AI visibility (GEO/AEO) and pre-launch or post-deploy checks, with baseline comparisons.",
+    "long_description": "Nexis Scan has an agent run Nexis's AI Readiness Scan on a public site when you ask for an SEO or AI-visibility audit, a check before launch or client handoff, or a review after a deploy. It can compare against a baseline for weekly reviews. The scan runs on Nexis's service.",
+    "triggers": [
+      "audit my site for AI visibility",
+      "check SEO before launch",
+      "can ChatGPT read my website"
+    ],
+    "author_url": "https://github.com/Nexis-ai-tech",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-21",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "health-vietnam-skills",
+    "name": "Health Vietnam Skills",
+    "author": "healthvietnam",
+    "repo_url": "https://github.com/healthvietnam/healthvietnam.com",
+    "category": "reference",
+    "tags": [
+      "health",
+      "nutrition",
+      "medical-reference",
+      "multilingual",
+      "calculators"
+    ],
+    "short_description": "5 read-only health reference skills (medical Q&A, lab results, nutrition, maternal wellness) in 8 Southeast Asian languages. Educational, not diagnosis.",
+    "long_description": "Health Vietnam's five skills answer health questions from its curated library and run calculators such as BMI, BMR/TDEE, eGFR and HbA1c conversions in Vietnamese, English, Chinese, Thai, Indonesian, Lao, Khmer and Burmese. They connect to a read-only remote MCP server at healthvietnam.com with no account. The content is educational and does not replace a doctor.",
+    "triggers": [
+      "interpret my HbA1c number",
+      "calculate my daily calories",
+      "health question in Vietnamese"
+    ],
+    "author_url": "https://github.com/healthvietnam",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-21",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "englessias-project-glossary",
+    "name": "Englessias Project Glossary",
+    "author": "rfc1180",
+    "repo_url": "https://github.com/rfc1180/englessias/tree/main/skills/englessias-project-glossary",
+    "category": "development",
+    "tags": [
+      "glossary",
+      "voice-dictation",
+      "codebase-navigation",
+      "claude-code",
+      "codex"
+    ],
+    "short_description": "Offline project glossary for Claude Code or Codex: maps your aliases, typos and voice-dictation errors to the right files and docs.",
+    "long_description": "Englessias keeps a small offline glossary per project so the agent can match the names you actually use, including typos and voice-dictation mistakes, to file paths and docs without re-reading chat history. This skill lets you try it with English and Russian vocabulary in a temporary glossary.",
+    "triggers": [
+      "set up a project glossary",
+      "map my nicknames to files",
+      "fix voice dictation mistakes in prompts"
+    ],
+    "author_url": "https://github.com/rfc1180",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-26",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-30"
+  },
+  {
+    "slug": "shuffle-social-calendar",
+    "name": "Shuffle Social Calendar",
+    "author": "cherry-nft",
+    "repo_url": "https://github.com/cherry-nft/shuffle-social-calendar",
+    "category": "automation",
+    "tags": [
+      "social-media",
+      "content-calendar",
+      "scheduling",
+      "small-business",
+      "read-only",
+      "agent-skill"
+    ],
+    "short_description": "Finds gaps in a business's Shuffle posting calendar across social profiles: what's scheduled, which days are empty, which channels need posts. Read-only.",
+    "long_description": "This read-only skill looks at a business's Shuffle posting calendar across its connected social profiles and reports what is scheduled, which days are empty and which channels need attention next week. It needs a Shuffle account connected through Shuffle's MCP.",
+    "triggers": [
+      "what's scheduled on social next week",
+      "find gaps in my posting calendar",
+      "which channels need posts"
+    ],
+    "author_url": "https://github.com/cherry-nft",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-17",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-30"
   }
 ]
