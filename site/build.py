@@ -293,7 +293,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest.dev Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/reports/">Monthly security reports</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/reports/">Monthly security reports</a> · <a href="/starter-pack/">Starter pack</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -3274,6 +3274,10 @@ def main() -> int:
     _sub_path = PROJECT / "data" / "submitted.json"
     if _sub_path.exists():
         _allow |= set(json.loads(_sub_path.read_text()).get("skills", {})) & {s["slug"] for s in skills}
+    # Skills listed in the free starter pack (starter-pack/SKILLS.md) link to their page, so it must exist.
+    _sp_file = PROJECT / "starter-pack" / "SKILLS.md"
+    if _sp_file.exists():
+        _allow |= set(_re.findall(r"skillnest\.dev/skills/([\w.-]+)/", _sp_file.read_text(encoding="utf-8"))) & {s["slug"] for s in skills}
     # URLs Google has indexed (data/known-urls.json) are never dropped: the skill page is rebuilt,
     # or, for URL-shaped duplicate slugs, 301s to the repo. scripts/seo_audit.py enforces this.
     _known_slugs = {u.split("/")[2] for u in KNOWN_URLS if u.startswith("/skills/")}
@@ -3370,6 +3374,51 @@ def main() -> int:
 <div class="breadcrumb"><a href="/">Home</a> › Reports</div><h1>Claude Skill Security Reports</h1>
 <article class="long">{_mr_index}</article></div></div>""", canonical="/reports/"))
         urls.append("/reports/")
+    # Claude Code Starter Pack (starter-pack/ in the repo): download page + zip built from the folder
+    _sp_dir = PROJECT / "starter-pack"
+    if _sp_dir.exists():
+        import io as _io, zipfile as _zf
+        _buf = _io.BytesIO()
+        with _zf.ZipFile(_buf, "w", _zf.ZIP_DEFLATED) as _z:
+            for _f in sorted(_sp_dir.rglob("*")):
+                if _f.is_file():
+                    _z.write(_f, "claude-code-starter-pack/" + _f.relative_to(_sp_dir).as_posix())
+        (OUT / "starter-pack").mkdir(parents=True, exist_ok=True)
+        (OUT / "starter-pack" / "claude-code-starter-pack.zip").write_bytes(_buf.getvalue())
+        _sp_n = len(_re.findall(r"^### ", (_sp_dir / "SKILLS.md").read_text(encoding="utf-8"), _re.M))
+        _sp_order = ["general", "web-app", "api", "mobile", "data", "cli-library"]
+        _sp_tpl = sorted((x.stem for x in (_sp_dir / "claude-md").glob("*.md")), key=lambda t: _sp_order.index(t) if t in _sp_order else 99)
+        _sp_names = {"general": "any project", "web-app": "web app (React / Next.js)", "api": "backend API (Python / FastAPI)",
+                     "mobile": "mobile (React Native / Expo)", "data": "data and ML (Python)", "cli-library": "CLI tool or library"}
+        _sp_gh = "https://github.com/skillnest-dev/awesome-safe-claude-skills/tree/main/starter-pack"
+        _sp_body = f"""<div class="wrap"><div class="detail" style="display:block;max-width:760px">
+<div class="breadcrumb"><a href="/">Home</a> › Starter pack</div>
+<h1>SkillNest Starter Pack for Claude Code (free)</h1>
+<p class="short">Set up Claude Code without installing a risky skill: {len(_sp_tpl)} CLAUDE.md templates, {_sp_n} popular skills rated low risk by SkillNest's weekly safety scan, and a 10-minute check for any other skill.</p>
+<p style="margin:22px 0;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center"><a class="btn" href="/starter-pack/claude-code-starter-pack.zip" style="display:inline-block;padding:12px 18px;border-radius:8px;background:#a78bfa;color:#111;font-weight:600;text-decoration:none">Download the pack (.zip, {max(1, round(len(_buf.getvalue()) / 1024))} KB)</a>
+<a href="{_sp_gh}" rel="noopener" style="white-space:nowrap">or browse it on GitHub</a></p>
+<article class="long">
+<h2>What's inside</h2>
+<ul>
+<li><strong>{len(_sp_tpl)} CLAUDE.md templates:</strong> {", ".join(esc(_sp_names.get(t, t)) for t in _sp_tpl)}. Short, with concrete commands and rules, following Anthropic's guidance (under 200 lines, instructions you can check). Run <code>/init</code> first, then copy in what it missed.</li>
+<li><strong>{_sp_n} safety-scanned skills</strong> sorted by job (coding habits, UI design, documents and diagrams, writing, product and marketing, mobile, notes, making your own skills), each with its install command, what it can touch, and a link to its live scan result.</li>
+<li><strong>A ten-minute checklist</strong> to run before installing any skill, built from how real malicious skills worked in 2025–2026: fake setup steps, payloads in linked files, invisible characters, hooks, look-alike MCP packages and updates that change a skill after you installed it.</li>
+</ul>
+<h2>Why a safety-scanned list</h2>
+<p>A skill is a folder of instructions, and often scripts, that Claude can run with your permissions. In the <a href="/reports/">monthly security report</a>, about 1 in 4 public skills does something worth reading first. Every skill in this pack scanned as low risk, and its SkillNest page shows the result again every week, because skills change after they're listed.</p>
+<h2>Before you rely on it</h2>
+<p>The scan is an automated pattern check, not a security audit or a guarantee. A skill rated low risk can still have bugs or change after it was scanned, and installing one is your decision. The pack is provided as is, without warranty.</p>
+<h2>License</h2>
+<p>Everything in the pack (templates, checklist, skill list) is MIT licensed. The skills it lists are not included: each stays on its author's GitHub under its own license. This page always has the newest version; the source is in the <a href="{_sp_gh}" rel="noopener">GitHub folder</a>.</p>
+<p style="color:var(--muted);font-size:14px">SkillNest is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p>
+</article></div></div>"""
+        shutil.copy(PROJECT / "site" / "brand" / "starter-pack-og.png", OUT / "starter-pack" / "og.png")
+        write_file("starter-pack/index.html", layout(title="SkillNest Starter Pack for Claude Code (Free): CLAUDE.md + Skills",
+                   description=f"Free starter pack for Claude Code: {len(_sp_tpl)} CLAUDE.md templates, {_sp_n} skills rated low risk by the SkillNest scan, and a 10-minute checklist before installing any skill.",
+                   body=_sp_body, canonical="/starter-pack/").replace(f"{SITE_URL}/og.png", f"{SITE_URL}/starter-pack/og.png")
+                   .replace('content="SkillNest.dev, a directory of open-source Claude Code skills"',
+                            'content="SkillNest Starter Pack for Claude Code: 6 CLAUDE.md templates, 24 skills rated low risk, 10-minute check"'))
+        urls.append("/starter-pack/")
     write_file("index.html", render_home(skills))
 
     # Skill detail
