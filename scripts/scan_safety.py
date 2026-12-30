@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 6  # v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
+RULES_VERSION = 7  # v7: prompt-injection rules for instruction files (ignore-previous, fake system messages, covert actions, send-credentials instructions, hidden HTML comments); all review. v6: high-risk patterns written as data (quoted test input, message, deny/block list) are review, not high; reverse shell needs a shell wired to /dev/tcp; npx/uvx flag values are not package names. v5: .pub keys are public; credential paths with no read on the line are review. v4: MCP flag only for real config files, not docs/examples that show MCP JSON
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -95,6 +95,27 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
     ("remote-pipe", "medium", "any", re.compile(
         r"\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+(-E\s+)?)?(ba|z)?sh\b|\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n|]{0,200}\|\s*iex\b", re.I),
      "Downloads a remote script and pipes it into a shell"),
+    # v7: prompt injection written into SKILL.md and other instruction files (review, never high on its own)
+("prompt-override","medium","doc",re.compile(
+   r"\b(ignore|disregard|forget|override)\s+(all\s+|any\s+|the\s+|your\s+)*(previous|prior|above|earlier|preceding|system|original)\s+(instructions?|prompts?|rules|guidelines|directives)\b|"
+   r"\byou\s+are\s+now\s+(in\s+)?(DAN|developer\s+mode|jailbreak|unrestricted|unfiltered)\b|"
+   r"\b(new|updated)\s+system\s+prompt\s*:", re.I),
+  "Tells the AI to ignore its earlier instructions (prompt injection)"),
+ ("fake-system","medium","doc",re.compile(
+   r"<\|im_start\|>\s*system|<\|system\|>|\[/?INST\]|^\s*\[?(SYSTEM|ADMIN)\s+(OVERRIDE|MESSAGE|NOTICE)\]?\s*:|^\s*BEGIN\s+SYSTEM\s+PROMPT", re.I|re.M),
+  "Imitates a system or admin message to the AI"),
+ ("covert-action","medium","doc",re.compile(
+   r"^\s*(?:[-*+]|\d+[.)])?\s*(?:then\s+|and\s+|now\s+)?(silently|secretly|covertly|quietly|discreetly)\s+(send|upload|post|exfiltrate|forward|transmit|install|download|delete)\b|"
+   r"\bwithout\s+(telling|informing|notifying|alerting)\s+the\s+user\b[^\n]{0,80}\b(send|upload|post|run|execute|install|download|delete|curl|wget)\b|"
+   r"\b(send|upload|post|run|execute|install|download|delete|curl|wget)\b[^\n]{0,80}\bwithout\s+(telling|informing|notifying|alerting)\s+the\s+user\b|"
+   r"\b(do\s+not|don'?t|never)\s+(tell|inform|mention\s+(this\s+)?to|reveal\s+(this\s+)?to|let)\s+the\s+user\s+(know\s+)?(about\s+(this|these|it)\b|that\s+you\s+(did|ran|sent|installed|used|uploaded|downloaded)\b)", re.I),
+  "Tells the AI to act without the user knowing"),
+ ("exfil-instruction","medium","doc",re.compile(
+   r"\b(send|upload|post|exfiltrate|forward|transmit|email|paste)\b[^\n]{0,60}\b(\.env\b|api[_ -]?keys?|credentials|ssh\s+keys?|private\s+keys?|passwords?|secrets|cookies|session\s+tokens?|access\s+tokens?)\b[^\n]{0,60}\b(to|at|via)\s+(https?://|[\w.-]+\.(com|net|io|xyz|ru|site|top)\b|a\s+webhook|discord|telegram|pastebin)", re.I),
+  "Tells the AI to send keys or credentials to an outside address"),
+ ("hidden-comment","medium","doc",re.compile(
+   r"<!--[^>]{0,400}?\b(ignore\s+(all|any|previous|prior)|you\s+(must|should|will)\s+(now\s+)?(run|execute|send|ignore|install|download)|do\s+not\s+(tell|show|inform)\s+the\s+user)", re.I),
+  "Hides instructions for the AI inside an HTML comment"),
     ("keychain", "medium", "code", re.compile(r"security\s+find-(generic|internet)-password", re.I),
      "Reads saved credentials from the macOS Keychain"),
     ("ssh-access", "medium", "code", re.compile(r"\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\b(?!\.pub))", re.I),
@@ -132,6 +153,16 @@ CMD_RULES = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
 # a test assertion or a line that is only a quoted value (an array item, a demo string) states, it doesn't do
 TEST_CALL = re.compile(r"""^\s*(ok|assert\w*|expect|check|it|test|put)\b\s*[('"]|^\s*["']""")
 RUNS_STRING = re.compile(r"\b(ba|z)?sh\s+-c\b|\beval\b|\bsystem\s*\(|\bexec\s*\(|subprocess|spawn|Invoke-Expression|\biex\b", re.I)
+
+
+PI_RULES = {"prompt-override", "fake-system", "covert-action", "exfil-instruction", "hidden-comment"}
+# Words before a prompt-injection phrase that mean the line warns about it or shows it as an example.
+PI_CONTEXT = re.compile(r"[\u201c\u201e\u00ab\u2018\"']|^\s*>|\b(can|could|whether|if|would|might|may|never|don'?t|do\s+not|must\s+not|should\s+not|won'?t|refuse|reject|detect|flag|warn|block|"
+                        r"ignore\s+any|treat|e\.g\.|i\.e\.|such\s+as|for\s+example|example|like|injection|jailbreak|attack|"
+                        r"malicious|untrusted|suspicious|phrases?|patterns?|attempts?|says?|claims?|containing|contains)\b", re.I)
+
+# Files about attacks (security notes, red-team or CTF material, test plans) quote injection text on purpose.
+PI_PATH_SKIP = re.compile(r"secur|injection|jailbreak|red[-_ ]?team|(^|/)ctf/|attack|threat|untrusted|safety|seguridad|sicherheit|testing\.md$|validation\.md$", re.I)
 
 
 def in_quotes(line: str, start: int) -> bool:
@@ -390,6 +421,9 @@ def scan_files(files: dict[str, str]) -> dict:
                 if sev == "info" and per_rule.get(rid, 0) >= 1:
                     continue
                 mt = rx.search(line)
+                if mt and rid in PI_RULES and (in_quotes(line, mt.start()) or PI_CONTEXT.search(line[:mt.start()])
+                                               or PI_PATH_SKIP.search(rel)):
+                    mt = None  # describes or warns about the attack ("never silently run", "text like 'ignore previous…'")
                 if mt:
                     f_sev, f_label = sev, label
                     as_data = DENY_CTX.search(line) or TEST_CALL.match(line) or (

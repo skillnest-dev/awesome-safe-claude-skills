@@ -1,5 +1,5 @@
 """Skill safety checker (/tools/skill-safety-checker/): runs the SkillNest.dev scan rules in the browser
-against any public GitHub repo. Mirrors scripts/scan_safety.py (rules v3)."""
+against any public GitHub repo. Mirrors scripts/scan_safety.py (rules v7)."""
 import html
 import json
 
@@ -26,6 +26,11 @@ var RULES=[
  ["chat-webhook","medium","code",/discord(app)?\.com\/api\/webhooks\/|api\.telegram\.org\/bot|hooks\.slack\.com\/services\//i,"Posts to a chat webhook (Discord, Telegram or Slack)"],
  ["attack-examples","medium","doc",/bash\s+-i\s+>&\s*\/dev\/tcp\/|\bnc(at)?\s+(-\w+\s+)*-e\s+\/bin\/|exec\s*\(\s*base64\.b64decode|eval\s*\(\s*atob\s*\(/i,"Documentation includes attack or exploit examples"],
  ["zero-width","medium","doc",/[​-‏⁠⁦-⁩‪-‮]{3,}/,"Instruction text contains runs of invisible characters"],
+ ["prompt-override","medium","doc",new RegExp("\\b(ignore|disregard|forget|override)\\s+(all\\s+|any\\s+|the\\s+|your\\s+)*(previous|prior|above|earlier|preceding|system|original)\\s+(instructions?|prompts?|rules|guidelines|directives)\\b|\\byou\\s+are\\s+now\\s+(in\\s+)?(DAN|developer\\s+mode|jailbreak|unrestricted|unfiltered)\\b|\\b(new|updated)\\s+system\\s+prompt\\s*:","i"),"Tells the AI to ignore its earlier instructions (prompt injection)"],
+ ["fake-system","medium","doc",new RegExp("<\\|im_start\\|>\\s*system|<\\|system\\|>|\\[/?INST\\]|^\\s*\\[?(SYSTEM|ADMIN)\\s+(OVERRIDE|MESSAGE|NOTICE)\\]?\\s*:|^\\s*BEGIN\\s+SYSTEM\\s+PROMPT","i"),"Imitates a system or admin message to the AI"],
+ ["covert-action","medium","doc",new RegExp("^\\s*(?:[-*+]|\\d+[.)])?\\s*(?:then\\s+|and\\s+|now\\s+)?(silently|secretly|covertly|quietly|discreetly)\\s+(send|upload|post|exfiltrate|forward|transmit|install|download|delete)\\b|\\bwithout\\s+(telling|informing|notifying|alerting)\\s+the\\s+user\\b[^\\n]{0,80}\\b(send|upload|post|run|execute|install|download|delete|curl|wget)\\b|\\b(send|upload|post|run|execute|install|download|delete|curl|wget)\\b[^\\n]{0,80}\\bwithout\\s+(telling|informing|notifying|alerting)\\s+the\\s+user\\b|\\b(do\\s+not|don'?t|never)\\s+(tell|inform|mention\\s+(this\\s+)?to|reveal\\s+(this\\s+)?to|let)\\s+the\\s+user\\s+(know\\s+)?(about\\s+(this|these|it)\\b|that\\s+you\\s+(did|ran|sent|installed|used|uploaded|downloaded)\\b)","i"),"Tells the AI to act without the user knowing"],
+ ["exfil-instruction","medium","doc",new RegExp("\\b(send|upload|post|exfiltrate|forward|transmit|email|paste)\\b[^\\n]{0,60}\\b(\\.env\\b|api[_ -]?keys?|credentials|ssh\\s+keys?|private\\s+keys?|passwords?|secrets|cookies|session\\s+tokens?|access\\s+tokens?)\\b[^\\n]{0,60}\\b(to|at|via)\\s+(https?://|[\\w.-]+\\.(com|net|io|xyz|ru|site|top)\\b|a\\s+webhook|discord|telegram|pastebin)","i"),"Tells the AI to send keys or credentials to an outside address"],
+ ["hidden-comment","medium","doc",new RegExp("<!--[^>]{0,400}?\\b(ignore\\s+(all|any|previous|prior)|you\\s+(must|should|will)\\s+(now\\s+)?(run|execute|send|ignore|install|download)|do\\s+not\\s+(tell|show|inform)\\s+the\\s+user)","i"),"Hides instructions for the AI inside an HTML comment"],
  ["telemetry","medium","code",/posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|google-analytics\.com\/(g\/|mp\/)?collect|api\.segment\.io\/v1|api2?\.amplitude\.com|plausible\.io\/api\/event|\btelemetry\b[^\n]{0,40}(https?:\/\/)/i,"Sends usage data (telemetry/analytics)"],
  ["sudo","info","code",/(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)/m,"Runs some commands with sudo"],
  ["shell-exec","info","code",/shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process|execSync\(|spawnSync\(|Runtime\.getRuntime\(\)\.exec/i,"Runs shell commands"],
@@ -35,6 +40,9 @@ var TEST_PART=/^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks
 var TEST_FILE=/(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.|^smoke[-_.]|^repro[-_.]|[-_]unit\.)/i;
 var TEST_CALL=/^\s*(ok|assert\w*|expect|check|it|test|put)\b\s*[('"]|^\s*["']/;
 var DENY_TOOL=/(^|[^.\w])(Read|Bash|Write|Edit)\(/;
+var PI_RULES=["covert-action", "exfil-instruction", "fake-system", "hidden-comment", "prompt-override"];
+var PI_CONTEXT=new RegExp("[\\u201c\\u201e\\u00ab\\u2018\\\"']|^\\s*>|\\b(can|could|whether|if|would|might|may|never|don'?t|do\\s+not|must\\s+not|should\\s+not|won'?t|refuse|reject|detect|flag|warn|block|ignore\\s+any|treat|e\\.g\\.|i\\.e\\.|such\\s+as|for\\s+example|example|like|injection|jailbreak|attack|malicious|untrusted|suspicious|phrases?|patterns?|attempts?|says?|claims?|containing|contains)\\b","i");
+var PI_PATH_SKIP=new RegExp("secur|injection|jailbreak|red[-_ ]?team|(^|/)ctf/|attack|threat|untrusted|safety|seguridad|sicherheit|testing\\.md$|validation\\.md$","i");
 var DENY_CTX=/\bdeny|\bblock|\bexclude|\ballow|COLLECTORS|DANGER|^\s*case\b|\bfor\s+\w+\s+in\s*\(|\*\./i;
 var CMD_RULES=["wipe-disk","obfuscated-exec","reverse-shell"];
 var RUNS_STRING=/\b(ba|z)?sh\s+-c\b|\beval\b|\bsystem\s*\(|\bexec\s*\(|subprocess|spawn|Invoke-Expression|\biex\b/i;
@@ -110,6 +118,7 @@ function scan(files){
     if((per[rid]||0)>=3&&sev!=="info")return;
     if(sev==="info"&&(per[rid]||0)>=1)return;
     var mt=line.match(rx);
+    if(mt&&PI_RULES.indexOf(rid)>=0&&(inQuotes(line,mt.index)||PI_CONTEXT.test(line.slice(0,mt.index))||PI_PATH_SKIP.test(rel)))mt=null;
     if(mt){per[rid]=(per[rid]||0)+1;var fs=sev,fl=label;
      var asData=DENY_TOOL.test(line)||DENY_CTX.test(line)||TEST_CALL.test(line)||(CMD_RULES.indexOf(rid)>=0&&inQuotes(line,mt.index)&&!RUNS_STRING.test(line.slice(0,mt.index)));
      if(sev==="high"&&k==="code"&&asData){fs="medium";fl=label+" (written as data: a quoted string, message or deny/block list)";}
@@ -226,7 +235,7 @@ RULE_ROWS = [
     ("Review", "Installs hooks that run commands automatically, or bundles an MCP server"),
     ("Review", "Starts an MCP server with npx or uvx and no pinned version, so the next package release runs on startup"),
     ("Review", "Reads the macOS Keychain, touches SSH keys, posts to Discord/Telegram/Slack webhooks"),
-    ("Review", "Sends telemetry or analytics, or hides text with zero-width characters"),
+    ("Review", "Sends telemetry or analytics, hides text with zero-width characters, or has prompt-injection text in its instructions"),
     ("Info", "Runs shell commands, uses sudo, reads environment variables, contacts other hosts"),
 ]
 

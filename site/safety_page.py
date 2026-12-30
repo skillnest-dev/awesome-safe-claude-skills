@@ -86,6 +86,11 @@ RULE_TEXT = {
     "chat-webhook": "posts to a chat webhook",
     "zero-width": "has invisible characters in its instructions",
     "hidden-unicode": "has hidden Unicode in its instructions",
+    "prompt-override": "tells the AI to ignore its earlier instructions",
+    "fake-system": "imitates a system or admin message",
+    "covert-action": "tells the AI to act without the user knowing",
+    "exfil-instruction": "tells the AI to send keys or credentials out",
+    "hidden-comment": "hides instructions in an HTML comment",
     "attack-examples": "includes exploit examples in its docs",
     "secret-files": "reads credential or wallet files",
     "obfuscated-exec": "decodes hidden code and runs it",
@@ -155,6 +160,7 @@ _ACCESS_ROWS = (
     ("Touches SSH keys, keychain or secret files", lambda r, rules: rules & {"secret-files", "ssh-access", "keychain"}, None),
     ("Sends data to a chat webhook", lambda r, rules: rules & {"chat-webhook", "capture-exfil"}, None),
     ("Auto-runs hooks", lambda r, rules: r.get("hooks") or "hooks" in rules, None),
+    ("Has prompt-injection text in its instructions", lambda r, rules: rules & {"prompt-override", "fake-system", "covert-action", "exfil-instruction", "hidden-comment", "hidden-unicode", "zero-width"}, None),
     ("Starts an MCP server", lambda r, rules: r.get("mcp") or rules & {"mcp", "unpinned-mcp"}, None),
 )
 
@@ -293,7 +299,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 <h2>What the scan looks for</h2>
 <div class="detail" style="display:block;padding:0">
 <p><span class="sv" style="background:#3d1515;color:#fca5a5"><i></i>High-risk patterns</span> code that decodes and runs hidden payloads, opens a reverse shell, reads SSH keys, cloud credentials, browser passwords or cookies or crypto wallets, sends data to request-capture sites, wipes the home folder, or instructions hidden with invisible Unicode tag characters.</p>
-<p style="margin-top:12px"><span class="sv" style="background:#3a2e10;color:#fcd34d"><i></i>Review first</span> a remote script piped straight into a shell (<code>curl … | bash</code>), hooks that run commands automatically, a bundled MCP server, telemetry or analytics calls, reading the macOS Keychain or SSH <code>authorized_keys</code>, posting to Discord/Telegram/Slack webhooks, or documentation with attack examples.</p>
+<p style="margin-top:12px"><span class="sv" style="background:#3a2e10;color:#fcd34d"><i></i>Review first</span> a remote script piped straight into a shell (<code>curl … | bash</code>), hooks that run commands automatically, a bundled MCP server, telemetry or analytics calls, reading the macOS Keychain or SSH <code>authorized_keys</code>, posting to Discord/Telegram/Slack webhooks, documentation with attack examples, or prompt-injection text in the instructions Claude reads: telling the AI to ignore earlier instructions, posing as a system or admin message, acting without the user knowing, sending keys or credentials to an outside address, or instructions hidden in HTML comments.</p>
 <p style="margin-top:12px"><span class="sv" style="background:#16351f;color:#86efac"><i></i>Low risk</span> none of the above. The page still notes if the skill ships scripts, which hosts its code contacts, and whether it runs shell commands or reads environment variables.</p>
 <p style="margin-top:18px">Full breakdown, with examples and a five-minute check: <a href="/safety/claude-skills-security-risks/">Claude skills security risks</a>.</p>
 <h2 style="margin-top:36px">Most common findings</h2>

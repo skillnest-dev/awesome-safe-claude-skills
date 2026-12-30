@@ -19,6 +19,11 @@ RULE_TEXT = {
     "secret-files": ("Reads credential or wallet files", "SSH keys, cloud credentials, browser cookies or crypto wallets."),
     "attack-examples": ("Shows exploit examples in docs", "Usually security-education skills."),
     "zero-width": ("Hidden characters in instructions", "Runs of invisible characters in the text Claude reads."),
+    "prompt-override": ("Prompt injection in instructions", "Tells the AI to ignore its earlier instructions."),
+    "fake-system": ("Fake system message", "Text posing as a system or admin message to the AI."),
+    "covert-action": ("Acts without the user knowing", "Tells the AI to send, install or delete things silently."),
+    "exfil-instruction": ("Asks to send credentials out", "Tells the AI to send keys or passwords to an outside address."),
+    "hidden-comment": ("Hidden instructions in HTML comments", "Instructions for the AI inside comments a reader won't see."),
 }
 
 
