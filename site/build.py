@@ -2203,7 +2203,7 @@ BEST_TOPICS = [
     ("react", "React & Next.js", r"\breact\b|nextjs|next\.js"),
     ("testing", "Testing", r"\btests?\b|testing|playwright|e2e|\bqa\b"),
     ("git", "Git & GitHub", r"\bgit\b|\bgit-|commit message|pull request|code review|changelog"),
-    ("docker", "Docker & DevOps", r"docker|kubernetes|devops|ci/cd|deploy"),
+    ("docker", "Docker & DevOps", r"docker|kubernetes|k8s|devops|ci/cd|deploy|terraform|container|pipeline|sandbox|workspace|cloud|gpu"),
     ("security", "Security", r"security|pentest|vulnerab|audit"),
     ("data", "Data Analysis", r"\bdata\b|analytics|\bsql\b|dashboard|chart"),
     ("research", "Research", r"research|paper|arxiv|literature"),
@@ -2244,6 +2244,13 @@ BEST_TOPICS = [
 # to Excel, a translator that handles .xlsx): the page lists only these hand-checked slugs (Dec 29 2026,
 # read from each skill's description).
 BEST_CURATED = {
+    # Dec 31 2026: the regex alone ranked a sales playbook ("Forward Deployed Selling") first because it says
+    # "deploy". Hand-picked: skills that actually work on containers, Kubernetes, CI pipelines or deploys.
+    "docker": {
+        "mirrord", "zeabur", "coi", "drawio-skill", "platform-skills", "all-deploy", "zanadir",
+        "r03-anthropics-skills-devops", "docker-doctor", "agentic-devops", "runpod-vllm-deployer",
+        "kubernetes-visual", "vibe-preflight", "coop", "container", "cnspec", "claude-in-docker",
+    },
     "spreadsheets": {
         "xlsx", "boardroom-xlsx", "xlsx-trip-planner", "csv-handoff-kit", "sheetmorph", "officecli", "genoffice",
         "brand-docs", "doclens", "anthropic-document-skills", "fskill", "planners-quanti-box", "spreadsheet-grid",
@@ -2275,6 +2282,9 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
         rx = _re.compile(pattern)
         scored = [(_topic_tier(rx, s), s) for s in skills if (s.get("safety") or {}).get("verdict") != "high"
                   and (slug not in BEST_CURATED or s["slug"] in BEST_CURATED[slug])]
+        if slug in BEST_CURATED and slug == "docker":
+            # hand-picked list: every pick belongs, so rank by stars alone
+            scored = [(0, s) for _, s in scored]
         strong = [(tier, s) for tier, s in scored if tier >= 1]
         pool = strong if len(strong) >= min_items else [(tier, s) for tier, s in scored if tier >= 0]
         if len(pool) >= min_items:

@@ -1,0 +1,73 @@
+<h2>What these skills are for</h2>
+<p>Claude Code can already read a Dockerfile or a Compose file. A skill adds a repeatable way of working: the checks to run, the order to run them in, and what not to touch. The skills on this page cover four jobs: improving container files, debugging running containers, working against a real Kubernetes cluster, and checking CI pipelines and deploys. The list is hand-picked from the SkillNest.dev index, then ordered by GitHub stars, and every entry carries our weekly safety scan result.</p>
+<h2>Pick by the job you have</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Job</th>
+<th style="text-align: left;">Start with</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Run your code against a real cluster</td>
+<td style="text-align: left;"><a href="/skills/mirrord/">mirrord</a></td>
+<td style="text-align: left;">Runs a local or agent process as if it were a pod: real env vars, DNS and traffic from the cluster.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Diagnose a broken container</td>
+<td style="text-align: left;"><a href="/skills/docker-doctor/">Docker Doctor</a></td>
+<td style="text-align: left;">Built for diagnosing and fixing container and infrastructure problems.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deploy to your own servers</td>
+<td style="text-align: left;"><a href="/skills/zeabur/">Zeabur</a> or <a href="/skills/all-deploy/">All Deploy</a></td>
+<td style="text-align: left;">Zeabur shows what changed and rolls back; All Deploy runs a pre-deploy audit and a preview-then-production flow.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Check a CI/CD pipeline</td>
+<td style="text-align: left;"><a href="/skills/zanadir/">Zanadir</a></td>
+<td style="text-align: left;">Looks for security checks a pipeline is missing and checks that can never fail the build.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Draw the architecture</td>
+<td style="text-align: left;"><a href="/skills/drawio-skill/">drawio-skill</a></td>
+<td style="text-align: left;">Turns Terraform, Kubernetes manifests, Compose files and CI pipelines into editable diagrams.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Give the agent its own machine</td>
+<td style="text-align: left;"><a href="/skills/coi/">coi</a>, <a href="/skills/coop/">coop</a> or <a href="/skills/container/">container</a></td>
+<td style="text-align: left;">Isolated workspaces with Docker inside, so the agent never runs on your laptop.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Platform engineering reference</td>
+<td style="text-align: left;"><a href="/skills/platform-skills/">platform-skills</a></td>
+<td style="text-align: left;">Kubernetes, OpenShift, Argo CD, Flux CD, Terraform and GitHub Actions in one handbook.</td>
+</tr>
+</tbody>
+</table>
+<h2>Docker code quality: what to ask Claude for</h2>
+<p>Container files are short, so most quality gains come from a handful of changes. With any of these skills installed, these requests work well:</p>
+<ul>
+<li>"Review this Dockerfile for image size and layer caching without changing behavior": multi-stage builds, fewer layers, dependency files copied before source code.</li>
+<li>"Make this container run as a non-root user and pin the base image": a <code>USER</code> line and a base image pinned to a version or digest instead of <code>latest</code>.</li>
+<li>"Add a health check and a <code>.dockerignore</code>": stops secrets, <code>node_modules</code> and <code>.git</code> from ending up in the image.</li>
+<li>"Check this Compose file for hard-coded secrets and missing restart policies."</li>
+</ul>
+<p>Always ask for the change as a diff, then build the image and run it before you merge.</p>
+<h2>Safety before you install</h2>
+<p>DevOps skills touch the systems that matter most, so read the scan result on each skill page before installing:</p>
+<ul>
+<li><strong>Hooks:</strong> some skills on this list register hooks that run on their own. The skill page says which ones.</li>
+<li><strong>Credentials:</strong> a skill that deploys or reaches a cluster should not get production credentials by default. Start with a staging context.</li>
+<li><strong>Destructive commands:</strong> prefer skills that ask before <code>kubectl delete</code>, <code>docker system prune</code>, <code>terraform apply</code> or a production deploy.</li>
+<li><strong>Settings changes:</strong> our scan flags skills whose install scripts write to Claude Code's own settings file.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Can Claude Code write and debug Dockerfiles without a skill?</strong>
+Yes. A skill helps when you want the same checks every time, such as a fixed review checklist or a rule that the agent never pushes or deploys without asking.</p>
+<p><strong>Which skill should I install first?</strong>
+If you mostly edit Dockerfiles and Compose files, start with an instructions-only skill and add tools later. If you need the agent to see your real cluster, mirrord is the most widely used option on this list.</p>
+<p><strong>Do these skills work in Codex or Cursor?</strong>
+Skills in the open <code>SKILL.md</code> format usually do. Skills that rely on Claude Code hooks or plugins only work fully in Claude Code.</p>
