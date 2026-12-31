@@ -31,7 +31,7 @@
  "0xdr0id-k1nz": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "0xethanq": {
@@ -59,11 +59,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9b1c8be5fb27fde9682f1b7e830227a9a0d21132",
   "scope": "skills/100x-adhd",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -182,7 +182,7 @@
  "10x-orchestrate": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "1v1": {
@@ -518,7 +518,7 @@
  "3dmodel": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "3dviz-pro-max": {
@@ -601,11 +601,11 @@
    }
   ],
   "files_scanned": 75,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "80884d079b69e5abbf105125b2a2eb28c0dcbc6e",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -846,11 +846,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "e6214d74f5830fb8f2301cdf449d471031f0e154",
+  "scanned_at": "2026-12-31",
+  "commit": "42a5751f63e938d7d5159a2c5f6882ac182c5c66",
   "scope": "skills/9router",
   "truncated": false,
-  "pushed_at": "2026-12-22",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -1068,12 +1068,12 @@
     "snippet": ""
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "917c568e5ddf685c0399cf3cad53cbc8aca3e052",
+  "files_scanned": 121,
+  "scanned_at": "2026-12-31",
+  "commit": "92f22cc289874dc7321509df0e3953916b65fb7e",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -1330,7 +1330,7 @@
  "academic-ppt-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "academic-research-skills": {
@@ -1378,11 +1378,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "9ffee260dbe28794deffb74b3ff21f95dd77d744",
+  "scanned_at": "2026-12-31",
+  "commit": "d67623af8e83e8dec448c2be21e94bbbc1a42e9a",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -2328,8 +2328,8 @@
  "advisor-strategy-skill": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "fba3c2fdb28a4b01e5e2b991ee26e0ff9c7011ce",
+  "scanned_at": "2026-12-31",
+  "commit": "c09cb388877e7def28fa512ec5c5563e7d5aee3e",
   "v": 8
  },
  "aelf-skills": {
@@ -2633,7 +2633,7 @@
  "aflow": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "afsprakenpagina": {
@@ -2879,7 +2879,7 @@
  "aged-domain-pricing": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agenai-agent-sdk": {
@@ -3208,11 +3208,11 @@
    }
   ],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "baef5c21a594e21f5dd40bd28b4ec6088c9d1640",
   "scope": "skills/agent-autoloop",
   "truncated": false,
-  "pushed_at": "2026-12-27",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -3391,11 +3391,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e8d8cd2531f4b945c2d442b23cdadad7f80d3b80",
   "scope": "skills/agent-browser",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -3669,7 +3669,7 @@
  "agent-demos": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-desk": {
@@ -3912,13 +3912,13 @@
  "agent-driven-options-desk-and-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-driven-risk-desk-and-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-duet": {
@@ -4896,11 +4896,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "a297ba0add2e151a0edeb7a1bb240c0655bc1360",
+  "scanned_at": "2026-12-31",
+  "commit": "ca3efa2d415ad617160e42c61ed1a0ddd3dbe9b2",
   "scope": ".claude/skills/ao-desktop-dev",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -5782,7 +5782,7 @@
  "agent-skill-ultimate-coding": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-skills": {
@@ -5805,7 +5805,7 @@
  "agent-skills-and-others-anthropic": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-skills-doctor": {
@@ -6030,7 +6030,7 @@
  "agent-smith": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agent-soc": {
@@ -6277,11 +6277,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "32639c0b999b2d73afed892af02675e6f3de66b1",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -6598,11 +6598,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "19ea53b62ebe9171c49534e00f487f8ee1b413d5",
+  "scanned_at": "2026-12-31",
+  "commit": "46db6532d16c587ac46ebb771b7c3734d664e012",
   "scope": "skills/video-toolkit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -7012,11 +7012,11 @@
    }
   ],
   "files_scanned": 65,
-  "scanned_at": "2026-12-30",
-  "commit": "ca27380f15d65058cf476417e40dd15f77018805",
+  "scanned_at": "2026-12-31",
+  "commit": "4854e373068ce3c1a9d8b1830fb62cdcacd4508c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -7029,11 +7029,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "234892d24ed120b04966d2cacb1434cf4f6ea286",
+  "scanned_at": "2026-12-31",
+  "commit": "63107af9c4c6e5a441531c7c7dccad5acc596874",
   "scope": ".claude/skills/ui-polish",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -7264,11 +7264,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "f63ddc692c552a5acb52b5cc8eb73fb62e9ff36d",
+  "scanned_at": "2026-12-31",
+  "commit": "3e18680257ef2cc01abba8398d15c55704223918",
   "scope": "skills/00-andruia-consultant",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -7276,7 +7276,7 @@
  "agentic-coding-standards": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agentic-crm": {
@@ -9012,7 +9012,7 @@
  "agents-and-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agents-best-practices": {
@@ -9361,13 +9361,13 @@
  "agentvan": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agentworks": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agentxx": {
@@ -9531,11 +9531,11 @@
    }
   ],
   "files_scanned": 23,
-  "scanned_at": "2026-12-30",
-  "commit": "2e8a340093bfe3876a4ca0941ac412e78f60d9da",
+  "scanned_at": "2026-12-31",
+  "commit": "5a08836a2ff6f4268112ad4f93175429e97bf59a",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -9543,7 +9543,7 @@
  "agnotemp": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "agora": {
@@ -9966,7 +9966,7 @@
  "ai-agent-book": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ai-agent-master": {
@@ -10648,7 +10648,7 @@
  "ai-coding-video": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ai-coding-welfare": {
@@ -11192,11 +11192,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "84cd2571e6946d679671e83239899043b2e0f638",
+  "scanned_at": "2026-12-31",
+  "commit": "daefabb88091d15d57c81ae998cfbc224e73f96e",
   "scope": "skills/aws-certification",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -11707,11 +11707,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
-  "commit": "6af107c30b3b57598b7fd68990655924734b337f",
+  "scanned_at": "2026-12-31",
+  "commit": "51fd2300f0624f74175253841d83831b75ab53aa",
   "scope": ".claude/skills/job-application-assistant",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -13082,7 +13082,7 @@
  "ai-sota-feed-bot": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ai-sound-effects-generator-skill": {
@@ -13152,7 +13152,7 @@
  "ai-strategic-partnerships-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ai-stream-clipper": {
@@ -13326,7 +13326,7 @@
  "ai-tone-cues": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ai-toolbox": {
@@ -13600,11 +13600,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d0aa509f43e6f73a06ec391f88f8ab4c2a8aa79c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -14090,11 +14090,11 @@
    }
   ],
   "files_scanned": 57,
-  "scanned_at": "2026-12-30",
-  "commit": "b7dd31ebc4d4a40902aebf3cef5e663686811cd7",
+  "scanned_at": "2026-12-31",
+  "commit": "dc548d0e951f3e4eea887337e43191a5daa13936",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -14799,11 +14799,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "41c11192e61428b3b0249b818cd89c9b9c1b27f2",
+  "scanned_at": "2026-12-31",
+  "commit": "61706d9751142b512edaf44364163c9f5702200c",
   "scope": "skills/aisafety-brief",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -15096,11 +15096,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 49,
-  "scanned_at": "2026-12-30",
-  "commit": "8fb2b7bb80198bc140125d5b2251a63372e387db",
+  "scanned_at": "2026-12-31",
+  "commit": "becdc3894536684d49f0a8533f1ef21ee21475ca",
   "scope": "skills/aitoearn",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -15142,7 +15142,7 @@
  "aiup-orchestrator": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "aiverse": {
@@ -15807,11 +15807,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "c5307719ed224b3f3caf98160b975817a08aabe4",
+  "scanned_at": "2026-12-31",
+  "commit": "c68fd1bb622cc53a0395547d592841432d4f5c6b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -16411,11 +16411,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "0a0e6b1ce8bb3a9c4c8554574bddaeb06037d96b",
+  "scanned_at": "2026-12-31",
+  "commit": "246ae7dd0c5a914108deefb1dfeb40b29daf06e2",
   "scope": "skills/anarlog",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -17306,11 +17306,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "0cb929d89232ab64a70c96620410f026a43b087a",
   "scope": "skills/answer-me-with-html",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -17515,7 +17515,7 @@
  "anthropic-claude-code-agent-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anthropic-claude-skills": {
@@ -17697,7 +17697,7 @@
  "anthropic-cybersecurity-skills-main": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "1a543d040239c6070624d29b36abbdac60d170a9",
   "v": 8
  },
@@ -18049,7 +18049,7 @@
  "anthropic-just-revealed-how-they-actually-use-claude-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "726260d154c0e2fe29be7baf1808227373f8befa",
   "v": 8
  },
@@ -18195,7 +18195,7 @@
  "anthropic-pptx-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anthropic-qdrant-skills": {
@@ -18295,7 +18295,7 @@
  "anthropic-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anthropic-skill-buildingguide": {
@@ -18412,7 +18412,7 @@
  "anthropic-skilljar-exercises": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e26688ec833fa8f233cc5294e9c156b95c7b70d4",
   "v": 8
  },
@@ -18538,7 +18538,7 @@
  "anthropic-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "db54b443b754f20b4671b5e7dba4d0387af3c84f",
   "v": 8
  },
@@ -18998,11 +18998,11 @@
    }
   ],
   "files_scanned": 16,
-  "scanned_at": "2026-12-30",
-  "commit": "705f5bd48dadf27760f57b10db3c4b70f8691dc7",
+  "scanned_at": "2026-12-31",
+  "commit": "61e218495f78cdec575191107a6e0478d56b6d37",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -19164,7 +19164,7 @@
  "anthropics-skills-main-skills-skill-creator": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anthropics-skills-repository": {
@@ -19204,7 +19204,7 @@
  "anthropics-skills-skill-creator": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anthropics-skills-zcode": {
@@ -19297,7 +19297,7 @@
  "anthropicskills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "297c28dedc80e4e855c7ae9254cb77ec33839da9",
   "v": 8
  },
@@ -19321,7 +19321,7 @@
  "anthropicskilltranslate": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "anti-ai-slop-writing": {
@@ -19785,12 +19785,12 @@
     "snippet": "import { execFileSync } from 'node:child_process'"
    }
   ],
-  "files_scanned": 88,
-  "scanned_at": "2026-12-30",
-  "commit": "18ef5a3e85b1124845186b90a2de2aaa7c17beaa",
+  "files_scanned": 92,
+  "scanned_at": "2026-12-31",
+  "commit": "5c7149c8cdd134957adb6c22fbba73252a6471a5",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -20149,7 +20149,7 @@
  "aolidev-ai": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "aops": {
@@ -20424,11 +20424,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "c7aebcf2928fd1b323f96227e495234dc50c8c17",
+  "scanned_at": "2026-12-31",
+  "commit": "7b7a20902e6cc580843fe435d58b739331cb1363",
   "scope": ".claude/skills/bug-triage",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -20459,6 +20459,7 @@
   "mcp": false,
   "hosts": [
    "aka.ms",
+   "brew.sh",
    "gh.corp.com",
    "github.corp.com",
    "mirror.example"
@@ -20505,12 +20506,12 @@
     "snippet": "echo \"  Ubuntu/Debian: sudo apt-get update && sudo apt-get install python3 python3-pip\""
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "files_scanned": 158,
+  "scanned_at": "2026-12-31",
   "commit": "c4c9fcdd194174e9fa0079ce7183516e1d837d62",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-26",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -21123,11 +21124,11 @@
    }
   ],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "161a413023932b710d5902f911bf89f20d54e5bb",
   "scope": "skills/appllama-app-design-skill",
   "truncated": false,
-  "pushed_at": "2026-11-21",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -21227,11 +21228,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "06ea54c6efa1ad3c22569bb8a69724f644c5a502",
+  "scanned_at": "2026-12-31",
+  "commit": "0f0fe6f3fb1c1aa9a77b89d5dddca8d594776237",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -21561,7 +21562,7 @@
  "archi-magic": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "archify": {
@@ -21594,11 +21595,11 @@
    }
   ],
   "files_scanned": 62,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "4e9bcf344738873b4ae4601aee8be5a47262ddfa",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -21780,7 +21781,7 @@
  "archive-lab": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "archkit": {
@@ -21925,11 +21926,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "a1ddce22366258d29388769fe9a35a53e7900caa",
+  "scanned_at": "2026-12-31",
+  "commit": "6f6461bc9a3af319ba79bf0cea412f9191d66fbb",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -22762,11 +22763,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "d0840dcf1696a499e86b80a1f49af674b53f419c",
+  "scanned_at": "2026-12-31",
+  "commit": "5451321367cdf32dfaafb019bc26c911b0b11821",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-20",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -22876,7 +22877,7 @@
  "asif": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "asink-cli": {
@@ -23970,11 +23971,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "bb16b7b56f1305c7c711ba88a1ab6ca96826574f",
+  "scanned_at": "2026-12-31",
+  "commit": "c25713e9ec7989a8ca4865cb1531d52198ff0cbb",
   "scope": ".claude/skills/hunk",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -24353,7 +24354,7 @@
  "auto": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "auto-claude-code-research-in-sleep": {
@@ -24482,11 +24483,11 @@
    }
   ],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "3cb261fb96c9547e4e0778becb1bddadae48e54b",
   "scope": "skills/autoclip",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -24851,7 +24852,7 @@
  "autorlbench": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "auvra-mcp-server": {
@@ -25040,6 +25041,7 @@
   "hooks": false,
   "mcp": false,
   "hosts": [
+   "arxiv.org",
    "d.example",
    "example.invalid",
    "html.spec.whatwg.org",
@@ -25051,6 +25053,7 @@
    "www.rfc-editor.org",
    "www.schneier.com",
    "x.example",
+   "x.org",
    "xn--nxasmq6b.example"
   ],
   "findings": [
@@ -25072,11 +25075,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "96380cb5ef7fa0440499fd3641347949b52defa7",
+  "scanned_at": "2026-12-31",
+  "commit": "04bb695e6f7b3888a29fdb25fb6e5cfe88269483",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -26036,11 +26039,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "9d050757175022624c53c74dc40af803918f687e",
+  "scanned_at": "2026-12-31",
+  "commit": "4798b4cb498376e06fa40b97c21480d87431b356",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -26203,11 +26206,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "44ee2914f26ffb1298dbc764beefea8152f87282",
+  "scanned_at": "2026-12-31",
+  "commit": "dba6ddb14844d06fd462e5ae37635af0f3bf8712",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -26357,11 +26360,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "edb0e12c80c41cc9ea71fc6fb142898eb37b390b",
+  "scanned_at": "2026-12-31",
+  "commit": "a198e40d6f3a5723fa4086a8ada4fb27c12bef41",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -26531,11 +26534,11 @@
    }
   ],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
-  "commit": "498fc4467ed8b98934fbd857f3670b41f20eb1dd",
+  "scanned_at": "2026-12-31",
+  "commit": "cda92295562786e3bb071cef7630e6f1134e4480",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -26648,11 +26651,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "bee1b18357a02cd849119d5fb23630ccec5a7cb3",
   "scope": "skills/accessibility-wcag",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -26782,7 +26785,7 @@
  "awesome-claude-video-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "324df07211507e9965212a6b2bb3ad79573df6d1",
   "v": 8
  },
@@ -26886,11 +26889,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "aa83b3abb1d888bb6c87332947a41dcc7df3d48d",
+  "scanned_at": "2026-12-31",
+  "commit": "9fc317aa64bbd517797c849c90500a222ea807fa",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -26898,7 +26901,7 @@
  "awesome-codex-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7ca1dd75a87fad7cd6d805f71ffe2aa9a2f3c9d8",
   "v": 8
  },
@@ -26910,11 +26913,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "728bded519cd7f7700aebdb3179d5613ac13cf24",
+  "scanned_at": "2026-12-31",
+  "commit": "a76e5d427864407dd014a49602153da65083da3e",
   "scope": "skills/3d-printing",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27132,11 +27135,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "18640068252a94f3a7b643da4d3de20e0a4dd512",
+  "scanned_at": "2026-12-31",
+  "commit": "00c7dbc6bc47038f52e584f3c55fc6538de20e6e",
   "scope": ".claude/skills/anti-cheat",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27147,17 +27150,17 @@
   "hooks": false,
   "mcp": false,
   "hosts": [
-   "gamedev-skills.github.io",
+   "gamedevskills.org",
    "www.sitemaps.org",
    "www.skills.sh"
   ],
   "findings": [],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "87a50afff22be42be0deb8f60c85fac1189794e4",
+  "scanned_at": "2026-12-31",
+  "commit": "1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -27192,11 +27195,11 @@
   ],
   "findings": [],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "286ea2190266177cbd29ff195a8cbeb08653de29",
+  "scanned_at": "2026-12-31",
+  "commit": "c416860bb8f5751b1069feb97b0e624b963b542f",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27474,11 +27477,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "d56ee67f05ce41a477db3c0067dcfc7b3858f01b",
+  "scanned_at": "2026-12-31",
+  "commit": "62dad4a76f8167589955324128a0ede796626cd1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -27517,11 +27520,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "df321cb07bfafb989b436f920da433242e295588",
+  "scanned_at": "2026-12-31",
+  "commit": "33103c9d612614e11b4f715ded324c69cac318f9",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27548,8 +27551,8 @@
  "awesome-mcp": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "3f221e101185fbb9493f240c136721424233f94c",
+  "scanned_at": "2026-12-31",
+  "commit": "813c5bcf21e55f2fa4434ce2eb2587f78d8c53bf",
   "v": 8
  },
  "awesome-mcp-and-skills": {
@@ -27718,11 +27721,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "a818ed645329a2e3009b01a2653235fb6ba04a13",
+  "scanned_at": "2026-12-31",
+  "commit": "0203790fc820da064048df0cd1e92ece8158b5ba",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-21",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27840,11 +27843,11 @@
   ],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "0c5ac1debdabd232af209e682ade6c53cc8fd7e8",
+  "scanned_at": "2026-12-31",
+  "commit": "52e7ad6969d751db258e2026dcb756fe8e083bec",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -27852,7 +27855,7 @@
  "awesome-public-datasets": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "c9bde4f06f8a2674cad0c249fa5912037d92e769",
   "v": 8
  },
@@ -27864,11 +27867,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "ab6c1de9db60eee0356dd7268b104e346b626e24",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -28002,11 +28005,11 @@
    }
   ],
   "files_scanned": 110,
-  "scanned_at": "2026-12-30",
-  "commit": "6fee0041e539a1a79ea5fb202b1b10a6a7f8bc5b",
+  "scanned_at": "2026-12-31",
+  "commit": "c5ff94ae2307b35fa5ac9874e59d315522ab6280",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -28095,11 +28098,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "b94c4538183e0c0ebe900168db53077907adcc58",
+  "scanned_at": "2026-12-31",
+  "commit": "df1c103c2691c3c968d78a4ef59d22b1a10fd89a",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -28152,7 +28155,7 @@
  "awesome-segment-anything": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d095d0b1661b4792a29582625ffbbb1eb1663524",
   "v": 8
  },
@@ -28369,11 +28372,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "2c2cbe9459da6dad435829db31aaf3f92660b793",
+  "scanned_at": "2026-12-31",
+  "commit": "46d036c9d2cd9c530a334d59f2552eedd0976c19",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -28458,7 +28461,7 @@
  "awesome-xiaodou": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "aws": {
@@ -30061,11 +30064,11 @@
    }
   ],
   "files_scanned": 83,
-  "scanned_at": "2026-12-30",
-  "commit": "6e3015e3b3cb2bce9c6307428da2a5b3f6ce9f36",
+  "scanned_at": "2026-12-31",
+  "commit": "ac5d62512f369d487caca0da3648238f9300bcac",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -30253,11 +30256,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "85e62bd9dbf842baa7448c57f0547ec8964781fe",
+  "scanned_at": "2026-12-31",
+  "commit": "1be6f10b5bcd869690f1d200e9ce961d7cc69eff",
   "scope": ".claude/skills/beads-docs",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -30497,11 +30500,11 @@
    }
   ],
   "files_scanned": 92,
-  "scanned_at": "2026-12-30",
-  "commit": "e2012b1c90abe6dae8ac6367060b331fc51adf35",
+  "scanned_at": "2026-12-31",
+  "commit": "d631a139a6197ea1b521a63dbf621b8d2b65387e",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -31263,11 +31266,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "74ee83a43a9b656f7fb4623e8badeae00e7fb822",
+  "scanned_at": "2026-12-31",
+  "commit": "94368866836c8e987e0427ddaa9a8471e273af37",
   "scope": ".claude/skills/add-pricing-field",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -31497,11 +31500,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "157f0ed4ddd1c03d12aa7f67e6f870cd679da1df",
+  "scanned_at": "2026-12-31",
+  "commit": "a1e66d5a70837707ed249b87f031a2f480a5e7ab",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -32904,11 +32907,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "2047f07bc848a1f92fa28790237092cf3d260427",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -32993,7 +32996,7 @@
  "bnmp-consulta": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "board": {
@@ -33084,7 +33087,7 @@
  "bob-the-maker": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e22dd77bca7d9a72faacf7b7d2306e34a702884b",
   "v": 8
  },
@@ -33749,11 +33752,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "c9d0747e0c0868de659fb46419fc90096008e74f",
+  "scanned_at": "2026-12-31",
+  "commit": "1ad11c1fbe997f122ad029bcf2f02b193cd06cd9",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -34789,7 +34792,7 @@
  "brood-lord": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "brooks-lint": {
@@ -34930,11 +34933,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "66da8e3b5cd6de1fb9adde48ec5356243db74399",
+  "scanned_at": "2026-12-31",
+  "commit": "91df7ca5b5ebb7cedd6a6a72fb44c7f1a81f51e2",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -35458,7 +35461,7 @@
  "build-astro-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "build-machine-steward-agent": {
@@ -35711,11 +35714,11 @@
    }
   ],
   "files_scanned": 22,
-  "scanned_at": "2026-12-30",
-  "commit": "4dd07b0832ac2e2edecd4243792b090a1c931831",
+  "scanned_at": "2026-12-31",
+  "commit": "3f25792ad5148bedb35f64a0999751eaf981ae45",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -36747,7 +36750,7 @@
  "calyxforge": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "cambio-uruguay": {
@@ -36807,7 +36810,7 @@
  "cameraxndmsg-code-github-io": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "campus-fluent-nodes": {
@@ -37541,11 +37544,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "3ea7605ef4e8ffd7ac2bddd9d2ecf86ece60bc5f",
+  "scanned_at": "2026-12-31",
+  "commit": "833407408a423cb2f0b8f0a8608d42038087d753",
   "scope": ".claude/skills/career-ops",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -38521,11 +38524,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "13ad120bc542d83a4b20e292a25c7aa8bbf340a5",
+  "scanned_at": "2026-12-31",
+  "commit": "5039a9bdbc62eb2ec8319674de61f886700d51f3",
   "scope": "skills/cc-safety-net",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -38666,11 +38669,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 28,
-  "scanned_at": "2026-12-30",
-  "commit": "72f771a66f8aedafb08afe6332881ed6c99e96f9",
+  "scanned_at": "2026-12-31",
+  "commit": "60e977cdca622636e9b0a7400de2b8a85625a070",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -39088,11 +39091,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "e669241f2b2b71fc9fc8565766d489ef7f0af5c6",
+  "scanned_at": "2026-12-31",
+  "commit": "5e888dbda5a39175feb5625bfba7d7e7696c537b",
   "scope": ".claude/skills/ccxt-binance",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -40238,11 +40241,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "9581dac59bfdff1b72e1b42e678aad58de2f2dd3",
+  "scanned_at": "2026-12-31",
+  "commit": "60ea8187733ba6ddb155cd2c4c1eb9aa823d8f44",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -40684,11 +40687,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "3d82a6feafd5b31d3d629ba1c33cd2d6f7ec66cd",
+  "scanned_at": "2026-12-31",
+  "commit": "37da729390026b8944b5d6effaa2ddee56612c40",
   "scope": ".claude/skills/chinese-indie-dev",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -41094,11 +41097,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "90ed2c62e49a64facaa4a016431c007d32d9dfdd",
+  "scanned_at": "2026-12-31",
+  "commit": "c898046660645b445a21f170cc4136c17a82fffa",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -41705,7 +41708,7 @@
  "claude-agent-sdk": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-agent-sdk-go": {
@@ -42004,7 +42007,7 @@
  "claude-api": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-apply-skill": {
@@ -42454,11 +42457,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "b9d91cba3c1c6de347f0c48ad7dbd8b045bb3b64",
+  "scanned_at": "2026-12-31",
+  "commit": "62fb146c61d97b9d047f702db37ddfc85d7150b0",
   "scope": "skills/apk-redteam-pipeline",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -42915,11 +42918,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "c7b51261e3baf4d31fdaf348f8bdd6212460c3db",
+  "scanned_at": "2026-12-31",
+  "commit": "148d16953ce5242fb2ddb15c6c450a108d7c8023",
   "scope": ".claude/skills/agent-browser",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -42987,7 +42990,7 @@
  "claude-code-cli": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-code-codex-subagents": {
@@ -43247,7 +43250,7 @@
  "claude-code-factory": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-code-feature": {
@@ -44290,11 +44293,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "0a51e4a4160c27ff40a5d9c499de9d421cfe01f9",
+  "scanned_at": "2026-12-31",
+  "commit": "17a56eee61841dcc5c0268fb1a94343d623b2c55",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-27",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -44537,11 +44540,11 @@
    }
   ],
   "files_scanned": 96,
-  "scanned_at": "2026-12-30",
-  "commit": "b104e8613c7c83b972bfe633c0d3ec016e68d379",
+  "scanned_at": "2026-12-31",
+  "commit": "7f8e0814e365b64a069e79fd6000921231fc6a50",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -44580,11 +44583,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "c01b3126850c51d82ead166fcde3723086d258c9",
+  "scanned_at": "2026-12-31",
+  "commit": "295e498dc4c3150f551100efe3bbad58669979af",
   "scope": ".claude/skills/self-assessment",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -44700,11 +44703,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "19ea53b62ebe9171c49534e00f487f8ee1b413d5",
+  "scanned_at": "2026-12-31",
+  "commit": "46db6532d16c587ac46ebb771b7c3734d664e012",
   "scope": "skills/video-toolkit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -46188,7 +46191,7 @@
  "claude-inspector": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d02ee37fec0f8024e6b1ac40982ad19903592527",
   "v": 8
  },
@@ -46512,11 +46515,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "1fd7866403880460a2c1f0bb8d4e913017950b83",
+  "scanned_at": "2026-12-31",
+  "commit": "38993327e022d0d997ebd927368d88f91d454441",
   "scope": ".claude/skills/claude-mem-core",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -46877,7 +46880,11 @@
   "has_code": true,
   "hooks": true,
   "mcp": true,
-  "hosts": [],
+  "hosts": [
+   "code.kimi.com",
+   "cursor.com",
+   "jqlang.github.io"
+  ],
   "findings": [
    {
     "rule": "hooks",
@@ -46894,14 +46901,38 @@
     "file": "",
     "line": 0,
     "snippet": ""
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install-deps.sh",
+    "line": 129,
+    "snippet": "warnings+=(\"kimi_legacy:Legacy kimi-cli detected — install current Kimi Code: curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash. The installer rename"
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install-deps.sh",
+    "line": 134,
+    "snippet": "warnings+=(\"kimi:Kimi Code CLI not installed (optional) — install: curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash; then run kimi and enter /login\""
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install-deps.sh",
+    "line": 141,
+    "snippet": "warnings+=(\"cursor-agent:Cursor Agent CLI not installed (optional) — curl -fsSL https://cursor.com/install | bash\")"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "3d27a905bd2c8edf62880c48d99710bba44b6781",
+  "files_scanned": 125,
+  "scanned_at": "2026-12-31",
+  "commit": "aa2ee3bfd6809c5171a594ea3e7a4bcf3428da67",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -47539,7 +47570,7 @@
  "claude-post": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-powerpoint-skill": {
@@ -47888,11 +47919,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "3b1daabfbc90b0587b191df982b5962704536c5d",
+  "scanned_at": "2026-12-31",
+  "commit": "ae3ae63f88f4e111dab3cf05a6b92ec127484df3",
   "scope": "skills/claude-real-video",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -47994,11 +48025,11 @@
    }
   ],
   "files_scanned": 39,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "71117dda85eb49c218bfc0809dc39451ebe64fac",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -49995,12 +50026,12 @@
     "snippet": "env = {k: v for k, v in os.environ.items()"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "files_scanned": 121,
+  "scanned_at": "2026-12-31",
+  "commit": "7c0ac67af0f9f4043685519f9913c84b31fc658e",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-05",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -50076,7 +50107,7 @@
  "claude-skills-from-anthropic": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-skills-leaderboard": {
@@ -50154,7 +50185,7 @@
  "claude-skills-linkedin": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-skills-llm-council": {
@@ -50273,7 +50304,7 @@
  "claude-smartmode": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "claude-solo": {
@@ -50328,11 +50359,11 @@
    }
   ],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "070eb9387cda2be2e64aa1a32ee81be160c457a1",
+  "scanned_at": "2026-12-31",
+  "commit": "c8164c6117803cedbd13ffc4d4fc45ce76eaf8e0",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-11-13",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -50745,11 +50776,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "bb99b25cc901c7cdfbe4e4b42fd1929903c86119",
+  "scanned_at": "2026-12-31",
+  "commit": "6be10bcbbb4571de3ec1ee1c4e88fb7435108c85",
   "scope": "skills/backtest-expert",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -51962,11 +51993,11 @@
    }
   ],
   "files_scanned": 46,
-  "scanned_at": "2026-12-30",
-  "commit": "bbc4cde2cf7a4cbdf7eb44f73724fbdce057144b",
+  "scanned_at": "2026-12-31",
+  "commit": "1b70dc060022cf3a6712ca9b9e6b3f89ef3bb20f",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -52291,11 +52322,11 @@
    }
   ],
   "files_scanned": 40,
-  "scanned_at": "2026-12-30",
-  "commit": "bce6a516de089358f076d62fc2760be9c15f97fb",
+  "scanned_at": "2026-12-31",
+  "commit": "c0dcc8a77581782d8bd40b6c87a1c0a0a92ddf69",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -53341,11 +53372,11 @@
    }
   ],
   "files_scanned": 19,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9989d14323e87ca176c90916100e9437751b9129",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-23",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -53580,11 +53611,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+  "scanned_at": "2026-12-31",
+  "commit": "c4aacbfdb7c41613685b4f5be3c5f8c1686c6708",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -54425,11 +54456,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "34a82a478cff8755426af960f97cd40576818897",
   "scope": "skills/cmux",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -54501,7 +54532,7 @@
  "cninematic-claude-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "cnp-review": {
@@ -54975,7 +55006,7 @@
  "code-review": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "code-review-archipelago": {
@@ -55028,11 +55059,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "585e9c87150448173694147255ee0204f799bdbe",
   "scope": "skills/build-graph",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -55431,11 +55462,11 @@
    }
   ],
   "files_scanned": 32,
-  "scanned_at": "2026-12-30",
-  "commit": "e0ce3279ca31cd7591de58053367e5c66c896e00",
+  "scanned_at": "2026-12-31",
+  "commit": "da0635dfa082931e6fd046ff748338992f974567",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -55927,12 +55958,12 @@
     "snippet": "printf '%s\\n' \"$kept\" | sudo tee \"$mirrors\""
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "6b528cec9b3e09e2affaa518f76b2e61c981faa0",
+  "files_scanned": 125,
+  "scanned_at": "2026-12-31",
+  "commit": "145663f17eb86baa111e24a3673132b599d014e5",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -56126,11 +56157,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "6ab076df577fa11b62333f3e45ae7ee304ee7e1c",
+  "scanned_at": "2026-12-31",
+  "commit": "d30466a46cb8972b1283ad14b47b5848101590a1",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -56214,11 +56245,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "11fd864f082d5ef0b3b12e5408a453e32645cf06",
+  "scanned_at": "2026-12-31",
+  "commit": "f2e8ce60f9b27033a5858423904abf32588dac28",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -56400,11 +56431,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "0de66a1cdeafaa39dc7d860f12f306e0e6e39c46",
+  "scanned_at": "2026-12-31",
+  "commit": "1c46e134b4890ba53bec155ecac10eebe9f4adb1",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -56725,11 +56756,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "d31bb8aad5a29d1ee41fd31c689a087a6d166ae1",
+  "scanned_at": "2026-12-31",
+  "commit": "a252175b07bbd5a001b638ceffe3c8d6e4709ef4",
   "scope": ".claude/skills/animate-expo",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -58132,11 +58163,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "fd6e7c02ef4cf66ef164236134e362308442228f",
+  "scanned_at": "2026-12-31",
+  "commit": "d3246576ec1f90627d041166ca1bf6f1e1bc62e9",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -58536,11 +58567,11 @@
    }
   ],
   "files_scanned": 30,
-  "scanned_at": "2026-12-30",
-  "commit": "3d53b1b3965d33d3d5fca41ba5aac81fb46be8b6",
+  "scanned_at": "2026-12-31",
+  "commit": "67aad074bde7159e3d668a609d30258cb6a55029",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -58570,11 +58601,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "5c1fd1ad0579ede011deccc8a3432ff1752c99db",
+  "scanned_at": "2026-12-31",
+  "commit": "6641fd9f9ab6261a2ee850a8a1053642c6c07b35",
   "scope": "skills/connectonion-cli",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -58746,7 +58777,7 @@
  "content-engine": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "content-ideas": {
@@ -58856,7 +58887,7 @@
  "content-routine-os": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "content-writer-agent": {
@@ -59132,11 +59163,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "e50fccc267e9628b595dedbc66704bd542ac12c8",
+  "scanned_at": "2026-12-31",
+  "commit": "71d4b9596bfe203388de16b9fd53c152c7b29fad",
   "scope": "skills/ctx-doctor",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -59235,11 +59266,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "98a38b71cfd5867f424f9f485d66212d86d90155",
+  "scanned_at": "2026-12-31",
+  "commit": "b289978345e11765b8e84b1875c701c222ccfee3",
   "scope": "skills/context7-cli",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -59290,7 +59321,7 @@
  "contexts": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "continuous-refactoring": {
@@ -59387,11 +59418,11 @@
    }
   ],
   "files_scanned": 22,
-  "scanned_at": "2026-12-30",
-  "commit": "549be91246869a42505c7251017267f15e9d2779",
+  "scanned_at": "2026-12-31",
+  "commit": "5513e6faeb2733c7cafc3ec56b738939bebcb707",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -59582,7 +59613,7 @@
  "copilot-workspace": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "copilotkit": {
@@ -59610,11 +59641,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "f3063f350872357d947bebbdd51d9d8d47265eb6",
+  "scanned_at": "2026-12-31",
+  "commit": "019f143ba2b9b4e061b84427b85dd512de7318ef",
   "scope": "skills/copilotkit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -60230,7 +60261,7 @@
  "costreveal-agents": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "cotal": {
@@ -60363,11 +60394,11 @@
    }
   ],
   "files_scanned": 77,
-  "scanned_at": "2026-12-30",
-  "commit": "8246dd714c5b4b2cb3d4282535df9b2cbe2bcdc1",
+  "scanned_at": "2026-12-31",
+  "commit": "2d870f5cfc95e055ffcb1f3ce9fc53103e3971c3",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -60586,11 +60617,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "7c4b6c7b0d4544532b56a9e09558ad3b5556e3a2",
+  "scanned_at": "2026-12-31",
+  "commit": "98a72bbaf5049fb42ed9f9f59e4d303060bf79e5",
   "scope": "skills/image-generation",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -60968,7 +60999,7 @@
  "creance": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "create": {
@@ -61579,11 +61610,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7bec94de4b825060d71efd393045a165d4f6c1d1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -61680,11 +61711,11 @@
    }
   ],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+  "scanned_at": "2026-12-31",
+  "commit": "c31e61e119aa5bece18cea1ac2bb48c507c86621",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -62522,7 +62553,7 @@
  "cua": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "cubase-mcp-plugin": {
@@ -62706,11 +62737,11 @@
    }
   ],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "af458a9b16b38f5777f6961c27cd628910380dfa",
+  "scanned_at": "2026-12-31",
+  "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -64563,11 +64594,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "8dcd5d44bb1e1024bb0ad8e72afdd577446ae2ec",
   "scope": "skills/datamodel-code-generator",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -64627,7 +64658,7 @@
  "dataviz": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "datawatch": {
@@ -64730,11 +64761,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "76bd83d847a3b751f4b0b9e698a05e197aa07924",
+  "scanned_at": "2026-12-31",
+  "commit": "489fd19daadcae7ae007031556fbf01fd53b8f92",
   "scope": ".claude/skills/house-style",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -64947,7 +64978,7 @@
  "dbx": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "dcmnorm": {
@@ -65119,11 +65150,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "f3c9b9546cc517639c7f8507600cfef4f810ee19",
+  "scanned_at": "2026-12-31",
+  "commit": "020e6371c8df6d0258bd1b52d05c8f49a0d22654",
   "scope": "skills/decepticon",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -65548,8 +65579,8 @@
  "deep-research": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "ab8b0fc6ffcd4527327c10160d5ee09abe924bd8",
+  "scanned_at": "2026-12-31",
+  "commit": "ecfd43e652bdb881ee56a31de96a1e2bfd69c50e",
   "v": 8
  },
  "deep-research-loop": {
@@ -65649,11 +65680,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "89bca1d907e1051f1cd3ca4091fab07833e5c462",
+  "scanned_at": "2026-12-31",
+  "commit": "86e79284bd2fe9dfa37463da2394714257206dd7",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -65697,38 +65728,14 @@
   "has_code": true,
   "hooks": false,
   "mcp": false,
-  "hosts": [
-   "archive.debian.org",
-   "cdn.agentclientprotocol.com",
-   "deb.debian.org",
-   "example.invalid",
-   "extensions.duckdb.org",
-   "www.apple.com"
-  ],
-  "findings": [
-   {
-    "rule": "env-read",
-    "severity": "info",
-    "label": "Reads environment variables",
-    "file": "electron.vite.config.ts",
-    "line": 10,
-    "snippet": "const isVueDevToolsOverlayEnabled = process.env.DEEPCHAT_VUE_DEVTOOLS_OVERLAY !== '0'"
-   },
-   {
-    "rule": "shell-exec",
-    "severity": "info",
-    "label": "Runs shell commands",
-    "file": "scripts/build-cua-plugin-runtime.mjs",
-    "line": 1,
-    "snippet": "import { spawnSync } from 'node:child_process'"
-   }
-  ],
-  "files_scanned": 98,
-  "scanned_at": "2026-12-30",
-  "commit": "629765e1cccde117b55fd379561cefb105c99c61",
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 14,
+  "scanned_at": "2026-12-31",
+  "commit": "c3552bab6ae2cfdb5de5083d10a33abae7bfa866",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -65835,11 +65842,11 @@
    }
   ],
   "files_scanned": 60,
-  "scanned_at": "2026-12-30",
-  "commit": "24aea5936c4d62bb73a4f2f95626ea1920267e43",
+  "scanned_at": "2026-12-31",
+  "commit": "b2ae5051205e7fdc6c409da3ac46f3fb8407f338",
   "scope": "skills/deeppapernote",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -65928,7 +65935,7 @@
  "deepseek-search-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "deeptutor": {
@@ -65951,11 +65958,11 @@
    }
   ],
   "files_scanned": 51,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "514d192bbfa519726a69214016abbd80fce349e9",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -66033,11 +66040,11 @@
    }
   ],
   "files_scanned": 80,
-  "scanned_at": "2026-12-30",
-  "commit": "3876161109553966fdf2bb23e3690280926e861a",
+  "scanned_at": "2026-12-31",
+  "commit": "ef5af203ad024435dc9c93f85f310abac423a777",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -66168,11 +66175,11 @@
    }
   ],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "04fca1c2e97d9faf40edc6d3f59f9864c7e2db85",
   "scope": "skills/agy-delegate",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -66270,7 +66277,7 @@
  "delusional": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "demand-generation-manager-agent": {
@@ -66529,7 +66536,7 @@
  "design-craft": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "design-diagrams": {
@@ -66578,7 +66585,7 @@
  "design-doc": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "design-doc-mermaid": {
@@ -66601,7 +66608,7 @@
  "design-eng-claude-kit": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "design-engine": {
@@ -66646,11 +66653,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "a6e441460743aa0db478f01363b2c6876bbd761e",
+  "scanned_at": "2026-12-31",
+  "commit": "f5e665ed1010ab94967ec61ded9996aad73e8a27",
   "scope": "skills/extract-design",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -67122,7 +67129,7 @@
  "designove-prirucky": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "desk": {
@@ -67279,11 +67286,11 @@
    }
   ],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "4fe13eef545444323514ed9e2775a6a7b56a5b9d",
+  "scanned_at": "2026-12-31",
+  "commit": "b349e92e69239c977879eafe51358e12b5cb6499",
   "scope": ".claude/skills/deskcomm-cliente-novo",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -67359,12 +67366,12 @@
     "snippet": "import { execFileSync } from \"node:child_process\";"
    }
   ],
-  "files_scanned": 25,
-  "scanned_at": "2026-12-30",
-  "commit": "d70d8e3e0f9d9510e613a8976e319884d9de23a5",
+  "files_scanned": 26,
+  "scanned_at": "2026-12-31",
+  "commit": "ff98c25e570b9b76694ca284d9a21cbb4d11896d",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -67834,7 +67841,7 @@
  "developer-in": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "developer-kit": {
@@ -68048,7 +68055,7 @@
  "devnorm-kit": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "devoks-team-harness": {
@@ -68715,11 +68722,11 @@
    }
   ],
   "files_scanned": 110,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a3159a156ea2e7de15ec981de18517ead8ba8a36",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -69036,7 +69043,7 @@
  "discipline": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "discogs-vinyl-splitter": {
@@ -69780,7 +69787,7 @@
  "docs": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "docs-to-skill": {
@@ -71144,11 +71151,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "339adb08dfd12b9d0bb9eca4da6d77669768ba49",
   "scope": ".claude/skills/add-app-icon",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -71244,7 +71251,7 @@
  "dr-lones-academic-engine": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "draftsman": {
@@ -71310,11 +71317,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "9d591adbd668c9c3c542c15f4c943f12598ee4b1",
+  "scanned_at": "2026-12-31",
+  "commit": "11e51cd71b306b5c8243bdaa4247caee9d63fbd1",
   "scope": "skills/short-drama-assets",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -71791,25 +71798,25 @@
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
-    "file": "scripts/check-release-milestone.mjs",
-    "line": 1789,
-    "snippet": "const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || ''"
+    "file": "scripts/check-pr-hygiene.mjs",
+    "line": 81,
+    "snippet": "if (branch === 'HEAD') branch = String(process.env.GITHUB_HEAD_REF ?? '').trim()"
    },
    {
     "rule": "shell-exec",
     "severity": "info",
     "label": "Runs shell commands",
-    "file": "scripts/check-pure-base-sync.mjs",
-    "line": 10,
-    "snippet": "import { spawnSync } from 'node:child_process'"
+    "file": "scripts/check-pr-hygiene.mjs",
+    "line": 6,
+    "snippet": "import { execFileSync } from 'node:child_process'"
    }
   ],
-  "files_scanned": 20,
-  "scanned_at": "2026-12-30",
-  "commit": "e818174f1d48b06150989ee21239c2ed5bf05e66",
+  "files_scanned": 26,
+  "scanned_at": "2026-12-31",
+  "commit": "22a99ffa0f06482004e2a65cdf9ca346d528f2c5",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -72855,11 +72862,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "8f7445c0172632c2f727988e6b74df259e6bc64c",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -72961,7 +72968,7 @@
  "dstack": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "294b4195951e396cbe11d3ce56d5e6e3d511d572",
   "v": 8
  },
@@ -73028,7 +73035,7 @@
  "ducter": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "duduhaibao": {
@@ -73693,11 +73700,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "e6e43109fa6c1226ccdfa479bb968d3fa311b21e",
+  "scanned_at": "2026-12-31",
+  "commit": "e9d7b7fea1f123b175ae11730b3ddb9af27930d9",
   "scope": "skills/accessibility",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -73736,11 +73743,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+  "scanned_at": "2026-12-31",
+  "commit": "dac94bc9f9d79def23a306738f3762d1ff834fe3",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-04",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -73865,11 +73872,11 @@
    }
   ],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "75690e6848e17b33ac0a34cd1ee9498153a962c1",
+  "scanned_at": "2026-12-31",
+  "commit": "810998f9979be04dd741848248d54470c2c6a420",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -73975,11 +73982,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "245bcc63cd79ff6e6892aa9e3b0f068fe1527f60",
+  "scanned_at": "2026-12-31",
+  "commit": "71e3856c4a843aaebe379fc609cffc9e00d121fb",
   "scope": "skills/architect",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -74262,11 +74269,11 @@
   ],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "98d33c9de9d3a3d5dcfe1fe9cea64c8cf0feb29f",
   "scope": "skills/ego-browser",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -74408,11 +74415,11 @@
    }
   ],
   "files_scanned": 53,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e5d66c9fe919b93dfc1e45e3ec7289fed7571099",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -74528,11 +74535,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "74cb79cc3eaf0a0061aaeede6444529af1acfde0",
   "scope": "skills/egm-bootstrap",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -75303,7 +75310,7 @@
  "engineering-loop": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "engineering-pack": {
@@ -75531,8 +75538,8 @@
  "enterprise-agent-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "7171e922c4cb777c509f79cf18470c5a557333e9",
+  "scanned_at": "2026-12-31",
+  "commit": "b3cec500f29f1cb49f6b7ea871fe5b931af53235",
   "v": 8
  },
  "enterprise-readiness-skill": {
@@ -75855,11 +75862,11 @@
   ],
   "findings": [],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "0155be0a924dcbc519fd8eb9dbb08d7067a65453",
+  "scanned_at": "2026-12-31",
+  "commit": "c46d92da949cb77274b04e970738e1c624525827",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -75867,7 +75874,7 @@
  "eruto-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d8ef68f161ccbdf998516c84a25af2d80af66526",
   "v": 8
  },
@@ -75967,11 +75974,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "ba2e2756c69e7bf2bc6e6ee394aab0324be2ec22",
+  "scanned_at": "2026-12-31",
+  "commit": "72f5f49da22390ec7a36141d5070793e04d09d5b",
   "scope": "skills/manina",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -76692,11 +76699,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "1b239e7a3dcef5b9286c34216097bb3610f6a1b9",
   "scope": "skills/everos-memory",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -76970,11 +76977,11 @@
    }
   ],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "4cd797d3f2cb6041c2208e23193a12d64665ea57",
+  "scanned_at": "2026-12-31",
+  "commit": "e83bd0afc9d79da8d6b0de3425adb619a58e7db7",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -77020,11 +77027,11 @@
    }
   ],
   "files_scanned": 102,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "2c8e2b3b85e58c526ab053ec7e646dc0cc93d9ca",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -77244,7 +77251,7 @@
  "exemplar-python": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "exercise-loops": {
@@ -77658,11 +77665,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "be559f988bb6f46134d199ba865d2df65f42a708",
+  "scanned_at": "2026-12-31",
+  "commit": "204b6bec0b8b6e8050a1fccdfd36e2de9a115537",
   "scope": "skills/explainer-video",
   "truncated": true,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -77713,7 +77720,7 @@
  "exploring-insane": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "expo-skills": {
@@ -77925,7 +77932,7 @@
  "ezv": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "fabric-starter": {
@@ -78415,11 +78422,11 @@
    }
   ],
   "files_scanned": 44,
-  "scanned_at": "2026-12-30",
-  "commit": "c629a49c773b7d38aec060b0f917e867e51d8abc",
+  "scanned_at": "2026-12-31",
+  "commit": "cebf9732608c124ec219f94c239d2b7e2628c334",
   "scope": ".claude/skills/fallow",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -78722,11 +78729,11 @@
    }
   ],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "09f68256db183b3892a46a2b9145d6cd53992c70",
+  "scanned_at": "2026-12-31",
+  "commit": "50e1c1d0b465754c00c685de5245c0203f168a81",
   "scope": "skills/fast-anything",
   "truncated": false,
-  "pushed_at": "2026-12-24",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -79024,11 +79031,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
-  "commit": "cba6c6fc31dbe5f3dd9d8a2e145b3b7144c56495",
+  "scanned_at": "2026-12-31",
+  "commit": "56d0c10708fedb166b94cf260bd89b936ca083c9",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -79772,11 +79779,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "5f90051dbb0bd019baff77a77309b58afacfe66b",
+  "scanned_at": "2026-12-31",
+  "commit": "d829270482f4169c78a0fc8626ed426a5af728c2",
   "scope": "skills/ffmpeg-skill",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -79833,11 +79840,11 @@
    }
   ],
   "files_scanned": 94,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "b47a26f521d91166c80b31171cedcceb0b73e484",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -79899,7 +79906,7 @@
  "figma-agent-studio": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "figma-cdp": {
@@ -80044,7 +80051,7 @@
  "figurineflow": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "figurista": {
@@ -80128,7 +80135,7 @@
  "film-editor": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "film-kit": {
@@ -80604,11 +80611,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "fb17b5f2203761c76769d57e5216b890d60b775a",
+  "scanned_at": "2026-12-31",
+  "commit": "3e2c88348f54b023c370a46d1c8d2aa48797ed13",
   "scope": "skills/firecrawl-build-interact",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -82087,7 +82094,7 @@
  "foreverevolvingskill-com": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "6e565ad66d1fadc86deca393958454d4965b3b5e",
   "v": 8
  },
@@ -83292,11 +83299,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "36ebdc2541a40668e5f5390bbe929bab33d22b36",
+  "scanned_at": "2026-12-31",
+  "commit": "a3bb622e5c34915d327412b5b35da7c1a65ad4e3",
   "scope": "skills/free-llm-apis",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -83478,11 +83485,11 @@
    }
   ],
   "files_scanned": 20,
-  "scanned_at": "2026-12-30",
-  "commit": "83a7733b1e2b1ec68c8c18b12ff52e3f0264625b",
+  "scanned_at": "2026-12-31",
+  "commit": "07b98ccab6429f568f07a8393a47fa691001c66f",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -84244,7 +84251,7 @@
  "fundacao-ia-multiprojetos-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "funder-skill": {
@@ -84309,7 +84316,7 @@
  "furkiozknn": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "fuse-science": {
@@ -84438,11 +84445,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "6d75b6304801b988b4a7226439262717cc221e83",
+  "scanned_at": "2026-12-31",
+  "commit": "eeccdb63e46b46d347c09c69de3bdd91f05332db",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -85276,7 +85283,7 @@
  "gemini-local-master-hub": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "gemini-skill-3d-game-scene-direction-brief": {
@@ -85759,11 +85766,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "9a180767d24fc6047b4ac76973ec3d48c16ef081",
+  "scanned_at": "2026-12-31",
+  "commit": "3f26e99824ef9054ede620b407bff3f946551d61",
   "scope": "skills/genoffice",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -85898,11 +85905,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "d8799f4e814ab64dfa07d7ae35d9a2002b18f2de",
+  "scanned_at": "2026-12-31",
+  "commit": "bd7e37d575f970e30214cf3045da2ead016a598d",
   "scope": "skills/branch-pr",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -85915,11 +85922,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "304625cd30cbc33649efab44dd83229836f0c292",
+  "scanned_at": "2026-12-31",
+  "commit": "2596657bbd05fe94faae39802f0ac6ef761847a0",
   "scope": "skills/branch-pr",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -85975,11 +85982,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
   "scope": "skills/geo-audit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -86104,7 +86111,7 @@
  "geoteachai": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "gepa": {
@@ -86306,11 +86313,11 @@
    }
   ],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "b2b66c1d86e85504e25377c291ff6476cf469c2d",
+  "scanned_at": "2026-12-31",
+  "commit": "82c58b30645d6e26e7fc0b8712d2536af8a323e5",
   "scope": "skills/gflow-cli",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -86365,11 +86372,11 @@
    }
   ],
   "files_scanned": 31,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "143f3d3818fd0ba68106ea746bee5bb64c3d910e",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -86558,11 +86565,11 @@
    }
   ],
   "files_scanned": 117,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d686153377a24b6cc77b16314b81367cef5dd330",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -86782,11 +86789,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 20,
-  "scanned_at": "2026-12-30",
-  "commit": "b3cb13ea1991e3a842ee847e6de7ea7547a1097b",
+  "scanned_at": "2026-12-31",
+  "commit": "c5e19d9aa218b42b1d1e7d60ba0f4a8f58397889",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -86794,7 +86801,7 @@
  "git-clone-https-github-com-anthropics-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "git-clone-max": {
@@ -86937,8 +86944,8 @@
  "github": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "a4f125fb2717824aee0bedad1518b7c75ab63980",
+  "scanned_at": "2026-12-31",
+  "commit": "b1cc6197c04accaab476f061c7c3f8299fc34ad7",
   "v": 8
  },
  "github-actions-local-runner": {
@@ -87035,11 +87042,11 @@
    }
   ],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -87226,11 +87233,11 @@
    }
   ],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "5108d021a173c2e53684b39b5972e6c2b2750c71",
+  "scanned_at": "2026-12-31",
+  "commit": "160bf0e1f6ccf072b12c8378fcfd6691a79e1d00",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2025-12-31",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -87243,11 +87250,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "c92c40174e75ee2033bb44da608f858e4f461a40",
+  "scanned_at": "2026-12-31",
+  "commit": "98b41b593579ef6d201a49ccfc21d99d0c4f4b3e",
   "scope": "skills/gitlab-mcp",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -87365,12 +87372,12 @@
     "snippet": "import { spawnSync } from 'node:child_process';"
    }
   ],
-  "files_scanned": 67,
-  "scanned_at": "2026-12-30",
-  "commit": "014ca4d2b25ab859b57b8c1fd0dbc61b689cc710",
+  "files_scanned": 76,
+  "scanned_at": "2026-12-31",
+  "commit": "88920374da11ee96718cbc357ee67e22932f9307",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -87612,7 +87619,7 @@
  "glasshouse": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "glasslab": {
@@ -88204,11 +88211,11 @@
   ],
   "findings": [],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "18d1af950011cd9305d101e056dd8ddbd32b0fa7",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -88449,7 +88456,7 @@
  "godot-mcp-go": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "godotmaker": {
@@ -88654,7 +88661,7 @@
  "golem": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "golems": {
@@ -89052,8 +89059,8 @@
  "google-workspace": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "ab8b0fc6ffcd4527327c10160d5ee09abe924bd8",
+  "scanned_at": "2026-12-31",
+  "commit": "ecfd43e652bdb881ee56a31de96a1e2bfd69c50e",
   "v": 8
  },
  "goose-skills": {
@@ -89380,11 +89387,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 28,
-  "scanned_at": "2026-12-30",
-  "commit": "78400abe61c5f116812c42730c133fc54e721a98",
+  "scanned_at": "2026-12-31",
+  "commit": "561cd3158c2a6ff777a6f201bfad29b905ea0e60",
   "scope": "skills/gpui-kit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -89574,11 +89581,11 @@
    }
   ],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "ceb04c798b4043608bfa890b1eb2483cd0abc16f",
   "scope": "skills/graphify",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -90617,11 +90624,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "5f9931ea5bdb6c787bc52c294388cb55c0aba36c",
+  "scanned_at": "2026-12-31",
+  "commit": "ecded80a6813375ee5669a8eec37573746294738",
   "scope": "skills/gsd-add-tests",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -90722,11 +90729,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "1a7fd64352b70bafc6d294116ea3af7378e3a34f",
+  "scanned_at": "2026-12-31",
+  "commit": "9d992431514cb481dcc87e9b262c752214694cf9",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -93634,7 +93641,7 @@
  "hackathon-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "hackathoni": {
@@ -93717,7 +93724,7 @@
  "hackmefirst": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "hades-ii-cheats": {
@@ -93740,7 +93747,7 @@
  "haetae": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "haharness": {
@@ -94372,11 +94379,11 @@
    }
   ],
   "files_scanned": 66,
-  "scanned_at": "2026-12-30",
-  "commit": "7b9cfbd9a82633d68fda8aed8fa4af3e589137f8",
+  "scanned_at": "2026-12-31",
+  "commit": "faf4de1fefe44e1f22055369e461935597eb445f",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -94389,11 +94396,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "95fc95f7995192a197ff8962c042b933e8d12414",
+  "scanned_at": "2026-12-31",
+  "commit": "95790303de063fdc77868914b0ed2f29f911c15c",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -95009,11 +95016,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "5d8bb70a22c6323a29c477fe4c0ddb2bc747061b",
+  "scanned_at": "2026-12-31",
+  "commit": "80a55e82d70bb4c65cf0b6f722bc89144807cda3",
   "scope": "skills/hatchzip",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -95162,11 +95169,11 @@
    }
   ],
   "files_scanned": 49,
-  "scanned_at": "2026-12-30",
-  "commit": "9111bbded5f48551257eb3230888e11ca4ec0111",
+  "scanned_at": "2026-12-31",
+  "commit": "c2eca3d9161c76da7769a821add87e3637345d46",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -95213,11 +95220,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "0e2855d7edc97c0b58eab62e46607d71b15a8ebc",
+  "scanned_at": "2026-12-31",
+  "commit": "c289bb13c8959d7b13afbf5bf246acf41d86497d",
   "scope": "skills/headroom",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -95353,7 +95360,7 @@
  "heimdall": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "heldout-dev-loop": {
@@ -96088,16 +96095,24 @@
     "severity": "info",
     "label": "Runs shell commands",
     "file": "cli.py",
-    "line": 1276,
+    "line": 1281,
     "snippet": "# shell=True is intentional (user-authored config snippets, never LLM controlled);"
+   },
+   {
+    "rule": "sudo",
+    "severity": "info",
+    "label": "Runs some commands with sudo",
+    "file": "scripts/install.sh",
+    "line": 699,
+    "snippet": "log \"Node.js needs libatomic.so.1; sudo may ask for your password to install it\""
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "7022285c810981743fa41c85d455fb53d030c977",
+  "files_scanned": 125,
+  "scanned_at": "2026-12-31",
+  "commit": "d23e90e7b7e48632a61d6e1072e1bb078774a477",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -96351,11 +96366,11 @@
    }
   ],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "d7522a59386b692cd60231b0b7edbed65f5dd29d",
+  "scanned_at": "2026-12-31",
+  "commit": "ed313eb638299bf2c0ab42c5a0c3a2b3a5c11165",
   "scope": "skills/heroui-migration",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -96569,7 +96584,7 @@
  "hfd": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "hibernut": {
@@ -96914,7 +96929,7 @@
  "hindsight": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "hindsight-dsh": {
@@ -98177,7 +98192,7 @@
  "horror-short-film": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "hos": {
@@ -98801,7 +98816,7 @@
  "https-anthropic-partners-skilljar-com-claude-101": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "https-github-com-anthropics-skills": {
@@ -98841,19 +98856,19 @@
  "https-github-com-anthropics-skills-tree-main": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "https-github-com-anthropics-skills-tree-main-skills-frontend-design": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "https-github-com-anthropics-skills-tree-main-skills-xlsx": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "https-github-com-mukul975-anthropic-cybersecurity-skills": {
@@ -99552,11 +99567,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -99876,7 +99891,7 @@
  "hunt": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "huntflow-tools": {
@@ -100197,11 +100212,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "9f653559d0bc327d5f33e9bdb93ea06bb1ac2d4a",
+  "scanned_at": "2026-12-31",
+  "commit": "b091a57706427a78f4cd726f586db7e374536c82",
   "scope": "skills/hyperframes",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -101380,11 +101395,11 @@
    }
   ],
   "files_scanned": 30,
-  "scanned_at": "2026-12-30",
-  "commit": "16a211aee2b0466888be6700e42deb4794ce770b",
+  "scanned_at": "2026-12-31",
+  "commit": "6ea58e11068dcc4fd4bb57730e23b32e258f56d9",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -101453,11 +101468,11 @@
    }
   ],
   "files_scanned": 61,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "98b3a9d307d5e2477bac5fba66b557c8728bf3ad",
   "scope": ".claude/skills/impeccable",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -101832,7 +101847,7 @@
  "inkhop": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "inkstone-compute": {
@@ -102009,11 +102024,11 @@
    }
   ],
   "files_scanned": 18,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7058f1044b4410c38b68cd4fa7b34a9152ae407b",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -102987,11 +103002,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "eebd0d1a8de490e58578be2640eaa80ade35b780",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-24",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -104507,7 +104522,7 @@
  "jeo-skills": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "jetpack-compose-skills": {
@@ -106591,7 +106606,7 @@
  "kese-kit": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ketchup": {
@@ -106712,11 +106727,11 @@
    }
   ],
   "files_scanned": 118,
-  "scanned_at": "2026-12-30",
-  "commit": "c32ddf03eb86bd8d9c39b2ece6faf87f71ac9f36",
+  "scanned_at": "2026-12-31",
+  "commit": "2d03a949cc7f41377660ed946d9c2027c99394b6",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -107028,11 +107043,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
   "scope": "skills/bom",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -107074,7 +107089,7 @@
  "kill-ai-slop": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "kill-spaghetti": {
@@ -107605,7 +107620,7 @@
  "kit": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "kitbash": {
@@ -107690,7 +107705,7 @@
  "kiteport": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "kith": {
@@ -109233,11 +109248,11 @@
    }
   ],
   "files_scanned": 46,
-  "scanned_at": "2026-12-30",
-  "commit": "71ff7170364d150e7024962a090f235513341748",
+  "scanned_at": "2026-12-31",
+  "commit": "51c8b86cf7b645d74d5e8b3646aa3cb615b831b1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -110028,11 +110043,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "37901ca9520afd81b3c303f07d2aba6c75ada313",
+  "scanned_at": "2026-12-31",
+  "commit": "49ace9dbe0aba7430160a5e1f83fb7719f2ae1b0",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -110045,11 +110060,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "1a0400b058c65d7923b72338480fe2727a8c821b",
+  "scanned_at": "2026-12-31",
+  "commit": "aed354ca372f03bfe33e3b733ba5a4d0ac8b54aa",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -110111,11 +110126,11 @@
    }
   ],
   "files_scanned": 84,
-  "scanned_at": "2026-12-30",
-  "commit": "5222c2ee230d7d330ec3f4109c46928c89b71530",
+  "scanned_at": "2026-12-31",
+  "commit": "e83606d00a3a80177bd26ecfeb55b4b483602ec1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -110431,11 +110446,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9b89f81a79a0669066d2fcb3345424435c377040",
   "scope": "skills/last30days",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -110755,7 +110770,7 @@
  "launch-ready": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "launch-skills": {
@@ -112292,7 +112307,7 @@
  "lemryn-action": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "lenny-skills": {
@@ -112640,11 +112655,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "1587bdc6226d5f812e98844c5f25fcec46e3d11a",
   "scope": ".claude/skills/codebase-design",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -113169,13 +113184,13 @@
  "linkedin-analytics-loop": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-comment-engine": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-content-creator": {
@@ -113209,25 +113224,25 @@
  "linkedin-dm-dossier": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-github-storyteller": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-niche-radar": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-post-engine": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkedin-skill": {
@@ -113317,7 +113332,7 @@
  "linkedin-visual-studio": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linkintel-skills": {
@@ -113361,7 +113376,7 @@
  "links": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "linnea": {
@@ -113880,11 +113895,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "66e5945ec3f15147f9b8de9fc2195d917f596fb4",
+  "scanned_at": "2026-12-31",
+  "commit": "4daf449f69183b000680551542047e718a1e3f90",
   "scope": "skills/llmwiki",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -114211,11 +114226,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "07ad7dc9eb675d44cfd23c9501d9086ba974d0cd",
+  "scanned_at": "2026-12-31",
+  "commit": "4e8f2dec79761807cf1db5f3673b31d3e8cb39ba",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -114680,11 +114695,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "fafbcf7483942786b27f4cff2c1a357b2d5065ea",
+  "scanned_at": "2026-12-31",
+  "commit": "414e9b855c3c0da42325bc04f76701f59bcce933",
   "scope": ".claude/skills/lody-loro-sync-stack",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -115072,13 +115087,13 @@
  "loop": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "loop-budgeted-orchestration": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "loop-engineering": {
@@ -115089,11 +115104,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "85a00808ba5f380fb788a0235dbd74ac76f49773",
+  "scanned_at": "2026-12-31",
+  "commit": "df4eb5602db4d6675f7fd098ad7327197a007572",
   "scope": "skills/budget-negotiator",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -115225,11 +115240,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "32d88d26e3ae2b06cab7ae46cfaec7fec7d71094",
+  "scanned_at": "2026-12-31",
+  "commit": "85ceb99816eb16927a7453733c83f7860431e47f",
   "scope": "skills/loopx-benchmark",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -115526,11 +115541,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "b6240e43fea16661b1db586cf0bc938f95703690",
+  "scanned_at": "2026-12-31",
+  "commit": "8b01f68bd9943c1b0056681764f37ba483edf16f",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -115682,7 +115697,7 @@
  "ls-wp-build-plugin": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "lslabs-ai-ads-planner": {
@@ -116726,11 +116741,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "b64e810d46f536a48b8c8e87368fbebbb2d5ae16",
+  "scanned_at": "2026-12-31",
+  "commit": "269a4d0ea5cb2020e5297a5499e7c24aa2188d62",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -117015,11 +117030,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "120bddc4ccd092115d1d1db3df43f89b5b274f2c",
   "scope": "skills/make-interfaces-feel-better",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -119511,11 +119526,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "83b7989cbe623c7148531da6fe027b33978029f5",
+  "scanned_at": "2026-12-31",
+  "commit": "20f49571865503500ab2be8ae55f69f6ba8db02e",
   "scope": "skills/excalidraw-skill",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -119549,7 +119564,7 @@
  "mcp-https-github-com-anthropics-skills-tree-main-skills-mcp-builder": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "mcp-marketplace": {
@@ -119654,11 +119669,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "74c84855c0a9f1cc4be1c150b27368db3d2b08d2",
   "scope": "skills/mcp2cli",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -119683,7 +119698,7 @@
  "mcq-quality-coach": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "md-viz": {
@@ -119871,7 +119886,7 @@
  "media-content-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "media-vibe-studio": {
@@ -120322,11 +120337,11 @@
    }
   ],
   "files_scanned": 20,
-  "scanned_at": "2026-12-30",
-  "commit": "18dfd345b901d8a489dc8b5003aa78d90f4f6976",
+  "scanned_at": "2026-12-31",
+  "commit": "754add17f88ea22954284f0b0c81fbdd6748b9a0",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -120568,7 +120583,7 @@
  "memoire-aios": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "memoire-relais": {
@@ -120835,11 +120850,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "8815db887bd3c6a078cc9bcdffacecf5f898b408",
   "scope": "skills/mempalace",
   "truncated": false,
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -120852,11 +120867,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "ca061192a646a5854f751295f03f6c196bc686fa",
+  "scanned_at": "2026-12-31",
+  "commit": "daffc55662604d079316606b7edf932f9c32555c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -121450,11 +121465,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "04523a310e1ed1ed23e25222cbf0684744a2d43d",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -122154,11 +122169,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "530dbc8b28dcad41811c4969579f4498bd8fe04b",
+  "scanned_at": "2026-12-31",
+  "commit": "24779cd95720779b20a7954f048d0cdff0b0edfd",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -123210,11 +123225,11 @@
    }
   ],
   "files_scanned": 105,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "002770a3153eed287b1659a51f2858eeda2eec34",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -123525,11 +123540,11 @@
    }
   ],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "27569d5d1368524ca0946c30044f23d2e225cdea",
+  "scanned_at": "2026-12-31",
+  "commit": "1ab441e9a71b2a3755576dec178807c1b0324963",
   "scope": "skills/mlx-serve",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -124566,11 +124581,11 @@
    }
   ],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "9863fc9b64b35a6f3838b05ed2ee16525953da3c",
+  "scanned_at": "2026-12-31",
+  "commit": "8c9e19fe0e0c26284daef079316a02d633ce18b5",
   "scope": "skills/mole",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -124751,7 +124766,7 @@
  "monochromatic": {
   "verdict": "unscanned",
   "reason": "download failed: TimeoutError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "monoid": {
@@ -124916,11 +124931,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "329dc83ac7e4cbbdbbc6153691d495635ee31c5d",
+  "scanned_at": "2026-12-31",
+  "commit": "9c0d6cda94dc2444992bb59e5b640ea2e9bca603",
   "scope": "skills/moq",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -125167,11 +125182,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "4a149e2eb8cefef2336191655e98ad809673872d",
+  "scanned_at": "2026-12-31",
+  "commit": "50300ac431f071ce3cc063a16f4712bcbac0e99f",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -125622,12 +125637,12 @@
     "snippet": "token = os.environ.get(\"GITHUB_TOKEN\")"
    }
   ],
-  "files_scanned": 109,
-  "scanned_at": "2026-12-30",
-  "commit": "fd99b06ad151f2ade082f9fb27ebffa6f68b18e1",
+  "files_scanned": 110,
+  "scanned_at": "2026-12-31",
+  "commit": "5b7db07cbc7aa8a6279b1f8c0f218a8ca9258ad1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -125774,7 +125789,7 @@
  "mpw": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "mr-feedback": {
@@ -126232,6 +126247,7 @@
    "files.example.test",
    "logos.composio.dev",
    "multica.ai",
+   "other.example",
    "staging.example"
   ],
   "findings": [
@@ -126277,11 +126293,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "264c011402a2d007537af498402fdd416c86d8a8",
+  "scanned_at": "2026-12-31",
+  "commit": "88c2c27dfcafa429ed3a039a801a4921a18b630f",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -126468,11 +126484,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "4b23c239c4fe7abf1ba199e6fc55142769ccb913",
+  "scanned_at": "2026-12-31",
+  "commit": "a2fa608d65ea72e91e9d36669fb462c170e7c300",
   "scope": ".claude/skills/ian-xiaohei-illustrations",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -126632,7 +126648,7 @@
  "muse-board-mapping": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "muse-desk": {
@@ -126954,7 +126970,7 @@
  "music-generator": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "music2-daw": {
@@ -126977,7 +126993,7 @@
  "musical-reel": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "musicwright": {
@@ -127999,11 +128015,11 @@
    }
   ],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "db3f914e8ea62e5c85971de2a60829343404d4ba",
+  "scanned_at": "2026-12-31",
+  "commit": "c68966b9f7a29a0b0248269f6616af8ecfc04417",
   "scope": ".claude/skills/add-anydoc",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -128119,11 +128135,11 @@
    }
   ],
   "files_scanned": 32,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "cd7ceed44b4969596ee4c5a3ffd00ade7caa42d5",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -128340,7 +128356,8 @@
    "api.apple-cloudkit.com",
    "api.deepseek.com",
    "api.minimax.io",
-   "api.natively.software"
+   "api.natively.software",
+   "huggingface.co"
   ],
   "findings": [
    {
@@ -128368,12 +128385,12 @@
     "snippet": "const { execSync, execFileSync } = require('child_process');"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "8c233b52a6a861c38658d3ec7de3ef5b8b58f6ed",
+  "files_scanned": 121,
+  "scanned_at": "2026-12-31",
+  "commit": "3af6f5bcd9b3ca7f9404a9a3d7f7d032df481995",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -128447,11 +128464,11 @@
    }
   ],
   "files_scanned": 38,
-  "scanned_at": "2026-12-30",
-  "commit": "1486a1fe39fb175152ec4ee71b093bb4c26b2e41",
+  "scanned_at": "2026-12-31",
+  "commit": "ae4466cda3e73eeecfe4b52009a5bb227e69fe2b",
   "scope": "skills/nature-academic-search",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -128459,7 +128476,7 @@
  "navegaqa-smoke-test": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "naver-ads-expert": {
@@ -128566,11 +128583,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "532beffb69c577d1834813aa3d137dec07f5605c",
+  "scanned_at": "2026-12-31",
+  "commit": "0e0ce2b01c8095f0ec8cfdb01ba5df137273cf13",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -128759,11 +128776,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "3ec430d21dbf348b05457104843c758e32f32375",
+  "scanned_at": "2026-12-31",
+  "commit": "0f4a4e7cfbacf5bff72f5c46279eed88f2025859",
   "scope": ".claude/skills/add-wifi-card",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -129093,11 +129110,11 @@
    }
   ],
   "files_scanned": 42,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "916bf6b4071fd869977e566ea4a78a8410bdd0d8",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -129199,7 +129216,7 @@
  "neuro-book": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "neuroduo": {
@@ -129553,11 +129570,11 @@
    }
   ],
   "files_scanned": 103,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "274d7d9e19cfe04c9c9ecbba9fc4feed1c2a8e4f",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -129730,11 +129747,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "458a04712c5a153789379f3cf5a0600b66449df0",
+  "scanned_at": "2026-12-31",
+  "commit": "03439cf9c2ed60fef7becee644f3935bea8f44b1",
   "scope": "skills/nexting",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -130649,11 +130666,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "c889113bd1b1267dedbee2005e4b2023b5e5fb9f",
+  "scanned_at": "2026-12-31",
+  "commit": "4cacfaa30cbccdcd19f5e6b548b0a8f39b1d2a0d",
   "scope": "skills/nocobase-app-installer",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -130768,11 +130785,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "319df44e4253194b10404cc19a03d938b8c34e4b",
+  "scanned_at": "2026-12-31",
+  "commit": "ab928c453bf79efe3b52d392c6f8a1e60bf2cc5d",
   "scope": ".claude/skills/clay-avatars",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -131273,7 +131290,7 @@
     "severity": "medium",
     "label": "Downloads a remote script and pipes it into a shell",
     "file": "README.md",
-    "line": 170,
+    "line": 171,
     "snippet": "**Why `uv tool` / `pipx`?** They install the CLI into its own isolated environment and put `notebooklm` on your `PATH` — no dependency clashes with other tools,"
    },
    {
@@ -131286,11 +131303,11 @@
    }
   ],
   "files_scanned": 67,
-  "scanned_at": "2026-12-30",
-  "commit": "7ea1676d4baea254de4d1c7d985ce2dd1e99b631",
+  "scanned_at": "2026-12-31",
+  "commit": "60efd08da19fd2facb6bef41d28248f836ff9d0c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-27",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -131625,11 +131642,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "123f4b9443ed14da7a115ab37ee1105ca9a91a31",
+  "scanned_at": "2026-12-31",
+  "commit": "218716279657c0ee02d590336ff17c99f42c07d7",
   "scope": "skills/nsh",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -132360,7 +132377,7 @@
     "severity": "medium",
     "label": "Downloads a remote script and pipes it into a shell",
     "file": "README.md",
-    "line": 779,
+    "line": 781,
     "snippet": "curl -fsSL https://raw.githubusercontent.com/eugeniughelbur/obsidian-second-brain/main/scripts/quick-install.sh | bash"
    },
    {
@@ -132380,12 +132397,12 @@
     "snippet": "root = os.environ.get(\"CLAUDE_PLUGIN_ROOT\") or str(Path(__file__).resolve().parents[1])"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "976f4488c8941379e6893326f0392ac6239434fa",
+  "files_scanned": 121,
+  "scanned_at": "2026-12-31",
+  "commit": "0bb8f96ee8b0cefda1b7eacd647c2836a6255086",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -132477,11 +132494,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "6eeab2bc13bfa7aee876d7544f362b6eddb849c9",
+  "scanned_at": "2026-12-31",
+  "commit": "4cb5ea169a21e5e0819663798a3ec31d1cc462fb",
   "scope": "skills/claude-history-ingest",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133043,18 +133060,35 @@
   "has_evals": false
  },
  "oh-my-agent": {
-  "verdict": "low",
+  "verdict": "review",
   "has_code": true,
-  "hooks": false,
-  "mcp": false,
+  "hooks": true,
+  "mcp": true,
   "hosts": [],
-  "findings": [],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "findings": [
+   {
+    "rule": "hooks",
+    "severity": "medium",
+    "label": "Installs hooks that run commands automatically",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   },
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 130,
+  "scanned_at": "2026-12-31",
   "commit": "feeb53a2576af8cce2cbdf820863739009fa2a3e",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133127,11 +133161,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "3531abcce758c9170637699c86a1830accf76075",
   "scope": "skills/accounts",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133144,11 +133178,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "11eb52f2c81c330a1c51b82fdc245c843531cd8f",
+  "scanned_at": "2026-12-31",
+  "commit": "340344b0346643962d4a9de771f2bdd64d0f76e9",
   "scope": "skills/ai-slop-cleaner",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133203,11 +133237,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "1d51474d432b9df29931c22ce823cb67bfdf60b2",
+  "scanned_at": "2026-12-31",
+  "commit": "b5405a729c652b66f3723989d912e53bb470446a",
   "scope": "skills/dag-ulw",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133232,7 +133266,7 @@
  "oh-my-no-ai": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "oh-my-openagent": {
@@ -133292,11 +133326,11 @@
    }
   ],
   "files_scanned": 83,
-  "scanned_at": "2026-12-30",
-  "commit": "374893aef3683cef12c502a18c899b7a9713f56e",
+  "scanned_at": "2026-12-31",
+  "commit": "15c139ca4c51da36f60ad9a92bc20381b624ad17",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133377,11 +133411,11 @@
    }
   ],
   "files_scanned": 89,
-  "scanned_at": "2026-12-30",
-  "commit": "a1f4b2567db4f911da9f62486a7c2030d35055d2",
+  "scanned_at": "2026-12-31",
+  "commit": "c1c5cea69aeef2062cebfafd1b31d4a58727fee5",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133437,11 +133471,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "31cd89101807a036b8be303f51dc300ccdab4cbc",
+  "scanned_at": "2026-12-31",
+  "commit": "21c504891e6ec4bf3c3de88103fea762ae79d07f",
   "scope": "skills/browser-cdp",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133471,11 +133505,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "31cd89101807a036b8be303f51dc300ccdab4cbc",
+  "scanned_at": "2026-12-31",
+  "commit": "21c504891e6ec4bf3c3de88103fea762ae79d07f",
   "scope": "skills/browser-cdp",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133488,11 +133522,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "e6bd1c868993a06929d43b92de46a78709d619fc",
   "scope": "skills/ohmygame",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -133970,11 +134004,11 @@
    }
   ],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "eaabcf49c010e4b585eceede4c8fcd6e2020f2f1",
+  "scanned_at": "2026-12-31",
+  "commit": "12f55802b9db7951f6e18b7466b041cc09992226",
   "scope": "skills/omega-core",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -134321,11 +134355,11 @@
    }
   ],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "8b20bd67366663bb17dd3ce913b61ab4e7f51781",
+  "scanned_at": "2026-12-31",
+  "commit": "acda03790de3f9e0d3bc36a03804e610e7f8c280",
   "scope": ".claude/skills/antigravity-native-e2e-dev",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -134417,7 +134451,7 @@
  "omniroute": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "omniseo": {
@@ -134889,11 +134923,11 @@
    }
   ],
   "files_scanned": 91,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "82402817babd73d42ae4ad4e7f1184424c708bb6",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-27",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135112,11 +135146,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "bc4f091db570194aa9c2e7fdad4a21f5eb1bafb3",
+  "scanned_at": "2026-12-31",
+  "commit": "5b2f8645774da86774053ab12de590726b7296f0",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135310,7 +135344,7 @@
  "open-agent-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "open-artifacts-skills": {
@@ -135342,7 +135376,7 @@
  "open-city": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "open-code-computer-use": {
@@ -135383,11 +135417,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "34d4de49d02571a686dc661277767a4ca101bad4",
+  "scanned_at": "2026-12-31",
+  "commit": "1781368811e4f3f99ba2af81f01c6e144da7007b",
   "scope": "skills/open-code-review",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135440,7 +135474,7 @@
  "open-design": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "open-familyoffice": {
@@ -135490,11 +135524,11 @@
    }
   ],
   "files_scanned": 24,
-  "scanned_at": "2026-12-30",
-  "commit": "d7c7de53ab0478069c22dba733507d0fb9f0ae38",
+  "scanned_at": "2026-12-31",
+  "commit": "081b563fcd21b567f4feef3d49fb3e94193dcd6e",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135678,11 +135712,11 @@
    }
   ],
   "files_scanned": 67,
-  "scanned_at": "2026-12-30",
-  "commit": "6c400e6a58d403e6c1496391b0283f1e0903a244",
+  "scanned_at": "2026-12-31",
+  "commit": "55fcb2f7af9848bbcea452d46a5a19e5af1a5d58",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135827,11 +135861,11 @@
    }
   ],
   "files_scanned": 12,
-  "scanned_at": "2026-12-30",
-  "commit": "d628c7ab02c7d0de59c31a310020a9e8f78ef28f",
+  "scanned_at": "2026-12-31",
+  "commit": "9f7874681c1913782528174c840e5cf96d7e5f3b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -135896,11 +135930,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "e509a051edc520e4f4fbe602993ccc694f45711c",
+  "scanned_at": "2026-12-31",
+  "commit": "ec8393a2172b12d5beb8a157e1a0fa947a6e64cf",
   "scope": "skills/open-pencil",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136057,12 +136091,12 @@
     "snippet": "import { execFileSync } from 'node:child_process'"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "76fd7586ea9ec5479ed5bb3450ce7d7e72adbc98",
+  "files_scanned": 150,
+  "scanned_at": "2026-12-31",
+  "commit": "b876c80e62bfe1578c42a718bc0a3c9e3e44ef9b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136112,11 +136146,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d399a5e0719223f216c963b9176e20c9b66edad8",
   "scope": "skills/ai-visibility",
   "truncated": false,
-  "pushed_at": "2026-12-03",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136192,11 +136226,11 @@
    }
   ],
   "files_scanned": 7,
-  "scanned_at": "2026-12-30",
-  "commit": "61a0235a0b70502aea66a9acdd3474278d9f53da",
+  "scanned_at": "2026-12-31",
+  "commit": "8b9990bf01259ff55a4d5511c2bdd4cd64b1063f",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136209,11 +136243,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "ac8b1166879c4dfe19b411a485ce03a2cd92bae1",
+  "scanned_at": "2026-12-31",
+  "commit": "222771415086967e61757a09a9100957058272f9",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136226,11 +136260,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
-  "commit": "c9d35c736a083ad577c6a9ae054b66efe4739771",
+  "scanned_at": "2026-12-31",
+  "commit": "cc652442d68eeef4ebe1dc5be325ec5f7e267f1b",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136412,7 +136446,7 @@
  "openai-codex-agent-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "openautark": {
@@ -136500,11 +136534,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "417a93250a4bd0e311de9cdeb62518d3cc2416c5",
+  "scanned_at": "2026-12-31",
+  "commit": "eac94bbcfa8b027f5e9aa3c21f44b5179d20787b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136758,11 +136792,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "7c590655b9043d29456c354a59969baa900dfc1b",
+  "scanned_at": "2026-12-31",
+  "commit": "906154a57c308f511d5cea7117b77011cbf596df",
   "scope": "skills/1password",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -136849,11 +136883,11 @@
    }
   ],
   "files_scanned": 63,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "bf43f06d4f2eeb2e9aef0e30b346ecfb6a8fa443",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137113,11 +137147,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "efcd911ee7ec1dc8ca945eb1d34ba5dac75c9cda",
+  "scanned_at": "2026-12-31",
+  "commit": "ead3aa089977de2fc14e27cc91dcb3fa944050f8",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137125,7 +137159,7 @@
  "opencreator": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "opencut": {
@@ -137255,11 +137289,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "8c7b6d4d1ba759f974bc20de91000aa1b2ae7e93",
+  "scanned_at": "2026-12-31",
+  "commit": "ac2db1e1910bd7066c45641f7ca7911e53d52171",
   "scope": "skills/openfilm",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137289,11 +137323,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "8b497f8fa76efedcfa763bd20bb793b12366e5a9",
   "scope": "skills/opengame",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137436,11 +137470,11 @@
    }
   ],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
-  "commit": "b47f50fe5ce2e062733121f171d0b86894b938fc",
+  "scanned_at": "2026-12-31",
+  "commit": "29c7e4885385c329d09d6335a60c38014c44919f",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137591,11 +137625,11 @@
    }
   ],
   "files_scanned": 67,
-  "scanned_at": "2026-12-30",
-  "commit": "3145c03cbd55ff79bc2b9c688e190320f72716b3",
+  "scanned_at": "2026-12-31",
+  "commit": "55fcb2f7af9848bbcea452d46a5a19e5af1a5d58",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137608,11 +137642,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "089454b647f55afc5590dab1b8c116018012674d",
+  "scanned_at": "2026-12-31",
+  "commit": "6b18e16a2e2ce868912ddea9fac254ebc5aaaa20",
   "scope": "skills/openmaic",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137620,7 +137654,7 @@
  "openmausbot": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "openmemory": {
@@ -137705,11 +137739,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7390abc9237e80bf1846d5975f00a532c5c5466c",
   "scope": "skills/openmotion",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137765,11 +137799,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "ae8323c3560e6ceca7ba24bbcac0a338e2c079b9",
+  "scanned_at": "2026-12-31",
+  "commit": "239977ade4af4c96611fd4362625a53903ff8af0",
   "scope": "skills/exposure",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -137926,11 +137960,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "519bb3545b606cc8cef70f329d66aa4ad1e049e7",
   "scope": "skills/openqodex",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138013,7 +138047,7 @@
     "severity": "medium",
     "label": "Downloads a remote script and pipes it into a shell",
     "file": "README.md",
-    "line": 170,
+    "line": 171,
     "snippet": "curl -fsSL https://raw.githubusercontent.com/mvschwarz/openrig/v0.8.6/scripts/install.sh | sh -s -- --dry-run"
    },
    {
@@ -138058,11 +138092,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "23cb32db56bc8cdd548d4eeff6c22aadbc86a43a",
+  "scanned_at": "2026-12-31",
+  "commit": "ccc32685a2e4329a07e7f9202cedc34bdc0fca31",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138136,11 +138170,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "7e6334359287e5fdf1c48facdb08bc1f51d00759",
+  "scanned_at": "2026-12-31",
+  "commit": "041df5b753107189258c25a84fe5df3edfc3355c",
   "scope": "skills/openshorts",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138250,11 +138284,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "7c853de78c51fc31a2728296f38eae754b9798d5",
+  "scanned_at": "2026-12-31",
+  "commit": "44db134422e9a8e730e00a5c789a6b7d23a57027",
   "scope": "skills/openspec",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138469,11 +138503,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "c70086eedf6f54060ddeeb12bb2b5ae28ab7528d",
+  "scanned_at": "2026-12-31",
+  "commit": "6365711b62a3722d78aed7bea18864172cd24808",
   "scope": "skills/action-choreography-director",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138561,11 +138595,11 @@
    }
   ],
   "files_scanned": 33,
-  "scanned_at": "2026-12-30",
-  "commit": "f58306d4975dd7f2bfdf063f87fb6913cac28517",
+  "scanned_at": "2026-12-31",
+  "commit": "93bbe66cc6a80d328bb11d4a1a65404cc177cfa4",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138607,11 +138641,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "a18aadc1f750f06805d0b9366665d70908884a6e",
+  "scanned_at": "2026-12-31",
+  "commit": "ec5c96151402a9ae080be2604c7d6da9235a19d8",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -138705,11 +138739,11 @@
    }
   ],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "33849dc95836823e5d80577cdedea860c1d3a1c8",
+  "scanned_at": "2026-12-31",
+  "commit": "d9817e7d44d42ea15f4102fb179504265b1cead7",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -139051,7 +139085,7 @@
  "orbyn-engineering": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "orca": {
@@ -139071,11 +139105,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "25cd66a05c00836c9e57b63168e04dcb2c2bd3c0",
+  "scanned_at": "2026-12-31",
+  "commit": "75ab5408d41dd49783bc8540a621064a477f2242",
   "scope": "skills/jira-tickets",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -139750,11 +139784,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "120ba9c46777484dbce78d0958d60bd62dcd4961",
+  "scanned_at": "2026-12-31",
+  "commit": "14fb5bb134bd46fe95a379d17c0aef87862f7a0e",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -139997,7 +140031,7 @@
  "osint-stuff-tool-collection": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "9a085a7141926671b22d33be8cc179481272738b",
   "v": 8
  },
@@ -140479,11 +140513,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "be9af3174c51776d35139e4ee23d30a9d594be0e",
+  "scanned_at": "2026-12-31",
+  "commit": "37c7532d42d9cc6c6eb5a6c298cc313f66623fd4",
   "scope": "skills/ovis-setup",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -141138,6 +141172,7 @@
   "hooks": true,
   "mcp": false,
   "hosts": [
+   "192.168.1.10",
    "cdn.brandfetch.io",
    "cdn.jsdelivr.net",
    "easylist-downloads.adblockplus.org",
@@ -141151,8 +141186,7 @@
    "sh.rustup.rs",
    "tauri.app",
    "ublockorigin.github.io",
-   "www.apple.com",
-   "wx.qq.com"
+   "www.apple.com"
   ],
   "findings": [
    {
@@ -141181,11 +141215,11 @@
    }
   ],
   "files_scanned": 72,
-  "scanned_at": "2026-12-30",
-  "commit": "e5a026a802b9b695994040a786ffeb9fb50a858b",
+  "scanned_at": "2026-12-31",
+  "commit": "807480a24c2ed1339a257f4fb6e1105bc08c7573",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -141885,11 +141919,11 @@
    }
   ],
   "files_scanned": 13,
-  "scanned_at": "2026-12-30",
-  "commit": "b8171653546c28ebd4262c857120c8fad56fb770",
+  "scanned_at": "2026-12-31",
+  "commit": "f80477e3f7129528c5b101b12b9021e277d83dec",
   "scope": "skills/paperclip",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -141996,11 +142030,11 @@
    }
   ],
   "files_scanned": 20,
-  "scanned_at": "2026-12-30",
-  "commit": "ea8b888d41f637f3f5d593ea8d0783a7501ada5e",
+  "scanned_at": "2026-12-31",
+  "commit": "e5e4d9a1661d3332a766e542e892797e5368b5b9",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -142202,11 +142236,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "355ff467efad0e4498da3ee1ed0329d47dc56d79",
+  "scanned_at": "2026-12-31",
+  "commit": "612d74dd7280028990a71fc1b42acf7e5587b229",
   "scope": "skills/paseo",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -142392,11 +142426,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
-  "commit": "a2d2111d3b14e20d24536ebfe8a309addb36e540",
+  "scanned_at": "2026-12-31",
+  "commit": "87ef76f6c74a841076a1c6155c35c62edf33dc48",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -142784,7 +142818,7 @@
  "pdf-luxe": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "pdf-md-skill": {
@@ -142884,7 +142918,7 @@
  "pdf-sobre": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "pdf-to-md": {
@@ -143142,11 +143176,11 @@
    }
   ],
   "files_scanned": 102,
-  "scanned_at": "2026-12-30",
-  "commit": "0de3567172758e737d986bad1a90ef0eeeb335d7",
+  "scanned_at": "2026-12-31",
+  "commit": "5328c6bbb8bc92c6bf3de5c8cf73e5922e5f622c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -143974,7 +144008,7 @@
  "pharloom-calculator": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "phasebar": {
@@ -144130,11 +144164,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "a2554be569b3b99fdf08d164fe8237e680525819",
+  "scanned_at": "2026-12-31",
+  "commit": "cc54ebd0be0b4a40e38a28bf59a3f2acadab9a72",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -144603,11 +144637,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "98eafc75a2b9fabf161371f2aeefc0aca9c5fb2d",
+  "scanned_at": "2026-12-31",
+  "commit": "e63e8191b007010ad71f71c88686343d5bab47f0",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -145030,11 +145064,11 @@
    }
   ],
   "files_scanned": 41,
-  "scanned_at": "2026-12-30",
-  "commit": "f4881fab4ef81a50948229baa8461b37890bdf57",
+  "scanned_at": "2026-12-31",
+  "commit": "453e13abae45e6d4c0d602debbb51dd310a50802",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -145160,11 +145194,11 @@
    }
   ],
   "files_scanned": 72,
-  "scanned_at": "2026-12-30",
-  "commit": "814151ff908642f2e524d967052ded19f933e05b",
+  "scanned_at": "2026-12-31",
+  "commit": "8fcad5ba86b062278e6a529c7e669e33c1069283",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -145177,11 +145211,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "5fda5cb8a9a7dfe2ce522fde38140f62096b8b35",
+  "scanned_at": "2026-12-31",
+  "commit": "0215310f2a762a4de5d1dc044a3050cefe05ba0f",
   "scope": ".claude/skills/add-connector",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -146073,11 +146107,11 @@
    }
   ],
   "files_scanned": 38,
-  "scanned_at": "2026-12-30",
-  "commit": "04f1cc362ef46a5d59fa32bb2177af4ebb7daf0a",
+  "scanned_at": "2026-12-31",
+  "commit": "70049a96f88845aa17b203088956552f7b6de165",
   "scope": "skills/planning-with-files",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -146091,6 +146125,7 @@
    "api.bitbucket.org",
    "bitbucket.org.helper",
    "docs.factory.com",
+   "docs.plannotator.ai",
    "guides.show",
    "plannotator.ai"
   ],
@@ -146136,12 +146171,12 @@
     "snippet": "const childProcess = require(\"node:child_process\");"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "0ad5788f637e03dd7edbe133f73d5c6350212e01",
+  "files_scanned": 122,
+  "scanned_at": "2026-12-31",
+  "commit": "68eb52d51c0214f9ac0235cbdecacfc8d9a18d1b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -146507,11 +146542,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "39fbf06a2696f194d06ffa611b2d990293d43445",
+  "scanned_at": "2026-12-31",
+  "commit": "ee42e2ecf12d12503fb466411ff1288a73b0e1eb",
   "scope": ".claude/skills/api-review",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -146761,7 +146796,7 @@
  "plugin-authoring": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "plugin-claude": {
@@ -146818,7 +146853,7 @@
  "plugin-marketplace-add-anthropics-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "pluginmeadow": {
@@ -146971,11 +147006,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "ff25a42226608bbe260a7e44b9a68554c56145b4",
   "scope": "skills/sprite-stacking",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -147354,7 +147389,7 @@
  "pointe": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "pointed": {
@@ -147588,7 +147623,7 @@
  "polymarket-whale-copy-trader": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "pomo": {
@@ -147784,11 +147819,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "740024813b88079b2b418f0738318cf9c0a0d1e2",
+  "scanned_at": "2026-12-31",
+  "commit": "70a5eeb72cf5a16f3466cec9bb97c01a868f6fd3",
   "scope": "skills/popost",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -148579,11 +148614,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "d30c0e26ee7ed401d98bbecef55eb79b927a72f3",
+  "scanned_at": "2026-12-31",
+  "commit": "9da5fb9e16524010dd74be36a1b4dd0eccc662ea",
   "scope": "skills/ppt-master",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -149234,11 +149269,11 @@
    }
   ],
   "files_scanned": 22,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a140cf5cc7f1dd70fcf3378c9033d00d2e2205e5",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -149569,7 +149604,7 @@
  "product-focus-videos": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "product-launch-motion": {
@@ -149779,7 +149814,7 @@
  "productive-ui": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "productweaver-plugin": {
@@ -150220,7 +150255,7 @@
  "project-in-order": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "project-lore": {
@@ -151014,7 +151049,7 @@
  "prompting-time": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "promptline": {
@@ -151071,7 +151106,7 @@
  "promptplaza-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "promptplus": {
@@ -152617,11 +152652,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "c7a768c6d8330c1980c7fa135e1fa349c45ef833",
+  "scanned_at": "2026-12-31",
+  "commit": "89b3fac60bb227f6222f7f096e770dbc0b277875",
   "scope": ".claude/skills/branch-context",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -152723,7 +152758,7 @@
  "q1-paper-writing": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "qa-browser-releases": {
@@ -152908,7 +152943,7 @@
  "qector-claude-plugin": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "qid-connect-skill": {
@@ -153185,7 +153220,7 @@
  "qrcode-barcode-scanner-rust": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "qrs": {
@@ -153354,11 +153389,11 @@
    }
   ],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "10aae86c6aa0775e10890c611971a18ac14fd14b",
+  "scanned_at": "2026-12-31",
+  "commit": "51c1ed5f4d0e854387359bb62d7630ae3345aed1",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -153701,7 +153736,7 @@
  "quietphone": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "078c93f7d4bd3b1e7d71b1669b058d067aa4cd63",
   "v": 8
  },
@@ -153989,11 +154024,11 @@
    }
   ],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "f36ce0fa756b3aead6b6fd66fcb5d717442b166c",
+  "scanned_at": "2026-12-31",
+  "commit": "1a9336be001abf43c5a378d8d631cfd4442b52fe",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -154233,12 +154268,12 @@
   "mcp": false,
   "hosts": [],
   "findings": [],
-  "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "1f3c7b200c552c9c108ef7cdc9d5d662248562a7",
+  "files_scanned": 15,
+  "scanned_at": "2026-12-31",
+  "commit": "d69a4202c9bfe5387600bd0414d2dcf640f0f777",
   "scope": "skills/raea",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -154776,7 +154811,7 @@
  "rappterbook": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "raptor": {
@@ -154796,11 +154831,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "bdf0e377fc55c91051cd591f4baf1a6b25beed20",
+  "scanned_at": "2026-12-31",
+  "commit": "b261eae23e1736abe29c75fb1af8e07829b97b67",
   "scope": ".claude/skills/audit",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -154967,7 +155002,7 @@
  "rattle": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "rattle-claude-plugin": {
@@ -154990,7 +155025,7 @@
  "rattle-macos": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "rattle-playbook": {
@@ -155251,11 +155286,11 @@
    }
   ],
   "files_scanned": 16,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "52d2e0a2007272dc565961aba6fd198feba99139",
   "scope": "skills/rea-video",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -155280,7 +155315,7 @@
  "react-bits": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "react-sdk": {
@@ -155739,7 +155774,7 @@
  "rebuttalflow": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "31a7e8b5f7b9c517ada71ec73d8f487728f5d2e4",
   "v": 8
  },
@@ -156166,11 +156201,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "9a01d1faf36c94a717c1c3d819424ebe004de464",
+  "scanned_at": "2026-12-31",
+  "commit": "830c203ab429d891e127ab0a6b916b786534c2aa",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -157540,11 +157575,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 95,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "82b4a2d87e24bab5384976b91a8aa2ed3da4162a",
   "scope": "skills/remotion-best-practices",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-30",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -157969,11 +158004,11 @@
    }
   ],
   "files_scanned": 95,
-  "scanned_at": "2026-12-30",
-  "commit": "9272838d782383aa762cd1e87ab73b3555453bca",
+  "scanned_at": "2026-12-31",
+  "commit": "0e56d6027f17d63f0ca5d2f81bebf1b08f870962",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -158080,7 +158115,7 @@
  "research-codebase-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "research-coordinator-agent": {
@@ -158269,7 +158304,7 @@
  "research-with-ai": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "researchboost-agent": {
@@ -158713,7 +158748,7 @@
  "retrack-studio": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "retro-3dfx": {
@@ -159868,7 +159903,7 @@
  "roadmap": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "roast-and-plan": {
@@ -160212,7 +160247,7 @@
  "role-based-agent-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "romualdoag-public-skills": {
@@ -160706,11 +160741,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "cd0e6e982fd88b2dd4f39c858a3e929c5df1ce66",
+  "scanned_at": "2026-12-31",
+  "commit": "f51585517b0911e8db4d209e3b9e920dd483e63f",
   "scope": "skills/rowboat-spaces",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -160852,11 +160887,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 10,
-  "scanned_at": "2026-12-30",
-  "commit": "06a69c472f5cc2ffff9e21dccd0181ef1f1df54b",
+  "scanned_at": "2026-12-31",
+  "commit": "54de8c230f07ffb7697afd7193fbfbe0310b31e0",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -160914,11 +160949,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "25409d37a5d4cc209d638ff71cf4a7b27e2d5b96",
+  "scanned_at": "2026-12-31",
+  "commit": "33b7d8bbf049665a2092c3b2817087635f9ebe6f",
   "scope": ".claude/skills/code-simplifier",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -161069,6 +161104,8 @@
   "hooks": true,
   "mcp": true,
   "hosts": [
+   "cdn.jsdelivr.net",
+   "fnm.vercel.app",
    "qntm.org"
   ],
   "findings": [
@@ -161087,6 +161124,30 @@
     "file": "",
     "line": 0,
     "snippet": ""
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install.sh",
+    "line": 85,
+    "snippet": "echo \"Usage: curl -fsSL .../install.sh | bash -s -- [OPTIONS]\""
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install.sh",
+    "line": 160,
+    "snippet": "echo \"  curl -fsSL https://fnm.vercel.app/install | bash\""
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/install.sh",
+    "line": 168,
+    "snippet": "echo \"  curl -fsSL https://fnm.vercel.app/install | bash\""
    },
    {
     "rule": "unpinned-mcp",
@@ -161113,6 +161174,14 @@
     "snippet": "npx flow-nexus@latest"
    },
    {
+    "rule": "unpinned-mcp",
+    "severity": "medium",
+    "label": "Starts an MCP server from a package with no pinned version (npx/uvx), so a new release runs without any change to the skill",
+    "file": ".claude/settings.json",
+    "line": 287,
+    "snippet": "npx ruflo@latest"
+   },
+   {
     "rule": "env-read",
     "severity": "info",
     "label": "Reads environment variables",
@@ -161129,12 +161198,12 @@
     "snippet": "* provides identical behaviour via Node.js child_process so Windows users"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "aefafa71df8a86e04b397df17d0f5159e70a8f27",
+  "files_scanned": 122,
+  "scanned_at": "2026-12-31",
+  "commit": "5e7e8b453e56b1af7e6d7dfad079aea5399c60ea",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -161253,11 +161322,11 @@
    }
   ],
   "files_scanned": 15,
-  "scanned_at": "2026-12-30",
-  "commit": "3973fdf8de9c1459597357bfa1805b41bfd1d8b3",
+  "scanned_at": "2026-12-31",
+  "commit": "d762eabde896a3455b4793af730545a76cb56bc9",
   "scope": "skills/rust-anything",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -161450,11 +161519,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "b7742c9e9a97eb34e34b38d21d6080c76a996e49",
   "scope": ".claude/skills/agentdb-advanced",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -162265,7 +162334,7 @@
  "sanguanhe-photo-case": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "sanitize-for-release": {
@@ -162741,11 +162810,11 @@
    }
   ],
   "files_scanned": 77,
-  "scanned_at": "2026-12-30",
-  "commit": "87038092c92d499f56079c6609b3334d9eabebb5",
+  "scanned_at": "2026-12-31",
+  "commit": "2ffc13141f59cef0dc6a7ae23c26e0bcd75b8854",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -162753,7 +162822,7 @@
  "schedule": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "schemaproof": {
@@ -162893,7 +162962,7 @@
  "scientific-agent-skills": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "scientific-research-plugin": {
@@ -163044,7 +163113,7 @@
  "scope-of-equations": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "scopeburn": {
@@ -164296,7 +164365,7 @@
  "security-review": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "security-scan": {
@@ -166762,7 +166831,7 @@
  "shinmegami-cheats": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "shinystat-skills": {
@@ -167607,11 +167676,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "74358ec363d0b7272aa3372a42d6ef4a0fe6ebb0",
   "scope": "skills/shuorenhua",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -168804,11 +168873,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 31,
-  "scanned_at": "2026-12-30",
-  "commit": "5627aaa0a421693cacf53515f644f1cee0518f7b",
+  "scanned_at": "2026-12-31",
+  "commit": "d312f7dd72a721fa90a678755f3b5d809fe6b784",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -170189,11 +170258,11 @@
    }
   ],
   "files_scanned": 26,
-  "scanned_at": "2026-12-30",
-  "commit": "0442fcd85924c2e18314e1ff4be412a495ad41ee",
+  "scanned_at": "2026-12-31",
+  "commit": "9bd1c159476385b4154ab432ce8b5eb87a817cb7",
   "scope": "skills/skill-upper",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -170533,11 +170602,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 15,
-  "scanned_at": "2026-12-30",
-  "commit": "2d397db8930ceeea7542a16cdc3702e6f244904e",
+  "scanned_at": "2026-12-31",
+  "commit": "d726b75c8f21cd2608c59e973629f3661df4760c",
   "scope": "skills/skillevaluator",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": true,
   "has_evals": true
@@ -170737,11 +170806,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 15,
-  "scanned_at": "2026-12-30",
-  "commit": "f1c96ee5e3ebbd375693e1b2b2ca7bce47c4a086",
+  "scanned_at": "2026-12-31",
+  "commit": "db2f42741334c0c045e46323be31c9e877d72722",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -170897,7 +170966,7 @@
  "skills-anthropic-sp04": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "skills-anthropics": {
@@ -171216,7 +171285,7 @@
  "skillset": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "skillsgateway": {
@@ -171252,12 +171321,12 @@
     "snippet": "mingw*|msys*|cygwin*) error \"Use PowerShell: irm https://raw.githubusercontent.com/runkids/skillshare/main/install.ps1 | iex\" ;;"
    }
   ],
-  "files_scanned": 19,
-  "scanned_at": "2026-12-30",
-  "commit": "c2444f91e67bc6ac80f3bad93059fbbab8f8fa21",
+  "files_scanned": 20,
+  "scanned_at": "2026-12-31",
+  "commit": "a90176c12fb75455addf145e95bd49c5f0f63ce2",
   "scope": "skills/skillshare",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -171385,11 +171454,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "ce87116417b034365eca9e9b06a1ba6d185d35b0",
+  "scanned_at": "2026-12-31",
+  "commit": "7a8c3264ea5d240b564176ea1024aad6e1f00950",
   "scope": "skills/skill-inspector",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -171519,7 +171588,7 @@
  "skillvideomarvis": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "skillwicket": {
@@ -171933,11 +172002,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "1be5f80630decd5201a3d993c2db866706236ee3",
+  "scanned_at": "2026-12-31",
+  "commit": "bd39de4d5efa16c5dfb209731f9f4e9084a12a82",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -173302,7 +173371,7 @@
  "social-video-pipeline": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "socialization-practice": {
@@ -173390,11 +173459,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "2aeecaf7edace2abd2cb096416c26faf4dc13a92",
+  "scanned_at": "2026-12-31",
+  "commit": "bfca531c1dd5b688a93e633c45d7655c0c9842e9",
   "scope": "skills/agent-product-design",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -173607,7 +173676,7 @@
  "solidity-claude-setup": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "solidworksmcp-python": {
@@ -175212,12 +175281,12 @@
   "mcp": false,
   "hosts": [],
   "findings": [],
-  "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "825461ddb5a15c35b65e35ca4c50165acfb35283",
+  "files_scanned": 14,
+  "scanned_at": "2026-12-31",
+  "commit": "1b2bdf0e1b8a6812db49dae3ca5b693d2e01b831",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -175415,11 +175484,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "ff25a42226608bbe260a7e44b9a68554c56145b4",
   "scope": "skills/sprite-stacking",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -175827,7 +175896,7 @@
  "ssbu-character-mod": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ssh-shot-skill": {
@@ -176762,7 +176831,7 @@
  "stickman-video-director": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "sticky-switcher-funnel-playbook": {
@@ -177399,11 +177468,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "82e0d2e2b83a8c2c5676307a844ff2dbef71cca7",
+  "scanned_at": "2026-12-31",
+  "commit": "ff330dee1ab977d7f0947762269b507ae6abe20b",
   "scope": ".claude/skills/addressing-pr-review-comments",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -177436,11 +177505,11 @@
    }
   ],
   "files_scanned": 17,
-  "scanned_at": "2026-12-30",
-  "commit": "b15986ec3b17fd6ddfb86b3cffe04e9b63d9439d",
+  "scanned_at": "2026-12-31",
+  "commit": "1456b64f23546f0af07c8108a08a20780e56a849",
   "scope": "skills/stringers",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -177647,11 +177716,11 @@
    }
   ],
   "files_scanned": 4,
-  "scanned_at": "2026-12-30",
-  "commit": "0cc9f5da4aadcc557fd0dad2be1b2b3e73ad12df",
+  "scanned_at": "2026-12-31",
+  "commit": "73c6954c498473e98a166d2143d5653dae8458d3",
   "scope": "skills/sub2api-admin",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -178129,7 +178198,7 @@
  "super-memory": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "super-motion-kit": {
@@ -178473,11 +178542,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "50a09321758830f4c393473f66eb0dbb7e7e1811",
+  "scanned_at": "2026-12-31",
+  "commit": "d6ca462209f0f00da12966e4edb322c4ba95d4c6",
   "scope": "skills/supermemory",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -178485,7 +178554,7 @@
  "superowered-anthropic-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "c61d9feba909cae7297501eb1bca7d86ec11ec95",
   "v": 8
  },
@@ -178541,11 +178610,11 @@
    }
   ],
   "files_scanned": 9,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
   "scope": "skills/brainstorming",
   "truncated": false,
-  "pushed_at": "2026-12-25",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -179413,11 +179482,11 @@
    }
   ],
   "files_scanned": 56,
-  "scanned_at": "2026-12-30",
-  "commit": "4d765e823f8ddf7fcddd02e3c24a9fd08699cee5",
+  "scanned_at": "2026-12-31",
+  "commit": "72c47711e916a58f6dd03bab4caac3e32b483a41",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -179804,7 +179873,7 @@
  "t3code": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "t3code-plugins": {
@@ -180229,7 +180298,7 @@
  "taiwan-status-ihl": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "takeaway-skill": {
@@ -180312,11 +180381,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "08c261467a0a8d118ee19d59e095aa7972396068",
+  "scanned_at": "2026-12-31",
+  "commit": "dc1a74e58981aa579bdebaa2a79af4d8f24161c0",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -180826,7 +180895,7 @@
  "tashan": {
   "verdict": "unscanned",
   "reason": "download failed: OSError",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "task-brief-writer-agent": {
@@ -181399,11 +181468,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "4fecb181e8e17f9372e96c3b7f52c5107837f2a1",
+  "scanned_at": "2026-12-31",
+  "commit": "b5803c757d733a72a974ea1b719e28eaf08e08e1",
   "scope": "skills/tear",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -181922,11 +181991,11 @@
    }
   ],
   "files_scanned": 33,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "d481cc0e55bdca96a1bdbdbbd49a9520d5be074e",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -182138,12 +182207,12 @@
     "snippet": "import { spawnSync } from \"node:child_process\";"
    }
   ],
-  "files_scanned": 34,
-  "scanned_at": "2026-12-30",
-  "commit": "36edb2c9e1a7ac8c5eed598019f799b80820f00b",
+  "files_scanned": 35,
+  "scanned_at": "2026-12-31",
+  "commit": "4c1bc59fadc078774128fb08935b69edf16e4252",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -183269,11 +183338,11 @@
    }
   ],
   "files_scanned": 44,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "2a4afa9e98501e91ea8c26fa34fbe4933f1cc6dd",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -183983,7 +184052,7 @@
  "throng": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "throughline": {
@@ -185050,11 +185119,11 @@
    }
   ],
   "files_scanned": 69,
-  "scanned_at": "2026-12-30",
-  "commit": "94407016cde45b23ec1a91ee4e5b8d49dd90593a",
+  "scanned_at": "2026-12-31",
+  "commit": "ef02812b69a6d0e960089e3ceeca4a061ae15784",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -185463,7 +185532,7 @@
  "tmux-relay": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "tmwejherowo-social-kit": {
@@ -186490,12 +186559,12 @@
     "snippet": "import { spawnSync } from 'node:child_process';"
    }
   ],
-  "files_scanned": 120,
-  "scanned_at": "2026-12-30",
-  "commit": "2e86af7de702d900b31d5d5637eeb6d6c3469ff2",
+  "files_scanned": 127,
+  "scanned_at": "2026-12-31",
+  "commit": "bafabc720e50548e6df1cd143a087d6467a44b05",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -186577,11 +186646,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 13,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f9403dcf44c838d3c24fbd67bdc0f587d70e14aa",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -187243,11 +187312,11 @@
    }
   ],
   "files_scanned": 63,
-  "scanned_at": "2026-12-30",
-  "commit": "f7d13c9f84d1d64d912bccfeb70e7c3f25572d83",
+  "scanned_at": "2026-12-31",
+  "commit": "a71861e589c6d33b1e08ff760a9048c5792d1292",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -187466,11 +187535,11 @@
    }
   ],
   "files_scanned": 34,
-  "scanned_at": "2026-12-30",
-  "commit": "1d09df25c9e94ce2da3591f8fa7b70980603ff60",
+  "scanned_at": "2026-12-31",
+  "commit": "cf941aa957a224efab6abf43caed4efd26054c7a",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -187512,7 +187581,7 @@
  "trailmark": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "c178f467f3e24aa37969c2572639f5472e9fcd4f",
   "v": 8
  },
@@ -187669,11 +187738,11 @@
    }
   ],
   "files_scanned": 45,
-  "scanned_at": "2026-12-30",
-  "commit": "b1873731cb2de47a9cac8a1ffa8ebf71c00e78c1",
+  "scanned_at": "2026-12-31",
+  "commit": "2c30fedc190b2ebd8f900c2e622ac31867fce5cb",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -188383,11 +188452,11 @@
    }
   ],
   "files_scanned": 24,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "89e5b10ff629bfa5af07e87d14a114576da0f2f7",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -188446,10 +188515,38 @@
   "has_evals": false
  },
  "trust-no-skill": {
-  "verdict": "unscanned",
-  "reason": "repository not found",
-  "scanned_at": "2026-12-30",
-  "v": 8
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "skills/trust-no-skill/scripts/tns/common.py",
+    "line": 22,
+    "snippet": "return Path(os.environ.get(\"TNS_HOME\") or Path.home() / \".trust-no-skill\")"
+   },
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "skills/trust-no-skill/scripts/tns/build.py",
+    "line": 79,
+    "snippet": "NODE_MODULES = set(\"\"\"assert async_hooks buffer child_process cluster console constants crypto dgram diagnostics_channel"
+   }
+  ],
+  "files_scanned": 29,
+  "scanned_at": "2026-12-31",
+  "commit": "3d38f9abb8ba118131353a5f1ded959b395e9c3c",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "2026-12-30",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
  },
  "trust-the-exit-code": {
   "verdict": "review",
@@ -188718,7 +188815,7 @@
  "ttdyns": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "ttyl": {
@@ -188911,11 +189008,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "680c0fc5bbe12a81c9f26c869d6fd7001f68d711",
+  "scanned_at": "2026-12-31",
+  "commit": "5398129dc4d246e3bcadab0a606509a68a35e168",
   "scope": "skills/turborepo",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -189005,7 +189102,7 @@
  "turnstitch": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "turtleneck": {
@@ -189162,11 +189259,11 @@
    }
   ],
   "files_scanned": 3,
-  "scanned_at": "2026-12-30",
-  "commit": "b169eb2ec9f53a46a3ac5acae0af1ee08a1a63f3",
+  "scanned_at": "2026-12-31",
+  "commit": "86434a0ed2258e6f6eec84146f3eb42d29e5d948",
   "scope": ".claude/skills/qa-scout",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -189362,11 +189459,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
+  "scanned_at": "2026-12-31",
+  "commit": "d8e0c1cf5c4f896804ce8498ea2a989af1aacdac",
   "scope": "skills/typesafe-ai",
   "truncated": false,
-  "pushed_at": "2026-10-23",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -189771,11 +189868,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 11,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
   "scope": "skills/migrate-radix-to-base",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -190990,11 +191087,11 @@
    }
   ],
   "files_scanned": 15,
-  "scanned_at": "2026-12-30",
-  "commit": "62f7152ef413827ec884941dcc64eddc75213e46",
+  "scanned_at": "2026-12-31",
+  "commit": "e1968545eb7474fffc53979878ed77518284a6dd",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -191111,13 +191208,13 @@
  "universal-audio-1176-classic-limiter": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "universal-audio-la-2a-silver": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "universal-audio-luna-recording-system": {
@@ -191140,13 +191237,13 @@
  "universal-audio-manley-vox-box": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "universal-audio-thermionic-culture-vulture": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "universal-modder": {
@@ -191174,11 +191271,11 @@
    }
   ],
   "files_scanned": 5,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "a34eae75732d7fd5e7810abde188063e72829525",
   "scope": "skills/asset-pipeline",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -191225,11 +191322,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
-  "commit": "e0d9139c69a2a0a79549aac838e7a69eaa26b101",
+  "scanned_at": "2026-12-31",
+  "commit": "b92a8817a4a68f2f2a27d23ef2315ddc6aa34c80",
   "scope": "skills/speak",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -191478,11 +191575,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 24,
-  "scanned_at": "2026-12-30",
-  "commit": "98f26f4b7fed5f30099eed9ab1cf284d8e83bf7a",
+  "scanned_at": "2026-12-31",
+  "commit": "cfce70f2c0e888f15e88edb031165d5affd8877d",
   "scope": "skills/unslop-anything",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -192210,13 +192307,13 @@
  "v-deploy": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "vadgr-skill": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "valentine": {
@@ -193308,11 +193405,11 @@
    }
   ],
   "files_scanned": 2,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "f86e2d714fbe346f845cd413a4f2bb346ee8bdbc",
   "scope": "skills/add-function-examples",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -193576,7 +193673,7 @@
  "vertex-claude-skills": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "vertical-compliance-auditor": {
@@ -193599,7 +193696,7 @@
  "very-happy": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "vesper-os": {
@@ -193727,7 +193824,7 @@
  "vi-skills---anthropics": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "vibe-bill": {
@@ -195715,11 +195812,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "7acb74bc8aa800a1290f4f4fcf1f7b352c13e29b",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-28",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": true
@@ -196198,11 +196295,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "421507c3f7ecb56f32946d4e4b70222e2682b3fa",
   "scope": "skills/voicestudio",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -196313,7 +196410,7 @@
  "voo-design": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "vowel-crypt": {
@@ -197260,8 +197357,8 @@
  "wearos-porting-skills": {
   "verdict": "unscanned",
   "reason": "no skill files found",
-  "scanned_at": "2026-12-30",
-  "commit": "609b0b214e4d4222de913834955a551f8d779cea",
+  "scanned_at": "2026-12-31",
+  "commit": "69ac6bbfe856efa9121cd9adf8546b003fb85628",
   "v": 8
  },
  "weather-mcp": {
@@ -198318,6 +198415,14 @@
     "rule": "remote-pipe",
     "severity": "medium",
     "label": "Downloads a remote script and pipes it into a shell",
+    "file": "scripts/security_guard.py",
+    "line": 157,
+    "snippet": "\"copy pinned binaries from digest-pinned images or verify SHA-256 checksums instead of curl|sh\","
+   },
+   {
+    "rule": "remote-pipe",
+    "severity": "medium",
+    "label": "Downloads a remote script and pipes it into a shell",
     "file": "scripts/start_all.sh",
     "line": 159,
     "snippet": "curl -fsSL https://ollama.com/install.sh | sh"
@@ -198337,14 +198442,22 @@
     "file": "rerank_server_demo.py",
     "line": 12,
     "snippet": "# os.environ['CUDA_LAUNCH_BLOCKING']='1'"
+   },
+   {
+    "rule": "shell-exec",
+    "severity": "info",
+    "label": "Runs shell commands",
+    "file": "scripts/security_guard.py",
+    "line": 99,
+    "snippet": "found.setdefault(rel, []).append(f\"line {line}: {name}(..., shell=True)\")"
    }
   ],
-  "files_scanned": 54,
-  "scanned_at": "2026-12-30",
-  "commit": "45a42b63ccd41f8f9cd35de5474c0a40bc45a034",
+  "files_scanned": 55,
+  "scanned_at": "2026-12-31",
+  "commit": "a7f3ef8547b45d419e5728fd209e64beac1d075e",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -200352,7 +200465,7 @@
  "workstep": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "worktrunk": {
@@ -200363,11 +200476,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 17,
-  "scanned_at": "2026-12-30",
-  "commit": "658edc836d7847e40efd5f019789f1c4e73e2fcd",
+  "scanned_at": "2026-12-31",
+  "commit": "2abc9314c1c8330a52ce57ef393927bee6c73484",
   "scope": "skills/worktrunk",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -201249,11 +201362,11 @@
    }
   ],
   "files_scanned": 120,
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "commit": "31a80454b27fd864c8b86d7a856df748c76b95b2",
   "scope": "/",
   "truncated": true,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -201992,7 +202105,7 @@
  "xray-anything": {
   "verdict": "unscanned",
   "reason": "repository not found",
-  "scanned_at": "2026-12-30",
+  "scanned_at": "2026-12-31",
   "v": 8
  },
  "xrift-skills": {
@@ -203572,11 +203685,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 8,
-  "scanned_at": "2026-12-30",
-  "commit": "ab3f42e6c0aea81c87c5df6778a62ca344269cd2",
+  "scanned_at": "2026-12-31",
+  "commit": "b0a34c5578464cd72ea015e4339bd6018c3af2b8",
   "scope": "skills/yovoice",
   "truncated": false,
-  "pushed_at": "2026-12-29",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -203589,11 +203702,11 @@
   "hosts": [],
   "findings": [],
   "files_scanned": 1,
-  "scanned_at": "2026-12-30",
-  "commit": "12eb68a80d7309fd5ce0ce09130f1b20dd2cf4c1",
+  "scanned_at": "2026-12-31",
+  "commit": "f6f9d8254de1f2ea0ec9340573ec68dee9b6009f",
   "scope": "skills/analyze-trajectory",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -204247,11 +204360,11 @@
    }
   ],
   "files_scanned": 26,
-  "scanned_at": "2026-12-30",
-  "commit": "62b2ae5ebdf13103f3fb3b67ca35b67a9c9a1000",
+  "scanned_at": "2026-12-31",
+  "commit": "a26549c981e70122ab5707015566b6ca57a81f8c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -204871,11 +204984,11 @@
   ],
   "findings": [],
   "files_scanned": 6,
-  "scanned_at": "2026-12-30",
-  "commit": "a054c15446b2020d7240bbfee1b4fa44a8b93985",
+  "scanned_at": "2026-12-31",
+  "commit": "338dda7281488d3b8dd1d6c8108a791aa770d531",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
@@ -205041,11 +205154,11 @@
    }
   ],
   "files_scanned": 14,
-  "scanned_at": "2026-12-30",
-  "commit": "dcd9f5f745f7ff91986fb2eab12c9fc6194356d0",
+  "scanned_at": "2026-12-31",
+  "commit": "4f747921f4652982a5d9abfe4ab3f276f89b135c",
   "scope": "/",
   "truncated": false,
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "v": 8,
   "signed": false,
   "has_evals": false
