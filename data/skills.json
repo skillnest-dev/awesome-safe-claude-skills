@@ -236871,5 +236871,33 @@
     "difficulty": "advanced",
     "featured": false,
     "added_at": "2026-12-31"
+  },
+  {
+    "slug": "salary-research",
+    "name": "Salary Research (The Jobs API)",
+    "author": "thejobsapi",
+    "repo_url": "https://github.com/thejobsapi/skills/tree/main/skills/salary-research",
+    "category": "research",
+    "tags": [
+      "salary",
+      "job-search",
+      "pay-transparency",
+      "data-analysis",
+      "agent-skill"
+    ],
+    "short_description": "Compares advertised pay ranges from job postings by country, currency and pay period, with a small offline Python helper.",
+    "long_description": "Salary Research benchmarks the pay that employers advertise in job postings. Its scripts/pay.py helper reads search results as JSON on standard input, keeps only employer-stated salaries, groups them by country, currency and pay period (so hourly and annual offers are never mixed), and reports median lower and upper bounds plus counts of floor-only and ceiling-only ranges. The helper uses only the Python standard library and makes no network calls. Listings can come from a free public sample page of The Jobs API (no key needed) or, only if you choose account access, from the paid API using a THEJOBSAPI_KEY environment variable that the skill is told never to print. Posting text is treated as untrusted data. Note: advertised ranges describe offers, not actual earnings; for wages use payroll data or official surveys.",
+    "triggers": [
+      "compare salaries for a job title",
+      "what pay do employers advertise for this role",
+      "pay transparency audit of job postings"
+    ],
+    "author_url": "https://github.com/thejobsapi",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-30",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-31"
   }
 ]

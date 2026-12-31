@@ -161966,6 +161966,23 @@
   "signed": false,
   "has_evals": false
  },
+ "salary-research": {
+  "verdict": "low",
+  "has_code": true,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 4,
+  "scanned_at": "2026-12-31",
+  "commit": "50e85489e955fd1a7c7f37cabad475e954da6563",
+  "scope": "skills/salary-research",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
+ },
  "sales-development-representative-agent": {
   "verdict": "low",
   "has_code": false,
