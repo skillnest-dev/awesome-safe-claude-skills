@@ -34331,6 +34331,23 @@
   "signed": false,
   "has_evals": false
  },
+ "breaking-changes-check": {
+  "verdict": "low",
+  "has_code": false,
+  "hooks": false,
+  "mcp": false,
+  "hosts": [],
+  "findings": [],
+  "files_scanned": 6,
+  "scanned_at": "2026-12-31",
+  "commit": "90eeca87905f04795c70fd083ea9b9cb27d78ee5",
+  "scope": "/",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
+ },
  "breakout": {
   "verdict": "low",
   "has_code": false,

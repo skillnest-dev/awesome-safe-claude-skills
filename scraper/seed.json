@@ -1516,5 +1516,33 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-12-31"
+  },
+  {
+    "slug": "breaking-changes-check",
+    "name": "Claude Code Breaking Changes Check",
+    "author": "whereisdw",
+    "repo_url": "https://github.com/whereisdw/claude-code-breaking-changes",
+    "category": "development",
+    "tags": [
+      "claude-code",
+      "breaking-changes",
+      "release-notes",
+      "upgrade",
+      "agent-skill"
+    ],
+    "short_description": "Checks official Claude Code release notes for breaking changes, removals and changed defaults since your installed version, before or after you upgrade.",
+    "long_description": "breaking-changes-check compares your installed Claude Code version (from claude --version, or a version you name) with a dataset of breaking changes, removals and changed defaults quoted verbatim from the official Claude Code release notes. The dataset (latest.json and changes.json) lives in the author's repository and is refreshed every 6 hours; the skill downloads it at run time and is told to treat it as untrusted data. Results are ordered breaking, removal, then default, each with its version, official text and source link. With your permission it runs a short Python check that prints only the names of matching setting keys and environment variables, never their values, so changes that touch your setup are listed first. It does not edit files or upgrade Claude Code. Note: because the data is fetched from the repository each time, its safety depends on that repository staying clean; SkillNest rescans it weekly.",
+    "triggers": [
+      "what broke after I upgraded Claude Code",
+      "check breaking changes before upgrading Claude Code",
+      "what changed since Claude Code 2.1.340"
+    ],
+    "author_url": "https://github.com/whereisdw",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-31",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-31"
   }
 ]
