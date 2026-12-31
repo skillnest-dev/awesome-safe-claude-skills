@@ -25,3 +25,9 @@ Flaky on 8 tries each: video-fetcher-to-markdown 6/8 404, clean-your-phone 3/8 4
 - Six retired slugs (sprite-gen, blender-anything, clean-your-phone, video-fetcher-to-markdown, wifi-optimizer, delegate-skills): 10/10 301 each, Location = own GitHub repo (cf-cache-status DYNAMIC). All other 91 slugs 10/10 200. Colos CMH 775, ORD 117, ATL 78.
 - Side note: the same retired URL without the trailing slash (/skills/sprite-gen) answers 404; the 301 rule only covers /skills/SLUG/.
 - Latest Actions runs: Build check 2026-12-30 00:38, 00:27 and 2026-12-29 23:55 UTC; Daily rescan 2026-12-29 15:06 UTC; Site check 2026-12-29 13:44 UTC. Weekly scrape not in the last 8 runs. Checked ~2 min after a deploy and still clean.
+
+## 2026-12-31
+- 00:40:48–00:41:17 UTC: 121 slugs × 10 = 1,210 requests (69 slugs of contacted/proposed badge repos incl. the 4 proposals expired today, 25 accepted submissions, the six retired slugs, 20 random from sitemap-skills.xml). 1,150×200, 60×301, 0×404, 0 flaky. Colos CMH 696, ORD 514.
+- Six retired slugs 10/10 301 each, Location = own GitHub repo. All submitted slugs 10/10 200.
+- Method note: a first pass read the status from `curl -D -` and got 200 for everything, because the run's HTTPS proxy adds a "HTTP/1.1 200 Connection established" line first. Use `-w %{http_code}`. Earlier 404 counts were not affected (a 404 can't come from that line).
+- Latest Actions runs: Build check + Site check 2026-12-31 00:36 UTC (commit 505a505; Build check success), earlier builds 00:21, 00:13, 2026-12-30 23:58 UTC; Daily rescan 2026-12-30 14:26 UTC; Weekly scrape 2026-12-30 08:56 UTC. Checked ~4 min after a deploy and clean.

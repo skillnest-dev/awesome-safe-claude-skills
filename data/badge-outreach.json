@@ -51,10 +51,6 @@
   "ChrisWiles/claude-code-showcase": "skip: same MCP issue already reported privately by others (#25, owner reacted negatively)"
  },
  "proposed": {
-  "yctimlin/mcp_excalidraw": "2026-12-25",
-  "kklimuk/docx-cli": "2026-12-25",
-  "Adancurusul/embedded-debugger-mcp": "2026-12-25",
-  "openqodex/openqodex": "2026-12-25",
   "zilliztech/memsearch": "2026-12-26",
   "tzachbon/smart-ralph": "2026-12-26",
   "O0000-code/paper-search-pro": "2026-12-26",
@@ -81,6 +77,10 @@
   "elithril/blender-kiln": "expired 2026-12-30",
   "gmickel/flow-next": "expired 2026-12-30",
   "data-goblin/claude-code-filetree": "expired 2026-12-30",
-  "ReflexioAI/claude-smart": "expired 2026-12-30"
+  "ReflexioAI/claude-smart": "expired 2026-12-30",
+  "yctimlin/mcp_excalidraw": "expired 2026-12-31",
+  "kklimuk/docx-cli": "expired 2026-12-31",
+  "Adancurusul/embedded-debugger-mcp": "expired 2026-12-31",
+  "openqodex/openqodex": "expired 2026-12-31"
  }
 }
