@@ -236843,5 +236843,33 @@
     "featured": false,
     "added_at": "2026-12-30",
     "source": "skills.sh-trending"
+  },
+  {
+    "slug": "project-architect",
+    "name": "Project Architect",
+    "author": "Druthulu",
+    "author_url": "https://github.com/Druthulu",
+    "repo_url": "https://github.com/Druthulu/ProjectArchitect/tree/main/project-architect-3.0",
+    "category": "development",
+    "tags": [
+      "workflow",
+      "orchestration",
+      "planning",
+      "claude-code-plugin",
+      "hooks",
+      "agent-skill"
+    ],
+    "short_description": "Claude Code workflow that plans a project in phases and runs each task in a fresh context. Its installer rewrites your settings, including turning auto-compact off.",
+    "long_description": "Project Architect turns Claude Code into a planner plus an orchestrator: it drafts a roadmap and phase plans with you, then runs approved tasks one by one, each in a fresh context, through its own plugin (the mod) and Claude Code hooks. The installer merges its settings into ~/.claude/settings.json and the project's .claude/settings.json, keeping a backup.",
+    "triggers": [
+      "plan this project in phases",
+      "run the approved plan task by task"
+    ],
+    "price": "free",
+    "stars": 533,
+    "updated_at": "2026-12-28",
+    "difficulty": "advanced",
+    "featured": false,
+    "added_at": "2026-12-31"
   }
 ]

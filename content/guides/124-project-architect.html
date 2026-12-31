@@ -1,0 +1,23 @@
+<h2>What it does</h2>
+<p>Project Architect (Druthulu/ProjectArchitect, version 3.39) turns Claude Code into a planner plus an orchestrator. You talk in a plain <code>claude</code> session; it drafts a roadmap of phases with you, then a plan for each phase, and once you approve a plan its own Claude Code plugin (the "mod") runs the tasks one by one, each in a fresh context, stopping at the decisions that are yours. It also keeps a local usage ledger that prices every request and shows your pace in the status line. It runs in a terminal only and needs Claude Code 2.1.354 or newer, Python 3.12+ and git. The license is the author's own ("all rights reserved"), not an open-source license.</p>
+<h2>Why it turns auto-compact off</h2>
+<p>This is by design, not a hidden trick: the project's rule is that "nothing is compacted", because each task is meant to start in a fresh context instead. The catch is that the change reaches beyond Project Architect. A user on r/ClaudeCode found one of their orchestrator sessions at about 850K tokens of context after installing it, and auto-compact would not come back on, because the project's settings file kept overriding it.</p>
+<h2>What the installer changes</h2>
+<p>According to its INSTALL.md, the per-machine installer backs up <code>~/.claude/settings.json</code> to <code>settings.json.bak-&lt;date&gt;</code> and then merges in:</p>
+<ul>
+<li>its plugin registration (<code>extraKnownMarketplaces.pa3</code>, <code>pa@pa3</code> and <code>pa-watch@pa3</code>);</li>
+<li>twelve hooks and its status line;</li>
+<li>the Task tools turned off;</li>
+<li>only where you haven't set them yourself: longer bash timeouts, <strong>auto-compact off</strong>, commit and PR attribution off, notifications and Remote Control on.</li>
+</ul>
+<p>The per-repository step writes the project's <code>.claude/settings.json</code> too, including permissions <code>defaultMode: auto</code> and <strong>auto-compact off</strong>, and links Claude Code's memory folder for that project into the repo. Project settings override your user settings, so turning auto-compact back on in one place may not be enough.</p>
+<h2>Before you install</h2>
+<ul>
+<li>Run the installer with <code>--dry-run</code> first to preview it (the install script passes the flag through to its Python installer).</li>
+<li>Note your current settings: <code>cat ~/.claude/settings.json</code>, and <code>/config</code> inside Claude Code.</li>
+<li><code>defaultMode: auto</code> lets Claude act without asking for each tool call in that project. Decide if that's what you want.</li>
+</ul>
+<h2>How to undo it</h2>
+<p>The project's uninstall steps: restore the newest <code>~/.claude/settings.json.bak-&lt;date&gt;</code> (or remove its entries by hand), delete <code>~/.claude/pa3/</code> and <code>~/.claude/pa3-src/</code>, and in each repository <code>git revert</code> the install commit or delete the installed files, then remove the memory link under <code>~/.claude/projects/&lt;project&gt;/</code>. Afterwards check <code>.claude/settings.json</code> in each project for <code>autoCompactEnabled: false</code>.</p>
+<h2>Safety scan</h2>
+<p>Our scan flags it for review: it installs hooks that run automatically and it changes Claude Code's settings, including auto-compact. Neither is hidden; both are documented. Check the details below before installing.</p>

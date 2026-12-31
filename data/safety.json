@@ -149968,6 +149968,56 @@
   "signed": false,
   "has_evals": false
  },
+ "project-architect": {
+  "verdict": "review",
+  "has_code": true,
+  "hooks": true,
+  "mcp": false,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "hooks",
+    "severity": "medium",
+    "label": "Installs hooks that run commands automatically",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   },
+   {
+    "rule": "settings-change",
+    "severity": "medium",
+    "label": "Turns off Claude Code's autocompact",
+    "file": "project-architect-3.0/settings/project.snippet.json",
+    "line": 7,
+    "snippet": "\"autoCompactEnabled\": false,"
+   },
+   {
+    "rule": "settings-change",
+    "severity": "medium",
+    "label": "Turns off Claude Code's autocompact",
+    "file": "project-architect-3.0/settings/user.snippet.json",
+    "line": 11,
+    "snippet": "\"autoCompactEnabled\": false,"
+   },
+   {
+    "rule": "env-read",
+    "severity": "info",
+    "label": "Reads environment variables",
+    "file": "project-architect-3.0/mod/pa/feed/pa_feed.py",
+    "line": 279,
+    "snippet": "return int(os.environ.get('CLAUDE_PID', ''))"
+   }
+  ],
+  "files_scanned": 122,
+  "scanned_at": "2026-12-31",
+  "commit": "10dbedafadb6a2270ee7f8547dc950bf8d8b7497",
+  "scope": "project-architect-3.0",
+  "truncated": true,
+  "pushed_at": "",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
+ },
  "project-backups": {
   "verdict": "review",
   "has_code": true,

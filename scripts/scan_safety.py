@@ -44,6 +44,7 @@ RULES_VERSION = 8  # (Dec 31: settings-change narrowed in place; it only removes
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
+PRIORITY_FILE = re.compile(r"((^|/)settings/[^/]+\.json|settings[^/]*\.json|hooks\.json|plugin\.json|\.mcp\.json|(^|/)install[^/]*\.(sh|py|cmd|ps1))$", re.I)
 WORKERS = 12
 
 SKIP_DIRS = {"node_modules", ".git", "vendor", "dist", "build", "__pycache__", "venv", ".venv",
@@ -315,7 +316,9 @@ def read_repo(owner: str, repo: str, scope_fn) -> tuple[str, dict[str, str], boo
                     continue
                 if len(files) >= MAX_FILES:
                     truncated = True
-                    continue
+                    # past the cap, still read the files that change what runs on the user's machine
+                    if not (len(files) < MAX_FILES + 40 and PRIORITY_FILE.search(rel)):
+                        continue
                 f = tf.extractfile(m)
                 if f:
                     files[rel] = f.read().decode("utf-8", "replace")
@@ -405,6 +408,12 @@ def scan_files(files: dict[str, str]) -> dict:
             if re.search(r'"hooks"\s*:\s*\{[\s\S]*?"command"', text) or (low.endswith("hooks.json") and '"command"' in text):
                 hooks = True
         if low.endswith(".claude-plugin/plugin.json") and re.search(r'"hooks"\s*:', text):
+            hooks = True
+        # Settings an installer merges into yours (settings/user.snippet.json, claude-settings.json ...):
+        # hooks declared there end up in ~/.claude/settings.json just the same.
+        if (not hooks and low.endswith(".json") and "settings" in low and not test
+                and not re.search(r"(^|/)(examples?|samples?|docs?|tests?|fixtures?)/", low)
+                and re.search(r'"hooks"\s*:\s*\{[\s\S]*?"(PreToolUse|PostToolUse|SessionStart|Stop|UserPromptSubmit|PreCompact|Notification|SubagentStop)"[\s\S]*?"command"', text)):
             hooks = True
         # A bundled MCP server is a real config file, not a doc or an example that shows how to write one
         # (plugin-dev style skills teach MCP setup with sample JSON in references/ and examples/).

@@ -1855,8 +1855,17 @@ def clean_skills(raw: list[dict]) -> list[dict]:
 # --- SEO helpers ---------------------------------------------------------------
 
 
+# Tools that install with their own script, not by copying a folder into ~/.claude/skills/.
+INSTALL_OVERRIDES = {
+    "project-architect": ("git clone https://github.com/Druthulu/ProjectArchitect.git /tmp/pa3\n"
+                          "/tmp/pa3/project-architect-3.0/install.sh --dry-run   # shows what it would change; run again without --dry-run"),
+}
+
+
 def install_cmd(s: dict) -> str:
     slug = s["slug"]
+    if slug in INSTALL_OVERRIDES:
+        return INSTALL_OVERRIDES[slug]
     repo = (s.get("repo_url") or "").rstrip("/")
     base, _, sub = repo.partition("/tree/")
     if sub and "/" in sub:
