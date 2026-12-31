@@ -207,26 +207,28 @@ def skillmd_html(s: dict) -> str:
             where = "Line" if same else f"<code>{esc(fpath)}</code> line"
             flags.append(f'<li>{where} <a href="{esc(furl)}" rel="nofollow noopener">{int(f["line"])}</a>: '
                          f'{esc(f.get("label") or f.get("rule"))}{" — <code>" + esc((f.get("snippet") or "")[:120]) + "</code>" if f.get("snippet") else ""}</li>')
-    flag_box = (f'<div class="smd-flags"><strong>Lines our safety scan flagged</strong> (highlighted in the Raw tab):<ul>{"".join(flags[:6])}</ul></div>'
+    flag_box = (f'<div class="smd-flags"><strong>Lines our safety scan flagged</strong> (each links to that line on GitHub):<ul>{"".join(flags[:6])}</ul></div>'
                 if flags else "")
-    if full:
-        sid = re.sub(r"[^a-z0-9]", "", s["slug"].lower())[:40] or "x"
-        long_doc = len(full) > 2500
-        body = (f'<div class="smd"><input type="radio" class="t1" name="smd{sid}" id="smdp{sid}" checked>'
-                f'<input type="radio" class="t2" name="smd{sid}" id="smdr{sid}">'
-                + (f'<input type="checkbox" class="t3" id="smdm{sid}">' if long_doc else "")
-                + f'<div class="tabs"><label class="l1" for="smdp{sid}">Preview</label><label class="l2" for="smdr{sid}">Raw</label></div>'
-                f'<div class="pv">{full}{"<span class=fade></span>" if long_doc else ""}</div>'
-                f'<div class="rw"><pre><code>{_raw_marked(raw or "", flag_lines)}</code></pre>{"<span class=fade></span>" if long_doc else ""}</div>'
-                + (f'<label class="more" for="smdm{sid}">Show the whole SKILL.md</label>' if long_doc else "")
-                + "</div>")
-        title = f"{esc(s.get('name') or s['slug'])} SKILL.md"
+    # Dec 31 2026: no longer reproduce the whole SKILL.md (it was shown twice, Preview + Raw, often 3,000+ words
+    # copied from GitHub: scraped content to Google). Show the opening lines, the section list and the lines the
+    # scan flagged; the full file is one click away on GitHub.
+    outline = ("<p style='margin-top:12px'><strong>Sections:</strong> " + " · ".join(esc(h) for h in (md.get("outline") or [])[:14])
+               + (" …" if len(md.get("outline") or []) > 14 else "") + "</p>") if md.get("outline") else ""
+    src = raw or md.get("excerpt") or ""
+    if src:
+        lines = src.split("\n")
+        cut = lines[:24]
+        while cut and len("\n".join(cut)) > 1500:
+            cut = cut[:-1]
+        more = len(lines) > len(cut)
+        shown_txt = _raw_marked("\n".join(cut), {k: v for k, v in flag_lines.items() if k <= len(cut)})
+        excerpt = (f"<p style='margin-top:12px'><strong>How it starts</strong> (first {len(cut)} of {len(lines):,} lines):</p>"
+                   f"<pre style='white-space:pre-wrap;max-height:420px;overflow:auto'><code>{shown_txt}</code></pre>"
+                   + ("<p style='font-size:13px;color:var(--muted)'>The rest of the file is on GitHub.</p>" if more else ""))
     else:
-        outline = ("<p style='margin-top:12px'><strong>Sections:</strong> " + " · ".join(esc(h) for h in md["outline"]) + "</p>") if md.get("outline") else ""
-        excerpt = (f"<details style='margin-top:10px'><summary style='cursor:pointer'>Preview the start of SKILL.md</summary>"
-                   f"<pre style='white-space:pre-wrap'><code>{esc(md['excerpt'])}</code></pre></details>") if md.get("excerpt") else ""
-        body = outline + excerpt
-        title = "Inside SKILL.md"
+        excerpt = ""
+    body = outline + excerpt
+    title = f"{esc(s.get('name') or s['slug'])} SKILL.md" if full else "Inside SKILL.md"
     return (SMD_CSS + f'<div class="section-h" id="skill-md">{title}</div>\n{head}{flag_box}{body}'
             f'<p style="margin-top:10px;font-size:14px"><a href="{esc(url)}" rel="noopener">View SKILL.md on GitHub →</a></p>')
 

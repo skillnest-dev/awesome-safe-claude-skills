@@ -3872,6 +3872,8 @@ def main() -> int:
     for s in skills:
         _u = f"/skills/{s['slug']}/"
         _cands = [_lastmods.get(_u, ""), (s.get("added_at") or "")[:10]]
+        if s.get("_smd_html"):
+            _cands.append("2026-12-31")  # page stopped reproducing the full SKILL.md (significant content change)
         _hist = s.get("safety_history") or []
         if len(_hist) > 1:
             _cands.append((_hist[-1].get("date") or "")[:10])
