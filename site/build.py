@@ -2204,7 +2204,7 @@ BEST_TOPICS = [
     ("testing", "Testing", r"\btests?\b|testing|playwright|e2e|\bqa\b"),
     ("git", "Git & GitHub", r"\bgit\b|\bgit-|commit message|pull request|code review|changelog"),
     ("docker", "Docker & DevOps", r"docker|kubernetes|k8s|devops|ci/cd|deploy|terraform|container|pipeline|sandbox|workspace|cloud|gpu"),
-    ("security", "Security", r"security|pentest|vulnerab|audit"),
+    ("security", "Security", r"security|pentest|vulnerab|cybersecur|\bctf\b|exploit|malware|\bcve\b|threat model|red team|blue team|owasp"),
     ("data", "Data Analysis", r"\bdata\b|analytics|\bsql\b|dashboard|chart"),
     ("research", "Research", r"research|paper|arxiv|literature"),
     ("documents", "PDF & Documents", r"\bpdf\b|docx|document|markdown"),
@@ -2276,12 +2276,38 @@ def _topic_tier(rx, s: dict) -> int:
     return -1
 
 
+# Dec 31 2026, hand review of the lists: off-topic picks the topic regex let in (a "data" word in an icon set,
+# "react to your agent" in a pixel-pet toy, a medical chart for "chart"...).
+BEST_EXCLUDE = {
+    "data": {"dashboard-icons", "remove-your-data", "claude-skill-registry-data", "qiuxiaoce-football-data",
+             "douyin-public-data-fetcher-guaikei", "avto-onec-data-sync-engineer", "medical-chart-review-skill",
+             "flowchart-workflow", "mail-data-cleaner", "shared-artifact-dashboard"},
+    "legal": {"corvinos", "us-warn-layoffs-api"},
+    "automation": {"ai-prd-workflow"},
+    "react": {"trip-fotos-react", "linkedin-content-creator", "token-tv", "nextcrm-app", "ai-company",
+              "aiconnect", "tradecanvas"},
+    "product-management": {"claude-code-ios-dev-guide", "document-specialist-skill", "lslabs-mcp-product-manager"},
+}
+
+
+# One author publishing 100+ near-identical repos, and copies of a popular repo, crowd every list they match.
+BEST_NOISE_AUTHORS = {"engheng-art"}
+
+
+def _best_noise(s: dict) -> bool:
+    if (s.get("author") or "") in BEST_NOISE_AUTHORS:
+        return True
+    # forks, mirrors and backups of Anthropic-Cybersecurity-Skills: keep only the original author's repos
+    return "anthropic-cybersecurity" in s["slug"] and (s.get("author") or "") != "mukul975"
+
+
 def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tuple[str, str, list[dict]]]:
     out = []
     for slug, label, pattern in BEST_TOPICS:
         rx = _re.compile(pattern)
         scored = [(_topic_tier(rx, s), s) for s in skills if (s.get("safety") or {}).get("verdict") != "high"
-                  and (slug not in BEST_CURATED or s["slug"] in BEST_CURATED[slug])]
+                  and (slug not in BEST_CURATED or s["slug"] in BEST_CURATED[slug])
+                  and s["slug"] not in BEST_EXCLUDE.get(slug, ()) and not _best_noise(s)]
         if slug in BEST_CURATED and slug == "docker":
             # hand-picked list: every pick belongs, so rank by stars alone
             scored = [(0, s) for _, s in scored]
