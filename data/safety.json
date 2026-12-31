@@ -121183,6 +121183,32 @@
   "signed": false,
   "has_evals": false
  },
+ "mergestorm-review": {
+  "verdict": "review",
+  "has_code": false,
+  "hooks": false,
+  "mcp": true,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 3,
+  "scanned_at": "2027-01-01",
+  "commit": "ea00e7aa0f6207dec38c523c067c599f26141710",
+  "scope": "skills/mergestorm-review",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
+ },
  "mergeworthy": {
   "verdict": "review",
   "has_code": false,

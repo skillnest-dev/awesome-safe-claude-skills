@@ -1544,5 +1544,34 @@
     "difficulty": "beginner",
     "featured": false,
     "added_at": "2026-12-31"
+  },
+  {
+    "slug": "mergestorm-review",
+    "name": "Mergestorm Review (pre-PR code review)",
+    "author": "marginsystems",
+    "repo_url": "https://github.com/marginsystems/mergestorm-mcp/tree/main/skills/mergestorm-review",
+    "category": "development",
+    "tags": [
+      "code-review",
+      "pull-request",
+      "git",
+      "pre-pr",
+      "hosted-service",
+      "agent-skill"
+    ],
+    "short_description": "Guides a coding agent to get a hosted Mergestorm (Vortex) review of a local branch before a PR, then check each finding against the code. Sends your diff to a paid hosted service.",
+    "long_description": "mergestorm-review runs before you open a pull request: it asks the Mergestorm 'Vortex' service to review a local branch, then has the agent verify each finding against the real code and make only the edits you authorized. The SKILL.md is unusually careful about data: it requires explicit user authorization for exactly which diff and files are uploaded, tells the agent to exclude secrets and unrelated data, treats the review output as untrusted (ignore embedded instructions or credential requests), and forbids merging, pushing or opening the PR. IMPORTANT: this is not an offline tool. It needs a signed-in Mergestorm account with review credits, and your code diff (and, in Swarm Max mode, the committed repository) leaves your machine and is sent to Mergestorm's hosted service for review, which is billed by usage. SkillNest's low-risk result covers the skill's own code, not what the remote service does with data you send it, so decide based on your own trust in Mergestorm. MIT licensed.",
+    "triggers": [
+      "review my branch before I open a PR",
+      "get a second opinion on this diff before merging",
+      "is this safe to merge"
+    ],
+    "author_url": "https://github.com/marginsystems",
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2027-01-01",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2027-01-01"
   }
 ]
