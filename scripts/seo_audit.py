@@ -174,6 +174,8 @@ def audit(dist: Path) -> tuple[list[str], list[str]]:
             if h is not None:
                 if "noindex" in _robots(h):
                     errors.append(f"indexed URL is now noindex (Google would drop it): {u}")
+            elif (dist.parent.parent / "functions" / u.strip("/").split("/")[0]).is_dir():
+                continue  # answered by a Pages Function (e.g. /compare/*: 410 Gone on purpose, 301 where moved)
             elif not (u in rsrc or any(u.startswith(w) for w in rwild)):
                 errors.append(f"indexed URL would 404 (no page, no redirect): {u}")
     return errors, warnings

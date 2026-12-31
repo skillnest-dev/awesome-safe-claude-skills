@@ -3878,8 +3878,7 @@ def main() -> int:
     for _d, _k in sorted(DUP_SLUGS.items()):
         if _d not in _built and (OUT / "skills" / _k).is_dir():
             _rr.append(f"/skills/{_d}/ /skills/{_k}/ 301")
-    if not (OUT / "compare").exists():
-        _rr.append("/compare/* /best/ 301")
+    # /compare/* is answered by functions/compare/[[path]].js (410 Gone, 301 for the few with a real match).
     if not (OUT / "trending" / "index.html").exists():
         # No weekly install data this week (see scripts/installs.py): send /trending/ to the rising page
         _rr.append("/trending/ " + ("/rising/" if (OUT / "rising" / "index.html").exists() else "/") + " 302")
