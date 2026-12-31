@@ -294,7 +294,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <aside class="starbar"><div class="wrap"><p><b>The safety-scanned skill list is open source.</b> Every week it keeps the best Claude Code skills and drops the risky ones.</p><a href="https://github.com/skillnest-dev/awesome-safe-claude-skills" rel="noopener">★ Star it on GitHub</a></div><div class="wrap nl"><p><b>SkillNest.dev Weekly:</b> one email a week with new Claude Code skills that passed our safety scan. Free, unsubscribe in one click.</p><a href="https://zc.vg/SfJSh" rel="noopener" target="_blank" data-nl="footer">✉ Get the weekly email</a></div></aside>
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/reports/">Monthly security reports</a> · <a href="/starter-pack/">Starter pack</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
+<div><a href="/how-to/">How-to guides</a> · <a href="/rising/">Rising skills</a> · <a href="/about/">About</a> · <a href="/about/#contact">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/safety/changes/">Safety changes</a> · <a href="/alternatives/">Directories compared</a> · <a href="/is-it-safe/">Is it safe?</a> · <a href="/tools/skill-scan-action/">GitHub Action</a> · <a href="/teams/">For teams</a> · <a href="/plugins/">Plugin marketplaces</a> · <a href="/state-of-agent-skills-2027/">State of Agent Skills 2027</a> · <a href="/reports/">Monthly security reports</a> · <a href="/starter-pack/">Starter pack</a> · <a href="/tools/skill-safety-checker/">Check any skill</a> · <a href="/tools/skillnest-extension/">Chrome extension</a> · <a href="/tools/skillnest-mcp/">MCP server</a> · <a href="/tools/json-to-yaml/">JSON to YAML</a> · <a href="/tools/csv-to-json/">CSV to JSON</a> · <a href="/tools/token-counter/">Token counter</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="{FEEDBACK_URL}" rel="noopener">Feedback</a></div>
 </div></footer>
 {COPY_JS}
 {SLASH_JS}
@@ -1637,7 +1637,6 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <h2>Your choices</h2>
 <ul>
 <li>Block or delete cookies in your browser settings. The site works without them.</li>
-<li>Use the opt-out links above for personalized ads.</li>
 <li>Use a browser extension or setting that blocks analytics.</li>
 </ul>
 <h2>Children</h2>
@@ -1666,9 +1665,10 @@ ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-w
 <h2>Independence</h2>
 <p>SkillNest.dev is a community project. It is not affiliated with, endorsed by or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Skills listed here are made by their own authors and licensed under their own terms.</p>
 <h2>How the site is funded</h2>
-<p>SkillNest.dev is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
-<h2>Contact</h2>
-<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
+<p>SkillNest.dev is free to use. It shows no display ads and has no affiliate links; it is run as an independent project, and a paid plan for teams is planned (see <a href="/teams/">SkillNest for teams</a>). Details on data and cookies are in the <a href="/privacy/">privacy policy</a>.</p>
+<h2 id="contact">Contact</h2>
+<p>Email: <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a>. We read every message.</p>
+<p>Found a wrong listing, a broken link or a bad safety result? You can also open an issue on <a href="https://github.com/skillnest-dev/awesome-safe-claude-skills/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
 </article></div></div>"""
 
 CF_REDIRECTS = """# Cloudflare Pages redirects
@@ -2445,7 +2445,7 @@ def render_best(slug: str, label: str, items: list[dict]) -> str:
 def render_best_index(bests: list[tuple[str, str, list[dict]]]) -> str:
     cards = "\n".join(
         f'<article class="card"><h3><a href="/best/{b}/">Best {esc(lb)} skills</a></h3>'
-        f'<p>Top {len(items)} picks, led by {esc(items[0]["name"])}.</p></article>' for b, lb, items in bests)
+        f'<p>{esc(items[0]["name"])}, {esc(items[1]["name"] if len(items) > 1 else "")} and more.</p></article>' for b, lb, items in bests)
     body = f"""<div class="wrap">
 <section class="hero" style="padding:50px 0 30px">
 <h1>Best Claude Code skills by topic</h1>
