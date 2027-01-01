@@ -31,3 +31,9 @@ Flaky on 8 tries each: video-fetcher-to-markdown 6/8 404, clean-your-phone 3/8 4
 - Six retired slugs 10/10 301 each, Location = own GitHub repo. All submitted slugs 10/10 200.
 - Method note: a first pass read the status from `curl -D -` and got 200 for everything, because the run's HTTPS proxy adds a "HTTP/1.1 200 Connection established" line first. Use `-w %{http_code}`. Earlier 404 counts were not affected (a 404 can't come from that line).
 - Latest Actions runs: Build check + Site check 2026-12-31 00:36 UTC (commit 505a505; Build check success), earlier builds 00:21, 00:13, 2026-12-30 23:58 UTC; Daily rescan 2026-12-30 14:26 UTC; Weekly scrape 2026-12-30 08:56 UTC. Checked ~4 min after a deploy and clean.
+
+## 2027-01-01
+- 00:40:18–00:40:52 UTC: 115 slugs × 10 = 1,150 requests (61 slugs of contacted/proposed badge repos, 28 accepted submissions, the six retired slugs, 20 random from sitemap-skills.xml). 1,090×200, 60×301, 0×404, 0 flaky, 0 unexpected.
+- Six retired slugs 10/10 301 each, Location = own GitHub repo (re-checked 00:41 one by one). Colos (one extra pass, 115 requests): ORD 105, CMH 10.
+- Latest Actions runs: Build check 2026-12-31 23:06 UTC (8eef60d, success), Submission alert 18:30, Daily rescan 14:38, Build check 03:42 / 02:18 / 01:14, Site check 03:41. Checked ~1.5 h after the last deploy; clean.
+- Note: gh api only answers under the old repo name (skillnest-dev/claude-skills-dir); the new name is refused for this run.
