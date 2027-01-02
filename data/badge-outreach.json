@@ -51,10 +51,6 @@
   "ChrisWiles/claude-code-showcase": "skip: same MCP issue already reported privately by others (#25, owner reacted negatively)"
  },
  "proposed": {
-  "NiazMorshed2007/reanimate": "2026-12-27",
-  "deusyu/translate-book": "2026-12-27",
-  "JuneYaooo/gpt-image2-ppt-skills": "2026-12-27",
-  "jnMetaCode/ai-shortfilm-prompts": "2026-12-27",
   "AgriciDaniel/claude-youtube": "2026-12-28",
   "CharlieDreemur/Anyone3D": "2026-12-28",
   "aimrdy/dotta-experiments": "2026-12-28",
@@ -81,6 +77,10 @@
   "tzachbon/smart-ralph": "expired 2027-01-01",
   "O0000-code/paper-search-pro": "expired 2027-01-01",
   "pattern-ai-labs/agentcall": "expired 2027-01-01",
-  "EGSECDA/vocaloid-style-mv-pipeline": "expired 2027-01-01"
+  "EGSECDA/vocaloid-style-mv-pipeline": "expired 2027-01-01",
+  "NiazMorshed2007/reanimate": "expired 2027-01-02",
+  "deusyu/translate-book": "expired 2027-01-02",
+  "JuneYaooo/gpt-image2-ppt-skills": "expired 2027-01-02",
+  "jnMetaCode/ai-shortfilm-prompts": "expired 2027-01-02"
  }
 }

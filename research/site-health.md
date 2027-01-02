@@ -37,3 +37,8 @@ Flaky on 8 tries each: video-fetcher-to-markdown 6/8 404, clean-your-phone 3/8 4
 - Six retired slugs 10/10 301 each, Location = own GitHub repo (re-checked 00:41 one by one). Colos (one extra pass, 115 requests): ORD 105, CMH 10.
 - Latest Actions runs: Build check 2026-12-31 23:06 UTC (8eef60d, success), Submission alert 18:30, Daily rescan 14:38, Build check 03:42 / 02:18 / 01:14, Site check 03:41. Checked ~1.5 h after the last deploy; clean.
 - Note: gh api only answers under the old repo name (skillnest-dev/claude-skills-dir); the new name is refused for this run.
+
+## 2027-01-02
+- 13:53:58–13:54:26 UTC: 112 slugs × 10 = 1,120 requests (57 slugs of contacted/proposed badge repos, 29 accepted submissions, the six retired slugs, 20 random from sitemap-skills.xml). 1,060×200, 60×301, 0×404, 0 flaky, 0 unexpected. Colo ORD only, cf-cache-status DYNAMIC, no age header.
+- Six retired slugs 10/10 301 each, Location = own GitHub repo. All submitted slugs 10/10 200.
+- Latest Actions runs: Build check + Site check 2027-01-02 13:48 UTC (1aa3a3a, success), Daily rescan 13:49 (running), Submission alert 09:32, Site check 03:26, Daily rescan 2027-01-01 15:01, Build check 2027-01-01 00:47. Checked ~5 min after a deploy; clean. Weekly scrape not in the last 8 runs.
