@@ -1751,7 +1751,7 @@ CATEGORY_OVERRIDES = {slug: cat for cat, slugs in {
 CATEGORY_OVERRIDES.update({
     "skill-tidy": "meta", "skill-compare": "meta", "ecc": "meta", "hermes-agent": "meta", "agency-agents": "meta", "gstack": "meta", "paperclip": "meta",
     "firecrawl": "automation", "scrapling": "automation", "agent-reach": "automation",
-    "graphify": "development", "impeccable": "design", "kami": "document-processing", "book-to-skill": "document-processing", "hyperframes": "content-creation", "ruview": "other",
+    "graphify": "development", "automater-recall": "development", "impeccable": "design", "kami": "document-processing", "book-to-skill": "document-processing", "hyperframes": "content-creation", "ruview": "other",
 })
 CATEGORY_RULES = [(c, _re.compile(p, _re.I)) for c, p in [
     ("game-dev", r"\bgodot|\bgames?\b|game.?dev|\bunity\b|\bbevy\b|\bunreal\b|minecraft|redstone"),

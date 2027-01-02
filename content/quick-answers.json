@@ -1836,5 +1836,11 @@
     "a": "<p>Matt Pocock's skills are the small, composable skills he uses for day-to-day engineering with Claude Code, Codex and other agents. They target common agent failures rather than owning your whole process: <code>/grill-me</code> and <code>/grill-with-docs</code> make the agent question you until it really understands the change, and others cover planning, triage, domain modeling and keeping output short.</p><p>In Claude Code, install the plugin (it updates itself):</p><pre><code>claude plugin install mattpocock-skills@claude-plugins-official</code></pre><p>Then run <code>/setup-matt-pocock-skills</code> once per repo. It asks which issue tracker you use, which triage labels you apply, and where to save docs.</p><p>Pick either the plugin or the <code>npx skills add mattpocock/skills</code> copy per agent, not both, or every skill shows up twice. To freeze one skill at a known version, the README shows how to install it pinned to a full commit SHA.</p>",
     "desc": "Matt Pocock's skills for real engineering: /grill-me, setup per repo, plugin vs npx install, and how to pin a skill to a commit.",
     "no_generic_cmd": true
+  },
+  "automater-recall": {
+    "q": "How do I install Automater Recall in Claude Code?",
+    "a": "<p>Copying the skill folder is not enough, because the skill calls a local server that you build yourself. You need Rust. From a checkout of <a href=\"https://github.com/automater-ai/recall\" rel=\"nofollow noopener\">automater-ai/recall</a>:</p><p><code>cargo install --locked --path crates/automater-recall-bin</code></p><p>Check that <code>automater-recall --version</code> works, then start Claude Code from the repo folder with the plugin, which loads both the skill and the server:</p><p><code>claude --plugin-dir ./plugins/recall</code></p><p>To keep a project out of the index, add it to <code>excludeProjects</code> in <code>~/.automater-recall/config.json</code> before the first search.</p>",
+    "no_generic_cmd": true,
+    "desc": "Search past Claude Code, Codex, Gemini CLI and Grok sessions on your own computer. How to build it, what it stores, and our safety scan."
   }
 }
