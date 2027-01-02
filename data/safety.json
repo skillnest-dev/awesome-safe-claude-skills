@@ -24668,6 +24668,32 @@
   "signed": false,
   "has_evals": false
  },
+ "automater-recall": {
+  "verdict": "review",
+  "has_code": false,
+  "hooks": false,
+  "mcp": true,
+  "hosts": [],
+  "findings": [
+   {
+    "rule": "mcp",
+    "severity": "medium",
+    "label": "Bundles an MCP server (extra code with tool access)",
+    "file": "",
+    "line": 0,
+    "snippet": ""
+   }
+  ],
+  "files_scanned": 4,
+  "scanned_at": "2027-01-02",
+  "commit": "b206c553a845c64b3c2d716f2eee701cf50cb1b8",
+  "scope": "plugins/recall",
+  "truncated": false,
+  "pushed_at": "",
+  "v": 8,
+  "signed": false,
+  "has_evals": false
+ },
  "automode": {
   "verdict": "low",
   "has_code": false,
