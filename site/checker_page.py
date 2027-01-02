@@ -244,6 +244,8 @@ RULE_ROWS = [
 ]
 
 FAQ = [
+    ("Are Claude Code skills safe?",
+     "Most are, but a skill is a folder of instructions and scripts Claude can run with your permissions, so some install hooks that run on their own or pipe a remote script into a shell. The safe move is to check what a skill does before you install it, which is what this tool shows you line by line."),
     ("How do I know if a Claude Code skill is safe?",
      "Read its files before installing, especially scripts, hooks and any MCP server. This checker does a first pass for you: it scans the skill's files for patterns such as remote scripts piped into a shell, credential access and auto-running hooks, and links each finding to the exact file and line."),
     ("Is my data or code uploaded?",
@@ -267,7 +269,7 @@ def render_checker(layout, stats: dict) -> str:
     high = stats.get("high", 0)
     body = f"""<div class="wrap">
 <section class="hero" style="padding:44px 0 20px">
-<h1>Claude Skill Safety Checker</h1>
+<h1>Claude Code Skill Safety Checker</h1>
 <p>Paste a GitHub link, a skills.sh page or an <code>npx skills add</code> command for any Claude Code skill and see what it does on your machine before you install it: scripts, shell commands, hooks, MCP servers, network hosts and credential access, each linked to the exact line. Free, runs in your browser.</p>
 </section>
 <section class="detail" style="display:block;padding-top:0">
@@ -295,7 +297,7 @@ def render_checker(layout, stats: dict) -> str:
 </section>
 </div>"""
     ld = [
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "Claude Skill Safety Checker",
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "Claude Code Skill Safety Checker",
          "applicationCategory": "SecurityApplication", "operatingSystem": "Any",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "url": "https://skillnest.dev/tools/skill-safety-checker/",
@@ -305,8 +307,8 @@ def render_checker(layout, stats: dict) -> str:
     ]
     extra = "".join('<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in ld)
     return layout(
-        title="Claude Skill Safety Checker: Scan a Skill Before Installing",
-        description="Free safety checker for Claude Code skills. Paste a GitHub or skills.sh link to see scripts, hooks, MCP servers, network hosts and credential access, line by line. Runs in your browser.",
+        title="Claude Code Skill Safety Checker: Scan Skills for Security Risks",
+        description="Free Claude Code security checker. Paste a GitHub or skills.sh link to see what a skill runs on your machine: scripts, hooks, MCP servers, network hosts and credential access, line by line.",
         body=body + "<script>" + CHECK_JS + "</script>",
         canonical="/tools/skill-safety-checker/",
         extra_head=extra,
